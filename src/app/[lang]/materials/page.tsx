@@ -51,9 +51,9 @@ function ToolCard({ locale, path, icon, title, lead }: { locale: Locale; path: s
         <span className="mt-1 block text-sm leading-relaxed text-muted">{lead}</span>
       </span>
       {locale === "fa" ? (
-        <ArrowLeft className="size-5 shrink-0 text-molecule-600 transition group-hover:-translate-x-1" aria-hidden="true" />
+        <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
       ) : (
-        <ArrowRight className="size-5 shrink-0 text-molecule-600 transition group-hover:translate-x-1" aria-hidden="true" />
+        <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
       )}
     </Link>
   );

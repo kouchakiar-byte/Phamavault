@@ -18,7 +18,7 @@ export function SupplierAlert({ locale, query, signedIn, loginHref }: { locale: 
   if (state.ok) {
     return (
       <div className="flex items-start gap-3 rounded-card border border-molecule-400/50 bg-molecule-50 p-5" role="status">
-        <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-molecule-600" aria-hidden="true" />
+        <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-molecule-700" aria-hidden="true" />
         <p className="font-semibold text-vault-900">{fill(t.saved[locale], q)}</p>
       </div>
     );

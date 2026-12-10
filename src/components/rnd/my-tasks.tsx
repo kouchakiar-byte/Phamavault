@@ -77,13 +77,13 @@ export function MyTasks({ initial, notices: initialNotices, projectHref, role }:
       {unread.length > 0 && (
         <section className={`${panel} border-molecule-500/60 bg-molecule-50/40`}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-vault-900"><BellRing className="size-5 text-molecule-600" aria-hidden="true" />اعلان‌های تازه ({unread.length})</h2>
+            <h2 className="flex items-center gap-2 text-base font-bold text-vault-900"><BellRing className="size-5 text-molecule-700" aria-hidden="true" />اعلان‌های تازه ({unread.length})</h2>
             <button type="button" className={btn} onClick={async () => { await rndReadNotices(); setNotices((n) => n.map((x) => ({ ...x, read: true }))); }}><CheckCheck className="size-3.5" aria-hidden="true" />همه خوانده شد</button>
           </div>
           <ul className="flex flex-col gap-1.5 text-sm">
             {unread.slice(0, 12).map((n) => (
               <li key={n.id} className="flex items-start justify-between gap-3 rounded-md bg-white px-3 py-2">
-                <span className="min-w-0">{T(n.text)}<span className="block text-[11px] text-muted" dir="ltr" style={{ textAlign: "right" }}>{new Date(n.at).toLocaleString("fa-IR-u-ca-persian-nu-latn", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" })}</span></span>
+                <span className="min-w-0">{T(n.text)}<span className="block text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{new Date(n.at).toLocaleString("fa-IR-u-ca-persian-nu-latn", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" })}</span></span>
                 <a href={`${projectHref}?id=${n.project}`} className={`${btn} shrink-0`} onClick={() => rndReadNotices([n.id])}>باز کردن</a>
               </li>
             ))}
@@ -133,15 +133,15 @@ export function MyTasks({ initial, notices: initialNotices, projectHref, role }:
                 onDragOver={(e) => { if (c.k !== "late") e.preventDefault(); }}
                 onDrop={(e: DragEvent) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain") || drag; const t = tasks.find((x) => x.item.id === id); setDrag(null); if (t && c.k !== "late") moveTo(t, c.k); }}>
                 <h2 className={`mb-1 flex items-center justify-between text-sm font-bold ${c.k === "late" ? "text-red-700" : "text-vault-900"}`}>{c.title}<span className="rounded-full bg-vault-50 px-2 font-mono text-xs">{list.length}</span></h2>
-                {c.hint && <p className="mb-2 text-[11px] text-muted">{c.hint}</p>}
+                {c.hint && <p className="mb-2 text-xs text-muted">{c.hint}</p>}
                 <ul className="flex flex-col gap-2">
                   {list.map((t) => (
                     <li key={t.item.id} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", t.item.id); e.dataTransfer.effectAllowed = "move"; setDrag(t.item.id); }} onDragEnd={() => setDrag(null)} className="cursor-grab rounded-lg border border-line bg-white p-2.5 text-sm active:cursor-grabbing">
-                      <div className="flex items-start justify-between gap-2"><span className="font-mono text-[11px] text-muted" dir="ltr">{t.item.code}</span>{t.item.pri === "high" && <span className={`${pill} bg-red-50 text-red-700`}>فوری</span>}</div>
+                      <div className="flex items-start justify-between gap-2"><span className="font-mono text-xs text-muted" dir="ltr">{t.item.code}</span>{t.item.pri === "high" && <span className={`${pill} bg-red-50 text-red-700`}>فوری</span>}</div>
                       <div className="font-medium leading-6">{T(t.item.t)}</div>
-                      <div className="truncate text-[11px] text-muted">{T(t.projectName)}</div>
-                      <div className="mt-1.5 flex items-center gap-2"><Bar value={itemPct(t.item)} tone={t.status === "late" ? C.bad : itemPct(t.item) >= 100 ? C.ok : undefined} /><span className="font-mono text-[11px]">{itemPct(t.item)}%</span></div>
-                      <div className={`mt-1 text-[11px] ${t.status === "late" ? "font-bold text-red-700" : "text-muted"}`}>موعد: <bdi dir="ltr" className="font-mono">{jd(t.item.due)}</bdi>{!t.item.done && t.item.due ? ` · ${when(daysTo(t.item.due))}` : ""}</div>
+                      <div className="truncate text-xs text-muted">{T(t.projectName)}</div>
+                      <div className="mt-1.5 flex items-center gap-2"><Bar value={itemPct(t.item)} tone={t.status === "late" ? C.bad : itemPct(t.item) >= 100 ? C.ok : undefined} /><span className="font-mono text-xs">{itemPct(t.item)}%</span></div>
+                      <div className={`mt-1 text-xs ${t.status === "late" ? "font-bold text-red-700" : "text-muted"}`}>موعد: <bdi dir="ltr" className="font-mono">{jd(t.item.due)}</bdi>{!t.item.done && t.item.due ? ` · ${when(daysTo(t.item.due))}` : ""}</div>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {!t.item.done && itemPct(t.item) === 0 && <button type="button" disabled={busy === t.item.id} className={btn} onClick={() => update(t, { pct: 10 })}><Play className="size-3" aria-hidden="true" />شروع</button>}
                         {!t.item.done && <button type="button" disabled={busy === t.item.id} className={btn} onClick={() => update(t, { done: true })}><CircleCheck className="size-3" aria-hidden="true" />انجام شد</button>}

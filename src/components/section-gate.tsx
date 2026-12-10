@@ -182,7 +182,7 @@ function Paywall({ section, locale, state }: { section: PaidSection; locale: Loc
         <div className="relative aspect-[16/9] overflow-hidden border-b border-line bg-paper" aria-hidden="true">
           <Image src={previews[section]} alt="" fill sizes="(min-width: 672px) 672px, 100vw" placeholder="blur" className="scale-110 object-cover object-top" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/20 to-white" />
-          <span className="absolute inset-x-0 bottom-5 mx-auto flex size-16 items-center justify-center rounded-2xl border border-molecule-400/40 bg-white/90 text-molecule-600 shadow-lg backdrop-blur">
+          <span className="absolute inset-x-0 bottom-5 mx-auto flex size-16 items-center justify-center rounded-2xl border border-molecule-400/40 bg-white/90 text-molecule-700 shadow-lg backdrop-blur">
             {signedIn ? <Lock className="size-8" /> : <UserPlus className="size-8" />}
           </span>
         </div>

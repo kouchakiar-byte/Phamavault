@@ -94,7 +94,7 @@ export function CompatibilityChecker({ locale, apis }: { locale: Locale; apis: s
                   <li key={n}>
                     <button type="button" onClick={() => pick(n)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm hover:bg-vault-50" dir="ltr">
                       <span>{n}</span>
-                      {known.has(n.toLowerCase()) && <Check className="size-4 text-molecule-600" aria-hidden="true" />}
+                      {known.has(n.toLowerCase()) && <Check className="size-4 text-molecule-700" aria-hidden="true" />}
                     </button>
                   </li>
                 ))}
@@ -164,7 +164,7 @@ export function CompatibilityChecker({ locale, apis }: { locale: Locale; apis: s
       {/* Results */}
       <section aria-live="polite" className="space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-vault-900">
-          <FlaskConical className="size-5 text-molecule-600" aria-hidden="true" />
+          <FlaskConical className="size-5 text-molecule-700" aria-hidden="true" />
           {tx(t.results)}
           {ready && !waiting && !blocked && <span className="rounded-full bg-vault-900 px-2.5 py-0.5 text-xs font-bold text-capsule-400">{hits.length}</span>}
         </h2>

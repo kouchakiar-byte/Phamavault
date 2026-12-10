@@ -54,7 +54,7 @@ export function HeaderPhoto({ photo, credit }: { photo: StaticImageData; credit?
           target="_blank"
           rel="noopener noreferrer"
           dir="ltr"
-          className="absolute bottom-2 end-3 z-10 text-[10px] text-white/45 hover:text-white/80"
+          className="absolute bottom-2 end-3 z-10 text-xs text-white/45 hover:text-white/80"
         >
           {credit.text}
         </a>

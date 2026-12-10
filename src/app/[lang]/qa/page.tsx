@@ -67,9 +67,9 @@ export default async function QaPage() {
             <span className="mt-1 block text-sm leading-relaxed text-muted">{formsCopy.card[locale]}</span>
           </span>
           {locale === "fa" ? (
-            <ArrowLeft className="size-5 shrink-0 text-molecule-600 transition group-hover:-translate-x-1" aria-hidden="true" />
+            <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
           ) : (
-            <ArrowRight className="size-5 shrink-0 text-molecule-600 transition group-hover:translate-x-1" aria-hidden="true" />
+            <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
           )}
         </Link>
 
@@ -81,7 +81,7 @@ export default async function QaPage() {
               className={`rounded-card border p-5 ${el.enabler ? "border-dashed border-molecule-400 bg-molecule-50/60" : "border-line bg-white"}`}
             >
               {el.enabler && (
-                <span className="mb-2 inline-block rounded-full bg-molecule-500 px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span className="mb-2 inline-block rounded-full bg-molecule-700 px-2.5 py-0.5 text-xs font-semibold text-white">
                   {k.enabler[locale]}
                 </span>
               )}
@@ -200,7 +200,7 @@ export default async function QaPage() {
 
         <BiTitle as="h2" text={page.template} locale={locale} className="mt-14 text-2xl font-bold text-vault-900" />
         <p className="mt-3 max-w-3xl text-muted">{page.templateHead[locale]}</p>
-        <ol className="mt-5 grid max-w-2xl list-decimal gap-x-10 gap-y-2 ps-6 marker:font-semibold marker:text-molecule-600 sm:grid-cols-2">
+        <ol className="mt-5 grid max-w-2xl list-decimal gap-x-10 gap-y-2 ps-6 marker:font-semibold marker:text-molecule-700 sm:grid-cols-2">
           {page.templateItems.map((item) => (
             <li key={item.en}>{item[locale]}</li>
           ))}

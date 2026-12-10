@@ -30,7 +30,7 @@ export function StartGuide({ ps, people, href }: { ps: Project[]; people: number
     <details open={!all} className="group rounded-card border border-molecule-400/40 bg-gradient-to-br from-molecule-50 via-white to-capsule-50/50 p-4 sm:p-5">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2">
-          <Compass className="size-5 text-molecule-600" aria-hidden="true" />
+          <Compass className="size-5 text-molecule-700" aria-hidden="true" />
           <span className="text-base font-bold text-vault-900">راهنمای شروع مدیر پروژه</span>
           <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${all ? "bg-emerald-50 text-emerald-700" : "bg-white text-molecule-700"}`}>{n} از {checked.length} گام</span>
         </span>
@@ -46,10 +46,10 @@ export function StartGuide({ ps, people, href }: { ps: Project[]; people: number
         {steps.map((s, i) => (
           <li key={s.t} className={`flex gap-3 rounded-lg border bg-white p-3 ${s.done ? "border-emerald-200" : "border-line"}`}>
             {s.done ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" aria-label="انجام شده" />
-              : s.done === null ? <Repeat className="mt-0.5 size-5 shrink-0 text-molecule-600" aria-label="کار همیشگی" />
+              : s.done === null ? <Repeat className="mt-0.5 size-5 shrink-0 text-molecule-700" aria-label="کار همیشگی" />
               : <span className="mt-0.5 flex size-5 shrink-0"><Circle className="size-5 text-vault-200" aria-hidden="true" /><span className="sr-only">انجام نشده</span></span>}
             <div className="min-w-0">
-              <p className={`text-sm font-bold ${s.done ? "text-emerald-800" : "text-vault-900"}`}><span className="me-1.5 inline-flex size-5 items-center justify-center rounded-full bg-vault-50 font-mono text-[11px] text-muted">{i + 1}</span>{s.t}</p>
+              <p className={`text-sm font-bold ${s.done ? "text-emerald-800" : "text-vault-900"}`}><span className="me-1.5 inline-flex size-5 items-center justify-center rounded-full bg-vault-50 font-mono text-xs text-muted">{i + 1}</span>{s.t}</p>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">{s.d}</p>
               {s.href && !s.done && <a href={s.href} className="mt-1 inline-block text-xs font-bold text-molecule-700 hover:underline">← {s.link}</a>}
             </div>

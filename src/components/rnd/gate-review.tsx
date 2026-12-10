@@ -20,7 +20,7 @@ function Area({ value, onSave, disabled, label, placeholder, rows = 3 }: { value
 
 const Fact = ({ label, value, bad }: { label: string; value: string; bad?: boolean }) => (
   <div className={`rounded-lg border px-3 py-1.5 ${bad ? "border-red-200 bg-red-50" : "border-line bg-white"}`}>
-    <div className="text-[11px] text-muted">{label}</div>
+    <div className="text-xs text-muted">{label}</div>
     <div className={`font-mono text-sm font-bold ${bad ? "text-red-700" : "text-vault-900"}`} dir="ltr" style={{ textAlign: "right" }}>{value}</div>
   </div>
 );

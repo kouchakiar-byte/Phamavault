@@ -81,7 +81,7 @@ export function Bullets({ items, locale, numbered = false }: { items: Bi[]; loca
               {num(i + 1, locale)}
             </span>
           ) : (
-            <Check className="mt-0.5 size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+            <Check className="mt-0.5 size-4 shrink-0 text-molecule-700" aria-hidden="true" />
           )}
           <span>{b[locale]}</span>
         </li>

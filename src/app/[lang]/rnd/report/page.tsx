@@ -41,7 +41,7 @@ function Report({ p }: { p: Project }) {
     <Sheet>
       <header className="mb-2.5 flex items-start justify-between gap-4 border-b-2 border-vault-900 pb-1.5">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold text-molecule-700">گزارش وضعیت پروژه تحقیق و توسعه</p>
+          <p className="text-xs font-semibold text-molecule-700">گزارش وضعیت پروژه تحقیق و توسعه</p>
           <h1 className="text-[18px] font-extrabold leading-7 text-vault-900">{T(p.name)}</h1>
           <p className="text-muted">
             {p.code && <><bdi dir="ltr" className="font-mono">{p.code}</bdi> · </>}{P_TYPE[p.type]}{p.form ? ` · ${T(p.form)}` : ""}{p.strength ? ` · ${T(p.strength)}` : ""} · اولویت {PRIO[p.priority]} · وضعیت: {P_STATUS[p.status]}
@@ -49,9 +49,9 @@ function Report({ p }: { p: Project }) {
           <p className="text-muted">مسئول پروژه: {p.lead ? T(p.lead) : "—"}{p.requester ? ` · درخواست‌دهنده: ${T(p.requester)}` : ""}{p.rld ? ` · محصول مرجع: ${T(p.rld)}` : ""}</p>
         </div>
         <div className="shrink-0 text-left">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${HEALTH[h].tone}`}><i className="size-2 rounded-full" style={{ background: HEALTH[h].color }} />{HEALTH[h].label}</span>
-          <p className="mt-1 text-[10px] text-muted">تاریخ گزارش: <bdi dir="ltr" className="font-mono">{fmt(today())}</bdi></p>
-          <p className="text-[10px] text-muted">اعلام: <bdi dir="ltr" className="font-mono">{fmt(p.start)}</bdi> · هدف: <bdi dir="ltr" className="font-mono">{fmt(p.target)}</bdi></p>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${HEALTH[h].tone}`}><i className="size-2 rounded-full" style={{ background: HEALTH[h].color }} />{HEALTH[h].label}</span>
+          <p className="mt-1 text-xs text-muted">تاریخ گزارش: <bdi dir="ltr" className="font-mono">{fmt(today())}</bdi></p>
+          <p className="text-xs text-muted">اعلام: <bdi dir="ltr" className="font-mono">{fmt(p.start)}</bdi> · هدف: <bdi dir="ltr" className="font-mono">{fmt(p.target)}</bdi></p>
         </div>
       </header>
 
@@ -72,7 +72,7 @@ function Report({ p }: { p: Project }) {
         <section className="rnd-keep">
           <SheetTitle>مراحل و Gate</SheetTitle>
           <table className="w-full border-collapse">
-            <thead><tr className="text-right text-[10px] text-muted"><th className="pb-1 font-semibold">مرحله</th><th className="px-2 pb-1 font-semibold">موعد</th><th className="w-28 pb-1 font-semibold">پیشرفت</th><th className="ps-2 pb-1 font-semibold">Gate</th></tr></thead>
+            <thead><tr className="text-right text-xs text-muted"><th className="pb-1 font-semibold">مرحله</th><th className="px-2 pb-1 font-semibold">موعد</th><th className="w-28 pb-1 font-semibold">پیشرفت</th><th className="ps-2 pb-1 font-semibold">Gate</th></tr></thead>
             <tbody>
               {p.stages.map((s, i) => {
                 const sp = Math.round(stagePct(s)), late = sp < 100 && daysTo(s.due) < 0, g = s.gate.decision;

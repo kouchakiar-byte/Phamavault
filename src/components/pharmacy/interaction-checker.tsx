@@ -102,7 +102,7 @@ export function ReferenceCheckers({ locale }: { locale: Locale }) {
   return (
     <section className="space-y-3">
       <h2 className="flex items-center gap-2 text-lg font-bold text-vault-900">
-        <BookOpen className="size-5 text-molecule-600" aria-hidden="true" />
+        <BookOpen className="size-5 text-molecule-700" aria-hidden="true" />
         {t.checkersTitle[locale]}
       </h2>
       <p className="text-sm text-muted">{t.checkersLead[locale]}</p>
@@ -117,7 +117,7 @@ export function ReferenceCheckers({ locale }: { locale: Locale }) {
             >
               <span className="flex items-center justify-between gap-2 font-bold text-vault-900" dir="ltr">
                 {c.name}
-                <ExternalLink className="size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                <ExternalLink className="size-4 shrink-0 text-molecule-700" aria-hidden="true" />
               </span>
               <span className="text-xs text-muted" dir="ltr" style={{ textAlign: locale === "fa" ? "right" : "left" }}>
                 {c.by}
@@ -376,7 +376,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
                 <h3 className="flex flex-wrap items-center gap-2.5 text-lg font-bold text-vault-900">
                   {name(a, locale)}
-                  <ArrowLeftRight className="size-4 text-capsule-500" aria-hidden="true" />
+                  <ArrowLeftRight className="size-4 text-capsule-700" aria-hidden="true" />
                   {name(b, locale)}
                 </h3>
                 <SeverityPill severity={found[0].severity} locale={locale} />
@@ -398,7 +398,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
                         {(
                           [
                             [AlertTriangle, t.effect, rule.effect, tone[rule.severity].icon],
-                            [FlaskConical, t.mechanism, rule.mechanism, "text-molecule-600"],
+                            [FlaskConical, t.mechanism, rule.mechanism, "text-molecule-700"],
                             [ClipboardCheck, t.management, rule.management, "text-capsule-600"],
                           ] as const
                         ).map(([Icon, label, text, color]) => (
@@ -439,7 +439,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
           {result.clear.length > 0 && result.pairs.length > 0 && (
             <div className="rounded-2xl border border-line bg-white p-5">
               <p className="flex items-center gap-2 text-sm font-bold text-vault-900">
-                <CheckCircle2 className="size-4 text-molecule-600" aria-hidden="true" />
+                <CheckCircle2 className="size-4 text-molecule-700" aria-hidden="true" />
                 {t.clearPairs[locale]}
               </p>
               <ul className="mt-3 flex flex-wrap gap-2 text-sm">

@@ -207,7 +207,7 @@ function Alerts({ alerts, locale }: { alerts: SupplierAlert[]; locale: Locale })
           <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <div className="flex items-center gap-3">
               {a.foundAt ? (
-                <BellRing className="size-5 shrink-0 text-molecule-600" aria-hidden="true" />
+                <BellRing className="size-5 shrink-0 text-molecule-700" aria-hidden="true" />
               ) : (
                 <Bell className="size-5 shrink-0 text-muted" aria-hidden="true" />
               )}
@@ -220,7 +220,7 @@ function Alerts({ alerts, locale }: { alerts: SupplierAlert[]; locale: Locale })
             </div>
             <div className="flex items-center gap-2">
               {a.foundAt && (
-                <Link href={`${href(locale, "suppliers")}?q=${encodeURIComponent(a.query)}`} className="rounded-full bg-molecule-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-molecule-500">
+                <Link href={`${href(locale, "suppliers")}?q=${encodeURIComponent(a.query)}`} className="rounded-full bg-molecule-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-molecule-800">
                   {alertCopy.view[locale]}
                 </Link>
               )}

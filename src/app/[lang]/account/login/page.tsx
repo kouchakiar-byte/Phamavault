@@ -21,13 +21,13 @@ async function Login({ locale, searchParams }: { locale: Locale; searchParams: P
     <>
       <LoginForm locale={locale} />
       <p className="mt-4 text-center text-sm">
-        <Link href={href(locale, "account/forgot")} className="font-semibold text-molecule-700 hover:text-molecule-600">
+        <Link href={href(locale, "account/forgot")} className="font-semibold text-molecule-700 hover:underline">
           {auth.forgot[locale]}
         </Link>
       </p>
       <p className="mt-4 text-center text-sm text-muted">
         {auth.noAccount[locale]}{" "}
-        <Link href={register} className="font-semibold text-molecule-700 hover:text-molecule-600">
+        <Link href={register} className="font-semibold text-molecule-700 hover:underline">
           {auth.register[locale]}
         </Link>
       </p>

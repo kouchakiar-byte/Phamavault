@@ -46,8 +46,8 @@ export default async function FreeHandbooksPage() {
       </section>
 
       <Container className="py-14 lg:py-18">
-        <p className="mb-5 text-sm font-bold tracking-wide text-molecule-600">{t.thisWeek[locale]}</p>
-        <FreeHandbookFeature handbook={current} locale={locale} details={false} />
+        <p className="mb-5 text-sm font-bold tracking-wide text-molecule-700">{t.thisWeek[locale]}</p>
+        <FreeHandbookFeature handbook={current} locale={locale} />
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           {/* Contents */}

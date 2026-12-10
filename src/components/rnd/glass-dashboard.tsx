@@ -248,7 +248,7 @@ export function GlassDashboard({ initial, projectHref, classicHref }: { initial:
             <div className="gl-card relative flex rounded-full p-1" role="group" aria-label="Language / زبان">
               {(["fa", "en"] as Lang[]).map((v) => (
                 <button key={v} type="button" onClick={() => switchLang(v)} aria-pressed={lang === v}
-                  className={`relative z-10 rounded-full px-3.5 py-1 text-sm font-bold transition ${lang === v ? "bg-molecule-500/80 text-white shadow" : "text-white/75 hover:text-white"}`}>
+                  className={`relative z-10 rounded-full px-3.5 py-1 text-sm font-bold transition ${lang === v ? "bg-molecule-700 text-white shadow" : "text-white/75 hover:text-white"}`}>
                   {v === "fa" ? "فارسی" : "English"}
                 </button>
               ))}
@@ -265,7 +265,7 @@ export function GlassDashboard({ initial, projectHref, classicHref }: { initial:
               className={`relative z-10 flex flex-col items-center gap-1 rounded-[20px] px-1 py-2.5 text-xs font-bold transition sm:text-sm ${tab === k ? "text-white" : "text-white/70 hover:text-white"}`}>
               {icon}
               <span>{L.tabs[k][lang]}</span>
-              <span className="hidden text-[10px] font-medium text-white/55 sm:block">{L.tabs[k][lang === "fa" ? "en" : "fa"]}</span>
+              <span className="hidden text-xs font-medium text-white/55 sm:block">{L.tabs[k][lang === "fa" ? "en" : "fa"]}</span>
             </button>
           ))}
         </div>
@@ -384,7 +384,7 @@ export function GlassDashboard({ initial, projectHref, classicHref }: { initial:
       <div className="pointer-events-none absolute bottom-4 end-4 z-20 flex w-[min(22rem,calc(100%-2rem))] flex-col gap-2" aria-live="polite">
         {toasts.map((e) => (
           <div key={e.id} className="gl-card gl-toast pointer-events-auto flex items-start gap-3 rounded-2xl p-3 text-sm text-white">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-molecule-500"><Plus className="size-4" aria-hidden="true" /></span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-molecule-700"><Plus className="size-4" aria-hidden="true" /></span>
             <span className="min-w-0 flex-1"><b>{t(L.newEvent)}: {KIND[e.kind]?.[lang]}</b><span className="block truncate text-white/80">{T(e.projectName)} — {T(e.text)}</span></span>
             <button type="button" onClick={() => setToasts((x) => x.filter((y) => y.id !== e.id))} aria-label="×" className="text-white/70 hover:text-white"><X className="size-4" /></button>
           </div>
@@ -419,7 +419,7 @@ function ProjectGrid({ data, lang, calm, go, limit }: { data: GlassData; lang: L
             <div className="mt-1 flex items-end justify-between gap-3">
               <div>
                 <div className="font-mono text-2xl font-extrabold text-white"><Count value={p.pc} suffix="%" calm={calm} /></div>
-                {data.role !== "member" && <div className="text-[11px] text-white/60">{t(L.plan)}: <bdi dir="ltr">{p.plan}%</bdi></div>}
+                {data.role !== "member" && <div className="text-xs text-white/60">{t(L.plan)}: <bdi dir="ltr">{p.plan}%</bdi></div>}
               </div>
               <div className="min-w-0 text-end text-xs">
                 {p.over > 0 && <div className="font-bold text-red-300">{p.over} {t(L.overdue)}</div>}

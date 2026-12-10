@@ -41,10 +41,11 @@ const platformSections = sections.filter((s) => s.slug !== "enterprise");
 import { copy, siteConfig } from "@/content/site";
 import { excipients, formulation, handbooks, rawMaterials, regulatory, sops } from "@/data";
 import suppliers from "@/data/suppliers.json";
-import { freeHandbooks } from "@/content/free-handbooks";
+import { freeHandbookCopy, freeHandbooks } from "@/content/free-handbooks";
 import { bi, type Bi } from "@/i18n/bi";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
+import { isolateLatin } from "@/lib/bidi";
 import { href } from "@/lib/paths";
 import { listPrice, monthlyPrice, type PlanId } from "@/lib/pricing";
 
@@ -116,9 +117,28 @@ function requestMailto(locale: Locale, planName: Bi): string {
   return `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** This week's free handbook, beside the supplier search button. */
+function WeekHandbookLink({ locale }: { locale: Locale }) {
+  const week = freeHandbooks[0];
+  return (
+    <Link
+      href={href(locale, `free-handbooks/${week.slug}`)}
+      className="inline-flex w-full max-w-xl items-center gap-3 rounded-2xl border border-capsule-400/50 bg-white/[0.06] p-1.5 pe-2 text-white transition hover:border-capsule-400 hover:bg-white/10 sm:w-auto"
+    >
+      <Image src={week.cover} alt="" width={80} height={112} className="h-14 w-10 shrink-0 rounded-lg object-cover shadow-md ring-1 ring-white/20" />
+      <span className="min-w-0 flex-1 text-start sm:max-w-56">
+        <span className="line-clamp-2 text-sm font-bold leading-snug">{isolateLatin(week.title[locale])}</span>
+      </span>
+      <span className="shrink-0 rounded-full bg-capsule-400 px-3 py-2 text-center text-xs font-extrabold leading-tight text-vault-950">
+        {freeHandbookCopy.eyebrow[locale]}
+      </span>
+    </Link>
+  );
+}
+
 function RequestButton({ href: link, variant, children }: { href: string; variant: "primary" | "ghost" | "light"; children: React.ReactNode }) {
   const styles = {
-    primary: "bg-molecule-500 text-white shadow-sm shadow-molecule-700/20 hover:bg-molecule-600",
+    primary: "bg-molecule-700 text-white shadow-sm shadow-molecule-700/20 hover:bg-molecule-800",
     ghost: "border border-line bg-white text-vault-900 hover:border-molecule-500 hover:text-molecule-700",
     light: "bg-white text-vault-900 hover:bg-molecule-50",
   };
@@ -199,7 +219,7 @@ export default async function HomePage() {
             <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-molecule-400">{hero.audience[locale]}</p>
             {/* The site-wide search, first and large: a plain GET form to /search */}
             <form action={href(locale, "search")} role="search" className="mt-7 flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white p-2 shadow-2xl shadow-black/30 transition focus-within:ring-4 focus-within:ring-molecule-400/40">
-              <Search className="ms-2 size-6 shrink-0 self-center text-molecule-600" aria-hidden="true" />
+              <Search className="ms-2 size-6 shrink-0 self-center text-molecule-700" aria-hidden="true" />
               <input
                 type="search"
                 name="q"
@@ -207,7 +227,7 @@ export default async function HomePage() {
                 aria-label={searchCopy.label[locale]}
                 className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base text-vault-900 outline-none placeholder:text-muted/70 pv-bare-input sm:text-lg"
               />
-              <button type="submit" className="rounded-xl bg-molecule-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-molecule-600 sm:px-7 sm:text-base">
+              <button type="submit" className="rounded-xl bg-molecule-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-molecule-800 sm:px-7 sm:text-base">
                 {searchCopy.button[locale]}
               </button>
             </form>
@@ -227,8 +247,9 @@ export default async function HomePage() {
               <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
               {hero.trustLine[locale].replace("{s}", num(counts.suppliers)).replace("{p}", num(counts.supplierMaterials))}
             </p>
-            <div className="mt-6 flex flex-wrap gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <ButtonLink href={href(locale, "suppliers")}>{hero.supplierSearch[locale]}</ButtonLink>
+              <WeekHandbookLink locale={locale} />
               <ButtonLink href={href(locale, "#plans")} variant="outline-light">
                 {hero.seePlans[locale]}
               </ButtonLink>
@@ -326,7 +347,7 @@ export default async function HomePage() {
               const short = full.replace(/\s*\(([^)]*)\)\s*$/, (m, inner: string) => (/^[A-Z&]{2,4}$/.test(inner) ? m : ""));
               return (
                 <li key={d.key} className="flex min-w-0 items-center justify-center gap-1 rounded-full border border-line bg-white px-2 py-2 text-[0.82rem] font-semibold text-vault-900 sm:gap-1.5 sm:px-3 sm:text-sm">
-                  <Icon className="size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                  <Icon className="size-4 shrink-0 text-molecule-700" aria-hidden="true" />
                   <span className="truncate lg:hidden">{short}</span>
                   <span className="hidden truncate lg:inline">{full}</span>
                 </li>
@@ -517,7 +538,7 @@ export default async function HomePage() {
                   }`}
                 >
                   {badge && (
-                    <span className="absolute -top-3.5 start-7 rounded-full bg-molecule-500 px-3 py-1 text-xs font-bold text-white shadow-sm">
+                    <span className="absolute -top-3.5 start-7 rounded-full bg-molecule-700 px-3 py-1 text-xs font-bold text-white shadow-sm">
                       {badge[locale]}
                     </span>
                   )}
@@ -544,7 +565,7 @@ export default async function HomePage() {
                   <ul className="flex flex-1 flex-col gap-2.5">
                     {plan.features.map((f, i) => (
                       <li key={f.en} className={`${i > 3 ? "hidden sm:flex" : "flex"} gap-2.5 text-sm text-muted`}>
-                        <Check className="mt-0.5 size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                        <Check className="mt-0.5 size-4 shrink-0 text-molecule-700" aria-hidden="true" />
                         {f[locale]}
                       </li>
                     ))}
@@ -570,7 +591,7 @@ export default async function HomePage() {
           <details className="group/cmp mt-16 lg:mt-20">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-card border border-line bg-paper px-5 py-4 transition hover:border-molecule-400 [&::-webkit-details-marker]:hidden">
               <BiTitle as="h3" text={plans.compareTitle} locale={locale} className="text-lg font-bold text-vault-900 sm:text-2xl" />
-              <ChevronDown className="size-5 shrink-0 text-molecule-600 transition group-open/cmp:rotate-180" aria-hidden="true" />
+              <ChevronDown className="size-5 shrink-0 text-molecule-700 transition group-open/cmp:rotate-180" aria-hidden="true" />
             </summary>
           <div className="mt-4 overflow-x-auto rounded-card border border-line">
             <table className="db" style={{ minWidth: 0 }}>
@@ -591,7 +612,7 @@ export default async function HomePage() {
                     {row.values.map((v, i) => (
                       <td key={i} className="px-1.5! text-center sm:px-3!">
                         {v === true ? (
-                          <Check className="inline size-5 text-molecule-600" aria-label="✓" />
+                          <Check className="inline size-5 text-molecule-700" aria-label="✓" />
                         ) : v === false ? (
                           <Minus className="inline size-4 text-line" aria-label="—" />
                         ) : (

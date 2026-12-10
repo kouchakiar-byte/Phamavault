@@ -18,7 +18,7 @@ export function GuestLimit({ locale, total = 3 }: { locale: Locale; total?: numb
           <b className="text-vault-900">{t.guestUsedTitle[locale].replace("{total}", String(total))}.</b> {t.guestLimitText[locale]}
         </span>
       </p>
-      <Link href={href(locale, "account/register")} className="inline-flex shrink-0 items-center justify-center rounded-full bg-molecule-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-molecule-600">
+      <Link href={href(locale, "account/register")} className="inline-flex shrink-0 items-center justify-center rounded-full bg-molecule-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-molecule-800">
         {t.signup[locale]}
       </Link>
     </div>

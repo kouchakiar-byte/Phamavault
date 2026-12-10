@@ -54,7 +54,7 @@ export function EnamadSeal({ locale, tone = "light", compact = false, className 
       <span className="shrink-0 rounded-xl bg-white p-1.5 ring-1 ring-black/5">{image(84)}</span>
       <div className="min-w-0">
         <p className={`flex items-center gap-1.5 text-sm font-bold ${dark ? "text-white" : "text-vault-900"}`}>
-          <ShieldCheck className={`size-4 shrink-0 ${dark ? "text-molecule-400" : "text-molecule-600"}`} aria-hidden="true" />
+          <ShieldCheck className={`size-4 shrink-0 ${dark ? "text-molecule-400" : "text-molecule-700"}`} aria-hidden="true" />
           {t.title[locale]}
         </p>
         <p className={`mt-1 text-xs leading-relaxed ${dark ? "text-vault-100/80" : "text-ink"}`}>{t.text[locale]}</p>
