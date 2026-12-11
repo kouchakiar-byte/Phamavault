@@ -5,6 +5,7 @@ import x03 from "./sop-extended/x03.json";
 import x04 from "./sop-extended/x04.json";
 import x05 from "./sop-extended/x05.json";
 import x06 from "./sop-extended/x06.json";
+import x07 from "./sop-extended/x07.json";
 
 /** A full, sectioned SOP text (Persian), written for PharmaVault from the cited GMP references. */
 export type SopFull = {
@@ -22,5 +23,5 @@ export type SopFull = {
   references: string[];
 };
 
-const files = [x00, x01, x02, x03, x04, x05, x06] as Record<string, SopFull>[];
+const files = [x00, x01, x02, x03, x04, x05, x06, x07] as Record<string, SopFull>[];
 export const sopFull: Record<string, SopFull> = Object.assign({}, ...files);
