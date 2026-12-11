@@ -1,12 +1,14 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
+import { createHash, randomBytes } from "node:crypto";
+import type { Pool } from "pg";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { databaseConfigured, db } from "./db";
+import { databaseConfigured, db, transaction } from "./db";
 import { markBlockedDevice } from "./blocked-devices";
 import { GUEST_COOKIE } from "./guest-cookie";
+import { allow } from "./rate-limit";
+import { hashPassword, isStoredPassword, newPasswordError, verifyPassword, PASSWORD_VERIFY_MAX } from "./password";
 
-const scryptAsync = promisify(scrypt) as (password: string, salt: Buffer, keylen: number) => Promise<Buffer>;
+export { hashPassword };
 
 const SESSION_COOKIE = "pv_session";
 const SESSION_DAYS = 30;
@@ -32,21 +34,17 @@ const isAdminMobile = (mobile: string): boolean =>
     .map(normalizeMobile)
     .includes(mobile);
 
-export async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16);
-  const hash = await scryptAsync(password, salt, 64);
-  return `scrypt$${salt.toString("base64")}$${hash.toString("base64")}`;
-}
-
-async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [scheme, salt, hash] = stored.split("$");
-  if (scheme !== "scrypt" || !salt || !hash) return false;
-  const expected = Buffer.from(hash, "base64");
-  const actual = await scryptAsync(password, Buffer.from(salt, "base64"), expected.length);
-  return timingSafeEqual(actual, expected);
-}
-
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Counts a wrong password the same way sign-in does, and locks the account after repeated failures. */
+async function recordFailedPassword(pool: Pool, userId: string): Promise<void> {
+  await pool.query(
+    `update users set failed_logins = failed_logins + 1,
+       locked_until = case when failed_logins + 1 >= $2 then now() + make_interval(mins => $3) else locked_until end
+     where id = $1`,
+    [userId, MAX_FAILED_LOGINS, LOCK_MINUTES],
+  );
+}
 
 async function clientInfo() {
   const h = await headers();
@@ -130,16 +128,76 @@ export async function checkLogin(mobile: string, password: string): Promise<{ re
   }
   if (user.locked) return { result: "locked" };
   if (!(await verifyPassword(password, user.password_hash))) {
-    await pool.query(
-      `update users set failed_logins = failed_logins + 1,
-         locked_until = case when failed_logins + 1 >= $2 then now() + make_interval(mins => $3) else locked_until end
-       where id = $1`,
-      [user.id, MAX_FAILED_LOGINS, LOCK_MINUTES],
-    );
+    await recordFailedPassword(pool, user.id);
     return { result: "invalid" };
   }
   await pool.query("update users set failed_logins = 0, locked_until = null where id = $1", [user.id]);
   return { result: "ok", userId: user.id };
+}
+
+export type PasswordChangeResult = "ok" | "invalid" | "locked" | "same" | "none" | "blocked" | "limited" | "short" | "long";
+
+/**
+ * Replaces the signed-in user's own password.
+ * The current password is checked with the same scrypt hash as sign-in. Wrong attempts use the
+ * sign-in lock (5 failures, 15 minutes) plus a short in-memory burst limit. Nothing here is logged.
+ * On success this browser's session stays; every other session and any reset link is deleted.
+ */
+export async function changeOwnPassword(userId: string, currentPassword: string, newPassword: string): Promise<PasswordChangeResult> {
+  const size = newPasswordError(newPassword);
+  if (size) return size;
+
+  const pool = await db();
+  const { rows } = await pool.query<{ password_hash: string | null; locked: boolean; blocked: boolean }>(
+    "select password_hash, coalesce(locked_until > now(), false) as locked, blocked from users where id = $1",
+    [userId],
+  );
+  const user = rows[0];
+  if (!user) return "invalid";
+  if (user.blocked) return "blocked";
+  if (user.locked) return "locked";
+  // Eight tries per lock window, so a burst stops even before the database counter commits.
+  if (!allow(`pw-change:${userId}`, 8, LOCK_MINUTES * 60_000)) return "limited";
+
+  if (!isStoredPassword(user.password_hash)) {
+    // Same cost as a real check, then tell the caller there is nothing to change.
+    await hashPassword("password-change");
+    return "none";
+  }
+  const tooLong = currentPassword.length > PASSWORD_VERIFY_MAX;
+  if (tooLong || !(await verifyPassword(currentPassword, user.password_hash))) {
+    await recordFailedPassword(pool, userId);
+    return "invalid";
+  }
+  if (currentPassword === newPassword) {
+    await pool.query("update users set failed_logins = 0, locked_until = null where id = $1", [userId]);
+    return "same";
+  }
+
+  const nextHash = await hashPassword(newPassword);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const keep = token ? sha256(token) : null;
+  const changed = await transaction(async (client) => {
+    const updated = await client.query(
+      `update users set password_hash = $2, failed_logins = 0, locked_until = null
+       where id = $1 and password_hash = $3 and not blocked
+       returning id`,
+      [userId, nextHash, user.password_hash],
+    );
+    if (!updated.rows[0]) return false;
+    if (keep) await client.query("delete from sessions where user_id = $1 and token_hash <> $2", [userId, keep]);
+    else await client.query("delete from sessions where user_id = $1", [userId]);
+    await client.query("delete from password_resets where user_id = $1", [userId]);
+    return true;
+  });
+  return changed ? "ok" : "invalid";
+}
+
+/** False for an account with no scrypt password (for example a future OTP-only account). */
+export async function userHasPassword(userId: string): Promise<boolean> {
+  if (!databaseConfigured()) return false;
+  const { rows } = await (await db()).query<{ password_hash: string | null }>("select password_hash from users where id = $1", [userId]);
+  return isStoredPassword(rows[0]?.password_hash);
 }
 
 const RESET_MINUTES = 60;

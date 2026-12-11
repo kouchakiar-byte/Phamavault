@@ -5,7 +5,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { account } from "@/content/account";
 import { hasLocale, type Locale } from "@/i18n/config";
-import { checkLogin, createPasswordReset, endSession, getUser, hashPassword, normalizeMobile, startSession, applyPasswordReset } from "@/lib/auth";
+import { checkLogin, changeOwnPassword, createPasswordReset, endSession, getUser, hashPassword, normalizeMobile, startSession, applyPasswordReset } from "@/lib/auth";
+import { newPasswordError, PASSWORD_MIN_LENGTH } from "@/lib/password";
 import { databaseConfigured, db } from "@/lib/db";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { logMail } from "@/lib/mail-log";
@@ -56,7 +57,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   if (!mobile) return { error: "mobile" };
   if (!mail) return { error: "email" };
   if (kind !== "individual" && !org) return { error: kind === "company" ? "company" : "pharmacy" };
-  if (password.length < 8) return { error: "password" };
+  if (password.length < PASSWORD_MIN_LENGTH) return { error: "password" };
   if (password !== String(form.get("passwordRepeat") ?? "")) return { error: "mismatch" };
 
   // Arrived through a colleague's referral link: remember who invited this account.
@@ -126,7 +127,7 @@ export async function setNewPassword(_: FormState, form: FormData): Promise<Form
   const locale = localeOf(form);
   if (!databaseConfigured()) return { error: "unavailable" };
   const password = String(form.get("password") ?? "");
-  if (password.length < 8) return { error: "password" };
+  if (password.length < PASSWORD_MIN_LENGTH) return { error: "password" };
   if (password !== String(form.get("passwordRepeat") ?? "")) return { error: "mismatch" };
   const userId = await applyPasswordReset(text(form, "token"), password);
   if (!userId) return { error: "resetExpired" };
@@ -150,6 +151,40 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
 export async function logout(form: FormData): Promise<void> {
   await endSession();
   redirect(href(localeOf(form)));
+}
+
+/**
+ * Changes the signed-in user's password. The user id comes from the session, never from the form.
+ * Passwords are not logged and are not returned.
+ */
+export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
+  const locale = localeOf(form);
+  if (!databaseConfigured()) return { error: "unavailable" };
+  const user = await getUser();
+  if (!user) redirect(`${href(locale, "account/login")}?next=${encodeURIComponent(href(locale, "account"))}`);
+
+  const current = String(form.get("currentPassword") ?? "");
+  const password = String(form.get("password") ?? "");
+  const problem = newPasswordError(password);
+  if (problem === "short") return { error: "password" };
+  if (problem === "long") return { error: "passwordLong" };
+  if (password !== String(form.get("passwordRepeat") ?? "")) return { error: "mismatch" };
+
+  try {
+    const result = await changeOwnPassword(user.id, current, password);
+    if (result === "ok") return { ok: true };
+    if (result === "short") return { error: "password" };
+    if (result === "long") return { error: "passwordLong" };
+    if (result === "locked") return { error: "locked" };
+    if (result === "limited") return { error: "tooMany" };
+    if (result === "same") return { error: "samePassword" };
+    if (result === "none") return { error: "noPassword" };
+    if (result === "blocked") return { error: "blocked" };
+    return { error: "currentPassword" };
+  } catch (error) {
+    console.error("password change failed", error instanceof Error ? error.message : "");
+    return { error: "unavailable" };
+  }
 }
 
 

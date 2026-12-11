@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node scripts/check-data.mjs && node scripts/check-text.mjs && next typegen && tsc --noEmit -p . && eslint src scripts"
+    "check": "node scripts/check-data.mjs && node scripts/check-text.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/password.test.ts && next typegen && tsc --noEmit -p . && eslint src scripts"
   },
   "dependencies": {
     "lucide-react": "^1.53.0",

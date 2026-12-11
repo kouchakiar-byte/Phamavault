@@ -2,14 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Bell, BellRing, Gift } from "lucide-react";
-import { AddMemberForm } from "@/components/account/forms";
+import { AddMemberForm, ChangePasswordForm } from "@/components/account/forms";
 import { Loading, accountMetadata } from "@/components/account/shell";
 import { BiTitle, ButtonLink, Container } from "@/components/ui";
 import { account } from "@/content/account";
 import { alertCopy } from "@/content/supplier-alerts";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
-import { getUser, type User } from "@/lib/auth";
+import { getUser, userHasPassword, type User } from "@/lib/auth";
 import { databaseConfigured } from "@/lib/db";
 import { daysUntil, formatDate, formatNumber } from "@/lib/format";
 import { ordersFor, type Order } from "@/lib/orders";
@@ -161,6 +161,28 @@ function Orders({ orders, locale }: { orders: Order[]; locale: Locale }) {
   );
 }
 
+function PasswordChange({ locale, hasPassword }: { locale: Locale; hasPassword: boolean }) {
+  const t = account.passwordChange;
+  return (
+    <section className="rounded-card border border-line bg-white p-6 sm:p-8">
+      <BiTitle as="h2" text={t.title} locale={locale} className="text-xl font-bold text-vault-900" secondaryClassName="!opacity-100 text-muted" />
+      {hasPassword ? (
+        <>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink">{t.lead[locale]}</p>
+          <ChangePasswordForm locale={locale} />
+        </>
+      ) : (
+        <div className="mt-3 max-w-2xl">
+          <p className="text-sm leading-relaxed text-ink">{t.none[locale]}</p>
+          <Link href={href(locale, "account/forgot")} className="mt-3 inline-block text-sm font-semibold text-molecule-700 hover:underline">
+            {t.recovery[locale]}
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Referral({ stats, locale }: { stats: ReferralStats; locale: Locale }) {
   const fill = (s: string) => s.replace("{days}", String(REWARD_DAYS)).replace("{max}", String(REWARDS_PER_MONTH));
   const numbers = [
@@ -244,11 +266,12 @@ async function Dashboard({ locale, searchParams }: { locale: Locale; searchParam
   if (!databaseConfigured()) return <p className="rounded-card bg-red-50 px-5 py-4 text-red-700">{account.errors.unavailable[locale]}</p>;
   const user = await getUser();
   if (!user) redirect(`${href(locale, "account/login")}?next=${encodeURIComponent(href(locale, "account"))}`);
-  const [subscriptions, orders, alerts, referral] = await Promise.all([
+  const [subscriptions, orders, alerts, referral, hasPassword] = await Promise.all([
     subscriptionsFor(user.id, user.mobile),
     ordersFor(user.id),
     alertsFor(user.id).catch(() => []),
     referralStats(user.id).catch(() => null),
+    userHasPassword(user.id),
   ]);
 
   return (
@@ -276,6 +299,8 @@ async function Dashboard({ locale, searchParams }: { locale: Locale; searchParam
       </div>
 
       <Flash locale={locale} search={search} />
+
+      <PasswordChange locale={locale} hasPassword={hasPassword} />
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
