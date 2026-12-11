@@ -89,7 +89,7 @@ export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/fr
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SimpleHeader
         locale={locale}
-        eyebrow={t.eyebrow}
+        eyebrow={isFree ? t.eyebrow : t.archiveTitle}
         title={{ en: handbook.title.en, fa: isolateLatin(handbook.title.fa) }}
         lead={{ en: handbook.subtitle.en, fa: isolateLatin(handbook.subtitle.fa) }}
         back={{ href: href(locale, "free-handbooks"), label: t.pageTitle }}

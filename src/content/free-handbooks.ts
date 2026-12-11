@@ -41,7 +41,7 @@ export type FreeHandbook = {
   chapters: Bi[];
 };
 
-/** The first entry is this week's free handbook. Later entries are earlier issues for subscribers, shown in the archive by issue number. */
+/** The first entry is the featured free handbook, pinned at the top. Later entries are the other issues, for subscribers, shown in the archive by issue number. */
 export const freeHandbooks: FreeHandbook[] = [
   {
     slug: "hplc",
@@ -252,13 +252,12 @@ export function issueWeek(published: string): Bi {
 }
 
 export const freeHandbookCopy = {
-  eyebrow: bi("Free weekly handbook", "هندبوک رایگان هفته"),
-  pageTitle: bi("Free weekly handbooks", "هندبوک‌های رایگان هفته"),
+  eyebrow: bi("Featured handbook", "هندبوک منتخب"),
+  pageTitle: bi("Free handbooks", "هندبوک‌های رایگان"),
   lead: bi(
-    "Every week a new, in-depth handbook for pharmaceutical professionals, written in Persian with expert terminology, figures and references. Free to download.",
-    "هر هفته یک هندبوک تخصصی و جامع برای متخصصان صنعت داروسازی؛ با اصطلاحات تخصصی، شکل‌ها و رفرنس‌های معتبر. دانلود رایگان.",
+    "In-depth handbooks for pharmaceutical professionals, written in Persian with expert terminology, figures and references. The featured handbook is free for everyone.",
+    "هندبوک‌های تخصصی و جامع برای متخصصان صنعت داروسازی؛ با اصطلاحات تخصصی، شکل‌ها و رفرنس‌های معتبر. هندبوک منتخب برای همه رایگان است.",
   ),
-  thisWeek: bi("This week", "هندبوک این هفته"),
   issue: bi("Issue {n}", "شماره {n}"),
   free: bi("Free", "رایگان"),
   download: bi("Download the PDF free", "دانلود رایگان PDF"),
@@ -271,24 +270,24 @@ export const freeHandbookCopy = {
     "© PharmaVault. The handbook is free for personal reading and professional use. Copying, reproducing, republishing in whole or in part, editing, translating, selling, or posting the file or its content on websites, channels or social media without written permission is prohibited and legally pursued under Iran's copyright law. To share it with colleagues, send them the link to this page.",
     "© PharmaVault. این هندبوک برای مطالعه شخصی و استفاده حرفه‌ای رایگان است. هرگونه کپی‌برداری، تکثیر، بازنشر کامل یا بخشی، ویرایش، ترجمه، فروش، و قرار دادن فایل یا محتوای آن در وب‌سایت‌ها، کانال‌ها و شبکه‌های اجتماعی بدون مجوز کتبی ممنوع است و بر اساس قانون حمایت حقوق مؤلفان و مصنفان و هنرمندان پیگرد قانونی دارد. برای معرفی به همکاران، لینک همین صفحه را بفرستید.",
   ),
-  next: bi("A new handbook every week", "هر هفته یک هندبوک جدید"),
+  next: bi("New issues", "شماره‌های جدید"),
   nextText: bi(
-    "New issues are added here every week. Bookmark this page or install the PharmaVault app so you don't miss one.",
-    "شماره‌های جدید هر هفته در همین صفحه منتشر می‌شوند. این صفحه را نشانه‌گذاری کنید یا اپلیکیشن فارماوالت را نصب کنید تا هیچ شماره‌ای را از دست ندهید.",
+    "New issues are added here when they are published. Bookmark this page or install the PharmaVault app so you don't miss one.",
+    "شماره‌های جدید پس از انتشار در همین صفحه قرار می‌گیرند. این صفحه را نشانه‌گذاری کنید یا اپلیکیشن فارماوالت را نصب کنید تا هیچ شماره‌ای را از دست ندهید.",
   ),
-  archive: bi("Previous issues", "شماره‌های قبلی"),
-  archiveTitle: bi("Handbooks of previous weeks", "هندبوک‌های هفته‌های گذشته"),
+  archive: bi("More handbooks", "سایر هندبوک‌ها"),
+  archiveTitle: bi("Handbook archive", "آرشیو هندبوک‌ها"),
   archiveLead: bi(
-    "Earlier issues, in order of issue number. This week's handbook is free for everyone; earlier issues are available to PharmaVault subscribers.",
-    "شماره‌های قبلی به ترتیب شماره. هندبوک این هفته برای همه رایگان است؛ شماره‌های قبلی ویژه مشترکان فارماوالت است.",
+    "The other handbooks, in order of issue number. The featured handbook is free for everyone; the other issues are available to PharmaVault subscribers.",
+    "سایر هندبوک‌ها به ترتیب شماره. هندبوک منتخب برای همه رایگان است؛ سایر شماره‌ها ویژه مشترکان فارماوالت است.",
   ),
   subscribers: bi("Subscribers", "ویژه مشترکان"),
   downloadPrevious: bi("Download PDF", "دانلود PDF"),
   checking: bi("Checking…", "در حال بررسی…"),
   lockedTitle: bi("For subscribers only", "ویژه مشترکان"),
   lockedText: bi(
-    "Handbooks of previous weeks are available only to users with a subscription. This week's handbook is free for everyone.",
-    "هندبوک‌های هفته‌های گذشته فقط برای کاربرانی که اشتراک تهیه کرده‌اند در دسترس است. هندبوک این هفته برای همه رایگان است.",
+    "These handbooks are available only to users with a subscription. The featured handbook is free for everyone.",
+    "این هندبوک‌ها فقط برای کاربرانی که اشتراک تهیه کرده‌اند در دسترس است. هندبوک منتخب برای همه رایگان است.",
   ),
   buy: bi("Get a subscription", "تهیه اشتراک"),
   login: bi("Sign in", "ورود به حساب"),

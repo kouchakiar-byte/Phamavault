@@ -497,7 +497,7 @@ export const account = {
       week: bi("Last 7 days", "7 روز اخیر"),
       today: bi("Today", "امروز"),
       last: bi("Last download", "آخرین دانلود"),
-      free: bi("free this week", "رایگان این هفته"),
+      free: bi("featured", "منتخب"),
     },
     metering: {
       title: bi("Free days and SOP copies this month", "روزهای رایگان و کپی SOP در این ماه"),

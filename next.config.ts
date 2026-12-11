@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Handbook PDFs moved behind /api/free-handbooks (earlier issues are for subscribers); old links keep working.
+  // Handbook PDFs moved behind /api/free-handbooks (issues other than the featured one are for subscribers); old links keep working.
   async redirects() {
     return [{ source: "/downloads/pharmavault-:slug-handbook.pdf", destination: "/api/free-handbooks/:slug", permanent: false }];
   },

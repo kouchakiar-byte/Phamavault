@@ -117,17 +117,17 @@ function requestMailto(locale: Locale, planName: Bi): string {
   return `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** This week's free handbook, beside the supplier search button. */
-function WeekHandbookLink({ locale }: { locale: Locale }) {
-  const week = freeHandbooks[0];
+/** The featured free handbook, beside the supplier search button. */
+function FeaturedHandbookLink({ locale }: { locale: Locale }) {
+  const handbook = freeHandbooks[0];
   return (
     <Link
-      href={href(locale, `free-handbooks/${week.slug}`)}
+      href={href(locale, `free-handbooks/${handbook.slug}`)}
       className="inline-flex w-full max-w-xl items-center gap-3 rounded-2xl border border-capsule-400/50 bg-white/[0.06] p-1.5 pe-2 text-white transition hover:border-capsule-400 hover:bg-white/10 sm:w-auto"
     >
-      <Image src={week.cover} alt="" width={80} height={112} className="h-14 w-10 shrink-0 rounded-lg object-cover shadow-md ring-1 ring-white/20" />
+      <Image src={handbook.cover} alt="" width={80} height={112} className="h-14 w-10 shrink-0 rounded-lg object-cover shadow-md ring-1 ring-white/20" />
       <span className="min-w-0 flex-1 text-start sm:max-w-56">
-        <span className="line-clamp-2 text-sm font-bold leading-snug">{isolateLatin(week.title[locale])}</span>
+        <span className="line-clamp-2 text-sm font-bold leading-snug">{isolateLatin(handbook.title[locale])}</span>
       </span>
       <span className="shrink-0 rounded-full bg-capsule-400 px-3 py-2 text-center text-xs font-extrabold leading-tight text-vault-950">
         {freeHandbookCopy.eyebrow[locale]}
@@ -249,7 +249,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <ButtonLink href={href(locale, "suppliers")}>{hero.supplierSearch[locale]}</ButtonLink>
-              <WeekHandbookLink locale={locale} />
+              <FeaturedHandbookLink locale={locale} />
               <ButtonLink href={href(locale, "#plans")} variant="outline-light">
                 {hero.seePlans[locale]}
               </ButtonLink>
@@ -362,7 +362,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* This week's free handbook */}
+      {/* Featured free handbook */}
       <section id="free-handbook" className="scroll-mt-20 bg-white pt-16 lg:pt-20">
         <Container>
           <FreeHandbookFeature handbook={freeHandbooks[0]} locale={locale} />

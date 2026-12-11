@@ -31,7 +31,7 @@ export function handbookArchiveItem(h: FreeHandbook, locale: Locale): ArchiveIte
   };
 }
 
-/** Earlier issues (all but this week's), in order of issue number, with the labels of the archive. */
+/** The other issues (all but the featured handbook), in order of issue number, with the labels of the archive. */
 export function handbookArchive(locale: Locale) {
   const num = numFor(locale);
   const items: ArchiveItem[] = freeHandbooks
@@ -72,7 +72,7 @@ export function HandbookDownload({ handbook, locale }: { handbook: FreeHandbook;
   );
 }
 
-/** This week's free handbook: the cover beside its title, key numbers and the free download. */
+/** The featured free handbook: the cover beside its title, key numbers and the free download. */
 export function FreeHandbookFeature({ handbook, locale, details = true }: { handbook: FreeHandbook; locale: Locale; details?: boolean }) {
   const num = numFor(locale);
   const archive = handbookArchive(locale);
