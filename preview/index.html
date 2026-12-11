@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PharmaVault — benzene capsule preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #06111f;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        background: #0b1f3a;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <!-- main.js is the esbuild bundle of preview/main.ts. Rebuild with:
+         npx esbuild preview/main.ts --bundle --format=esm --outfile=preview/main.js -->
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
