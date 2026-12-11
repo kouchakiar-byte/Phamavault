@@ -127,11 +127,41 @@ export const account = {
       ignore: bi("If you did not ask for this, ignore this email; your password stays the same.", "اگر این درخواست را شما ثبت نکرده‌اید، این ایمیل را نادیده بگیرید؛ رمز عبور شما تغییر نمی‌کند."),
     },
   },
+  passwordChange: {
+    title: bi("Change password", "تغییر رمز عبور"),
+    lead: bi(
+      "Enter your current password and the new password twice. You stay signed in on this device, and every other session for this account ends.",
+      "رمز عبور فعلی را وارد کنید و رمز جدید را دو بار بنویسید. ورود روی این دستگاه برقرار می‌ماند و نشست‌های دیگر این حساب پایان می‌یابد.",
+    ),
+    current: bi("Current password", "رمز عبور فعلی"),
+    next: bi("New password", "رمز عبور جدید"),
+    confirm: bi("Confirm new password", "تکرار رمز عبور جدید"),
+    save: bi("Change password", "تغییر رمز عبور"),
+    saved: bi(
+      "Your password was changed. You stay signed in on this device, and every other session for this account has ended.",
+      "رمز عبور تغییر کرد. ورود روی این دستگاه برقرار است و نشست‌های دیگر این حساب پایان یافت.",
+    ),
+    none: bi(
+      "This account has no password. To set one, use password recovery or contact support.",
+      "این حساب رمز عبور ندارد. برای تنظیم رمز، از بازیابی رمز عبور استفاده کنید یا با پشتیبانی تماس بگیرید.",
+    ),
+    recovery: bi("Password recovery", "بازیابی رمز عبور"),
+  },
   errors: {
     mobile: bi("Enter a valid mobile number (09xxxxxxxxx).", "شماره موبایل معتبر وارد کنید (09xxxxxxxxx)."),
     name: bi("Enter your name.", "نام خود را وارد کنید."),
     password: bi("The password must be at least 8 characters.", "رمز عبور باید حداقل 8 کاراکتر باشد."),
+    passwordLong: bi("The password must be at most 256 characters.", "رمز عبور باید حداکثر ⁦256⁩ کاراکتر باشد."),
     mismatch: bi("The two passwords do not match.", "دو رمز عبور یکسان نیستند."),
+    currentPassword: bi("The current password is incorrect.", "رمز عبور فعلی نادرست است."),
+    samePassword: bi(
+      "The new password must be different from the current one.",
+      "رمز عبور جدید باید با رمز فعلی متفاوت باشد.",
+    ),
+    noPassword: bi(
+      "This account has no password. Use password recovery, or contact support.",
+      "این حساب رمز عبور ندارد. از بازیابی رمز عبور استفاده کنید یا با پشتیبانی تماس بگیرید.",
+    ),
     taken: bi("This mobile number already has an account. Sign in instead.", "با این شماره قبلاً حساب ساخته شده است؛ وارد شوید."),
     login: bi("Mobile number or password is incorrect.", "شماره موبایل یا رمز عبور اشتباه است."),
     locked: bi(

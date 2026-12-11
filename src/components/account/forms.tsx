@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { addTeamMember, buy, forgotPassword, login, register, setNewPassword, type FormState } from "@/app/[lang]/account/actions";
+import { addTeamMember, buy, changePassword, forgotPassword, login, register, setNewPassword, type FormState } from "@/app/[lang]/account/actions";
 import { account } from "@/content/account";
 import { sections } from "@/content/sections";
 import { copy } from "@/content/site";
@@ -26,15 +26,22 @@ const withNext = (action: (form: FormData) => void) => (form: FormData) => {
 function Field({
   label,
   hint,
+  id,
   ...input
-}: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement> & { name: string }) {
+}: { label: string; hint?: string; id?: string } & React.InputHTMLAttributes<HTMLInputElement> & { name: string }) {
+  const fieldId = id ?? `f-${input.name}`;
+  const hintId = hint ? `${fieldId}-hint` : undefined;
   return (
     <div>
-      <label htmlFor={`f-${input.name}`} className="block text-sm font-medium text-vault-900">
+      <label htmlFor={fieldId} className="block text-sm font-medium text-vault-900">
         {label}
       </label>
-      <input id={`f-${input.name}`} className="field-input mt-1.5" {...input} />
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      <input id={fieldId} className="field-input mt-1.5" {...input} aria-describedby={hintId} />
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -47,7 +54,7 @@ function Message({ state, locale, ok }: { state: FormState; locale: Locale; ok?:
       </p>
     );
   }
-  if (state.ok && ok) return <p className="rounded-lg bg-molecule-50 px-4 py-3 text-sm text-molecule-700">{ok}</p>;
+  if (state.ok && ok) return <p role="status" className="rounded-lg bg-molecule-50 px-4 py-3 text-sm font-medium text-molecule-700">{ok}</p>;
   return null;
 }
 
@@ -446,6 +453,31 @@ export function BuyForm({
           </p>
         )}
       </div>
+    </form>
+  );
+}
+
+export function ChangePasswordForm({ locale }: { locale: Locale }) {
+  const [state, action, pending] = useActionState(changePassword, {});
+  const t = account.passwordChange;
+  return (
+    <form action={action} key={state.ok ? "saved" : "open"} className="mt-5 max-w-md space-y-5">
+      <input type="hidden" name="lang" value={locale} />
+      <Field id="pw-current" label={t.current[locale]} name="currentPassword" type="password" autoComplete="current-password" dir="ltr" required />
+      <Field
+        id="pw-new"
+        label={t.next[locale]}
+        hint={auth.passwordHint[locale]}
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+        dir="ltr"
+        required
+      />
+      <Field id="pw-confirm" label={t.confirm[locale]} name="passwordRepeat" type="password" autoComplete="new-password" minLength={8} dir="ltr" required />
+      <Message state={state} locale={locale} ok={t.saved[locale]} />
+      <Submit pending={pending}>{t.save[locale]}</Submit>
     </form>
   );
 }
