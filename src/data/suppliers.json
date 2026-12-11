@@ -6372,7 +6372,7 @@
   },
   {
    "n": "زر فروکتوز",
-   "e": "Zar Fructose — zarfructose.com",
+   "e": "Zar Fructose (ZarPharma, زرفارما) — zarfructose.com",
    "t": "m",
    "c": [
     "exc"
@@ -6388,11 +6388,12 @@
    "src": "http://zarfructose.com/FA/Dextrose",
    "p": [
     "دکستروز|Dextrose",
-    "شربت فروکتوز|Fructose syrup",
-    "شربت گلوکز|Glucose syrup"
+    "شربت فروکتوز|Fructose syrup USP (F42, F55)",
+    "شربت گلوکز|Glucose syrup",
+    "نشاسته دارویی|Pharmaceutical starch"
    ],
-   "note": "تولیدکننده داخلی از گروه زر. تلفن‌ها از سایت شرکت.",
-   "site": "هشتگرد (کارخانه)"
+   "note": "تولیدکننده داخلی از گروه زر. تلفن‌ها از سایت شرکت. نشاسته دارویی و شربت فروکتوز گرید USP در سایت زرفارما (zarpharma.co).",
+   "site": "هشتگرد قدیم، پالایشگاه غلات زر (کارخانه)"
   },
   {
    "n": "چرب شیمی",
@@ -7191,7 +7192,6 @@
    "note": "تلفن و محصول این شرکت‌ها در فهرست سندیکا ثبت نشده است؛ از طریق سندیکا (021-65012536) قابل پیگیری است.",
    "src": "https://cppsynd.com/",
    "p": [
-    "هوبر دارو گستر|Hoober Darou Gostar",
     "شیمی دارویی شاری|Shari",
     "باران|Baran"
    ]
@@ -11304,6 +11304,352 @@
     "دستگاه Dissolution برند Pharma Test|Pharma Test dissolution testers|Pharma Test",
     "دستگاه Disintegration برند Pharma Test|Pharma Test disintegration testers|Pharma Test",
     "سختی‌سنج و Friability قرص برند Pharma Test|Pharma Test tablet hardness and friability testers|Pharma Test"
+   ]
+  },
+  {
+   "n": "کیان بهسام شیمی",
+   "e": "Kian Behsam Chemie",
+   "t": "t",
+   "c": [
+    "api",
+    "exc",
+    "sup"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-22729278"
+   ],
+   "web": "https://kbchemie.com/",
+   "addr": "دفتر مرکزی: تهران، نیاوران، خیابان دزاشیب، پلاک 44، دفتر 51 و 52",
+   "site": "کرج، شهرک صنعتی بهارستان (انبار)",
+   "note": "واردکننده و توزیع‌کننده مواد اولیه دارویی (از 2010)، با مجوز سازمان غذا و دارو.",
+   "src": "https://kbchemie.com/",
+   "p": [
+    "مواد مؤثره دارویی|Active pharmaceutical ingredients|API",
+    "مواد جانبی دارویی|Pharmaceutical excipients",
+    "عصاره گیاهی|Herbal extract",
+    "حدواسط شیمیایی|Chemical intermediate",
+    "رفرنس استاندارد|Reference standard"
+   ]
+  },
+  {
+   "n": "هانیا پرسان دارو",
+   "e": "Hania Parsan Darou (Hanpars)",
+   "t": "t",
+   "c": [
+    "api",
+    "exc",
+    "sup"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [],
+   "web": "https://hanpars.com/fa",
+   "note": "واردکننده مواد اولیه و فرآورده دارویی، با مجوز سازمان غذا و دارو.",
+   "src": "https://hanpars.com/fa",
+   "p": [
+    "مواد مؤثره دارویی|Active pharmaceutical ingredients|API",
+    "مواد جانبی دارویی|Pharmaceutical excipients",
+    "مواد اولیه مکمل|Supplement ingredients",
+    "پیش‌ساز شیمیایی|Chemical precursor",
+    "کپسول خالی|Empty capsule",
+    "بسته‌بندی اولیه|Primary packaging"
+   ]
+  },
+  {
+   "n": "سروش نوین توزیع دارو",
+   "e": "Soroush Novin Pharma Distribution",
+   "t": "t",
+   "c": [
+    "api",
+    "exc",
+    "sup"
+   ],
+   "prov": "مازندران",
+   "city": "ساری",
+   "tel": [
+    "011-33543982",
+    "011-44432340"
+   ],
+   "mail": "info@soroushnovinco.com",
+   "web": "https://soroushnovinco.com/",
+   "addr": "مازندران، ساری، بلوار فرح‌آباد، روبروی آرین سینا، شهرک صنعتی شماره 2، خیابان صنعت 3، پلاک 19، کد پستی 4847193118",
+   "note": "پخش سراسری؛ مجوز واردات مواد اولیه دارویی از سازمان غذا و دارو.",
+   "src": "https://soroushnovinco.com/واردات-مواد-اولیه-دارو/",
+   "p": [
+    "مواد مؤثره دارویی|Active pharmaceutical ingredients|API",
+    "مواد جانبی دارویی|Pharmaceutical excipients",
+    "عصاره گیاهی استاندارد|Standardized herbal extract"
+   ]
+  },
+  {
+   "n": "ایلیا فارمد ایرانیان",
+   "e": "Iliya Pharmed Iranian",
+   "t": "t",
+   "c": [
+    "exc",
+    "api"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-44380415",
+    "021-44380523",
+    "021-44380335",
+    "021-44380764"
+   ],
+   "mail": "info@iliyapharmediranian.com",
+   "web": "https://www.iliyapharmediranian.com/",
+   "addr": "تهران، مرزداران، بالاتر از چهارراه اشرفی اصفهانی، خیابان بی‌نظیر، پلاک 19، طبقه 4، واحد 6، کد پستی 1461746893",
+   "note": "واردکننده مواد جانبی دارویی.",
+   "src": "https://www.iliyapharmediranian.com/services/2/مواد-جانبی--excipient",
+   "p": [
+    "میکروکریستالین سلولز (MCC)|Microcrystalline cellulose, MCC",
+    "کراس‌کارملوز سدیم|Croscarmellose sodium",
+    "کراس‌پوویدون|Crospovidone Type A",
+    "HPMC (هیدروکسی پروپیل متیل سلولز)|Hypromellose, HPMC",
+    "لاکتوز مونوهیدرات|Lactose mono hydrate",
+    "مانیتول|Mannitol",
+    "گلیسیرین|Glycerin, Glycerol",
+    "سوکرالوز|Sucralose",
+    "لووکارنیتین|Levocarnitine, L-Carnitine|API"
+   ]
+  },
+  {
+   "n": "بایرپل فناور",
+   "e": "Bayerpaul Fanavar",
+   "t": "m",
+   "c": [
+    "api"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-76220000 (پارک فناوری پردیس)",
+    "021-66949644 (دفتر مرکزی)"
+   ],
+   "mail": "info@bayerpaul.com",
+   "web": "https://bayerpaul.com/en/pharmaceutical-raw-materials/",
+   "addr": "دفتر مرکزی: تهران، خیابان آزادی، خیابان اسکندری شمالی، پلاک 30، طبقه 3",
+   "site": "تهران، پارک فناوری پردیس، خیابان نوآوری نهم، پلاک 96",
+   "note": "تولید مواد مؤثره با پروانه بهره‌برداری بر پایه GMP از سازمان غذا و دارو.",
+   "src": "https://bayerpaul.com/en/pharmaceutical-raw-materials/",
+   "p": [
+    "مزالازین|Mesalazine|API",
+    "فاویپیراویر|Favipiravir|API",
+    "آسیکلوویر|Acyclovir|API",
+    "لیدوکائین هیدروکلراید|Lidocaine hydrochloride|API"
+   ]
+  },
+  {
+   "n": "مهرسام دارو",
+   "e": "Mehrsam Darou",
+   "t": "m",
+   "c": [
+    "api"
+   ],
+   "prov": "البرز",
+   "city": "کرج",
+   "tel": [],
+   "web": "http://www.mehrsamdarou.com/",
+   "note": "تولیدکننده مواد مؤثره داروهای ضد درد و درمان اعتیاد؛ مواد تحت کنترل؛ فقط برای خریداران دارای مجوز؛ عضو سندیکا.",
+   "src": "https://cppsynd.com/مهرسام-دارو/",
+   "p": [
+    "بوپرنورفین هیدروکلراید|Buprenorphine hydrochloride|API",
+    "متادون|Methadone|API",
+    "نالوکسان|Naloxone|API",
+    "نالترکسون|Naltrexone|API",
+    "اکسی‌کدون|Oxycodone|API"
+   ]
+  },
+  {
+   "n": "هوبر دارو گستر",
+   "e": "Huber Daroo Gostar (Huber Pharma)",
+   "t": "m",
+   "c": [
+    "api"
+   ],
+   "prov": "نامشخص",
+   "city": "—",
+   "tel": [],
+   "web": "https://huberpharma.com/",
+   "note": "شرکت دانش‌بنیان؛ تولیدکننده مواد مؤثره؛ عضو سندیکا.",
+   "src": "https://cppsynd.com/هوبر-دارو-گستر/",
+   "p": [
+    "مواد مؤثره پپتیدی|Peptide active pharmaceutical ingredients|API"
+   ]
+  },
+  {
+   "n": "شیمی درمان اندیشه",
+   "e": "Shimi Darman Andisheh",
+   "t": "m",
+   "c": [
+    "api",
+    "lab",
+    "exc"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88497298"
+   ],
+   "mail": "Sales01@Andishehct.com",
+   "web": "https://andishehct.com/",
+   "addr": "تهران، خیابان یوسف‌آباد، خیابان جهان‌آرا، خیابان بیست‌وسوم، شماره 8",
+   "note": "تولید قراردادی مواد مؤثره و مواد جانبی؛ استاندارد ثانویه (Working Standard) مورد تأیید وزارت بهداشت.",
+   "src": "https://andishehct.com/تماس-با-ما/",
+   "p": [
+    "تولید قراردادی مواد مؤثره|Contract manufacture of active pharmaceutical ingredients|API",
+    "تولید قراردادی مواد جانبی|Contract manufacture of pharmaceutical excipients",
+    "استاندارد ثانویه (ورکینگ استاندارد)|Secondary (working) standards"
+   ]
+  },
+  {
+   "n": "آپرین سما فارمد",
+   "e": "Aprin Sama Pharmed",
+   "t": "m",
+   "c": [
+    "api",
+    "bio"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88039464"
+   ],
+   "mail": "info@aprinpharmed.com",
+   "web": "https://aprinpharmed.com/en/",
+   "addr": "تهران، خیابان سید جمال‌الدین اسدآبادی، نبش خیابان 54، پلاک 412، طبقه همکف، واحد 2، کد پستی 1436893652",
+   "note": "تولیدکننده مواد مؤثره، با تمرکز بر API پپتیدی.",
+   "src": "https://aprinpharmed.com/en/about-us/",
+   "p": [
+    "مواد مؤثره پپتیدی|Peptide active pharmaceutical ingredients|API",
+    "تیلمانوسپت|Tilmanocept|API"
+   ]
+  },
+  {
+   "n": "داروسازی سبحان انکولوژی",
+   "e": "Sobhan Oncology Pharmaceutical",
+   "t": "m",
+   "c": [
+    "api"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-83879000 (دفتر مرکزی)"
+   ],
+   "mail": "info@sobhanoncology.com",
+   "web": "https://www.sobhanoncology.com/",
+   "addr": "دفتر مرکزی: تهران، خیابان وزرا (خالد اسلامبولی)، کوچه بیست‌وسوم، پلاک 8، طبقه اول و دوم",
+   "site": "رشت، شهر صنعتی رشت (کارخانه)",
+   "note": "خط تولید مواد اولیه دارویی پرخطر (Hazardous) دارای گواهی GMP؛ کارخانه در شهر صنعتی رشت و دفتر مرکزی در تهران.",
+   "src": "https://www.sobhanoncology.com/اخبار-و-رویدادها/",
+   "p": [
+    "بورتزومیب|Bortezomib|API"
+   ]
+  },
+  {
+   "n": "گروه صنایع دارویی، شیمیایی و غذایی شهید مدرس (شمکو)",
+   "e": "SHAMCO (Shahid Modarres Pharmaceutical, Chemical & Food Industries Group)",
+   "t": "m",
+   "c": [
+    "exc"
+   ],
+   "prov": "اصفهان",
+   "city": "تیران و کرون",
+   "tel": [
+    "021-66971835 (دفتر مرکزی)",
+    "031-42348939 (کارخانه)"
+   ],
+   "mail": "info@shamco.co",
+   "web": "https://shamco.co/",
+   "addr": "دفتر مرکزی: تهران، خیابان انقلاب اسلامی، خیابان وصال شیرازی، کوچه بلخ، پلاک 4، طبقه اول، واحد 2",
+   "site": "اصفهان، تیران و کرون، کیلومتر 78 جاده داران، مقابل نسیم‌آباد (کارخانه)",
+   "note": "تولیدکننده سوربیتول مایع ⁦70%⁩؛ کارخانه در تیران و کرون و دفتر مرکزی در تهران.",
+   "src": "https://shamco.co/افتتاح-خط-تولید-سوربیتول/",
+   "p": [
+    "سوربیتول مایع ⁦70%⁩|Sorbitol solution 70%"
+   ]
+  },
+  {
+   "n": "صنایع شیمیایی میدسو",
+   "e": "Midso Chemical Industries",
+   "t": "m",
+   "c": [
+    "exc"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-36424218"
+   ],
+   "web": "https://midsogroup.com/",
+   "site": "تهران، جاده خاوران، شهرک صنعتی عباس‌آباد",
+   "note": "تولیدکننده HPMC گرید پزشکی.",
+   "src": "https://midsogroup.com/fa/Products/3264/HPMC-گرید-پزشکی.html",
+   "p": [
+    "HPMC (هیدروکسی پروپیل متیل سلولز) گرید پزشکی|Hypromellose, HPMC (pharmaceutical grade)"
+   ]
+  },
+  {
+   "n": "فراگام پارافین",
+   "e": "Faragam Paraffin",
+   "t": "m",
+   "c": [
+    "exc",
+    "cos"
+   ],
+   "prov": "اصفهان",
+   "city": "اصفهان",
+   "tel": [
+    "031-31302053"
+   ],
+   "mail": "info@faragamparaffin.com",
+   "web": "https://faragamparaffin.com/",
+   "addr": "اصفهان، خیابان هشت‌بهشت غربی، ساختمان آیین، طبقه اول، واحد 3",
+   "note": "وازلین با گرید دارویی USP و گرید صنعتی.",
+   "src": "https://faragamparaffin.com/vaseline-supplier/",
+   "p": [
+    "وازلین|Vaseline, Petrolatum, White soft paraffin (USP/BP)",
+    "پارافین|Paraffin (USP/BP)"
+   ]
+  },
+  {
+   "n": "پارس الکل",
+   "e": "Pars Alcohol",
+   "t": "m",
+   "c": [
+    "exc"
+   ],
+   "prov": "نامشخص",
+   "city": "—",
+   "tel": [],
+   "src": "https://cppsynd.com/تولید-کنندگان-مواد-موثره-دارویی-3/",
+   "p": [
+    "اتانول|Ethanol"
+   ]
+  },
+  {
+   "n": "بیوسان فارمد (بیوسان دارو)",
+   "e": "Biosun Pharmed",
+   "t": "m",
+   "c": [
+    "api",
+    "bio"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88219500"
+   ],
+   "web": "https://www.biosunpharmed.com/",
+   "addr": "تهران، خیابان شیخ بهایی جنوبی، خیابان آقاعلیخانی، خیابان داوری اردکانی (گلستان)، پلاک 14، طبقه 2، واحد 204",
+   "note": "سایت تولید مواد مؤثره پپتیدی دارای گواهی GMP سازمان غذا و دارو.",
+   "src": "https://www.biosunpharmed.com/production-sites/",
+   "p": [
+    "مواد مؤثره پپتیدی|Peptide active pharmaceutical ingredients|API"
    ]
   }
  ],
