@@ -70,7 +70,7 @@ export function SearchResults({
                         {t.locked[locale]}
                       </span>
                     ) : (
-                      <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted transition group-hover:text-molecule-600 rtl:-scale-x-100" aria-hidden="true" />
+                      <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted transition group-hover:text-molecule-700 rtl:-scale-x-100" aria-hidden="true" />
                     )}
                   </Link>
                 </li>
@@ -165,7 +165,7 @@ export function SourceLinks({ locale, scope, query, compact = false }: { locale:
                 </span>
                 <span className="mt-0.5 block text-[0.7rem] text-muted/80">{s.org[locale]}</span>
               </span>
-              <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-molecule-600" aria-hidden="true" />
+              <ExternalLink className="mt-0.5 size-4 shrink-0 text-muted group-hover:text-molecule-700" aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -304,7 +304,7 @@ function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
         onKeyDown={onKeyDown}
       >
         <div className="flex items-center gap-3 border-b border-line bg-white px-4">
-          <Search className="size-5 shrink-0 text-molecule-600" aria-hidden="true" />
+          <Search className="size-5 shrink-0 text-molecule-700" aria-hidden="true" />
           <input
             autoFocus
             type="search"

@@ -70,7 +70,7 @@ export function CompoundingBasics({ locale }: { locale: Locale }) {
                 <ul className="mt-4 flex-1 space-y-2.5">
                   {topic.points.map((p) => (
                     <li key={p.en} className="flex gap-2.5 text-sm leading-relaxed text-ink">
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-molecule-600 group-hover:text-capsule-600" aria-hidden="true" />
+                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-molecule-700 group-hover:text-capsule-600" aria-hidden="true" />
                       {p[locale]}
                     </li>
                   ))}

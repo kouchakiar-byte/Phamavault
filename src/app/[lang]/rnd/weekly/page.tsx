@@ -21,7 +21,7 @@ const PERIODS = [7, 14, 30];
 const MAX = 12;
 
 function More({ n }: { n: number }) {
-  return n > MAX ? <p className="pt-0.5 text-[10px] text-muted">و {n - MAX} مورد دیگر</p> : null;
+  return n > MAX ? <p className="pt-0.5 text-xs text-muted">و {n - MAX} مورد دیگر</p> : null;
 }
 
 async function Weekly({ locale, searchParams }: { locale: Locale; searchParams: Search }) {
@@ -52,7 +52,7 @@ async function Weekly({ locale, searchParams }: { locale: Locale; searchParams: 
   /** One line of a unit's list: what it is, which project, and when. */
   const row = (kind: keyof typeof TAG, text: string, project: string, at: string, key: string) => (
     <div key={key} className="rnd-keep grid grid-cols-[4.2rem_minmax(0,1fr)_5.2rem] items-start gap-2 border-b border-line/70 py-[3px] last:border-0">
-      <span className={`rounded-full px-1.5 text-center text-[10px] font-bold ${TAG[kind][1]}`}>{TAG[kind][0]}</span>
+      <span className={`rounded-full px-1.5 text-center text-xs font-bold ${TAG[kind][1]}`}>{TAG[kind][0]}</span>
       <span className="min-w-0">{text} <span className="text-muted">· {T(project)}</span></span>
       <span className={`whitespace-nowrap text-left ${kind === "late" ? "font-bold text-red-700" : "text-muted"}`}>{kind === "done" ? <bdi dir="ltr" className="font-mono text-[10.5px]">{at}</bdi> : at}</span>
     </div>
@@ -74,7 +74,7 @@ async function Weekly({ locale, searchParams }: { locale: Locale; searchParams: 
       <Sheet>
         <header className="mb-3 flex items-end justify-between gap-4 border-b-2 border-vault-900 pb-2">
           <div>
-            <p className="text-[10px] font-semibold text-molecule-700">پروژه‌های تحقیق و توسعه</p>
+            <p className="text-xs font-semibold text-molecule-700">پروژه‌های تحقیق و توسعه</p>
             <h1 className="text-[18px] font-extrabold leading-7 text-vault-900">{days === 7 ? "خلاصه هفتگی" : `خلاصه ${days} روز گذشته`}</h1>
           </div>
           <p className="text-[10.5px] text-muted">از <bdi dir="ltr" className="font-mono">{fmt(from)}</bdi> تا <bdi dir="ltr" className="font-mono">{fmt(today())}</bdi> · {ps.length} پروژه در جریان</p>
@@ -93,7 +93,7 @@ async function Weekly({ locale, searchParams }: { locale: Locale; searchParams: 
           <SheetTitle aside="مرتب از بیشترین عقب‌ماندگی">وضعیت پروژه‌ها</SheetTitle>
           <table className="w-full border-collapse">
             <thead>
-              <tr className="whitespace-nowrap text-right text-[10px] text-muted">
+              <tr className="whitespace-nowrap text-right text-xs text-muted">
                 <th className="pb-1 font-semibold">پروژه</th><th className="px-2 pb-1 font-semibold">سلامت</th><th className="w-32 px-2 pb-1 font-semibold">پیشرفت</th>
                 <th className="px-2 pb-1 font-semibold">رشد در دوره</th><th className="px-2 pb-1 font-semibold">انحراف از برنامه</th><th className="px-2 pb-1 font-semibold">انجام‌شده</th><th className="ps-2 pb-1 font-semibold">موعد گذشته</th>
               </tr>
@@ -113,7 +113,7 @@ async function Weekly({ locale, searchParams }: { locale: Locale; searchParams: 
               {!rows.length && <tr><td colSpan={7} className="py-3 text-center text-muted">پروژه در جریانی وجود ندارد.</td></tr>}
             </tbody>
           </table>
-          <p className="mt-1 text-[10px] text-muted">رشد در دوره: افزایش پیشرفت وزنی پروژه در {days} روز گذشته. خط تیره روی نوار پیشرفت، جایی است که پروژه طبق برنامه باید باشد.</p>
+          <p className="mt-1 text-xs text-muted">رشد در دوره: افزایش پیشرفت وزنی پروژه در {days} روز گذشته. خط تیره روی نوار پیشرفت، جایی است که پروژه طبق برنامه باید باشد.</p>
         </section>
 
         {units.map(({ u, done: d, over, coming: c }) => (

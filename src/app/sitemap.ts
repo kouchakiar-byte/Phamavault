@@ -1,17 +1,32 @@
 import type { MetadataRoute } from "next";
+import { freeHandbooks } from "@/content/free-handbooks";
 import { sections } from "@/content/sections";
 import { questions } from "@/content/questions";
 import { siteConfig } from "@/content/site";
 import { excipients, generalChapters, sops } from "@/data";
+import dates from "@/data/data-dates.json";
 import { locales } from "@/i18n/config";
 import { chapterSlug } from "@/lib/chapter-slug";
 import { excipientSlug } from "@/lib/excipient-slug";
+
+/** Publication day of a handbook page, or the content date of a database that has one. */
+function lastModifiedFor(path: string): string | undefined {
+  const issue = freeHandbooks.find((h) => path === `free-handbooks/${h.slug}`);
+  if (issue) return issue.published;
+  if (path === "free-handbooks") return freeHandbooks.reduce((max, h) => (h.published > max ? h.published : max), freeHandbooks[0].published);
+  if (path === "suppliers" || path.startsWith("suppliers/")) return dates.suppliers;
+  if (path === "materials" || path.startsWith("materials/")) return dates.materials;
+  if (path === "pharmacy" || path.startsWith("pharmacy/")) return dates.pharmacy;
+  if (path === "references" || path.startsWith("references/")) return dates.references;
+  return undefined;
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // `fa`: Persian-only pages, listed once at their Persian address.
   const entries: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; fa?: boolean }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
     ...["references", "references/general-chapters", "regulatory/bioequivalence", "formulation/compatibility", "materials/salt-forms", "materials/solubility", "qa/forms", "tools", "free-handbooks", "pharmacy/leaflets", "pharmacy/pediatric-dose", "pharmacy/supplements", "coa-review", "coa-builder", "questions", "interview", "lab-brands"].map((path) => ({ path, priority: 0.9, changeFrequency: "weekly" as const })),
+    ...freeHandbooks.map((h) => ({ path: `free-handbooks/${h.slug}`, priority: 0.8, changeFrequency: "monthly" as const })),
     ...sections
       .filter((s) => !s.href.startsWith("#") && s.href !== "tools")
       .map((s) => ({ path: s.href, priority: 0.8, changeFrequency: "weekly" as const })),
@@ -26,13 +41,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return locales.flatMap((locale) =>
     entries
       .filter((e) => (!e.fa || locale === "fa") && !seen.has(`${locale}/${e.path}`) && seen.add(`${locale}/${e.path}`))
-      .map((e) => ({
-        url: url(locale, e.path),
-        changeFrequency: e.changeFrequency,
-        priority: locale === "fa" ? e.priority : Math.round(e.priority * 9) / 10,
-        ...(e.fa
-          ? {}
-          : { alternates: { languages: { ...Object.fromEntries(locales.map((l) => [l, url(l, e.path)])), "x-default": url("fa", e.path) } } }),
-      })),
+      .map((e) => {
+        const lastModified = lastModifiedFor(e.path);
+        return {
+          url: url(locale, e.path),
+          changeFrequency: e.changeFrequency,
+          priority: locale === "fa" ? e.priority : Math.round(e.priority * 9) / 10,
+          ...(lastModified ? { lastModified } : {}),
+          ...(e.fa
+            ? {}
+            : { alternates: { languages: { ...Object.fromEntries(locales.map((l) => [l, url(l, e.path)])), "x-default": url("fa", e.path) } } }),
+        };
+      }),
   );
 }

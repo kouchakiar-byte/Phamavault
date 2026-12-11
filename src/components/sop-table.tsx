@@ -74,7 +74,7 @@ export function SopTable({ locale, rows, departments }: Props) {
                   {r.hasText && (
                     <Link
                       href={href(locale, `qa/${r.code.toLowerCase()}`)}
-                      className="mt-1 block text-xs font-semibold text-molecule-700 underline underline-offset-2 hover:text-molecule-600"
+                      className="mt-1 block text-xs font-semibold text-molecule-700 underline underline-offset-2 hover:text-vault-900"
                     >
                       {t.fullText[locale]}
                     </Link>

@@ -17,7 +17,7 @@ async function Resolved({ locale }: { locale: Locale }) {
     <Link data-rnd-bell href={unread ? href(locale, "rnd/tasks") : urgent ? href(locale, "rnd/alerts") : href(locale, "rnd")} aria-label={urgent ? `${urgent} هشدار پروژه` : "پروژه‌های تحقیق و توسعه"} title="پروژه‌های تحقیق و توسعه"
       className="relative grid size-9 shrink-0 place-items-center rounded-full text-vault-800 transition hover:bg-vault-50 hover:text-molecule-700">
       <BellRing className="size-5" aria-hidden="true" />
-      {urgent > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 font-mono text-[10px] font-bold leading-4 text-white">{urgent > 99 ? "99+" : urgent}</span>}
+      {urgent > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-red-600 px-1 font-mono text-xs font-bold leading-4 text-white">{urgent > 99 ? "99+" : urgent}</span>}
     </Link>
   );
 }

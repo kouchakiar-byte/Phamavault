@@ -149,7 +149,7 @@ export function SopCopyLock({
               <X className="size-4" aria-hidden="true" />
             </button>
             <p className="flex items-center gap-2 font-bold text-vault-900">
-              <Lock className="size-4 text-molecule-600" aria-hidden="true" />
+              <Lock className="size-4 text-molecule-700" aria-hidden="true" />
               {labels.title}
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-ink">{labels.text}</p>

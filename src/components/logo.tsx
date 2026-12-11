@@ -35,9 +35,9 @@ type LogoProps = { tagline?: string; inverted?: boolean };
 
 export function Logo({ tagline, inverted = false }: LogoProps) {
   return (
-    <span className="flex items-center gap-2.5" dir="ltr">
+    <span className="flex min-w-0 items-center gap-2.5" dir="ltr">
       <LogoMark className="size-9 shrink-0" />
-      <span className="flex flex-col leading-none">
+      <span className="flex min-w-0 flex-col leading-none">
         <span
           className={`text-lg font-bold tracking-tight ${inverted ? "text-white" : "text-vault-900"}`}
           style={{ fontFamily: "var(--font-plex-sans)" }}
@@ -47,7 +47,7 @@ export function Logo({ tagline, inverted = false }: LogoProps) {
         </span>
         {tagline && (
           <span
-            className={`mt-1 text-[0.55rem] font-medium uppercase tracking-[0.14em] ${inverted ? "text-vault-100/70" : "text-muted"}`}
+            className={`mt-1 text-xs font-medium uppercase leading-snug tracking-[0.14em] ${inverted ? "text-vault-100/80" : "text-muted"}`}
             style={{ fontFamily: "var(--font-plex-sans)" }}
           >
             {tagline}

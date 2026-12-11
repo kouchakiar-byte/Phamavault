@@ -22,7 +22,7 @@ async function Register({ locale, searchParams }: { locale: Locale; searchParams
       <RegisterForm locale={locale} />
       <p className="mt-6 text-center text-sm text-muted">
         {auth.haveAccount[locale]}{" "}
-        <Link href={other} className="font-semibold text-molecule-700 hover:text-molecule-600">
+        <Link href={other} className="font-semibold text-molecule-700 hover:underline">
           {auth.login[locale]}
         </Link>
       </p>

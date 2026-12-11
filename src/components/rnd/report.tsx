@@ -36,7 +36,7 @@ export function SheetBar({ back, backLabel, children }: { back: string; backLabe
 export function Sheet({ children }: { children: ReactNode }) {
   return (
     <div className="rnd-sheet-wrap overflow-x-auto">
-      <article className="rnd-sheet mx-auto w-[794px] max-w-none rounded-card border border-line bg-white p-9 text-[11px] leading-[17px] text-ink shadow-sm">{children}</article>
+      <article className="rnd-sheet mx-auto w-[794px] max-w-none rounded-card border border-line bg-white p-9 text-xs leading-[17px] text-ink shadow-sm">{children}</article>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export function SheetTitle({ children, aside }: { children: ReactNode; aside?: R
   return (
     <h2 className="mb-1 flex items-baseline justify-between gap-2 border-b border-vault-900/20 pb-1 text-[12.5px] font-bold text-vault-900">
       <span>{children}</span>
-      {aside && <span className="text-[10px] font-normal text-muted">{aside}</span>}
+      {aside && <span className="text-xs font-normal text-muted">{aside}</span>}
     </h2>
   );
 }
@@ -54,9 +54,9 @@ export function Stat({ label, value, sub, tone = "" }: { label: string; value: R
   const c = tone === "bad" ? "text-red-700" : tone === "warn" ? "text-amber-700" : tone === "ok" ? "text-emerald-700" : "text-vault-900";
   return (
     <div className="rounded-lg border border-line px-2.5 py-1">
-      <div className="text-[10px] text-muted">{label}</div>
+      <div className="text-xs text-muted">{label}</div>
       <div className={`font-mono text-[16px] font-extrabold leading-5 ${c}`} dir="ltr" style={{ textAlign: "right" }}>{value}</div>
-      {sub && <div className="text-[10px] text-muted">{sub}</div>}
+      {sub && <div className="text-xs text-muted">{sub}</div>}
     </div>
   );
 }

@@ -55,7 +55,7 @@ async function Questions({ locale }: { locale: Locale }) {
       {access.kind === "trial" && <TrialBanner locale={locale} day={access.day} />}
       <Container className="py-12">
         <p className="mb-8 flex items-start gap-3 rounded-card border border-molecule-400/40 bg-molecule-50 px-5 py-4 text-sm leading-relaxed text-ink">
-          <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-molecule-600" aria-hidden="true" />
+          <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-molecule-700" aria-hidden="true" />
           {t.tip[locale]}
         </p>
         {!open && <LockedNotice locale={locale} signedIn={access.kind === "trialOver"} />}
@@ -126,7 +126,7 @@ function Item({ q, n, locale, show, say }: { q: InterviewQuestion; n: number; lo
                 <div className="h-3 w-3/4 rounded bg-line" />
               </div>
               <span className="absolute inset-0 flex items-center justify-center gap-2 text-sm font-semibold text-vault-900">
-                <Lock className="size-4 text-molecule-600" aria-hidden="true" />
+                <Lock className="size-4 text-molecule-700" aria-hidden="true" />
                 {t.lockedAnswer[locale]}
               </span>
             </div>

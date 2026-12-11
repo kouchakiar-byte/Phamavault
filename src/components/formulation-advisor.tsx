@@ -112,7 +112,7 @@ function Panel({ n, title, icon: Icon, children, className = "" }: { n: number; 
     <section className={`rounded-card border border-line bg-white p-5 shadow-sm sm:p-6 ${className}`}>
       <h3 className="mb-5 flex items-center gap-3 text-lg font-bold text-vault-900">
         <span className="grid size-9 place-items-center rounded-xl bg-vault-900 text-sm font-extrabold text-capsule-400">{n}</span>
-        <Icon className="size-5 text-molecule-600" aria-hidden="true" />
+        <Icon className="size-5 text-molecule-700" aria-hidden="true" />
         {title}
       </h3>
       {children}
@@ -386,13 +386,13 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                       {brands.nda.map((b) => (
                         <li key={`${b.trade}-${b.applicant}`} className="flex flex-wrap items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-line">
                           <b className="text-vault-900">{b.trade}</b>
-                          {b.rld && <span className="rounded bg-capsule-400 px-1.5 text-[10px] font-extrabold text-vault-900">RLD</span>}
-                          {b.rs && <span className="rounded bg-molecule-600 px-1.5 text-[10px] font-extrabold text-white">RS</span>}
-                          {b.discontinued && <span className="text-[11px] text-muted">(discontinued)</span>}
+                          {b.rld && <span className="rounded bg-capsule-400 px-1.5 text-xs font-extrabold text-vault-900">RLD</span>}
+                          {b.rs && <span className="rounded bg-molecule-600 px-1.5 text-xs font-extrabold text-white">RS</span>}
+                          {b.discontinued && <span className="text-xs text-muted">(discontinued)</span>}
                           <span className="text-xs text-muted">{b.applicant}</span>
                           <span className="flex flex-wrap gap-1">
                             {b.strengths.map((st) => (
-                              <span key={st.label} className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${st.match ? "bg-emerald-600 text-white" : "bg-vault-50 text-vault-900"}`}>
+                              <span key={st.label} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${st.match ? "bg-emerald-600 text-white" : "bg-vault-50 text-vault-900"}`}>
                                 {st.label}
                               </span>
                             ))}
@@ -408,11 +408,11 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                         <p className="mb-1.5 mt-4 text-xs font-bold text-vault-900">{fmt(t.obGenerics[locale], { g: brands.generics.length })}</p>
                         <p className="flex flex-wrap gap-1.5" dir="ltr">
                           {brands.generics.slice(0, 18).map((g) => (
-                            <span key={g} className="rounded-full bg-white px-2 py-0.5 text-[11px] text-muted ring-1 ring-line">
+                            <span key={g} className="rounded-full bg-white px-2 py-0.5 text-xs text-muted ring-1 ring-line">
                               {g}
                             </span>
                           ))}
-                          {brands.generics.length > 18 && <span className="text-[11px] text-muted">+{brands.generics.length - 18}</span>}
+                          {brands.generics.length > 18 && <span className="text-xs text-muted">+{brands.generics.length - 18}</span>}
                         </p>
                       </>
                     )}
@@ -565,7 +565,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h3 className="flex items-center gap-2 text-2xl font-extrabold text-vault-900">
-                <FlaskConical className="size-6 text-molecule-600" aria-hidden="true" />
+                <FlaskConical className="size-6 text-molecule-700" aria-hidden="true" />
                 {t.result[locale]}
               </h3>
               <p className="mt-1 text-sm text-muted">
@@ -675,7 +675,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                           </td>
                           <td dir="ltr">
                             {r.role === "api" ? "API" : roleLabels[r.role][locale]}
-                            {r.switched && <span className="ms-1 rounded bg-capsule-50 px-1.5 text-[10px] font-bold text-capsule-700">{t.switchedTag[locale]}</span>}
+                            {r.switched && <span className="ms-1 rounded bg-capsule-50 px-1.5 text-xs font-bold text-capsule-700">{t.switchedTag[locale]}</span>}
                           </td>
                           <td className="text-xs text-muted" dir="ltr">
                             {r.grade && r.grade !== "—" ? r.grade : "–"}
@@ -707,7 +707,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
               {result.adjustments.length > 0 && (
                 <div className="rounded-2xl border border-molecule-100 bg-molecule-50/60 p-5">
                   <h4 className="mb-2 flex items-center gap-2 font-bold text-vault-900">
-                    <Cog className="size-5 text-molecule-600" aria-hidden="true" />
+                    <Cog className="size-5 text-molecule-700" aria-hidden="true" />
                     {t.adjustments[locale]}
                   </h4>
                   <ul className="space-y-1.5 text-sm leading-relaxed">
@@ -762,7 +762,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
             <div className="space-y-6">
               <div className="rounded-2xl border border-line bg-white p-5">
                 <h4 className="mb-4 flex flex-wrap items-center gap-2 font-bold text-vault-900">
-                  <Cog className="size-5 text-molecule-600" aria-hidden="true" />
+                  <Cog className="size-5 text-molecule-700" aria-hidden="true" />
                   {pc.plan[locale]} — <span dir="ltr">{routeName(result.route)}</span>
                 </h4>
                 <ol className="space-y-4">
@@ -997,7 +997,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
               <ul className="space-y-2.5 text-sm leading-relaxed">
                 {result.specs.map((sp, i) => (
                   <li key={`${sp.code}-${i}`} className="flex gap-2">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-molecule-700" aria-hidden="true" />
                     {say(specText, sp, locale)}
                   </li>
                 ))}

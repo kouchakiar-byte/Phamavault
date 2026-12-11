@@ -635,11 +635,11 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
                             <li key={m} className="flex items-center gap-1.5 text-xs">
                               <span className="font-mono" dir="ltr">{m}</span>
                               <span className={names.has(m) ? "text-ink" : "text-amber-700"}>{names.get(m) ?? t.notSignedUp[locale]}</span>
-                              {m === s.ownerMobile && <span className="rounded-full bg-capsule-50 px-1.5 text-[10px] font-bold text-capsule-700">{t.ownerTag[locale]}</span>}
+                              {m === s.ownerMobile && <span className="rounded-full bg-capsule-50 px-1.5 text-xs font-bold text-capsule-700">{t.ownerTag[locale]}</span>}
                               <form action={removeSubscriptionMember}>
                                 <input type="hidden" name="id" value={s.id} />
                                 <input type="hidden" name="mobile" value={m} />
-                                <button type="submit" className="text-[11px] text-red-700 hover:underline">{t.removeFromTeam[locale]}</button>
+                                <button type="submit" className="text-xs text-red-700 hover:underline">{t.removeFromTeam[locale]}</button>
                               </form>
                             </li>
                           ))}

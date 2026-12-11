@@ -29,7 +29,7 @@ const Icon = ({ level }: { level: Level }) => {
   const c = "mt-0.5 size-4 shrink-0";
   if (level === "fail") return <XCircle className={`${c} text-red-700`} aria-hidden="true" />;
   if (level === "warn") return <AlertTriangle className={`${c} text-capsule-700`} aria-hidden="true" />;
-  if (level === "ok") return <CheckCircle2 className={`${c} text-molecule-600`} aria-hidden="true" />;
+  if (level === "ok") return <CheckCircle2 className={`${c} text-molecule-700`} aria-hidden="true" />;
   return <Info className={`${c} text-vault-500`} aria-hidden="true" />;
 };
 
@@ -245,7 +245,7 @@ export function CoaCheck({ locale, allowed, signedIn, buyHref }: { locale: Local
                       <Icon level={w} />
                       <bdi dir="ltr" className="font-bold text-vault-900">{r.row.name || "—"}</bdi>
                     </span>
-                    <span className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                    <span className="flex flex-wrap gap-1.5 text-xs font-semibold">
                       <span className={`rounded-full px-2 py-0.5 ${r.spec === "looser" ? "bg-red-100 text-red-800" : r.spec === "noref" || r.spec === "manual" ? "bg-vault-50 text-muted" : "bg-molecule-100 text-molecule-700"}`}>{L(specLabel[r.spec])}</span>
                       <span className={`rounded-full px-2 py-0.5 ${r.result === "fail" ? "bg-red-100 text-red-800" : r.result === "ok" ? "bg-molecule-100 text-molecule-700" : "bg-vault-50 text-muted"}`}>{L(resultLabel[r.result])}</span>
                     </span>

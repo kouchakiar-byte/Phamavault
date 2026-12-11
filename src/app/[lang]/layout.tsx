@@ -30,8 +30,13 @@ const estedad = localFont({
   ],
 });
 
+// English (IBM Plex Sans) and digits (JetBrains Mono) stay available, but fa pages
+// are set in Estedad, so preloading the other two families was seven extra files.
+// All five Estedad weights are used (400 body, 500 medium, 600 semibold, 700 bold,
+// 800 extrabold), so that family stays fully preloaded.
 const plexSans = localFont({
   variable: "--font-plex-sans",
+  preload: false,
   src: [
     { path: "../fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
     { path: "../fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
@@ -43,6 +48,7 @@ const plexSans = localFont({
 // Numbers use JetBrains Mono: tall, sturdy digits that stay legible at small sizes.
 const numMono = localFont({
   variable: "--font-num-mono",
+  preload: false,
   src: [
     { path: "../fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500" },
     { path: "../fonts/jetbrains-mono-latin-600-normal.woff2", weight: "600" },

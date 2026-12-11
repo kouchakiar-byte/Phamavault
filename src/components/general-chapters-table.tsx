@@ -151,7 +151,7 @@ export function GeneralChaptersTable({ locale, data, detailed }: Props) {
                             : "border border-line bg-white text-vault-900 hover:border-molecule-500"
                         }`}
                       >
-                        <FileText className={`size-3.5 ${full.has(`${r.ph} ${r.code}`) ? "text-capsule-400" : "text-molecule-600"}`} aria-hidden="true" />
+                        <FileText className={`size-3.5 ${full.has(`${r.ph} ${r.code}`) ? "text-capsule-400" : "text-molecule-700"}`} aria-hidden="true" />
                         {t.sheet.open[locale]}
                       </Link>
                     </td>

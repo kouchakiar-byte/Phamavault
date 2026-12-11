@@ -30,14 +30,14 @@ function Minutes({ p, s }: { p: Project; s: Stage }) {
     <Sheet>
       <header className="mb-2.5 flex items-start justify-between gap-4 border-b-2 border-vault-900 pb-1.5">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold text-molecule-700">صورت‌جلسه بازبینی Gate</p>
+          <p className="text-xs font-semibold text-molecule-700">صورت‌جلسه بازبینی Gate</p>
           <h1 className="text-[17px] font-extrabold leading-7 text-vault-900">{gateItem ? T(gateItem.t) : T(s.title)}</h1>
           <p className="text-muted">
             پروژه: {T(p.name)}{p.code && <> · <bdi dir="ltr" className="font-mono">{p.code}</bdi></>} · {P_TYPE[p.type]} · فاز: {T(s.title)}
           </p>
           <p className="text-muted">مسئول پروژه: {p.lead ? T(p.lead) : "—"}{accountable.length ? ` · پاسخگوی فاز (RACI): ${accountable.join("، ")}` : ""}</p>
         </div>
-        <div className="shrink-0 text-left text-[10px] text-muted">
+        <div className="shrink-0 text-left text-xs text-muted">
           <p>تاریخ جلسه: <bdi dir="ltr" className="font-mono">{g.meet ? fmt(g.meet) : "—"}</bdi></p>
           <p>تاریخ چاپ: <bdi dir="ltr" className="font-mono">{fmt(today())}</bdi></p>
         </div>
@@ -57,7 +57,7 @@ function Minutes({ p, s }: { p: Project; s: Stage }) {
       <section className="rnd-keep mb-2.5">
         <SheetTitle aside={`${checks.filter((c) => c.v).length} از ${checks.length} پاسخ داده شده`}>چک‌لیست Gate</SheetTitle>
         <table className="w-full border-collapse">
-          <thead><tr className="bg-vault-50 text-right text-[10px] text-muted"><th className={`${cell} w-6`}>#</th><th className={cell}>پرسش</th><th className={`${cell} w-16`}>پاسخ</th><th className={`${cell} w-[38%]`}>توضیح یا شاهد</th></tr></thead>
+          <thead><tr className="bg-vault-50 text-right text-xs text-muted"><th className={`${cell} w-6`}>#</th><th className={cell}>پرسش</th><th className={`${cell} w-16`}>پاسخ</th><th className={`${cell} w-[38%]`}>توضیح یا شاهد</th></tr></thead>
           <tbody>
             {checks.map((c, i) => (
               <tr key={c.k}>
@@ -86,7 +86,7 @@ function Minutes({ p, s }: { p: Project; s: Stage }) {
         <SheetTitle>اقدامات مصوب</SheetTitle>
         {(g.actions ?? []).length ? (
           <table className="w-full border-collapse">
-            <thead><tr className="bg-vault-50 text-right text-[10px] text-muted"><th className={`${cell} w-6`}>#</th><th className={cell}>اقدام</th><th className={`${cell} w-32`}>مسئول</th><th className={`${cell} w-24`}>موعد</th><th className={`${cell} w-16`}>وضعیت</th></tr></thead>
+            <thead><tr className="bg-vault-50 text-right text-xs text-muted"><th className={`${cell} w-6`}>#</th><th className={cell}>اقدام</th><th className={`${cell} w-32`}>مسئول</th><th className={`${cell} w-24`}>موعد</th><th className={`${cell} w-16`}>وضعیت</th></tr></thead>
             <tbody>
               {g.actions!.map((a, i) => (
                 <tr key={a.id}>

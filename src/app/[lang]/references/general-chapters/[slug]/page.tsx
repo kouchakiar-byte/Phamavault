@@ -75,7 +75,7 @@ function Block({ b }: { b: SheetBlock }) {
     return <p className="rounded-lg border-s-4 border-capsule-400 bg-capsule-400/10 px-3 py-2 font-semibold text-vault-900">{isolate(b.note)}</p>;
   if (b.ul)
     return (
-      <ul className="list-disc space-y-1 ps-5 marker:text-molecule-600">
+      <ul className="list-disc space-y-1 ps-5 marker:text-molecule-700">
         {b.ul.map((x) => (
           <li key={x}>{isolate(x)}</li>
         ))}

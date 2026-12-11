@@ -63,13 +63,13 @@ async function Card({ locale }: { locale: Locale }) {
           ).map(([label, items, Icon], k) => (
             <div key={label.en} className={`rounded-2xl bg-white p-5 text-ink${k === 2 ? " sm:col-span-2" : ""}`}>
               <p className="flex items-center gap-2 text-sm font-bold text-vault-900">
-                <Icon className="size-4 text-molecule-600" aria-hidden="true" />
+                <Icon className="size-4 text-molecule-700" aria-hidden="true" />
                 {label[locale]}
               </p>
               <ol className="mt-3 space-y-2.5 text-sm leading-relaxed sm:space-y-3">
                 {items.map((item, n) => (
                   <li key={n} className="flex gap-3">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-molecule-50 font-mono text-[11px] font-bold text-molecule-700">{n + 1}</span>
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-molecule-50 font-mono text-xs font-bold text-molecule-700">{n + 1}</span>
                     <span>{say(item[locale])}</span>
                   </li>
                 ))}
@@ -82,7 +82,7 @@ async function Card({ locale }: { locale: Locale }) {
             </span>
             <Link
               href={href(locale, c.more.path)}
-              className="inline-flex items-center gap-2 rounded-full bg-molecule-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-molecule-400"
+              className="inline-flex items-center gap-2 rounded-full bg-molecule-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-molecule-800"
             >
               {c.more.label[locale]}
               <Arrow className="size-4" aria-hidden="true" />

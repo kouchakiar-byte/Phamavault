@@ -126,7 +126,7 @@ export function SheetPage({
             onClick={unshield}
             className="absolute inset-0 z-20 flex flex-col items-center justify-start gap-3 bg-white/40 px-6 pt-40 text-center text-sm font-bold text-vault-900"
           >
-            <EyeOff className="size-8 text-molecule-600" aria-hidden="true" />
+            <EyeOff className="size-8 text-molecule-700" aria-hidden="true" />
             {copy.shield[locale]}
           </button>
         )}

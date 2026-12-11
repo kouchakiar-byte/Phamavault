@@ -7,7 +7,7 @@ export default async function NotFound() {
   const locale = await getLocale();
   return (
     <Container className="flex flex-col items-center py-32 text-center">
-      <p className="font-mono text-sm font-semibold text-molecule-600">404</p>
+      <p className="font-mono text-sm font-semibold text-molecule-700">404</p>
       <BiTitle
         as="h1"
         text={copy.common.notFoundTitle}

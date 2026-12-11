@@ -33,7 +33,7 @@ export function HandbookLibrary({ handbooks, locale }: { handbooks: Handbook[]; 
         {handbooks.map((h) => (
           <section key={h.title.en} id={anchor(h)} className="scroll-mt-24">
             <div className="flex items-start gap-4">
-              <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-molecule-50 text-molecule-600 sm:flex">
+              <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-molecule-50 text-molecule-700 sm:flex">
                 <BookOpen className="size-5" aria-hidden="true" />
               </span>
               <div>

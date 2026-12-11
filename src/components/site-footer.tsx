@@ -33,12 +33,12 @@ export async function SiteFooter() {
           </a>
           {(siteConfig.contact.landline || siteConfig.contact.phone) && (
             <p className="mt-3 text-sm">
-              <span className="text-vault-100/60">{contactLabels.phone[locale]}: </span>
+              <span className="text-vault-100/70">{contactLabels.phone[locale]}: </span>
               {[siteConfig.contact.landline, siteConfig.contact.phone]
                 .filter((n): n is string => Boolean(n))
                 .map((n, i) => (
                   <span key={n}>
-                    {i > 0 && <span className="text-vault-100/40"> – </span>}
+                    {i > 0 && <span className="text-vault-100/70"> – </span>}
                     <a href={`tel:${n.replace(/\D/g, "")}`} dir="ltr" className="inline-block py-1 font-medium text-white hover:text-molecule-400">
                       {n}
                     </a>
@@ -106,7 +106,7 @@ export async function SiteFooter() {
         ))}
       </Container>
       <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-5 py-6 text-xs text-vault-100/60 lg:flex-row lg:items-center lg:justify-between">
+        <Container className="flex flex-col gap-5 py-6 text-xs text-vault-100/70 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3">
             <nav aria-label={legalNav.terms[locale]} className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {(["about", "contact", "references", "terms", "privacy"] as const).map((key) => (

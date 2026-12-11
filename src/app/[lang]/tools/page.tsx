@@ -42,9 +42,9 @@ function CoaBuilderCard({ locale }: { locale: Locale }) {
         <span className="mt-1 block text-sm leading-relaxed text-muted">{coaShort[locale]}</span>
       </span>
       {locale === "fa" ? (
-        <ArrowLeft className="size-5 shrink-0 text-molecule-600 transition group-hover:-translate-x-1" aria-hidden="true" />
+        <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
       ) : (
-        <ArrowRight className="size-5 shrink-0 text-molecule-600 transition group-hover:translate-x-1" aria-hidden="true" />
+        <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
       )}
     </Link>
   );
@@ -88,7 +88,7 @@ function ExampleNotice({ locale, signedIn }: { locale: Locale; signedIn: boolean
   return (
     <div className="mb-8 flex flex-col gap-5 rounded-card border border-capsule-400/50 bg-gradient-to-br from-capsule-50 via-white to-molecule-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
       <div className="flex gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-molecule-600 shadow-sm">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-molecule-700 shadow-sm">
           <Calculator className="size-6" aria-hidden="true" />
         </span>
         <div>

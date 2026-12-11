@@ -243,7 +243,7 @@ export function BuyForm({
         </ol>
 
         <div key={current} className="pv-step-in">
-          <p className="text-xs font-bold tracking-wide text-capsule-500">
+          <p className="text-xs font-bold tracking-wide text-capsule-700">
             {t.keyOf[locale].replace("{n}", formatNumber(step + 1, locale)).replace("{total}", formatNumber(steps.length, locale))}
           </p>
           <p className="mt-1 text-xl font-bold text-vault-900">{stepText.title[locale]}</p>
@@ -286,7 +286,7 @@ export function BuyForm({
               {plan !== "team" ? (
                 <div>
                   <p className={`${pill(true)} flex items-center gap-3`}>
-                    <Check className="size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                    <Check className="size-4 shrink-0 text-molecule-700" aria-hidden="true" />
                     {(plan === "pharmacy" ? t.allPharmacy : t.all)[locale]}
                   </p>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -294,7 +294,7 @@ export function BuyForm({
                       .filter((s) => sectionsOf(plan).includes(s.slug as PaidSection))
                       .map((s) => (
                         <li key={s.slug} className="flex items-start gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-vault-800">
-                          <Check className="mt-0.5 size-4 shrink-0 text-molecule-600" aria-hidden="true" />
+                          <Check className="mt-0.5 size-4 shrink-0 text-molecule-700" aria-hidden="true" />
                           <span>{s.title[locale]}</span>
                         </li>
                       ))}

@@ -15,22 +15,29 @@ const numFor = (locale: Locale) => (n: number) => n.toLocaleString(locale === "f
 export const issueLabel = (handbook: FreeHandbook, locale: Locale) =>
   `${fmt(t.issue[locale], { n: numFor(locale)(handbook.issue) })} · ${issueWeek(handbook.published)[locale]}`;
 
+/** One issue, in the shape the archive cards and the gated download use. */
+export function handbookArchiveItem(h: FreeHandbook, locale: Locale): ArchiveItem {
+  const num = numFor(locale);
+  return {
+    slug: h.slug,
+    label: issueLabel(h, locale),
+    title: h.title[locale],
+    subtitle: isolateLatin(h.subtitle[locale]),
+    size: fmt(t.size[locale], { s: num(h.sizeMb), p: num(h.pages) }),
+    url: handbookUrl(h),
+    cover: h.cover,
+    coverAlt: h.coverAlt[locale],
+    pageHref: href(locale, `free-handbooks/${h.slug}`),
+  };
+}
+
 /** Earlier issues (all but this week's), in order of issue number, with the labels of the archive. */
 export function handbookArchive(locale: Locale) {
   const num = numFor(locale);
   const items: ArchiveItem[] = freeHandbooks
     .slice(1)
     .sort((a, b) => a.issue - b.issue)
-    .map((h) => ({
-      slug: h.slug,
-      label: issueLabel(h, locale),
-      title: h.title[locale],
-      subtitle: isolateLatin(h.subtitle[locale]),
-      size: fmt(t.size[locale], { s: num(h.sizeMb), p: num(h.pages) }),
-      url: handbookUrl(h),
-      cover: h.cover,
-      coverAlt: h.coverAlt[locale],
-    }));
+    .map((h) => handbookArchiveItem(h, locale));
   const labels: ArchiveLabels = {
     button: t.archive[locale],
     title: t.archiveTitle[locale],
@@ -111,7 +118,7 @@ export function FreeHandbookFeature({ handbook, locale, details = true }: { hand
           <HandbookArchive {...archive} />
           {details && (
             <Link
-              href={href(locale, "free-handbooks")}
+              href={href(locale, `free-handbooks/${handbook.slug}`)}
               className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white/10"
             >
               <BookOpenCheck className="size-4" aria-hidden="true" />
@@ -126,7 +133,7 @@ export function FreeHandbookFeature({ handbook, locale, details = true }: { hand
       </div>
 
       {/* The cover, tilted on a gold glow */}
-      <div className="relative order-first mx-auto w-44 sm:w-64 lg:order-none lg:w-72">
+      <Link href={href(locale, `free-handbooks/${handbook.slug}`)} aria-label={isolateLatin(handbook.title[locale])} className="relative order-first mx-auto w-44 sm:w-64 lg:order-none lg:w-72">
         <div className="absolute inset-4 -z-10 rounded-2xl bg-capsule-400/40 blur-2xl" aria-hidden="true" />
         <div className="rotate-[-4deg] overflow-hidden rounded-xl shadow-2xl shadow-black/50 ring-1 ring-capsule-400/50 transition duration-500 hover:rotate-0 rtl:rotate-[4deg] rtl:hover:rotate-0">
           <Image src={handbook.cover} alt={handbook.coverAlt[locale]} sizes="(min-width: 1024px) 288px, 256px" placeholder="blur" className="h-auto w-full" />
@@ -134,7 +141,7 @@ export function FreeHandbookFeature({ handbook, locale, details = true }: { hand
         <span className="absolute -top-3 end-[-0.75rem] rotate-12 rounded-full bg-gradient-to-br from-capsule-400 to-capsule-600 px-4 py-2 text-sm font-extrabold text-vault-900 shadow-lg shadow-black/30">
           {t.free[locale]}
         </span>
-      </div>
+      </Link>
     </div>
   );
 }

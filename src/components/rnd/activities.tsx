@@ -66,7 +66,7 @@ export function Activities({ ctx, people }: { ctx: Ctx; people: Person[] }) {
           <div key={l} className="rounded-lg border border-line bg-white px-3 py-2">
             <div className="text-xs text-muted">{l}</div>
             <div className={`font-mono text-lg font-extrabold ${t === "bad" ? "text-red-700" : t === "warn" ? "text-amber-700" : t === "ok" ? "text-emerald-700" : "text-vault-900"}`} dir="ltr" style={{ textAlign: "right" }}>{v}</div>
-            {l === "پایان برنامه‌ریزی‌شده" && p.target && <div className="text-[11px] text-muted">هدف: <bdi dir="ltr" className="font-mono">{jd(p.target)}</bdi>{slip > 0 ? ` · ${slip} روز دیرتر` : slip < 0 ? ` · ${-slip} روز زودتر` : ""}</div>}
+            {l === "پایان برنامه‌ریزی‌شده" && p.target && <div className="text-xs text-muted">هدف: <bdi dir="ltr" className="font-mono">{jd(p.target)}</bdi>{slip > 0 ? ` · ${slip} روز دیرتر` : slip < 0 ? ` · ${-slip} روز زودتر` : ""}</div>}
           </div>
         ))}
       </section>
@@ -146,7 +146,7 @@ export function Activities({ ctx, people }: { ctx: Ctx; people: Person[] }) {
               </button>
               {!isClosed && (
                 <div className="border-t border-line">
-                  <div className="hidden grid-cols-[2rem_3.2rem_minmax(0,1fr)_9.5rem_5.5rem_6.5rem_1.5rem] gap-2 bg-vault-50 px-4 py-1.5 text-[11px] font-semibold text-muted md:grid">
+                  <div className="hidden grid-cols-[2rem_3.2rem_minmax(0,1fr)_9.5rem_5.5rem_6.5rem_1.5rem] gap-2 bg-vault-50 px-4 py-1.5 text-xs font-semibold text-muted md:grid">
                     <span /><span>کد</span><span>فعالیت · واحد · مسئول</span><span>شروع تا پایان</span><span>پیشرفت</span><span>وضعیت</span><span />
                   </div>
                   <ul>
@@ -187,7 +187,7 @@ function ActivityRow({ ctx, s, it, status, info, open, onOpen, people, who }: { 
           <span className="block truncate text-xs text-muted">
             {UNITS[it.unit]}{who || it.owner ? ` · ${T(who ?? it.owner)}` : ""}{it.out ? ` · خروجی: ${T(it.out)}` : ""}
           </span>
-          <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] md:hidden">
+          <span className="mt-1 flex flex-wrap items-center gap-2 text-xs md:hidden">
             <span className="text-muted"><bdi dir="ltr" className="font-mono">{short(it.start)}</bdi> تا <bdi dir="ltr" className="font-mono">{short(it.due)}</bdi></span>
             <span className={`${pill} ${S.tone}`}>{S.label}</span><span className="font-mono">{pc}%</span>
           </span>
@@ -196,7 +196,7 @@ function ActivityRow({ ctx, s, it, status, info, open, onOpen, people, who }: { 
           <span className={status === "late" ? "font-bold text-red-700" : "text-muted"}><bdi dir="ltr" className="font-mono">{short(it.start)}</bdi> تا <bdi dir="ltr" className="font-mono">{short(it.due)}</bdi></span>
           {slip > 0 && <span className="block text-[10.5px] text-red-700">{slip} روز دیرتر از Baseline</span>}
         </span>
-        <span className="hidden items-center gap-1.5 md:flex"><Bar value={pc} tone={pc >= 100 ? C.ok : status === "late" ? C.bad : undefined} /><span className="w-8 font-mono text-[11px]">{pc}%</span></span>
+        <span className="hidden items-center gap-1.5 md:flex"><Bar value={pc} tone={pc >= 100 ? C.ok : status === "late" ? C.bad : undefined} /><span className="w-8 font-mono text-xs">{pc}%</span></span>
         <span className={`hidden md:inline-flex ${pill} ${S.tone} w-fit`}>{S.label}</span>
         <span className="hidden md:block">{info?.crit && <Flame className="size-4 text-red-600" aria-label="روی مسیر بحرانی" />}</span>
       </div>
@@ -225,7 +225,7 @@ function ActivityEditor({ ctx, s, it, info, people }: { ctx: Ctx; s: Stage; it: 
             <Select className="mt-1" value={it.assignee ?? ""} options={[["", "— انتخاب نشده —"], ...people.map((x): [string, string] => [x.id, `${x.name} · ${x.unit === "owner" ? "مدیر پروژه" : UNITS[x.unit as Unit] ?? "مدیر"}`])]} label="مسئول انجام" disabled={!owner}
               onSave={(v) => set({ assignee: v, owner: people.find((x) => x.id === v)?.name ?? "" })} />
           </label>
-          {owner && !people.length && <p className="text-[11px] text-muted sm:col-span-2">برای انتخاب مسئول، اول اعضای تیم را از «تیم و دسترسی‌ها» اضافه کنید. تا آن موقع نام را در «نام مسئول» بنویسید.</p>}
+          {owner && !people.length && <p className="text-xs text-muted sm:col-span-2">برای انتخاب مسئول، اول اعضای تیم را از «تیم و دسترسی‌ها» اضافه کنید. تا آن موقع نام را در «نام مسئول» بنویسید.</p>}
           <label className={label}>نام مسئول (اگر عضو سامانه نیست)<Cell className="mt-1" value={it.owner} label="نام مسئول" disabled={!owner} onSave={(v) => set({ owner: v })} /></label>
           <label className={label}>اولویت<Select className="mt-1" value={it.pri ?? "medium"} options={PRIO} label="اولویت" disabled={!owner} onSave={(v) => set({ pri: v })} /></label>
           <label className={label}>شروع برنامه‌ای {it.pin ? <span className="text-capsule-700">(دستی)</span> : <span>(خودکار)</span>}<Cell className="mt-1" type="date" value={it.start} label="شروع برنامه‌ای" disabled={!owner} onSave={(v) => set({ start: v })} /></label>
@@ -334,7 +334,7 @@ function Gantt({ ctx, crit, match, filtered }: { ctx: Ctx; crit: Map<string, Cpm
       <div className="max-h-[70vh] overflow-auto">
         <div className="relative" style={{ width: LABEL + W }}>
           {/* Month scale */}
-          <div className="sticky top-0 z-20 flex h-7 border-b border-line bg-white text-[10px] text-muted">
+          <div className="sticky top-0 z-20 flex h-7 border-b border-line bg-white text-xs text-muted">
             <div className="sticky start-0 z-30 shrink-0 border-e border-line bg-white" style={{ width: LABEL }} />
             <div className="relative" style={{ width: W }}>
               {months.map((m) => <span key={m.at} className="absolute top-1.5 font-mono" style={{ insetInlineStart: m.at + 3 }}><bdi dir="ltr">{m.label}</bdi></span>)}
@@ -363,7 +363,7 @@ function Gantt({ ctx, crit, match, filtered }: { ctx: Ctx; crit: Map<string, Cpm
                   const c = crit.get(it.id)?.crit, pc = itemPct(it), late = !it.done && daysTo(it.due) < 0;
                   return (
                     <div key={it.id} className="flex h-7 border-b border-line/60">
-                      <div className="sticky start-0 z-10 flex shrink-0 items-center gap-1.5 truncate border-e border-line bg-white px-2 text-[11px]" style={{ width: LABEL }} title={it.t}>
+                      <div className="sticky start-0 z-10 flex shrink-0 items-center gap-1.5 truncate border-e border-line bg-white px-2 text-xs" style={{ width: LABEL }} title={it.t}>
                         <span className="w-9 shrink-0 font-mono text-muted" dir="ltr">{it.code}</span>
                         <span className={`truncate ${it.done ? "text-muted line-through" : late ? "font-semibold text-red-700" : "text-ink"}`}>{T(it.t)}</span>
                       </div>
@@ -384,7 +384,7 @@ function Gantt({ ctx, crit, match, filtered }: { ctx: Ctx; crit: Map<string, Cpm
           })}
         </div>
       </div>
-      <p className="flex items-center gap-1.5 border-t border-line px-4 py-2 text-[11px] text-muted"><AlertTriangle className="size-3.5" aria-hidden="true" />نوار قرمز: فعالیت روی مسیر بحرانی (بدون شناوری). ◆: Gate. برای جزئیات و پیش‌نیازها از نمای «فهرست» استفاده کنید.</p>
+      <p className="flex items-center gap-1.5 border-t border-line px-4 py-2 text-xs text-muted"><AlertTriangle className="size-3.5" aria-hidden="true" />نوار قرمز: فعالیت روی مسیر بحرانی (بدون شناوری). ◆: Gate. برای جزئیات و پیش‌نیازها از نمای «فهرست» استفاده کنید.</p>
     </section>
   );
 }

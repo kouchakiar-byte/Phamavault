@@ -58,7 +58,7 @@ export function BiTitle({
 
 export function Eyebrow({ children, inverted = false }: { children: ReactNode; inverted?: boolean }) {
   return (
-    <p className={`text-sm font-bold tracking-wide ${inverted ? "text-molecule-400" : "text-molecule-600"}`}>
+    <p className={`text-sm font-bold tracking-wide ${inverted ? "text-molecule-400" : "text-molecule-700"}`}>
       {children}
     </p>
   );
@@ -101,7 +101,7 @@ type ButtonLinkProps = {
 };
 
 const buttonStyles = {
-  primary: "bg-molecule-500 text-white hover:bg-molecule-600 shadow-sm shadow-molecule-700/20",
+  primary: "bg-molecule-700 text-white hover:bg-molecule-800 shadow-sm shadow-molecule-700/20",
   ghost: "border border-line bg-white text-vault-900 hover:border-molecule-500 hover:text-molecule-700",
   light: "bg-white text-vault-900 hover:bg-molecule-50",
   "outline-light": "border border-white/40 text-white hover:border-white hover:bg-white/10",
@@ -125,7 +125,7 @@ export function ButtonLink({ href, children, variant = "primary", arrow = true }
 }
 
 export function BackLink({ href, children, tone = "dark" }: { href: string; children: ReactNode; tone?: "dark" | "light" }) {
-  const color = tone === "light" ? "text-vault-100/70 hover:text-molecule-400" : "text-molecule-700 hover:text-molecule-600";
+  const color = tone === "light" ? "text-vault-100/70 hover:text-molecule-400" : "text-molecule-700 hover:underline";
   return (
     <Link href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium ${color}`}>
       <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />

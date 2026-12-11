@@ -185,7 +185,7 @@ export default async function QcPage() {
                   {row.cells.map((c, i) => (
                     <td key={i} className="text-center">
                       {c ? (
-                        <Check className="inline size-5 text-molecule-600" aria-label="✓" />
+                        <Check className="inline size-5 text-molecule-700" aria-label="✓" />
                       ) : (
                         <Minus className="inline size-4 text-line" aria-label="—" />
                       )}

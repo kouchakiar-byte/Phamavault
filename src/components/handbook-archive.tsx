@@ -15,6 +15,8 @@ export type ArchiveItem = {
   url: string;
   cover: StaticImageData;
   coverAlt: string;
+  /** Page for this issue, /[lang]/free-handbooks/[slug]. */
+  pageHref: string;
 };
 
 export type ArchiveLabels = {
@@ -31,10 +33,10 @@ export type ArchiveLabels = {
   close: string;
 };
 
-type Links = { buyHref: string; loginHref: string };
+export type ArchiveLinks = { buyHref: string; loginHref: string };
 
 /** The subscribers-only notice shown when a reader without a subscription asks for an earlier issue. */
-function LockedNotice({ labels, links, onClose }: { labels: ArchiveLabels; links: Links; onClose: () => void }) {
+function LockedNotice({ labels, links, onClose }: { labels: ArchiveLabels; links: ArchiveLinks; onClose: () => void }) {
   return (
     <div role="alert" className="relative rounded-2xl border border-capsule-400/70 bg-capsule-50 p-5 pe-10 text-vault-900">
       <button type="button" onClick={onClose} aria-label={labels.close} className="absolute end-3 top-3 rounded-full p-1 text-muted hover:text-vault-900">
@@ -92,20 +94,22 @@ function ArchiveDownload({ item, labels, onLocked }: { item: ArchiveItem; labels
 }
 
 /** Earlier issues in order of issue number, each with its gated download. */
-export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; labels: ArchiveLabels; links: Links }) {
+export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; labels: ArchiveLabels; links: ArchiveLinks }) {
   const [locked, setLocked] = useState<string | null>(null);
   return (
     <ol className="space-y-4">
       {items.map((item) => (
         <li key={item.slug} className="rounded-3xl border border-line bg-white p-4 shadow-sm shadow-vault-900/5 sm:p-5">
           <div className="flex gap-4 sm:gap-5">
-            <div className="relative w-20 shrink-0 self-start overflow-hidden rounded-lg shadow-lg shadow-vault-900/20 ring-1 ring-line sm:w-28">
-              <Image src={item.cover} alt={item.coverAlt} sizes="112px" placeholder="blur" className="h-auto w-full" />
-            </div>
+            <Link href={item.pageHref} tabIndex={-1} aria-hidden="true" className="relative w-20 shrink-0 self-start overflow-hidden rounded-lg shadow-lg shadow-vault-900/20 ring-1 ring-line sm:w-28">
+              <Image src={item.cover} alt="" sizes="112px" placeholder="blur" className="h-auto w-full" />
+            </Link>
             <div className="flex min-w-0 flex-col">
-              <p className="text-xs font-bold text-molecule-600">{item.label}</p>
-              <h3 className="mt-1 font-extrabold leading-snug text-vault-900">{item.title}</h3>
-              <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{item.subtitle}</p>
+              <Link href={item.pageHref} className="group">
+                <p className="text-xs font-bold text-molecule-700">{item.label}</p>
+                <h3 className="mt-1 font-extrabold leading-snug text-vault-900 group-hover:underline">{item.title}</h3>
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{item.subtitle}</p>
+              </Link>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span className="inline-flex items-center gap-1 rounded-full bg-capsule-400/15 px-2.5 py-0.5 font-bold text-capsule-700">
                   <Lock className="size-3" aria-hidden="true" />
@@ -129,8 +133,19 @@ export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; la
   );
 }
 
+/** Earlier-issue download: the same subscription check the archive cards use. */
+export function GatedHandbookDownload({ item, labels, links }: { item: ArchiveItem; labels: ArchiveLabels; links: ArchiveLinks }) {
+  const [locked, setLocked] = useState(false);
+  return (
+    <div className="space-y-4">
+      <ArchiveDownload item={item} labels={labels} onLocked={() => setLocked(true)} />
+      {locked && <LockedNotice labels={labels} links={links} onClose={() => setLocked(false)} />}
+    </div>
+  );
+}
+
 /** "Previous issues" button beside this week's handbook; opens the list of earlier issues. */
-export function HandbookArchive({ items, labels, links, count }: { items: ArchiveItem[]; labels: ArchiveLabels; links: Links; count: string }) {
+export function HandbookArchive({ items, labels, links, count }: { items: ArchiveItem[]; labels: ArchiveLabels; links: ArchiveLinks; count: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;

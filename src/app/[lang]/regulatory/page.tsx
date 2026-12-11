@@ -47,9 +47,9 @@ export default async function RegulatoryPage() {
             <span className="mt-1 block text-sm leading-relaxed text-muted">{be.lead[locale]}</span>
           </span>
           {locale === "fa" ? (
-            <ArrowLeft className="size-5 shrink-0 text-molecule-600 transition group-hover:-translate-x-1" aria-hidden="true" />
+            <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
           ) : (
-            <ArrowRight className="size-5 shrink-0 text-molecule-600 transition group-hover:translate-x-1" aria-hidden="true" />
+            <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
           )}
         </Link>
 
