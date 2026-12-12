@@ -106,7 +106,7 @@ export async function SiteHeader() {
                     </div>
                   ))}
                 </div>
-                {/* This week's free handbook, under the sections */}
+                {/* Featured free handbook, under the sections */}
                 <Link
                   data-menu-item
                   href={href(locale, "free-handbooks")}

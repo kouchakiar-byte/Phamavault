@@ -35,7 +35,7 @@ export type ArchiveLabels = {
 
 export type ArchiveLinks = { buyHref: string; loginHref: string };
 
-/** The subscribers-only notice shown when a reader without a subscription asks for an earlier issue. */
+/** The subscribers-only notice shown when a reader without a subscription asks for a handbook other than the featured one. */
 function LockedNotice({ labels, links, onClose }: { labels: ArchiveLabels; links: ArchiveLinks; onClose: () => void }) {
   return (
     <div role="alert" className="relative rounded-2xl border border-capsule-400/70 bg-capsule-50 p-5 pe-10 text-vault-900">
@@ -59,7 +59,7 @@ function LockedNotice({ labels, links, onClose }: { labels: ArchiveLabels; links
   );
 }
 
-/** Download of an earlier issue: allowed for subscribers, otherwise the notice. */
+/** Download of a handbook other than the featured one: allowed for subscribers, otherwise the notice. */
 function ArchiveDownload({ item, labels, onLocked }: { item: ArchiveItem; labels: ArchiveLabels; onLocked: () => void }) {
   const [busy, setBusy] = useState(false);
   const download = async () => {
@@ -93,7 +93,7 @@ function ArchiveDownload({ item, labels, onLocked }: { item: ArchiveItem; labels
   );
 }
 
-/** Earlier issues in order of issue number, each with its gated download. */
+/** The other issues in order of issue number, each with its gated download. */
 export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; labels: ArchiveLabels; links: ArchiveLinks }) {
   const [locked, setLocked] = useState<string | null>(null);
   return (
@@ -133,7 +133,7 @@ export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; la
   );
 }
 
-/** Earlier-issue download: the same subscription check the archive cards use. */
+/** Download for a handbook other than the featured one: the same subscription check the archive cards use. */
 export function GatedHandbookDownload({ item, labels, links }: { item: ArchiveItem; labels: ArchiveLabels; links: ArchiveLinks }) {
   const [locked, setLocked] = useState(false);
   return (
@@ -144,7 +144,7 @@ export function GatedHandbookDownload({ item, labels, links }: { item: ArchiveIt
   );
 }
 
-/** "Previous issues" button beside this week's handbook; opens the list of earlier issues. */
+/** "More handbooks" button beside the featured handbook; opens the list of the other issues. */
 export function HandbookArchive({ items, labels, links, count }: { items: ArchiveItem[]; labels: ArchiveLabels; links: ArchiveLinks; count: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {

@@ -163,7 +163,7 @@ export const copy = {
         key: "qc",
         title: bi("Quality Control (QC)", "کنترل کیفیت (QC)"),
         points: [
-          bi("Weekly applied handbooks (HPLC, dissolution testing): system suitability, troubleshooting and worked calculations", "هندبوک‌های کاربردی هفتگی (HPLC، آزمون انحلال): System suitability، Troubleshooting و مسائل محاسباتی حل‌شده"),
+          bi("Applied handbooks (HPLC, dissolution testing): system suitability, troubleshooting and worked calculations", "هندبوک‌های کاربردی (\u2066HPLC\u2069، آزمون انحلال): \u2066System suitability\u2069، \u2066Troubleshooting\u2069 و مسائل محاسباتی حل‌شده"),
           bi("QC laboratory and microbiology SOPs: sampling, calibration, water and environmental monitoring", "دستورالعمل‌های آزمایشگاه کنترل کیفیت و میکروبیولوژی: نمونه‌برداری، کالیبراسیون، آب و پایش محیطی"),
           bi("Acceptance criteria, impurity limits (ICH Q3, M7, nitrosamines), ICH Q2(R2) validation and OOS/OOT investigation", "معیارهای پذیرش، حدود ناخالصی (ICH Q3، M7 و نیتروزآمین)، اعتبارسنجی طبق ICH Q2(R2) و بررسی OOS و OOT"),
           bi("Analytical calculators: HPLC and UV assay, linearity, dissolution and f2, content uniformity, Karl Fischer", "ماشین‌حساب‌های آنالیز: Assay به روش HPLC و UV، خطی‌بودن، انحلال و f2، یکنواختی محتوا و Karl Fischer"),
@@ -213,7 +213,7 @@ export const copy = {
         key: "stu",
         title: bi("Students", "دانشجویان (Students)"),
         points: [
-          bi("Free weekly technical handbook (PDF): applied HPLC, dissolution testing and more", "هندبوک تخصصی رایگان هفتگی (PDF): HPLC کاربردی، آزمون انحلال و موضوعات بعدی"),
+          bi("Free technical handbook (PDF): applied HPLC, dissolution testing and more", "هندبوک تخصصی رایگان (\u2066PDF\u2069): \u2066HPLC\u2069 کاربردی، آزمون انحلال و موضوعات بعدی"),
           bi("669 USP and Ph. Eur. general chapters summarised in Persian", "خلاصه فارسی 669 General Chapter فارماکوپه USP و Ph. Eur."),
           bi("Calculators that show each equation: HLB, isotonicity, buffer and displacement factor", "ماشین‌حساب‌هایی که معادله هر محاسبه را نشان می‌دهند: HLB، ایزوتونیسیته، بافر و ضریب جابه‌جایی"),
           bi("Formulation advisor that explains every choice: route, excipient levels, process and controls", "مشاور فرمولاسیون که دلیل هر انتخاب را توضیح می‌دهد: روش ساخت، غلظت مواد جانبی، فرایند و کنترل‌ها"),

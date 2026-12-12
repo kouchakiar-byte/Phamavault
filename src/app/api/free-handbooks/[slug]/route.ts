@@ -7,8 +7,8 @@ import { clientIp } from "@/lib/rate-limit";
 import { sectionsFor } from "@/lib/subscriptions";
 
 /**
- * GET /api/free-handbooks/hplc — the handbook PDF. This week's issue is free
- * for everyone; earlier issues need an active subscription. With ?check=1 it
+ * GET /api/free-handbooks/hplc — the handbook PDF. The featured issue is free
+ * for everyone; the other issues need an active subscription. With ?check=1 it
  * only answers whether the download is allowed ({ ok }), so the page can show
  * the subscribers-only notice instead of an error page.
  */
