@@ -26,19 +26,26 @@ export function splitFig() {
 
 /** Engraving cross-section. Depth is drawn larger than scale so the wall angle can be seen. */
 export function engravingFig() {
-  const tablet = `<path d="M36 108 H444 V156 Q444 184 410 184 H70 Q36 184 36 156 Z" fill="${C.tealL}" stroke="${C.navy}" stroke-width="1.6"/>
-    <path d="M36 108 Q240 62 444 108" fill="${C.tealL}" stroke="${C.navy}" stroke-width="1.6"/>`;
-  // Shallow trapezoid on the crown: ~12 px deep on an ~90 px tablet, walls near 40° from the face.
-  const notch = `<path d="M196 96 L214 110 H266 L284 96 Z" fill="#fff" stroke="${C.goldD}" stroke-width="1.5"/>`;
-  const depth = `<line x1="300" y1="96" x2="300" y2="110" stroke="${C.navy}" stroke-width="1"/>
-    <line x1="296" y1="96" x2="304" y2="96" stroke="${C.navy}" stroke-width="1"/>
-    <line x1="296" y1="110" x2="304" y2="110" stroke="${C.navy}" stroke-width="1"/>
-    <foreignObject x="308" y="92" width="160" height="22"><div xmlns="http://www.w3.org/1999/xhtml" dir="ltr" style="font-family:Plex,sans-serif;font-size:11px;font-weight:700;color:${C.navy};white-space:nowrap">0.18–0.25 mm</div></foreignObject>`;
-  const angle = `<path d="M196 96 A 16 16 0 0 1 208 104" fill="none" stroke="${C.tealD}" stroke-width="1.2"/>
-    <foreignObject x="8" y="70" width="180" height="22"><div xmlns="http://www.w3.org/1999/xhtml" dir="ltr" style="font-family:Plex,sans-serif;font-size:11px;font-weight:700;color:${C.tealD};white-space:nowrap;text-align:right">stroke angle ≥ 35°</div></foreignObject>`;
+  const label = (x, y, w, color, text) =>
+    `<foreignObject x="${x}" y="${y}" width="${w}" height="20"><div xmlns="http://www.w3.org/1999/xhtml" dir="ltr" style="font-family:Plex,sans-serif;font-size:12px;font-weight:700;color:${color};white-space:nowrap">\u2066${text}\u2069</div></foreignObject>`;
+  // Broad crown, engraving large enough to read the wall angle. Labels sit in clear space above the outline.
+  const tablet = `<path d="M24 150 C 24 108, 130 96, 260 96 C 390 96, 496 108, 496 150 L 496 206 Q 496 232 462 232 L 58 232 Q 24 232 24 206 Z" fill="${C.tealL}" stroke="${C.navy}" stroke-width="1.8"/>`;
+  const notch = `<path d="M185 100 L 220 142 H 300 L 335 100 Z" fill="#fff" stroke="${C.goldD}" stroke-width="1.7"/>`;
+  const depth = `<line x1="358" y1="100" x2="358" y2="142" stroke="${C.navy}" stroke-width="1.15"/>
+    <line x1="350" y1="100" x2="366" y2="100" stroke="${C.navy}" stroke-width="1.15"/>
+    <line x1="350" y1="142" x2="366" y2="142" stroke="${C.navy}" stroke-width="1.15"/>
+    <line x1="358" y1="121" x2="404" y2="46" stroke="${C.navy}" stroke-width="0.9"/>
+    ${label(408, 28, 108, C.navy, "0.18–0.25 mm")}`;
+  const angle = `<path d="M185 100 A 28 28 0 0 1 206 118" fill="none" stroke="${C.tealD}" stroke-width="1.5"/>
+    <line x1="196" y1="112" x2="148" y2="64" stroke="${C.tealD}" stroke-width="0.9"/>
+    ${label(4, 42, 148, C.tealD, "stroke angle ≥ 35°")}`;
   return fig(
-    svg(480, 210, tablet + notch + depth + angle),
+    svg(520, 250, tablet + notch + depth + angle),
     "2",
-    "مقطع حک. عمق در شکل، برای دیده شدن زاویه دیواره، بزرگ‌تر از نسبت واقعی رسم شده است. عدد عمق <span class=\"en\">0.18–0.25 mm</span> و حداقل <span class=\"en\">stroke angle ≥ 35°</span> از <span class=\"en\">Natoli white paper</span> است، نه از فارماکوپه. " + flag("N"),
+    `مقطع حک. عمق در شکل، برای دیده شدن زاویه دیواره، بزرگ‌تر از نسبت واقعی رسم شده است. عدد عمق ${ltrSafe("0.18–0.25 mm")} و حداقل ${ltrSafe("stroke angle ≥ 35°")} از ${ltrSafe("Natoli white paper")} است، نه از فارماکوپه. ` + flag("N"),
   );
+}
+
+function ltrSafe(t) {
+  return `<bdi dir="ltr" class="ltr">\u2066${t}\u2069</bdi>`;
 }

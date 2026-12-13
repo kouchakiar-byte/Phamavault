@@ -41,8 +41,7 @@ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;font-family:"Plex","Estedad",sans-serif;color:${C.ink};font-size:10.2pt;line-height:1.95;direction:rtl;text-align:justify}
 p{margin:0 0 7pt}
 b,strong{font-weight:700;color:${C.navy}}
-.en{direction:ltr;unicode-bidi:isolate;font-family:"Plex","Estedad",sans-serif}
-.nb{white-space:nowrap}
+.en,.ltr,bdi[dir="ltr"]{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;font-family:"Plex","Estedad",sans-serif}
 .mono{font-family:"Mono","Plex",monospace;direction:ltr;unicode-bidi:isolate}
 .mk{position:absolute;font-size:1px;line-height:1px;color:#fff;opacity:.01}
 
@@ -145,7 +144,9 @@ export const h4 = (t) => `<h4>${t}</h4>`;
 export const p = (...xs) => xs.map((x) => `<p>${x}</p>`).join("");
 export const ul = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 export const ol = (items) => `<ol>${items.map((x) => `<li>${x}</li>`).join("")}</ol>`;
-export const en = (t) => `<span class="en">${t}</span>`;
+/** One Latin run that must stay left-to-right inside Persian, including brackets. */
+export const ltr = (t) => `<bdi dir="ltr" class="ltr">\u2066${t}\u2069</bdi>`;
+export const en = (t) => ltr(t);
 export const m = (t) => `<span class="mono">${t}</span>`;
 
 const icons = {

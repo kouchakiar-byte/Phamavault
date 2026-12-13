@@ -1,11 +1,11 @@
-import { flag } from "../lib.mjs";
+import { flag, ltr } from "../lib.mjs";
 import { defectChapter } from "./defect.mjs";
 
 export default () => defectChapter({
   eyebrow: "فصل 5",
-  title: "Chipping و Friability",
-  en: "Chipping, friability and breaking force (USP &lt;1216&gt; and &lt;1217&gt;)",
-  toc: "فصل 5 — Chipping و Friability <span class=\"en nb\">(USP &lt;1216&gt;)</span> و <span class=\"en nb\">(USP &lt;1217&gt;)</span>",
+  title: `Chipping و Friability ${ltr("(USP &lt;1216&gt;)")} و ${ltr("(USP &lt;1217&gt;)")}`,
+  en: `Chipping, friability and breaking force ${ltr("(USP &lt;1216&gt;)")} and ${ltr("(USP &lt;1217&gt;)")}`,
+  toc: `فصل 5 — Chipping و Friability ${ltr("(USP &lt;1216&gt;)")} و ${ltr("(USP &lt;1217&gt;)")}`,
   lead: [
     "Chipping شکستگی یا پریدگی لبه‌ها و گوشه‌های قرص است. در حین ejection، دستگاه Deduster، حمل، یا پوشش‌دهی بروز می‌کند.",
     "استحکام مکانیکی پایین با Friability بالا همراه است. طبق USP &lt;1216&gt;، افت وزن تا 1.0% عموماً برای اکثر محصولات قابل قبول است.",

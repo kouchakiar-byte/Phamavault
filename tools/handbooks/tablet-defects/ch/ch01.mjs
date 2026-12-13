@@ -1,7 +1,12 @@
-import { chapter, h2, p, box, table, flag } from "../lib.mjs";
+import { chapter, h2, p, box, table, flag, ltr } from "../lib.mjs";
 
 export default () => `
-${chapter("فصل 1", "مکانیک تراکم و نقشه عیوب قرص", "Compaction mechanics and the defect map", "فصل 1 — مکانیک تراکم و نقشه عیوب قرص: USP &lt;1062&gt; و ICH Q8(R2)")}
+${chapter(
+  "فصل 1",
+  `مکانیک تراکم و نقشه عیوب قرص: ${ltr("USP &lt;1062&gt;")} و ${ltr("ICH Q8(R2)")}`,
+  "Compaction mechanics and the defect map",
+  `فصل 1 — مکانیک تراکم و نقشه عیوب قرص: ${ltr("USP &lt;1062&gt;")} و ${ltr("ICH Q8(R2)")}`,
+)}
 ${p(
   "طبق USP &lt;1062&gt; (Tablet Compression Characterization)، رفتار پودر در تراکم با چهار نمایه توصیف می‌شود: Manufacturability، Tabletability، Compressibility و Compactibility. این هندبوک همان چارچوب را برای خواندن شش عیب کلیدی به کار می‌برد و برای هیچ‌کدام از این چهار نمایه تعریف تازه‌ای نمی‌سازد.",
   "هنگام رفع فشار، ذرات Elastic recovery دارند. در زمان ejection، تنش برشی ناشی از فشار باقی‌مانده دیواره Die ایجاد می‌شود. این دو سازوکار، پایه Capping و Lamination هستند.",

@@ -48,12 +48,19 @@ function isolateLatin() {
     while (m.endsWith(")") && (m.match(/\(/g) || []).length < (m.match(/\)/g) || []).length) [tail, m] = [")" + tail, m.slice(0, -1)];
     return lead + wrap(m) + tail;
   };
+  const CODE = /\(USP\s*<\d+>\)|USP\s*<\d+>|ICH\s+Q\d+\(R\d+\)/g;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
   for (const n of nodes) {
     const el = n.parentElement;
-    if (!el || el.closest("svg, style, script") || getComputedStyle(el).direction === "ltr") continue;
+    if (!el || el.closest("svg, style, script")) continue;
+    // Angle-bracket and parenthesis codes, in headings and in body, each as its own LTR isolate.
+    if (!n.data.includes("\u2066")) {
+      CODE.lastIndex = 0;
+      n.data = n.data.replace(CODE, (m) => `\u2066${m}\u2069`);
+    }
+    if (getComputedStyle(el).direction === "ltr") continue;
     if (!/[A-Za-z0-9]/.test(n.data)) continue;
     // "A1: آزادسازی" or "مسئله 9: Validation": the label and what follows are separate runs.
     n.data = n.data.replace(RUN, (m) => m.split(/(:\s+)/).map((part, i) => (i % 2 ? part : fit(part))).join(""));
