@@ -14,12 +14,12 @@ export default () => defectChapter({
     "تنش برشی در زمان ejection، ناشی از انبساط شعاعی و فشار باقی‌مانده دیواره Die؛ به‌ویژه وقتی قرص پایینی هنوز در Die مهار شده است. منبع: USP &lt;1062&gt;.",
     "Air entrapment عامل اصلی نوعی از Lamination با شکستگی‌های چندگانه تصادفی است. منبع: Mazel و Tchoreloff، 2021؛ Vreeman و Sun، 2022.",
     "Die-wall friction بالا، و فشار یا سرعت تراکم زیاد. " + flag("C"),
-    "استحکام کششی کم و Poisson's ratio بالا با گرایش به Capping و Lamination همبستگی دارند. " + flag("P") + " چکیده مقاله شبیه‌سازی تراکم، PubMed 28359813.",
+    "استحکام کششی کم، Poisson's ratio بالا و Elastic recovery زیاد داخل Die با گرایش به Capping همبستگی دارند. منبع: Paul و Sun، 2017.",
   ],
   excipients: [
     "MCC در دامنه 20–90% به‌عنوان Diluent/Binder، برای ارتقای پیوند پلاستیک. منبع: HPE، ویرایش ششم.",
     "PVP K30 در دامنه 0.5–5% برای افزایش چسبندگی گرانول. " + flag("S"),
-    "Lubricant کافی برای کاهش Die-wall friction. Magnesium stearate در دامنه 0.25–5%، بدون افراط. منبع: HPE، ویرایش ششم.",
+    "Lubricant کافی برای کاهش Die-wall friction. دامنه فهرست‌شده Magnesium stearate در HPE ویرایش ششم 0.25–5% است، بدون افراط و با انتخاب پایین‌ترین مقدار مؤثر.",
   ],
   process: [
     "Pre-compression و کاهش سرعت پرس، و بهینه‌سازی موقعیت تراکم و فاصله هوا. منبع: Vreeman و Sun، 2022.",

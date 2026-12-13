@@ -24,15 +24,21 @@ export function splitFig() {
   );
 }
 
-/** Engraving geometry cited from the Natoli tooling white paper, not a pharmacopoeia. */
+/** Engraving cross-section. Depth is drawn larger than scale so the wall angle can be seen. */
 export function engravingFig() {
-  const face = `<path d="M30 70 Q240 150 450 70" fill="none" stroke="${C.navy}" stroke-width="2.2"/>`;
-  const notch = `<path d="M210 108 L240 158 L270 108 Z" fill="${C.goldL}" stroke="${C.goldD}" stroke-width="1.5"/>`;
-  const depth = `<line x1="240" y1="158" x2="240" y2="184" stroke="${C.muted}" stroke-width="1"/>${T(248, 176, "0.18–0.25 mm", { size: 11, fill: C.navy, weight: 700, anchor: "start" })}`;
-  const angle = `${T(330, 128, "stroke angle ≥ 35°", { size: 11, fill: C.tealD, weight: 700 })}`;
+  const tablet = `<path d="M36 108 H444 V156 Q444 184 410 184 H70 Q36 184 36 156 Z" fill="${C.tealL}" stroke="${C.navy}" stroke-width="1.6"/>
+    <path d="M36 108 Q240 62 444 108" fill="${C.tealL}" stroke="${C.navy}" stroke-width="1.6"/>`;
+  // Shallow trapezoid on the crown: ~12 px deep on an ~90 px tablet, walls near 40° from the face.
+  const notch = `<path d="M196 96 L214 110 H266 L284 96 Z" fill="#fff" stroke="${C.goldD}" stroke-width="1.5"/>`;
+  const depth = `<line x1="300" y1="96" x2="300" y2="110" stroke="${C.navy}" stroke-width="1"/>
+    <line x1="296" y1="96" x2="304" y2="96" stroke="${C.navy}" stroke-width="1"/>
+    <line x1="296" y1="110" x2="304" y2="110" stroke="${C.navy}" stroke-width="1"/>
+    <foreignObject x="308" y="92" width="160" height="22"><div xmlns="http://www.w3.org/1999/xhtml" dir="ltr" style="font-family:Plex,sans-serif;font-size:11px;font-weight:700;color:${C.navy};white-space:nowrap">0.18–0.25 mm</div></foreignObject>`;
+  const angle = `<path d="M196 96 A 16 16 0 0 1 208 104" fill="none" stroke="${C.tealD}" stroke-width="1.2"/>
+    <foreignObject x="8" y="70" width="180" height="22"><div xmlns="http://www.w3.org/1999/xhtml" dir="ltr" style="font-family:Plex,sans-serif;font-size:11px;font-weight:700;color:${C.tealD};white-space:nowrap;text-align:right">stroke angle ≥ 35°</div></foreignObject>`;
   return fig(
-    svg(480, 200, face + notch + depth + angle),
+    svg(480, 210, tablet + notch + depth + angle),
     "2",
-    "عمق حک و زاویه ضلع که در متن Picking آمده است. اعداد از white paper سازنده ابزار Natoli است، نه از فارماکوپه. " + flag("N"),
+    "مقطع حک. عمق در شکل، برای دیده شدن زاویه دیواره، بزرگ‌تر از نسبت واقعی رسم شده است. عدد عمق <span class=\"en\">0.18–0.25 mm</span> و حداقل <span class=\"en\">stroke angle ≥ 35°</span> از <span class=\"en\">Natoli white paper</span> است، نه از فارماکوپه. " + flag("N"),
   );
 }

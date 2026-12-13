@@ -11,7 +11,7 @@ ${h2("نقش Excipientها")}
 ${ol(excipients)}
 ${h2("بررسی فرایند و ابزار")}
 ${ol(process)}
-${box("warn", "موازنه فرمولاسیون", p(tradeoffs))}
+<div class="keep">${box("warn", "موازنه فرمولاسیون", p(tradeoffs))}</div>
 ${h2("گام‌های عیب‌یابی")}
 ${qa(steps)}
 ${extra}

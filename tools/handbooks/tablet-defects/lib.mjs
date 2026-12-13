@@ -63,7 +63,7 @@ li{margin:0 0 3pt}
 ul li::marker{color:${C.teal}}
 ol li::marker{color:${C.goldD};font-weight:700}
 
-.box{border-radius:5pt;padding:9pt 12pt 8pt;margin:9pt 0 11pt;break-inside:avoid;border-right:4pt solid}
+.box{border-radius:5pt;padding:9pt 12pt 8pt;margin:9pt 0 11pt;break-inside:avoid;page-break-inside:avoid;border-right:4pt solid}
 .box .t{font-weight:800;margin-bottom:3pt;display:flex;align-items:center;gap:6pt}
 .box .src{font-size:8pt;color:${C.muted};direction:ltr;text-align:left;margin-top:3pt}
 .box p:last-child{margin-bottom:0}
@@ -120,7 +120,7 @@ figcaption b{color:${C.goldD}}
 .refs li{margin-bottom:4pt}
 .refs i{color:${C.navy}}
 .pb{break-before:page}
-.avoid{break-inside:avoid}
+.avoid,.keep{break-inside:avoid;page-break-inside:avoid}
 `;
 
 // ---------- text blocks ----------
@@ -192,7 +192,7 @@ export const qa = (items) =>
 export const svg = (w, h, body, extra = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Plex, Estedad, sans-serif" direction="ltr" style="direction:ltr" ${extra}>${body}</svg>`;
 export const T = (x, y, s, { size = 10, fill = C.ink, anchor = "middle", weight = 400, rtl = false, extra = "" } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}" ${rtl ? 'direction="rtl"' : ""} ${extra}>${s}</text>`;
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" font-weight="${weight}" direction="${rtl ? "rtl" : "ltr"}" unicode-bidi="isolate" ${extra}>${s}</text>`;
 export const arrowDefs = (id = "ar", color = C.navy) =>
   `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="${color}"/></marker></defs>`;
 

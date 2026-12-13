@@ -14,10 +14,10 @@ export default () => {
   <path d="M312 748 Q397 700 482 748 Q397 786 312 748Z" fill="#ecd27f" stroke="#fff" stroke-width="1.6"/>
   <line x1="318" y1="792" x2="476" y2="792" stroke="#f2b8ab" stroke-width="2" stroke-dasharray="5 4"/>
   <path d="M330 640 h134 v46 h-16 l-18 52 h-66 l-18 -52 h-16z" fill="${C.navy3}" stroke="${C.gold}" stroke-width="1.6"/>
-  <text x="397" y="668" text-anchor="middle" font-size="11" fill="#ecd27f" font-family="Plex" font-weight="700">Punch</text>
-  <text x="230" y="760" text-anchor="end" font-size="12" fill="#f2b8ab" font-family="Plex" font-weight="700">Capping</text>
-  <text x="560" y="868" font-size="12" fill="#b9e9e5" font-family="Plex" font-weight="700">Die</text>
-  <text x="397" y="978" text-anchor="middle" font-size="11" fill="#9fb3c8" font-family="Plex">ejection</text>
+  <text x="397" y="668" text-anchor="middle" font-size="11" fill="#ecd27f" font-family="Plex" font-weight="700" direction="ltr" unicode-bidi="isolate">Punch</text>
+  <text x="470" y="720" text-anchor="start" font-size="12" fill="#f2b8ab" font-family="Plex" font-weight="700" direction="ltr" unicode-bidi="isolate">Capping</text>
+  <text x="560" y="868" font-size="12" fill="#b9e9e5" font-family="Plex" font-weight="700" direction="ltr" unicode-bidi="isolate">Die</text>
+  <text x="397" y="978" text-anchor="middle" font-size="11" fill="#9fb3c8" font-family="Plex" direction="ltr" unicode-bidi="isolate">ejection</text>
   <line x1="397" y1="930" x2="397" y2="968" stroke="${C.gold}" stroke-width="1.4" marker-end="url(#up)"/>
   `;
   return `<div style="position:relative;width:210mm;height:296.5mm;overflow:hidden;background:radial-gradient(circle at 15% 20%,${C.navy3} 0%,${C.navy} 45%,#06111f 100%);color:#fff">
@@ -30,9 +30,8 @@ ${press}
 </svg>
 <div style="position:absolute;right:30mm;left:22mm;top:36mm;text-align:right">
  <div style="color:${C.gold};font-weight:700;font-size:11.5pt">هندبوک رایگان هفته — شماره 6 · ویرایش 1.0</div>
- <div style="margin-top:7mm;font-size:26pt;font-weight:800;line-height:1.15;direction:ltr;text-align:right;font-family:Plex;color:#ecd27f">Applied Handbook</div>
- <div style="font-size:18pt;font-weight:800;line-height:1.25;direction:ltr;text-align:right;font-family:Plex;color:#ecd27f">Formulation and Control of<br>6 Key Tablet Defects</div>
- <div style="font-size:18pt;font-weight:800;line-height:1.55;margin-top:3mm">راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص</div>
+ <div style="margin-top:7mm;font-size:22pt;font-weight:800;line-height:1.45">راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص</div>
+ <div style="margin-top:3mm;font-size:11pt;font-weight:600;line-height:1.45;direction:ltr;text-align:right;font-family:Plex;color:#cfe9e7">Applied Handbook: Formulation and Control of 6 Key Tablet Defects</div>
  <div style="font-size:12.5pt;font-weight:500;color:#cfe9e7;margin-top:3mm;line-height:1.85">نقش Excipientها و پارامترهای Compression در Capping، Lamination، Sticking، Chipping، Cracking و Picking</div>
  <div style="width:62mm;height:1.2pt;background:${C.gold};margin:7mm 0 6mm auto"></div>
  <div style="font-size:11pt;line-height:2.15;color:#e6eef6">

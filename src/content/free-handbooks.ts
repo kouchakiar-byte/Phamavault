@@ -113,7 +113,7 @@ export const freeHandbooks: FreeHandbook[] = [
       bi("Capping", "Capping — جدا شدن کلاهک قرص"),
       bi("Lamination", "Lamination — لایه‌لایه شدن قرص"),
       bi("Sticking to the punch and the die", "Sticking — چسبیدن به Punch و Die"),
-      bi("Chipping and friability (USP <1216> and <1217>)", "Chipping و Friability (USP <1216> و <1217>)"),
+      bi("Chipping and friability (USP <1216>) and (USP <1217>)", "Chipping و Friability (USP <1216>) و (USP <1217>)"),
       bi("Cracking", "Cracking — ترک خوردن قرص"),
       bi("Picking at the engraving and the logo", "Picking — کنده شدن سطح در ناحیه حک و لوگو"),
       bi("Formulation trade-offs: over-lubrication, MCC, PVP K30 and pregelatinized starch", "موازنه‌های حیاتی فرمولاسیون: Over-lubrication، MCC، PVP K30 و Pregelatinized starch"),
