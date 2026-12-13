@@ -20,6 +20,10 @@ import oosCover from "@/assets/handbooks/oos-cover.webp";
 import oosPage1 from "@/assets/handbooks/oos-page-1.webp";
 import oosPage2 from "@/assets/handbooks/oos-page-2.webp";
 import oosPage3 from "@/assets/handbooks/oos-page-3.webp";
+import tabletDefectsCover from "@/assets/handbooks/tablet-defects-cover.webp";
+import tabletDefectsPage1 from "@/assets/handbooks/tablet-defects-page-1.webp";
+import tabletDefectsPage2 from "@/assets/handbooks/tablet-defects-page-2.webp";
+import tabletDefectsPage3 from "@/assets/handbooks/tablet-defects-page-3.webp";
 
 export type FreeHandbook = {
   slug: string;
@@ -41,7 +45,7 @@ export type FreeHandbook = {
   chapters: Bi[];
 };
 
-/** The first entry is this week's free handbook. Later entries are earlier issues for subscribers, shown in the archive by issue number. */
+/** Featured free handbooks are `featuredHandbookSlugs` (shown side by side). Every other entry is an archive issue for subscribers, listed by issue number. */
 export const freeHandbooks: FreeHandbook[] = [
   {
     slug: "hplc",
@@ -78,6 +82,43 @@ export const freeHandbooks: FreeHandbook[] = [
       bi("12 troubleshooting case studies", "12 مطالعه موردی Troubleshooting"),
       bi("Worked calculations", "مسائل محاسباتی حل‌شده"),
       bi("Appendices: quick matrix, 25 questions, glossary, references", "پیوست‌ها: جدول Troubleshooting سریع، 25 پرسش، واژه‌نامه اصطلاحات، رفرنس‌ها"),
+    ],
+  },
+  {
+    slug: "tablet-defects",
+    issue: 6,
+    published: "2026-12-13",
+    title: bi(
+      "Applied Handbook: Formulation and Control of 6 Key Tablet Defects",
+      "راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص",
+    ),
+    subtitle: bi(
+      "How excipients and compression parameters drive Capping, Lamination, Sticking, Chipping, Cracking and Picking: typical use ranges, tooling and process checks, and the formulation trade-offs.",
+      "نقش Excipientها و پارامترهای Compression در Capping، Lamination، Sticking، Chipping، Cracking و Picking: بازه‌های متداول مصرف، بررسی ابزار و فرایند، و موازنه‌های فرمولاسیون.",
+    ),
+    pdf: "pharmavault-tablet-defects-handbook.pdf",
+    sizeMb: 0.9,
+    pages: 30,
+    cover: tabletDefectsCover,
+    coverAlt: bi("Cover of the PharmaVault tablet defects handbook", "جلد هندبوک فرمولاسیون و کنترل عیوب قرص فارماوالت"),
+    samples: [tabletDefectsPage1, tabletDefectsPage2, tabletDefectsPage3],
+    stats: [
+      { value: 6, label: bi("key defects", "نقص کلیدی") },
+      { value: 6, label: bi("key excipients", "ماده جانبی کلیدی") },
+      { value: 10, label: bi("chapters", "فصل") },
+      { value: 30, label: bi("pages", "صفحه") },
+    ],
+    chapters: [
+      bi("Compaction mechanics and the tablet-defect map: USP <1062> and ICH Q8(R2)", "مکانیک تراکم و نقشه عیوب قرص: USP <1062> و ICH Q8(R2)"),
+      bi("Capping", "Capping — جدا شدن کلاهک قرص"),
+      bi("Lamination", "Lamination — لایه‌لایه شدن قرص"),
+      bi("Sticking to the punch and the die", "Sticking — چسبیدن به Punch و Die"),
+      bi("Chipping and friability (USP <1216> and <1217>)", "Chipping و Friability (USP <1216> و <1217>)"),
+      bi("Cracking", "Cracking — ترک خوردن قرص"),
+      bi("Picking at the engraving and the logo", "Picking — کنده شدن سطح در ناحیه حک و لوگو"),
+      bi("Formulation trade-offs: over-lubrication, MCC, PVP K30 and pregelatinized starch", "موازنه‌های حیاتی فرمولاسیون: Over-lubrication، MCC، PVP K30 و Pregelatinized starch"),
+      bi("Systematic troubleshooting matrix and decision tree", "ماتریس عیب‌یابی سیستماتیک و درخت تصمیم"),
+      bi("Appendices: quick table, excipient ranges, glossary and references", "پیوست‌ها: جدول سریع، بازه مصرف Excipientها، واژه‌نامه و رفرنس‌ها"),
     ],
   },
   {
@@ -225,6 +266,18 @@ export const freeHandbooks: FreeHandbook[] = [
 
 /** Where the PDF is downloaded from. */
 export const handbookUrl = (h: FreeHandbook) => `/api/free-handbooks/${h.slug}${h.edition ? `?v=${h.edition}` : ""}`;
+
+/** Shown side by side and freely downloadable. Order is the on-page order. */
+export const featuredHandbookSlugs = ["hplc", "tablet-defects"] as const;
+
+export const isFreeHandbook = (handbook: { slug: string }) =>
+  (featuredHandbookSlugs as readonly string[]).includes(handbook.slug);
+
+export const featuredHandbooks: FreeHandbook[] = featuredHandbookSlugs.map((slug) => {
+  const handbook = freeHandbooks.find((item) => item.slug === slug);
+  if (!handbook) throw new Error(`missing featured handbook: ${slug}`);
+  return handbook;
+});
 
 const ORDINAL_FA = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم"];
 const ORDINAL_EN = ["1st", "2nd", "3rd", "4th", "5th", "6th"];

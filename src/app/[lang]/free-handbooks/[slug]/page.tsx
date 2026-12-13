@@ -7,7 +7,7 @@ import { GatedHandbookDownload } from "@/components/handbook-archive";
 import { HandbookDownload, handbookArchive, handbookArchiveItem, issueLabel } from "@/components/free-handbook-feature";
 import { SimpleHeader } from "@/components/simple-header";
 import { Container } from "@/components/ui";
-import { freeHandbookCopy as t, freeHandbooks, type FreeHandbook } from "@/content/free-handbooks";
+import { freeHandbookCopy as t, freeHandbooks, isFreeHandbook, type FreeHandbook } from "@/content/free-handbooks";
 import { copy, siteConfig } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/free-handb
 
 export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/free-handbooks/[slug]">) {
   const [locale, handbook] = await Promise.all([getLocale(), load(params)]);
-  const isFree = handbook === freeHandbooks[0];
+  const isFree = isFreeHandbook(handbook);
   const archive = handbookArchive(locale);
   const item = handbookArchiveItem(handbook, locale);
   const links = {
@@ -142,7 +142,7 @@ export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/fr
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">{t.archiveLead[locale]}</p>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {others.map((h) => {
-                const free = h === freeHandbooks[0];
+                const free = isFreeHandbook(h);
                 return (
                   <li key={h.slug}>
                     <Link href={href(locale, `free-handbooks/${h.slug}`)} className="group flex gap-4 rounded-2xl border border-line bg-white p-4 shadow-sm shadow-vault-900/5 transition hover:border-capsule-400">

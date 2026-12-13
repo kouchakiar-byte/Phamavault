@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { BellRing, ShieldAlert, Sparkles } from "lucide-react";
-import { FreeHandbookFeature, HandbookDownload, handbookArchive } from "@/components/free-handbook-feature";
+import { FeaturedHandbookGrid, HandbookDownload, handbookArchive } from "@/components/free-handbook-feature";
 import { ArchiveList } from "@/components/handbook-archive";
 import { BackLink, BiTitle, Container, MoleculePattern } from "@/components/ui";
-import { freeHandbookCopy as t, freeHandbooks } from "@/content/free-handbooks";
+import { featuredHandbooks, freeHandbookCopy as t } from "@/content/free-handbooks";
 import { copy } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
@@ -14,7 +14,6 @@ export const generateMetadata = () => pageMetadata(t.pageTitle, t.lead, "free-ha
 
 export default async function FreeHandbooksPage() {
   const locale = await getLocale();
-  const [current] = freeHandbooks;
   const archive = handbookArchive(locale);
   const num = (n: number) => n.toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-US");
 
@@ -47,43 +46,36 @@ export default async function FreeHandbooksPage() {
 
       <Container className="py-14 lg:py-18">
         <p className="mb-5 text-sm font-bold tracking-wide text-molecule-700">{t.thisWeek[locale]}</p>
-        <FreeHandbookFeature handbook={current} locale={locale} />
+        <FeaturedHandbookGrid locale={locale} />
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-          {/* Contents */}
-          <section>
-            <h2 className="text-2xl font-extrabold text-vault-900">{t.contents[locale]}</h2>
-            <ol className="mt-6 grid gap-3 sm:grid-cols-2">
-              {current.chapters.map((c, i) => (
-                <li key={c.en} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm shadow-vault-900/5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-vault-900 text-sm font-extrabold text-capsule-400">
-                    {num(i + 1)}
-                  </span>
-                  <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale])}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* Sample pages, fanned */}
-          <section>
-            <h2 className="text-2xl font-extrabold text-vault-900">{t.preview[locale]}</h2>
-            <div className="relative mt-6 h-80 sm:h-96">
-              {current.samples.map((img, i) => (
-                <div
-                  key={img.src}
-                  className={`absolute top-0 w-[46%] overflow-hidden rounded-lg shadow-xl shadow-vault-900/20 ring-1 ring-line ${
-                    ["start-0 rotate-[-6deg]", "start-[27%] z-10 -translate-y-2", "end-0 rotate-[6deg]"][i]
-                  }`}
-                >
-                  <Image src={img} alt={`${t.sampleAlt[locale]} ${num(i + 1)}`} sizes="(min-width: 1024px) 230px, 45vw" placeholder="blur" className="pointer-events-none h-auto w-full select-none" draggable={false} />
-                </div>
-              ))}
-            </div>
-            <div className="mt-2 flex justify-center">
-              <HandbookDownload handbook={current} locale={locale} />
-            </div>
-          </section>
+        <div className="mt-14 grid gap-12 lg:grid-cols-2">
+          {featuredHandbooks.map((handbook) => (
+            <section key={handbook.slug}>
+              <h2 className="text-2xl font-extrabold text-vault-900">{isolateLatin(handbook.title[locale])}</h2>
+              <p className="mt-2 text-sm font-bold text-molecule-700">{t.contents[locale]}</p>
+              <ol className="mt-4 grid gap-3">
+                {handbook.chapters.map((c, i) => (
+                  <li key={c.en} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-sm shadow-vault-900/5">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-vault-900 text-sm font-extrabold text-capsule-400">
+                      {num(i + 1)}
+                    </span>
+                    <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale])}</span>
+                  </li>
+                ))}
+              </ol>
+              <h3 className="mt-8 text-lg font-extrabold text-vault-900">{t.preview[locale]}</h3>
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                {handbook.samples.map((img, i) => (
+                  <div key={img.src} className="overflow-hidden rounded-lg shadow-lg shadow-vault-900/15 ring-1 ring-line">
+                    <Image src={img} alt={`${t.sampleAlt[locale]} ${num(i + 1)}`} sizes="(min-width: 1024px) 180px, 30vw" placeholder="blur" className="pointer-events-none h-auto w-full select-none" draggable={false} />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5">
+                <HandbookDownload handbook={handbook} locale={locale} />
+              </div>
+            </section>
+          ))}
         </div>
 
         {archive.items.length > 0 && (

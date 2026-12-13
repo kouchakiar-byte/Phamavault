@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { freeHandbooks } from "@/content/free-handbooks";
+import { freeHandbooks, isFreeHandbook } from "@/content/free-handbooks";
 import { getUser } from "@/lib/auth";
 import { recordDownload } from "@/lib/handbook-downloads";
 import { clientIp } from "@/lib/rate-limit";
 import { sectionsFor } from "@/lib/subscriptions";
 
 /**
- * GET /api/free-handbooks/hplc — the handbook PDF. This week's issue is free
- * for everyone; earlier issues need an active subscription. With ?check=1 it
+ * GET /api/free-handbooks/hplc — the handbook PDF. Featured issues are free
+ * for everyone; archive issues need an active subscription. With ?check=1 it
  * only answers whether the download is allowed ({ ok }), so the page can show
  * the subscribers-only notice instead of an error page.
  */
@@ -17,7 +17,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/free-handboo
   const handbook = freeHandbooks.find((h) => h.slug === slug);
   if (!handbook) return Response.json({ error: "not found" }, { status: 404 });
 
-  const free = handbook === freeHandbooks[0];
+  const free = isFreeHandbook(handbook);
   let allowed = free;
   const user = await getUser().catch(() => null);
   if (!free) allowed = Boolean(user && (await sectionsFor(user.mobile).catch(() => new Set())).size > 0);
