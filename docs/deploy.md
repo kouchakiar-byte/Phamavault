@@ -23,3 +23,9 @@ ready, so a failed or stuck deployment never takes the site down.
 
 `DATABASE_URL`, `ADMIN_MOBILES`, `SITE_URL`; later `ZARINPAL_MERCHANT_ID` and
 `PAYWALL=on`. Optional: `CRON_SECRET`, `CATALOG_SCHEDULER=off`.
+
+PharmaVault AI reads its own variables (`PV_AI_MODEL1_*`, `PV_AI_MODEL2_*`,
+`PV_AI_MODEL3_*`, and the optional quota and embeddings variables). The full
+list is in `docs/ai.md` and `.env.example`. Until those are set, `/fa/ai` still
+opens and says the service is not configured. No extra host is required: the
+app already runs as a Node server on Liara.

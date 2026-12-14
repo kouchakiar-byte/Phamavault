@@ -307,6 +307,29 @@ create table if not exists referral_rewards (
   created_at timestamptz not null default now()
 );
 create index if not exists referral_rewards_referrer_idx on referral_rewards(referrer_id, month);
+-- PharmaVault AI: daily quota per account (or hashed address) and a metadata log. Question text and keys are not stored.
+create table if not exists ai_usage (
+  actor text not null,
+  day text not null,
+  requests int not null default 0,
+  tokens int not null default 0,
+  cost_micro bigint not null default 0,
+  primary key (actor, day)
+);
+create table if not exists ai_requests (
+  id bigserial primary key,
+  at timestamptz not null default now(),
+  actor text not null,
+  slot text,
+  fallback boolean not null default false,
+  status text not null,
+  input_tokens int,
+  output_tokens int,
+  latency_ms int,
+  attachments int not null default 0,
+  detail text
+);
+create index if not exists ai_requests_at_idx on ai_requests(at desc);
 `;
 
 const g = globalThis as unknown as { pvPool?: Pool; pvSchema?: Promise<unknown> };

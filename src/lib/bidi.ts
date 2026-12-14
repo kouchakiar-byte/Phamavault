@@ -35,3 +35,11 @@ export function isolateText(text: string): string {
   if (text && !/[؀-ۿ]/.test(text) && /[A-Za-z0-9]/.test(text) && !/[⁦-⁩]/.test(text)) return `⁦${text}⁩`;
   return isolateLatin(text);
 }
+
+/**
+ * isolateLatin plus a citation such as [1] kept as one left-to-right run.
+ * Otherwise the opening bracket stays outside the isolate and mirrors in Persian.
+ */
+export function showMixed(text: string): string {
+  return isolateLatin(text).replace(/\[\u2066(\d+)\]\u2069/g, "\u2066[$1]\u2069");
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { aiCopy } from "@/content/ai";
 import { freeHandbookCopy } from "@/content/free-handbooks";
 import { interviewCopy } from "@/content/interview";
 import { questionsCopy } from "@/content/questions";
@@ -69,6 +70,11 @@ export async function SiteFooter() {
               )}
               {g.key === "knowledge" && (
                 <>
+                  <li>
+                    <Link href={href(locale, "ai")} className="inline-block py-1 font-semibold text-molecule-400 hover:text-molecule-100" dir="ltr">
+                      {aiCopy.nav[locale]}
+                    </Link>
+                  </li>
                   <li>
                     <Link href={href(locale, "free-handbooks")} className="inline-block py-1 font-semibold text-capsule-400 hover:text-capsule-100">
                       {freeHandbookCopy.pageTitle[locale]}
