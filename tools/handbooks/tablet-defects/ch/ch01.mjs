@@ -1,42 +1,26 @@
-import { chapter, h2, p, box, table, flag, ltr } from "../lib.mjs";
+import { chapter, h2, p, table } from "../lib.mjs";
 
 export default () => `
-${chapter(
-  "فصل 1",
-  `مکانیک تراکم و نقشه عیوب قرص: ${ltr("USP &lt;1062&gt;")} و ${ltr("ICH Q8(R2)")}`,
-  "Compaction mechanics and the defect map",
-  `فصل 1 — مکانیک تراکم و نقشه عیوب قرص: ${ltr("USP &lt;1062&gt;")} و ${ltr("ICH Q8(R2)")}`,
-)}
+${chapter("فصل 1", "مکانیک تراکم و نقشه عیوب قرص", "Compaction mechanics and the defect map", "فصل 1 — مکانیک تراکم و نقشه عیوب قرص")}
 ${p(
-  "طبق USP &lt;1062&gt; (Tablet Compression Characterization)، رفتار پودر در تراکم با چهار نمایه توصیف می‌شود: Manufacturability، Tabletability، Compressibility و Compactibility. این هندبوک همان چارچوب را برای خواندن شش عیب کلیدی به کار می‌برد و برای هیچ‌کدام از این چهار نمایه تعریف تازه‌ای نمی‌سازد.",
-  "هنگام رفع فشار، ذرات Elastic recovery دارند. در زمان ejection، تنش برشی ناشی از فشار باقی‌مانده دیواره Die ایجاد می‌شود. این دو سازوکار، پایه Capping و Lamination هستند.",
+  "رفتار پودر در فرایند تراکم، مطابق USP ⟨1062⟩، با چهار نمایه توصیف می‌شود: Manufacturability، Tabletability، Compressibility و Compactibility. این هندبوک از همین چارچوب برای تحلیل شش عیب کلیدی استفاده می‌کند.",
+  "در مرحله رفع فشار (Decompression)، ذرات دچار Elastic recovery می‌شوند. در مرحله خروج قرص از Die (ejection)، تنش برشی ناشی از فشار باقی‌مانده بر دیواره Die به قرص وارد می‌شود. این دو پدیده، سازوکارهای اصلی بروز Capping و Lamination به شمار می‌روند. عامل دیگر، به‌دام افتادن هوا (Air entrapment) در بستر پودر طی تراکم با سرعت بالا است؛ هوای محبوس در مرحله رفع فشار منبسط می‌شود و می‌تواند پیوندهای بین‌ذره‌ای را تضعیف کند.",
 )}
-${box("ref", "USP &lt;1062&gt;", p("Elastic recovery هنگام decompression، و تنش برشی ejection که از فشار باقی‌مانده دیواره Die می‌آید، دو سازوکار پایه‌ای هستند که Capping و Lamination بر آن‌ها سوار می‌شوند."), "USP &lt;1062&gt; Tablet Compression Characterization")}
 ${h2("استحکام قرص و توسعه فرمول")}
 ${p(
-  "برای اندازه‌گیری استحکام، دو آزمون فارماکوپه‌ای در این هندبوک ملاک مقایسه است: Friability طبق USP &lt;1216&gt; و Breaking force طبق USP &lt;1217&gt;. ICH Q8(R2) ایجاب می‌کند صفات حیاتی کیفیت (CQA) و پارامترهای حیاتی فرایند شناسایی و توجیه شوند. اثر هر تغییر فرمول در طراحی آزمایش (DoE) مطابق همین رهنمود ثبت می‌شود.",
+  "ارزیابی استحکام مکانیکی قرص بر دو آزمون فارماکوپه‌ای استوار است: Friability و Breaking force. رهنمود ICH Q8(R2) بر شناسایی و توجیه صفات حیاتی کیفیت (CQA) و پارامترهای حیاتی فرایند (CPP) تأکید دارد؛ از این رو اثر هر تغییر فرمول یا فرایند در قالب طراحی آزمایش (DoE) مستند می‌شود.",
 )}
-${box("ref", "ICH Q8(R2)", p("صفات حیاتی کیفیت و پارامترهای حیاتی فرایند باید شناسایی و توجیه شوند. گام اصلاح فرمول در فصل‌های بعد، ثبت اثر تغییر در DoE را از همین رهنمود می‌گیرد."), "ICH Q8(R2) Pharmaceutical Development")}
-${h2("نقشه شش عیب")}
-${p("جدول زیر فقط سازوکار اول و بازه Excipient هر عیب است. شرح هر عیب، نشانه‌های منبع، و موازنه در فصل همان عیب آمده است.")}
+${h2("جدول 1-1. نقشه شش عیب")}
 ${table(
-  ["عیب", "سازوکار اصلی", "بازه Excipient که در فصل آمده"],
+  ["عیب", "مشخصه ظاهری", "سازوکار غالب", "Excipientهای مرتبط"],
   [
-    ["Capping", "Elastic recovery ذرات هنگام رفع فشار، اگر پیوند بین‌ذره‌ای را تضعیف کند.", "MCC 20–90% · PVP K30 0.5–5%"],
-    ["Lamination", "تنش برشی ejection از انبساط شعاعی و فشار باقی‌مانده دیواره Die.", "MCC 20–90% · PVP K30 0.5–5% · Magnesium stearate 0.25–5%"],
-    ["Sticking", "ماده فعال با نقطه ذوب پایین یا ذاتاً چسبنده؛ گرمای تراکم آن را نرم می‌کند. " + flag("C"), "Magnesium stearate 0.25–5% · Talc 1–10%"],
-    ["Chipping", "استحکام مکانیکی پایین و Friability بالا.", "MCC 20–90% · Pregelatinized starch 5–20% · PVP K30 0.5–5%"],
-    ["Cracking", "انبساط ارتجاعی سریع پس از ejection و آزاد شدن تنش ذخیره‌شده.", "MCC 20–90% · PVP K30 0.5–5% · Pregelatinized starch 5–10% (Wet granulation)"],
-    ["Picking", "چسبندگی ماده به نقش Punch و کنده شدن از سطح قرص.", "Magnesium stearate 0.25–5% · Talc 1–10% · Colloidal silicon dioxide 0.1–1.0%"],
+    ["Capping", "جدا شدن کلاهک از تاج (crown) یا لبه باند قرص", "Elastic recovery هنگام رفع فشار؛ تنش برشی ejection؛ Air entrapment", "MCC؛ PVP K30"],
+    ["Lamination", "جدایش قرص به دو یا چند لایه موازی با سطوح قرص", "تنش برشی ejection ناشی از انبساط شعاعی و فشار باقی‌مانده دیواره Die؛ Air entrapment", "MCC؛ PVP K30؛ Magnesium stearate"],
+    ["Sticking", "چسبیدن ماده به سطح Punch یا دیواره Die و زبری سطح قرص", "چسبندگی ماده فعال کم‌ذوب یا چسبنده؛ رطوبت؛ Lubrication ناکافی؛ وضعیت سطح Punch", "Magnesium stearate؛ Talc"],
+    ["Chipping", "پریدگی یا شکستگی لبه و گوشه‌های قرص", "استحکام مکانیکی پایین؛ Friability بالا؛ هندسه لبه", "MCC؛ Pregelatinized starch؛ PVP K30"],
+    ["Cracking", "ترک روی سطح یا تاج قرص", "انبساط ارتجاعی پس از ejection و آزاد شدن تنش ذخیره‌شده؛ تمرکز تنش در Punch مقعر عمیق", "MCC؛ PVP K30؛ Pregelatinized starch"],
+    ["Picking", "حفره‌های ریز در سطح قرص، به‌ویژه داخل نقش حک، در اثر کنده شدن ماده", "چسبندگی ماده به نقش Punch و جدا شدن آن از سطح قرص", "Magnesium stearate؛ Talc؛ Colloidal silicon dioxide"],
   ],
-  { cap: "<b>جدول 1-1.</b> نقشه شش عیب. سازوکار ردیف اول هر فصل است و بازه‌ها از فصل همان عیب تکرار شده‌اند." },
 )}
-${p(
-  "Air entrapment در تراکم سریع، سازوکار جداگانه‌ای است که هم در Capping و هم در گونه‌ای از Lamination با شکستگی‌های چندگانه تصادفی مطرح می‌شود (Vreeman و Sun، 2022؛ برای Lamination همچنین Mazel و Tchoreloff، 2021). Pre-compression در همان مقاله‌ها راه کاهش این اثر معرفی شده است.",
-)}
-${box(
-  "key",
-  "قبل از تغییر فرمول، نوع جدایش را بنویسید",
-  p("جدایش فقط در تاج (crown) یا لبه باند، Capping است. جدایش به چند لایه موازی با سطوح بالا و پایین، Lamination است. ترک فیلم پوشش‌دهی از Cracking هسته قرص جداست. " + flag("C") + " برای همین تمایز پوشش."),
-)}
+${p("<b>تمایز انواع جدایش.</b> جدایش محدود به تاج یا لبه باند، Capping است؛ جدایش به چند لایه موازی با سطوح بالا و پایین قرص، Lamination است. ترک فیلم پوشش نیز باید از Cracking هسته قرص تفکیک شود.")}
 `;

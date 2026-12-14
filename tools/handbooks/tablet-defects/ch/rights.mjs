@@ -17,7 +17,7 @@ export default () => `
  </div>
  <div style="margin-top:14pt;border-radius:7pt;padding:12pt 18pt;background:${C.tealXL};border-right:4pt solid ${C.teal}">
   <p style="font-weight:800;color:${C.tealD};margin-bottom:4pt">نحوه استناد</p>
-  <p style="margin-bottom:0">PharmaVault. راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص: نقش Excipientها و پارامترهای Compression. هندبوک رایگان هفته، شماره 6، ویرایش 1.0، آذر 1405. <span class="en">pharmavault.ir</span></p>
+  <p style="margin-bottom:0">PharmaVault. راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص: نقش Excipientها و پارامترهای Compression. هندبوک رایگان هفته، شماره 6، ویرایش 1.1، آذر 1405. <span class="en">pharmavault.ir</span></p>
  </div>
  <div style="margin-top:14pt;border-radius:7pt;padding:12pt 18pt;background:#f3f6fa;border-right:4pt solid ${C.navy}">
   <p style="font-weight:800;color:${C.navy};margin-bottom:4pt">سلب مسئولیت</p>

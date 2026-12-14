@@ -88,7 +88,8 @@ td.l,th.l{direction:ltr;text-align:left}
 .tcap b{color:${C.goldD}}
 
 figure{margin:10pt 0 12pt;text-align:center;break-inside:avoid}
-figure svg{max-width:100%;height:auto;direction:ltr}
+figure svg,figure img{max-width:100%;height:auto;direction:ltr}
+figure img{display:block;width:100%;border-radius:4pt;border:.6pt solid ${C.line}}
 figcaption{font-size:8.6pt;color:${C.muted};margin-top:4pt;line-height:1.75;text-align:center}
 figcaption b{color:${C.goldD}}
 
@@ -116,7 +117,7 @@ figcaption b{color:${C.goldD}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10pt}
 .pill{display:inline-block;border-radius:9pt;padding:0 7pt;font-size:8.4pt;font-weight:700}
 .refs{direction:ltr;text-align:left;font-size:8.8pt;line-height:1.75;padding-left:18pt;padding-right:0}
-.refs li{margin-bottom:4pt}
+.refs li{margin-bottom:4pt;overflow-wrap:break-word}
 .refs i{color:${C.navy}}
 .pb{break-before:page}
 .avoid,.keep{break-inside:avoid;page-break-inside:avoid}
@@ -158,19 +159,6 @@ const icons = {
 const boxTitle = { ref: "از منابع مرجع", lab: "نکته کاربردی آزمایشگاه", warn: "هشدار", key: "نکته کلیدی" };
 export const box = (kind, title, body, src) =>
   `<div class="box ${kind}"><div class="t">${icons[kind]}<span>${title ? (kind === "ref" ? `از منابع مرجع: ${title}` : title) : boxTitle[kind]}</span></div>${body}${src ? `<div class="src">${src}</div>` : ""}</div>`;
-
-/** Source-status marks carried over from the approved preview. */
-const FLAGS = {
-  U: ["#fbefec", C.red, "نیاز به تطبیق با منبع اصلی"],
-  S: ["#fbf5e3", C.goldD, "متن ثانویه؛ نیاز به تطبیق با منبع اصلی"],
-  P: ["#fbf5e3", C.goldD, "راستی‌آزمایی جزئی؛ فقط چکیده بازبینی شد"],
-  C: ["#f3f6fa", C.navy, "دانش عمومی متون درسی؛ صفحه راستی‌آزمایی نشد"],
-  N: ["#fbf5e3", C.goldD, "راهنمای سازنده ابزار (Natoli white paper)؛ نه فارماکوپه"],
-};
-export const flag = (kind) => {
-  const [bg, fg, label] = FLAGS[kind];
-  return `<span class="pill" style="background:${bg};color:${fg}">${label}</span>`;
-};
 
 export const eq = (f, c) => `<div class="eq"><div class="f">${f}</div>${c ? `<div class="c">${c}</div>` : ""}</div>`;
 

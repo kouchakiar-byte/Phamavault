@@ -29,7 +29,7 @@ ${hexes}
 ${press}
 </svg>
 <div style="position:absolute;right:30mm;left:22mm;top:36mm;text-align:right">
- <div style="color:${C.gold};font-weight:700;font-size:11.5pt">هندبوک رایگان هفته — شماره 6 · ویرایش 1.0</div>
+ <div style="color:${C.gold};font-weight:700;font-size:11.5pt">هندبوک رایگان هفته — شماره 6 · ویرایش 1.1</div>
  <div style="margin-top:7mm;font-size:22pt;font-weight:800;line-height:1.45">راهنمای کاربردی فرمولاسیون و کنترل 6 عیب کلیدی قرص</div>
  <div style="margin-top:3mm;font-size:11pt;font-weight:600;line-height:1.45;direction:ltr;text-align:right;font-family:Plex;color:#cfe9e7">Applied Handbook: Formulation and Control of 6 Key Tablet Defects</div>
  <div style="font-size:12.5pt;font-weight:500;color:#cfe9e7;margin-top:3mm;line-height:1.85">نقش Excipientها و پارامترهای Compression در Capping، Lamination، Sticking، Chipping، Cracking و Picking</div>
