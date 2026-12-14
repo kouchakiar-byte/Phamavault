@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Calculator, FilePlus2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calculator, FilePlus2, Sparkles } from "lucide-react";
+import { aiCopy } from "@/content/ai";
 import { Calculators } from "@/components/calculators";
 import { PageHeader } from "@/components/page-header";
 import { GuestBanner, TrialBanner, sectionAccess } from "@/components/section-gate";
@@ -27,6 +28,30 @@ const coaShort = bi(
   "Lay out the Certificate of Analysis of a USP or BP raw material, record the results and download it as Word.",
   "برگه آنالیز ماده اولیه USP یا BP را طراحی کنید، نتایج را ثبت کنید و آن را به صورت Word دریافت کنید.",
 );
+
+function AiCard({ locale }: { locale: Locale }) {
+  return (
+    <Link
+      href={href(locale, "ai")}
+      className="group mb-8 flex items-center gap-5 rounded-card border border-capsule-400/70 bg-gradient-to-l from-capsule-50 to-white p-5 transition hover:border-capsule-500 hover:shadow-md sm:p-6"
+    >
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-vault-900 text-capsule-400">
+        <Sparkles className="size-6" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-bold text-vault-900" dir="ltr">
+          {aiCopy.nav[locale]}
+        </span>
+        <span className="mt-1 block text-sm leading-relaxed text-muted">{aiCopy.toolsCard[locale]}</span>
+      </span>
+      {locale === "fa" ? (
+        <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
+      ) : (
+        <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
+      )}
+    </Link>
+  );
+}
 
 function CoaBuilderCard({ locale }: { locale: Locale }) {
   return (
@@ -75,6 +100,7 @@ async function Tools({ locale }: { locale: Locale }) {
       {access.kind === "guest" && <GuestBanner locale={locale} left={guestLeft} />}
       <Container className="py-12">
         <CoaBuilderCard locale={locale} />
+        <AiCard locale={locale} />
         {demo && <ExampleNotice locale={locale} signedIn={access.kind === "trialOver"} />}
         <Calculators locale={locale} demo={demo} guestLeft={guestLeft} />
       </Container>

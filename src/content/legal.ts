@@ -194,6 +194,10 @@ export const terms: LegalPage = {
           "PharmaVault is a working reference that shortens the search. Specifications, limits and registration requirements must always be confirmed against the current official pharmacopoeia, guideline or authority before use in production, release or a regulatory submission. Supplier details are published as found in the cited sources; PharmaVault is not a party to any purchase between users and suppliers.",
           "PharmaVault مرجعی کاربردی برای کوتاه‌کردن مسیر جستجو است. مشخصات، حدود پذیرش و الزامات ثبت باید پیش از استفاده در تولید، آزادسازی بچ یا پرونده ثبت، با آخرین ویرایش رسمی فارماکوپه، راهنما یا مرجع قانونی تطبیق داده شود. اطلاعات تأمین‌کنندگان همان‌گونه که در منابع ذکرشده آمده منتشر می‌شود و PharmaVault طرف هیچ معامله‌ای میان کاربران و تأمین‌کنندگان نیست.",
         ),
+        bi(
+          "Answers from PharmaVault AI are informational. They are not a substitute for the official pharmacopoeia, the SmPC or the judgement of the responsible pharmacist, and they can be wrong.",
+          "پاسخ‌های \u2066PharmaVault AI\u2069 اطلاع‌رسانی است. این پاسخ‌ها جایگزین فارماکوپه رسمی، \u2066SmPC\u2069 یا نظر مسئول فنی نیست و ممکن است خطا داشته باشد.",
+        ),
       ],
     },
     {
@@ -240,8 +244,25 @@ export const privacy: LegalPage = {
         bi("Passwords are stored only as a one-way hash, never as text.", "رمز عبور فقط به‌صورت درهم‌سازی یک‌طرفه ذخیره می‌شود، نه به‌صورت متن."),
         bi("Pages are served over an encrypted connection (HTTPS).", "صفحات از طریق اتصال رمزنگاری‌شده (HTTPS) ارائه می‌شود."),
         bi(
-          "Your information is not sold or shared with others, except where Iranian law requires it.",
-          "اطلاعات شما فروخته نمی‌شود و در اختیار دیگران قرار نمی‌گیرد، مگر به حکم قانون.",
+          "Your account and payment information is not sold. It is not shared with others, except where Iranian law requires it or as described for PharmaVault AI.",
+          "اطلاعات حساب و پرداخت فروخته نمی‌شود و، مگر به حکم قانون یا به شرح بخش \u2066PharmaVault AI\u2069، در اختیار دیگران قرار نمی‌گیرد.",
+        ),
+      ],
+    },
+    {
+      title: bi("PharmaVault AI", "PharmaVault AI"),
+      paragraphs: [
+        bi(
+          "If you use PharmaVault AI, the text of your question and any attached file (a PDF or an image) is processed to produce an answer. That content is sent to third-party AI processing services that PharmaVault configures. PharmaVault does not train its own model on your questions, and the questions are not sold.",
+          "اگر از \u2066PharmaVault AI\u2069 استفاده کنید، متن پرسش و فایل پیوست (\u2066PDF\u2069 یا تصویر) برای تهیه پاسخ پردازش می‌شود. این محتوا به خدمات پردازش هوش مصنوعی شخص ثالثی فرستاده می‌شود که \u2066PharmaVault\u2069 آن‌ها را پیکربندی کرده است. \u2066PharmaVault\u2069 مدل اختصاصی خود را با پرسش‌های شما آموزش نمی‌دهد و این پرسش‌ها فروخته نمی‌شوند.",
+        ),
+        bi(
+          "Access keys for those services stay on the PharmaVault server and do not reach your browser. The request log keeps technical details (time, which PharmaVault Model answered, how much text was processed and the outcome) and does not store the question text or the access keys.",
+          "کلید دسترسی این خدمات فقط روی سرور \u2066PharmaVault\u2069 می‌ماند و به مرورگر شما نمی‌رسد. گزارش درخواست، جزئیات فنی را نگه می‌دارد (زمان، مدل پاسخ‌دهنده در \u2066PharmaVault\u2069، حجم متن پردازش‌شده و نتیجه) و متن پرسش یا کلید دسترسی را ذخیره نمی‌کند.",
+        ),
+        bi(
+          "Answers are informational and must be checked against the official SmPC, the pharmacopoeia or the regulatory source. Do not send a patient's name or any other detail that identifies a person. PharmaVault AI does not determine a dose for a specific patient.",
+          "پاسخ‌ها اطلاع‌رسانی است و باید با \u2066SmPC\u2069 رسمی، فارماکوپه یا منبع رگولاتوری تطبیق داده شود. نام بیمار یا هر داده‌ای که هویت یک شخص را مشخص می‌کند در پرسش ننویسید. \u2066PharmaVault AI\u2069 برای بیمار مشخص دوز تعیین نمی‌کند.",
         ),
       ],
     },

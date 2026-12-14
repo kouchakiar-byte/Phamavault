@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node scripts/check-data.mjs && node scripts/check-text.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/password.test.ts && next typegen && tsc --noEmit -p . && eslint src scripts"
+    "check": "node scripts/check-data.mjs && node scripts/check-text.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/lib/password.test.ts src/lib/ai/classifier.test.ts src/lib/ai/router.test.ts src/lib/ai/guard.test.ts src/lib/ai/rank.test.ts src/lib/ai/files.test.ts src/lib/ai/config.test.ts src/lib/ai/display.test.ts && next typegen && tsc --noEmit -p . && eslint src scripts"
   },
   "dependencies": {
     "lucide-react": "^1.53.0",

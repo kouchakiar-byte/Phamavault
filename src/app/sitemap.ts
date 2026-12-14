@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // `fa`: Persian-only pages, listed once at their Persian address.
   const entries: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; fa?: boolean }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
-    ...["references", "references/general-chapters", "regulatory/bioequivalence", "formulation/compatibility", "materials/salt-forms", "materials/solubility", "qa/forms", "tools", "free-handbooks", "pharmacy/leaflets", "pharmacy/pediatric-dose", "pharmacy/supplements", "coa-review", "coa-builder", "questions", "interview", "lab-brands"].map((path) => ({ path, priority: 0.9, changeFrequency: "weekly" as const })),
+    ...["references", "references/general-chapters", "regulatory/bioequivalence", "formulation/compatibility", "materials/salt-forms", "materials/solubility", "qa/forms", "tools", "ai", "free-handbooks", "pharmacy/leaflets", "pharmacy/pediatric-dose", "pharmacy/supplements", "coa-review", "coa-builder", "questions", "interview", "lab-brands"].map((path) => ({ path, priority: 0.9, changeFrequency: "weekly" as const })),
     ...freeHandbooks.map((h) => ({ path: `free-handbooks/${h.slug}`, priority: 0.8, changeFrequency: "monthly" as const })),
     ...sections
       .filter((s) => !s.href.startsWith("#") && s.href !== "tools")
