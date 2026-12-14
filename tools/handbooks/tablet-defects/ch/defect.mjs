@@ -1,19 +1,21 @@
-import { chapter, h2, p, ol, box, qa } from "../lib.mjs";
+import { chapter, h2, p, ul, ol } from "../lib.mjs";
 
-/** One defect chapter: appearance, mechanism, excipients, process, trade-off, steps. */
-export function defectChapter({ eyebrow, title, en, toc, lead, mechanisms, excipients, process, tradeoffs, steps, extra = "" }) {
+/** One defect chapter: definition, mechanism, excipients, process, trade-off, steps. */
+export function defectChapter({ eyebrow, title, en, toc, figure = "", definition, mechanisms, excipients, process, tradeoffs, steps }) {
   return `
 ${chapter(eyebrow, title, en, toc)}
-${p(...lead)}
+${figure}
+${h2("تعریف و مشخصات ظاهری")}
+${p(...definition)}
 ${h2("سازوکار")}
 ${ol(mechanisms)}
 ${h2("نقش Excipientها")}
-${ol(excipients)}
+${ul(excipients)}
 ${h2("بررسی فرایند و ابزار")}
-${ol(process)}
-<div class="keep">${box("warn", "موازنه فرمولاسیون", p(tradeoffs))}</div>
+${ul(process)}
+${h2("موازنه فرمولاسیون")}
+${p(tradeoffs)}
 ${h2("گام‌های عیب‌یابی")}
-${qa(steps)}
-${extra}
+${ol(steps)}
 `;
 }

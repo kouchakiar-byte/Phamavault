@@ -38,7 +38,7 @@ const footerTemplate = hf(`<div style="width:100%;margin:0 17mm;padding-bottom:6
  * (equations, code, references, figures) is left alone.
  */
 function isolateLatin() {
-  const RUN = /[A-Za-z0-9<>≤≥±≈~+−\-(][A-Za-z0-9<>≤≥±≈~+−\-–=.,:/×·°µμ%³²¹⁰⁴⁵⁶⁻₀-₉ ()[\]]*[A-Za-z0-9>%°µμ³²¹⁰⁴⁵⁶₀-₉)\]]|[A-Za-z0-9]/g;
+  const RUN = /[A-Za-z0-9<>≤≥±≈~+−\-(⟨][A-Za-z0-9<>≤≥±≈~+−\-–=.,:/×·°µμ%³²¹⁰⁴⁵⁶⁻₀-₉ ()[\]⟨⟩]*[A-Za-z0-9>%°µμ³²¹⁰⁴⁵⁶₀-₉)\]⟩]|[A-Za-z0-9]/g;
   const wrap = (s) => (s.trim() ? `\u2066${s}\u2069` : s);
   // A bracket with no partner inside the run belongs to the Persian text around it.
   const fit = (m) => {
@@ -48,7 +48,7 @@ function isolateLatin() {
     while (m.endsWith(")") && (m.match(/\(/g) || []).length < (m.match(/\)/g) || []).length) [tail, m] = [")" + tail, m.slice(0, -1)];
     return lead + wrap(m) + tail;
   };
-  const CODE = /\(USP\s*<\d+>\)|USP\s*<\d+>|ICH\s+Q\d+\(R\d+\)/g;
+  const CODE = /\(USP\s*[<⟨]\d+[>⟩]\)|USP\s*[<⟨]\d+[>⟩]|ICH\s+Q\d+\(R\d+\)|Ph\.\s*Eur\.\s*\d+(?:\.\d+)*/g;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
