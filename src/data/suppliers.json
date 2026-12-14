@@ -826,7 +826,8 @@
     "نشاسته اصلاح‌شده ذرت|Modified corn starch",
     "شربت فروکتوز|Fructose syrup",
     "شربت گلوکز|Glucose syrup"
-   ]
+   ],
+   "note": "از شرکت‌های گروه زر است؛ زر فروکتوز نیز از همین گروه است."
   },
   {
    "n": "کشت و صنعت حکیم فارابی خوزستان",
@@ -3098,7 +3099,8 @@
    "prov": "تهران",
    "city": "تهران",
    "tel": [
-    "021284261 (ناقص)"
+    "021284261",
+    "021-28421745"
    ],
    "web": "https://www.abtinchem.com/",
    "src": "https://www.abtinchem.com/",
@@ -3153,7 +3155,6 @@
     "فروکتوز|Fructose"
    ],
    "addr": "تهران، خیابان شریعتی، ساختمان پارسا، واحد 202",
-   "note": "شماره تلفن در منبع ناقص درج شده است؛ شماره کامل را از وب‌سایت شرکت دریافت کنید.",
    "via": 1
   },
   {
@@ -3272,25 +3273,6 @@
    "mail": "Parsinshimi@Gmail.Com",
    "note": "تولیدکننده وازلین دارویی، بهداشتی و صنعتی و پارافین. فکس: 025-32926889",
    "cs": 1
-  },
-  {
-   "n": "شیمی مهندسی شکوه پرواز پاژ (فروش آنلاین)",
-   "e": "Shokouh Parvaz",
-   "t": "t",
-   "c": [
-    "exc"
-   ],
-   "prov": "خراسان رضوی",
-   "city": "مشهد",
-   "tel": [
-    "051-91002326",
-    "0915-3743004"
-   ],
-   "web": "https://shokouhparvaz.com/",
-   "src": "https://shokouhparvaz.com/raw-material/pvp/",
-   "p": [
-    "سدیم هیدروکسید|Sodium hydroxide"
-   ]
   },
   {
    "n": "پیشگامان شیمی",
@@ -4646,8 +4628,8 @@
    "via": 1
   },
   {
-   "n": "جهان شیمی (jahaneshimi.com)",
-   "e": "Jahane Shimi",
+   "n": "جهان شیمی (jahanshimi.com)",
+   "e": "Jahan Shimi",
    "t": "t",
    "c": [
     "exc",
@@ -4655,13 +4637,16 @@
     "min",
     "cos"
    ],
-   "prov": "نامشخص",
-   "city": "—",
+   "prov": "تهران",
+   "city": "تهران",
    "tel": [
+    "021-88848547",
     "021-88317033"
    ],
-   "web": "https://www.jahaneshimi.com/",
-   "src": "https://www.jahaneshimi.com/",
+   "mail": "jahankala@yahoo.com",
+   "web": "https://www.jahanshimi.com/",
+   "addr": "دفتر امور واردات: تهران، سعادت‌آباد، خیابان سرو غربی، پلاک 122",
+   "src": "https://www.jahanshimi.com/",
    "p": [
     "سوربیتول|Sorbitol",
     "تیتانیوم دی‌اکساید|Titanium dioxide",
@@ -4679,8 +4664,7 @@
     "بتائین هیدروکلراید|Betaine hydrochloride",
     "کازئین|Casein",
     "آسه سولفام پتاسیم|Acesulfame potassium, Acesulfame K"
-   ],
-   "via": 1
+   ]
   },
   {
    "n": "سی‌سی ایران (مرکز شیمی ایران)",
@@ -5439,20 +5423,26 @@
    "e": "Arvin Kala Kimia Alborz",
    "t": "t",
    "c": [
-    "cos"
+    "api",
+    "exc",
+    "sup",
+    "vit"
    ],
    "prov": "البرز",
-   "city": "البرز",
+   "city": "کرج",
    "tel": [
-    "026-34763045"
+    "021-91009686",
+    "0912-9686220"
    ],
-   "web": "https://chemibazar.com/",
-   "src": "https://chemibazar.com/",
+   "mail": "sales@arvinkka.com",
+   "web": "https://arvinkala.com/",
+   "addr": "کرج، بلوار پونه، پلاک 75",
+   "src": "https://arvinkala.com/",
    "p": [
-    "سیلیکون دی‌اکساید / آئروزیل|Colloidal silicon dioxide, Aerosil"
-   ],
-   "note": "از طریق بازارگاه شیمی‌بازار عرضه می‌کند.",
-   "via": 1
+    "مواد مؤثره دارویی|APIs|API",
+    "مواد جانبی دارویی|Pharmaceutical excipients",
+    "مواد اولیه مکمل‌ها و ویتامین‌ها|Supplement raw materials and vitamins"
+   ]
   },
   {
    "n": "شیمی دارویی نوترون",
@@ -5813,25 +5803,6 @@
     "آئروزیل|Aerosil, Colloidal silicon dioxide",
     "HPMC 6 دارویی|HPMC E6, Hypromellose",
     "ادتا 2 و 4 سدیم دارویی|EDTA disodium / tetrasodium"
-   ]
-  },
-  {
-   "n": "جهان شیمی (jahanshimi.com)",
-   "e": "Jahan Shimi",
-   "t": "t",
-   "c": [
-    "exc"
-   ],
-   "prov": "تهران",
-   "city": "تهران",
-   "tel": [
-    "021-88848547"
-   ],
-   "web": "http://www.jahanshimi.com",
-   "note": "واردکننده مواد شیمیایی صنایع غذایی.",
-   "src": "https://www.istgah.com/fireview/kid_365/2043814.html",
-   "p": [
-    "افزودنی‌های صنایع غذایی|Food additives"
    ]
   },
   {
@@ -6236,7 +6207,8 @@
     "اوره گرید آرایشی|Urea cosmetic grade",
     "رتینول (ویتامین A)|Retinol, Vitamin A",
     "اترهای سلولز|Cellulose ethers",
-    "مواد اولیه شوینده و آرایشی|Detergent & cosmetic raw materials"
+    "مواد اولیه شوینده و آرایشی|Detergent & cosmetic raw materials",
+    "سدیم هیدروکسید|Sodium hydroxide"
    ],
    "cs": 1
   },
@@ -6392,7 +6364,7 @@
     "شربت گلوکز|Glucose syrup",
     "نشاسته دارویی|Pharmaceutical starch"
    ],
-   "note": "تولیدکننده داخلی از گروه زر. تلفن‌ها از سایت شرکت. نشاسته دارویی و شربت فروکتوز گرید USP در سایت زرفارما (zarpharma.co).",
+   "note": "تولیدکننده داخلی از گروه زر. تلفن‌ها از سایت شرکت. نشاسته دارویی و شربت فروکتوز گرید USP در سایت زرفارما (zarpharma.co). فرهیختگان زرنام نیز از شرکت‌های گروه زر است.",
    "site": "هشتگرد قدیم، پالایشگاه غلات زر (کارخانه)"
   },
   {
@@ -6439,11 +6411,12 @@
    "note": "تولیدکننده شوینده؛ گلیسیرین فله عرضه می‌کند."
   },
   {
-   "n": "پدیده شیمی",
-   "e": "Padideh Shimi — padidehshimi.com",
+   "n": "پدیده شیمی جم",
+   "e": "Padideh Shimi Jam — padidehshimi.com",
    "t": "m",
    "c": [
-    "cos"
+    "cos",
+    "exc"
    ],
    "prov": "نامشخص",
    "city": "—",
@@ -6451,10 +6424,11 @@
     "021-88580000"
    ],
    "web": "https://padidehshimi.com/",
-   "src": "https://padidehshimi.com/betaine/",
+   "src": "https://padidehshimi.com/",
    "p": [
     "کوکامیدوپروپیل بتائین (اکتیو 30% و 37%)|Cocamidopropyl betaine, CAPB",
-    "پلی‌کواترنیوم 7|Polyquaternium-7"
+    "پلی‌کواترنیوم 7|Polyquaternium-7",
+    "گلیسیرین دارویی (امونیل)، ⁦USP⁩، خلوص ⁦≥99.5%⁩|Pharmaceutical glycerin (Emunil), USP, purity ≥99.5%"
    ],
    "via": 1,
    "note": "تولیدکننده مواد اولیه شیمیایی و سورفکتانت؛ پدیده شیمی قرن و پدیده شیمی غرب عضو کمیسیون واردات انجمن صنایع شوینده، بهداشتی و آرایشی ایران.",
@@ -7177,26 +7151,6 @@
    "note": "واردکننده مواد مؤثره، افزودنی‌ها، ویتامین‌ها و پرمیکس."
   },
   {
-   "n": "اعضای دیگر سندیکا (فقط نام)",
-   "e": "Other syndicate members",
-   "t": "m",
-   "c": [
-    "api"
-   ],
-   "prov": "نامشخص",
-   "city": "—",
-   "tel": [
-    "021-88390169 (انجمن تولیدکنندگان داروهای طبیعی)"
-   ],
-   "partial": 1,
-   "note": "تلفن و محصول این شرکت‌ها در فهرست سندیکا ثبت نشده است؛ از طریق سندیکا (021-65012536) قابل پیگیری است.",
-   "src": "https://cppsynd.com/",
-   "p": [
-    "شیمی دارویی شاری|Shari",
-    "باران|Baran"
-   ]
-  },
-  {
    "n": "آپادانا داروی تهران",
    "e": "Apadana Darou Tehran",
    "t": "m",
@@ -7235,7 +7189,7 @@
    ],
    "mail": "Info@behinpharmed.com",
    "web": "https://behinpharmed.com/",
-   "note": "از شرکت‌های گروه دارویی گلرنگ؛ عضو وابسته سندیکا.",
+   "note": "از شرکت‌های گروه دارویی گلرنگ؛ عضو وابسته سندیکا؛ توسط فاران شیمی خریداری شده است.",
    "src": "https://cppsynd.com/شرکت-هستی-بهین-فارمد/",
    "p": [
     "Sitagliptin Phosphate|",
@@ -7904,7 +7858,7 @@
     "021-88725439"
    ],
    "mail": "info@dashco.ir",
-   "web": "https://dashco.ir/",
+   "web": "https://www.dashco-group.com/",
    "note": "عضو سندیکا؛ محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405).",
    "src": "https://cppsynd.com/دارو-شيشه/",
    "p": [
@@ -11650,6 +11604,436 @@
    "src": "https://www.biosunpharmed.com/production-sites/",
    "p": [
     "مواد مؤثره پپتیدی|Peptide active pharmaceutical ingredients|API"
+   ]
+  },
+  {
+   "n": "شیمیایی و دارویی باران",
+   "e": "Baran Chemical & Pharmaceutical Co.",
+   "t": "m",
+   "c": [
+    "api"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-44998980"
+   ],
+   "mail": "office@baranpharmaco.ir",
+   "web": "https://baranpharmaco.ir/",
+   "addr": "تهران، وردآورد، خیابان داروپخش، خیابان فروردین سوم، کوچه 6 غربی، پلاک 14",
+   "src": "https://baranpharmaco.ir/api/",
+   "p": [
+    "کاپسیتابین|Capecitabine|API",
+    "ایماتینیب مسیلات|Imatinib mesylate|API",
+    "سورافنیب توسیلات|Sorafenib tosylate|API",
+    "سونیتینیب مالات|Sunitinib malate|API",
+    "نیلوتینیب هیدروکلراید|Nilotinib hydrochloride|API",
+    "رگورافنیب مونوهیدرات|Regorafenib monohydrate|API",
+    "کریزوتینیب|Crizotinib|API",
+    "پالبوسیکلیب|Palbociclib|API",
+    "اوسیمرتینیب|Osimertinib|API",
+    "ایبروتینیب|Ibrutinib|API",
+    "کابوزانتینیب|Cabozantinib|API",
+    "باریسیتینیب|Baricitinib|API",
+    "توفاسیتینیب|Tofacitinib|API"
+   ]
+  },
+  {
+   "n": "رستا فارمد",
+   "e": "Rasta Pharmed (Rasta Pharmed Parsian)",
+   "t": "t",
+   "c": [
+    "api"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-26613994",
+    "021-26613423"
+   ],
+   "mail": "info@rastapharmed.com",
+   "web": "https://rastapharmed.com/",
+   "addr": "تهران، پاسداران، بوستان نهم، پلاک 122",
+   "src": "https://rastapharmed.com/",
+   "p": [
+    "مواد مؤثره دارویی (فهرست بلند ⁦API⁩، از جمله آبیراترون استات، آسیکلوویر، آملودیپین...)|Active pharmaceutical ingredients (long API list, e.g. abiraterone acetate, aciclovir, amlodipine)|API",
+    "پلت|Pellets",
+    "پلت مخلوط|Blended pellets",
+    "گرانول|Granules",
+    "حدواسط‌ها|Intermediates"
+   ]
+  },
+  {
+   "n": "شیمی داروی خیام",
+   "e": "Shimi Darouei Khayam (SDK Pharma)",
+   "t": "t",
+   "c": [
+    "api",
+    "sup",
+    "exc"
+   ],
+   "prov": "خراسان رضوی",
+   "city": "نیشابور",
+   "tel": [
+    "051-51246000"
+   ],
+   "mail": "info@sdkpharma.com",
+   "web": "https://sdkpharma.com/",
+   "addr": "خراسان رضوی، نیشابور، شهرک فرهنگیان، ابتدای بلوار غزالی، ساختمان هلدینگ ایرا دارو، طبقه یک شرقی",
+   "src": "https://sdkpharma.com/about",
+   "p": [
+    "ژلاتین دارویی و مکملی|Pharmaceutical/nutraceutical gelatin",
+    "ان‌استیل سیستئین|N-Acetyl cysteine|API",
+    "ایبوپروفن|Ibuprofen|API",
+    "امگا ⁦3⁩|Omega-3",
+    "کراتین مونوهیدرات|Creatine monohydrate",
+    "ویتامین ⁦K2⁩|Vitamin K2"
+   ]
+  },
+  {
+   "n": "سانا تأمین تریتا",
+   "e": "Sana Tamin Terita",
+   "t": "t",
+   "c": [
+    "api",
+    "exc",
+    "sup",
+    "cos",
+    "lab"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-26297190",
+    "021-26297441"
+   ],
+   "mail": "info@sanatamin.com",
+   "web": "https://sanatamin.com/",
+   "addr": "تهران، کامرانیه جنوبی (پاشا ظهری)، کوچه معتمدی، ساختمان تدبیر، پلاک 14، طبقه 3",
+   "src": "https://sanatamin.com/",
+   "p": [
+    "مواد مؤثره دارویی انسانی و دامی|Human and veterinary APIs|API",
+    "مواد جانبی|Excipients",
+    "ویتامین و مکمل‌ها|Vitamins and supplements",
+    "عصاره‌های گیاهی|Plant extracts",
+    "مواد اولیه آرایشی|Cosmetic raw materials"
+   ]
+  },
+  {
+   "n": "داروپرداز ورسک",
+   "e": "Daroupardaz Varask",
+   "t": "t",
+   "c": [
+    "vit",
+    "exc",
+    "api",
+    "sup"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88501718"
+   ],
+   "mail": "info@darupardaz.com",
+   "web": "https://darupardaz.com/",
+   "addr": "تهران، خیابان مطهری، خیابان میرعماد، کوچه دوم، پلاک 7، واحد 5",
+   "src": "https://darupardaz.com/",
+   "p": [
+    "ویتامین‌های ⁦A⁩، ⁦D3⁩، ⁦E⁩، ⁦B1⁩، ⁦B2⁩، ⁦B3⁩، ⁦B5⁩، ⁦B6⁩، ⁦B7⁩، ⁦B9⁩، ⁦B12⁩، ⁦C⁩|Vitamins A, D3, E, B1-B12, C",
+    "متیل/پروپیل پارابن|Methyl/Propylparaben",
+    "ژلاتین|Gelatin",
+    "منتول|Menthol",
+    "آنتی‌بیوتیک‌ها (اریترومایسین تیوسیانات، نئومایسین، اکسی‌تتراسایکلین، تتراسایکلین)|Antibiotics (erythromycin thiocyanate, neomycin, oxytetracycline, tetracycline)|API",
+    "لیدوکائین|Lidocaine|API",
+    "امگا ⁦3⁩|Omega-3",
+    "کراس‌کارملوز سدیم|Croscarmellose sodium",
+    "میکروکریستالین سلولز|Microcrystalline cellulose"
+   ]
+  },
+  {
+   "n": "کیمیا فراگیر بهشاد",
+   "e": "Kimia Faragir Behshaad (Behshaad)",
+   "t": "t",
+   "c": [
+    "exc",
+    "sup",
+    "vit",
+    "api",
+    "cos"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-26651042",
+    "021-26651047"
+   ],
+   "mail": "info@behshaad.com",
+   "web": "https://www.behshaad.com/",
+   "addr": "تهران، پاسداران، اختیاریه جنوبی، پلاک 1",
+   "src": "https://www.behshaad.com/pages/about-us/",
+   "p": [
+    "میکروکریستالین سلولز|Microcrystalline cellulose",
+    "کراس‌کارملوز سدیم|Croscarmellose sodium",
+    "لاکتوز|Lactose",
+    "PVP K30|Povidone K30",
+    "HPMC|Hypromellose",
+    "سدیم استارچ گلیکولات|Sodium starch glycolate",
+    "شیرین‌کننده‌ها (سوکرالوز، سوربیتول، مانیتول)|Sweeteners (sucralose, sorbitol, mannitol)",
+    "ویتامین‌ها|Vitamins",
+    "اسیدهای آمینه|Amino acids",
+    "⁦API⁩، حدواسط و پلت (تأمین پروژه‌ای)|API, intermediates, pellets (project-based sourcing)|API"
+   ]
+  },
+  {
+   "n": "آریو ماهر تجارت کیمیا (امتک)",
+   "e": "Ario Maher Tejarat Kimia (Amtec)",
+   "t": "t",
+   "c": [
+    "api",
+    "exc",
+    "lab"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88503307",
+    "0921-0327963"
+   ],
+   "mail": "info@MaherTejarat.ir",
+   "web": "https://amteciran.ir/",
+   "addr": "تهران، خیابان دکتر شریعتی، خیابان شهید بهشتی، پلاک 19، برج زرین، طبقه هشتم، واحد ⁦8/1⁩",
+   "src": "https://amteciran.ir/",
+   "p": [
+    "مواد مؤثره دارویی|APIs|API",
+    "مواد جانبی|Excipients",
+    "حدواسط‌ها|Intermediates",
+    "تجهیزات آزمایشگاهی و ماشین‌آلات دارویی|Lab equipment and pharma machinery"
+   ]
+  },
+  {
+   "n": "سما گستر باران",
+   "e": "Sama Gostar Baran",
+   "t": "t",
+   "c": [
+    "exc",
+    "sup",
+    "vit"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88208926",
+    "021-88797501"
+   ],
+   "mail": "info@smbhealthy.com",
+   "web": "https://smbhealthy.com/",
+   "addr": "تهران، بلوار میرداماد، بلوار نلسون ماندلا، کوچه قبادیان شرقی، پلاک 18، واحد 5",
+   "src": "https://smbhealthy.com/",
+   "p": [
+    "میکروکریستالین سلولز (⁦101⁩ و ⁦102⁩)|Microcrystalline cellulose MCC 101/102",
+    "کراس‌کارملوز|Croscarmellose",
+    "سدیم استارچ گلیکولات|Sodium starch glycolate",
+    "لاکتوز مونوهیدرات و انیدروس|Lactose monohydrate & anhydrous",
+    "ژلاتین|Gelatin",
+    "گلیسیرین|Glycerin",
+    "سوربیتول|Sorbitol",
+    "زانتان گام|Xanthan gum",
+    "ویتامین‌های گروه ⁦B⁩ و ⁦C⁩|B vitamins and vitamin C",
+    "روغن ماهی امگا ⁦3⁩|Fish oil omega-3",
+    "کراتین|Creatine",
+    "کافئین|Caffeine"
+   ]
+  },
+  {
+   "n": "فارمد پودر",
+   "e": "Farmed Powder",
+   "t": "t",
+   "c": [
+    "sup",
+    "vit",
+    "exc"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-44288044",
+    "021-44288045",
+    "0919-5231384"
+   ],
+   "web": "https://farmedpowder.com/",
+   "addr": "تهران، فلکه دوم صادقیه، برج گلدیس، طبقه 8، واحد 821",
+   "src": "https://farmedpowder.com/",
+   "p": [
+    "پروتئین وی|Whey protein",
+    "کراتین مونوهیدرات|Creatine monohydrate",
+    "گلوتامین|Glutamine",
+    "آمینواسیدها (ال‌آرژنین، بتا آلانین)|Amino acids (L-arginine, beta-alanine)",
+    "ویتامین‌ها|Vitamins",
+    "لاکتوز (مگله)|Lactose (Meggle)",
+    "تثبیت‌کننده‌ها|Stabilizers"
+   ]
+  },
+  {
+   "n": "آلکان شایان شیمی",
+   "e": "Alkan Shayan Chem",
+   "t": "m",
+   "c": [
+    "lab"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-46093863",
+    "0910-4255402"
+   ],
+   "mail": "info@alkanshayanchem.com",
+   "web": "https://www.alkanshayanchem.com/fa/",
+   "addr": "تهران، انتهای کارگر شمالی، مرکز رشد واحدهای فناوری فرآورده‌های دارویی دانشگاه علوم پزشکی تهران، پلاک 1462",
+   "src": "https://www.alkanshayanchem.com/fa/",
+   "p": [
+    "استانداردها و ناخالصی‌های دارویی (⁦Related Compounds⁩)|Pharmaceutical reference standards and impurities",
+    "ترکیبات وابسته آسیکلوویر، آلپرازولام، باکلوفن، کلوتریمازول، دیکلوفناک، فنوفیبرات، گاباپنتین، ایبوپروفن، ایندومتاسین، لیدوکائین، ملوکسیکام، متوکلوپرامید، مترونیدازول|Related compounds of acyclovir, alprazolam, baclofen, clotrimazole, diclofenac, fenofibrate, gabapentin, ibuprofen, indomethacin, lidocaine, meloxicam, metoclopramide, metronidazole"
+   ]
+  },
+  {
+   "n": "افراژن",
+   "e": "Afrazhen",
+   "t": "t",
+   "c": [
+    "lab",
+    "bio"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "0933-8883955",
+    "0930-7777624"
+   ],
+   "web": "https://afragen.com/",
+   "addr": "تهران، میدان ولیعصر، خیابان سازش، پلاک 30، طبقه سوم، واحد 11",
+   "src": "https://afragen.com/رفرنس-استاندارد-ها/",
+   "p": [
+    "رفرنس استانداردهای ⁦USP/BP/EP⁩|USP/BP/EP reference standards",
+    "محیط‌های کشت سلولی و میکروبی|Cell and microbial culture media",
+    "مواد شیمیایی و ریجنت‌ها|Chemicals and reagents"
+   ]
+  },
+  {
+   "n": "ایلیا پترو فارمد پارسا",
+   "e": "Iliya Petro Pharmed Parsa",
+   "t": "t",
+   "c": [
+    "lab",
+    "exc"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-26244834",
+    "021-26244316"
+   ],
+   "mail": "info@iliyapharmed.com",
+   "web": "https://www.iliyapharmed.com/",
+   "addr": "تهران، بزرگراه رسالت، پایین‌تر از میدان بنی‌هاشم، نبش کوچه لاله، لاله سنتر، طبقه 6، واحد 605",
+   "src": "https://www.iliyapharmed.com/",
+   "p": [
+    "مواد اولیه (مواد اصلی و مواد جانبی)|Raw materials (main materials and excipients)",
+    "تجهیزات و مواد مصرفی آزمایشگاهی|Lab equipment and consumables"
+   ]
+  },
+  {
+   "n": "مهندسی محیط کشت سیوان (سی‌وان)",
+   "e": "Sivan Cell Culture Engineering (C-one)",
+   "t": "m",
+   "c": [
+    "bio"
+   ],
+   "prov": "نامشخص",
+   "city": "—",
+   "tel": [
+    "021-65949739"
+   ],
+   "mail": "info@c-oneportal.com",
+   "web": "https://c-onebiotech.com/",
+   "src": "https://c-onebiotech.com/",
+   "p": [
+    "محیط کشت سلولی پودری|Powdered cell culture media",
+    "خوراک سلولی پودری|Powdered cell culture feeds",
+    "رزین‌های کروماتوگرافی آگاروزی|Agarose chromatography resins",
+    "پلیمرهای کاتیونی و ادجوانت‌ها|Cationic polymers and adjuvants"
+   ]
+  },
+  {
+   "n": "پدیدآورندگان جم",
+   "e": "Padidavarandegan Jam",
+   "t": "m",
+   "c": [
+    "cos"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88880500"
+   ],
+   "web": "https://padidavarandegan.com/",
+   "addr": "تهران، میدان آرژانتین، خیابان الوند، خیابان 35 غربی، پلاک 11، واحد 12",
+   "src": "https://padidavarandegan.com/",
+   "p": [
+    "کوکوآمیدوپروپیل بتائین|Cocamidopropyl betaine",
+    "سدیم لوریل اتر سولفات|Sodium laureth sulfate",
+    "بنزالکونیوم کلراید|Benzalkonium chloride",
+    "EDTA|EDTA",
+    "ایزوتیازولین|Isothiazolinone",
+    "آلکیل لاکتات|Alkyl lactate"
+   ]
+  },
+  {
+   "n": "پلاسموژن سلامت",
+   "e": "Plasmogen Salamat",
+   "t": "m",
+   "c": [
+    "pkg"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-22648000",
+    "0910-8984312",
+    "0910-8061767"
+   ],
+   "mail": "info@plasmogen.co",
+   "web": "https://www.plasmogen.org/",
+   "addr": "تهران، خیابان دولت، بلوار کاوه، خیابان بهار، پلاک 2، طبقه 2، واحد 4",
+   "src": "https://www.plasmogen.org/",
+   "p": [
+    "قوطی و بطری ⁦PET⁩ و ⁦PE⁩|PET & PE jars and bottles",
+    "پیمانه، قاشق، قطره‌چکان|Measuring cups, spoons, droppers",
+    "ساشه سیلیکاژل|Silica gel sachets",
+    "درب ظروف دارویی|Pharmaceutical container closures"
+   ]
+  },
+  {
+   "n": "پارس هرماس",
+   "e": "Pars Hermas",
+   "t": "m",
+   "c": [
+    "pkg"
+   ],
+   "prov": "تهران",
+   "city": "دفتر: تهران — کارخانه: اشتهارد",
+   "tel": [
+    "021-22375611",
+    "026-37779217-18"
+   ],
+   "web": "https://parshermas.com/",
+   "addr": "دفتر: تهران، سعادت‌آباد، بلوار جوریکی، خیابان جمشیدی، طبقه دوم",
+   "site": "اشتهارد، شهرک صنعتی اشتهارد، فاز یک",
+   "src": "https://parshermas.com/",
+   "p": [
+    "ویال سرم ⁦PP⁩|PP serum vials",
+    "بطری‌های بهداشتی ⁦PE⁩|PE bottles",
+    "بطری چایلدپروف|Child-proof bottles",
+    "بطری قطره‌چکان|Dropper bottles"
    ]
   }
  ],

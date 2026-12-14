@@ -53,6 +53,8 @@ export const norm = (s: string | undefined) =>
     .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
     .replace(/[‌‏‎]/g, " ")
+    // Directional isolates keep mixed Persian/Latin product names in order; they are not part of the word.
+    .replace(/[\u2066-\u2069]/g, "")
     .replace(/کلراید/g, "کلرید")
     .replace(/اکساید/g, "اکسید")
     .replace(/گلایکول/g, "گلیکول")
