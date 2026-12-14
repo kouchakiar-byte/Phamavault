@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { BriefcaseBusiness, ChevronDown, Download, FilePlus2, Sparkles } from "lucide-react";
 import { coaBuilderCopy } from "@/content/coa-builder";
-import { freeHandbookCopy, freeHandbooks } from "@/content/free-handbooks";
+import { featuredHandbooks, freeHandbookCopy } from "@/content/free-handbooks";
 import { interviewCopy, withCounts } from "@/content/interview";
 import { copy } from "@/content/site";
 import { getSection, sectionGroups, sections, supplierBankShort, supplierBankTiny } from "@/content/sections";
 import { referenceLabels } from "@/content/references";
 import { getLocale } from "@/i18n/locale";
+import { isolateLatin } from "@/lib/bidi";
 import { href } from "@/lib/paths";
 import { AccountLink } from "./account-link";
 import { RndBell } from "./rnd/bell";
@@ -112,10 +113,16 @@ export async function SiteHeader() {
                   href={href(locale, "free-handbooks")}
                   className="mt-3 flex items-center justify-between gap-4 rounded-xl bg-vault-900 px-4 py-3 text-white transition hover:bg-vault-800"
                 >
-                  <span className="flex items-center gap-2.5 text-sm font-bold">
-                    <Sparkles className="size-4 text-capsule-400" aria-hidden="true" />
-                    <span className="text-capsule-400">{freeHandbookCopy.eyebrow[locale]}:</span>
-                    {freeHandbooks[0].title[locale]}
+                  <span className="min-w-0 flex-1 text-sm font-bold">
+                    <span className="flex items-center gap-2.5 text-capsule-400">
+                      <Sparkles className="size-4" aria-hidden="true" />
+                      {freeHandbookCopy.eyebrow[locale]}
+                    </span>
+                    {featuredHandbooks.map((handbook) => (
+                      <span key={handbook.slug} className="mt-0.5 block truncate font-semibold text-white">
+                        {isolateLatin(handbook.title[locale])}
+                      </span>
+                    ))}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-capsule-400 px-3 py-1 text-xs font-extrabold text-vault-900">
                     <Download className="size-3.5" aria-hidden="true" />

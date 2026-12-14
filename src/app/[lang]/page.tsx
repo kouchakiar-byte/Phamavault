@@ -1,6 +1,6 @@
 import { CtdRequest } from "@/components/ctd-request";
 import { EnamadSeal } from "@/components/enamad-seal";
-import { FreeHandbookFeature } from "@/components/free-handbook-feature";
+import { FeaturedHandbookGrid } from "@/components/free-handbook-feature";
 import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -41,7 +41,7 @@ const platformSections = sections.filter((s) => s.slug !== "enterprise");
 import { copy, siteConfig } from "@/content/site";
 import { excipients, formulation, handbooks, rawMaterials, regulatory, sops } from "@/data";
 import suppliers from "@/data/suppliers.json";
-import { freeHandbookCopy, freeHandbooks } from "@/content/free-handbooks";
+import { featuredHandbooks, freeHandbookCopy } from "@/content/free-handbooks";
 import { bi, type Bi } from "@/i18n/bi";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
@@ -117,22 +117,26 @@ function requestMailto(locale: Locale, planName: Bi): string {
   return `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-/** This week's free handbook, beside the supplier search button. */
+/** Featured free handbooks, beside the supplier search button. */
 function WeekHandbookLink({ locale }: { locale: Locale }) {
-  const week = freeHandbooks[0];
   return (
-    <Link
-      href={href(locale, `free-handbooks/${week.slug}`)}
-      className="inline-flex w-full max-w-xl items-center gap-3 rounded-2xl border border-capsule-400/50 bg-white/[0.06] p-1.5 pe-2 text-white transition hover:border-capsule-400 hover:bg-white/10 sm:w-auto"
-    >
-      <Image src={week.cover} alt="" width={80} height={112} className="h-14 w-10 shrink-0 rounded-lg object-cover shadow-md ring-1 ring-white/20" />
-      <span className="min-w-0 flex-1 text-start sm:max-w-56">
-        <span className="line-clamp-2 text-sm font-bold leading-snug">{isolateLatin(week.title[locale])}</span>
-      </span>
-      <span className="shrink-0 rounded-full bg-capsule-400 px-3 py-2 text-center text-xs font-extrabold leading-tight text-vault-950">
-        {freeHandbookCopy.eyebrow[locale]}
-      </span>
-    </Link>
+    <>
+      {featuredHandbooks.map((handbook) => (
+        <Link
+          key={handbook.slug}
+          href={href(locale, `free-handbooks/${handbook.slug}`)}
+          className="inline-flex w-full max-w-xl items-center gap-3 rounded-2xl border border-capsule-400/50 bg-white/[0.06] p-1.5 pe-2 text-white transition hover:border-capsule-400 hover:bg-white/10 sm:w-72"
+        >
+          <Image src={handbook.cover} alt="" width={80} height={112} className="h-14 w-10 shrink-0 rounded-lg object-cover shadow-md ring-1 ring-white/20" />
+          <span className="min-w-0 flex-1 text-start">
+            <span className="line-clamp-2 text-sm font-bold leading-snug">{isolateLatin(handbook.title[locale])}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-capsule-400 px-3 py-2 text-center text-xs font-extrabold leading-tight text-vault-950">
+            {freeHandbookCopy.free[locale]}
+          </span>
+        </Link>
+      ))}
+    </>
   );
 }
 
@@ -365,7 +369,7 @@ export default async function HomePage() {
       {/* This week's free handbook */}
       <section id="free-handbook" className="scroll-mt-20 bg-white pt-16 lg:pt-20">
         <Container>
-          <FreeHandbookFeature handbook={freeHandbooks[0]} locale={locale} />
+          <FeaturedHandbookGrid locale={locale} />
         </Container>
       </section>
 
