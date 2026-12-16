@@ -180,16 +180,27 @@ export const orangeBook = {
     discn: bi("Discontinued", "متوقف‌شده"),
   },
   iranTitle: bi("Iranian manufacturers", "تولیدکنندگان داخلی"),
-  iranLoading: bi("Looking up the Iran FDA register…", "در حال جستجو در سامانه سازمان غذا و دارو…"),
+  iranLoading: bi("Searching the stored register…", "در حال جستجو در نسخه ذخیره‌شده…"),
   iranNone: bi(
-    "No Iranian licensed product with this exact active ingredient or combination was found. Search by INN in “Iranian licensed medicines” above.",
-    "فرآورده داخلی دارای مجوز با همین ماده یا ترکیب مؤثره یافت نشد. با نام ژنریک بین‌المللی (INN) در بخش «داروهای دارای مجوز ایران» در بالای همین صفحه جستجو کنید.",
+    "PharmaVault’s snapshot has no licensed product with this exact active ingredient or combination. Search by INN in “Iranian licensed medicines” above.",
+    "در نسخه ذخیره‌شده فارماوالت، فرآورده دارای مجوز با همین ماده یا ترکیب مؤثره نیست. با نام ژنریک بین‌المللی \u2066(INN)\u2069 در بخش «داروهای دارای مجوز ایران» در بالای همین صفحه جستجو کنید.",
   ),
-  iranFailed: bi("The Iran FDA register is not answering right now; try again in a few minutes.", "سامانه سازمان غذا و دارو در حال حاضر پاسخ نمی‌دهد؛ چند دقیقه دیگر دوباره امتحان کنید."),
+  iranFailed: bi(
+    "PharmaVault does not have a snapshot of the licensed-product register yet.",
+    "نسخه ذخیره‌شده فهرست فرآورده‌های دارای مجوز هنوز در فارماوالت آماده نیست.",
+  ),
+  iranUpdated: bi("Snapshot: {date}", "تاریخ نسخه: {date}"),
+  iranStale: bi(
+    "These prices were read more than 7 days ago and may have changed.",
+    "بیش از 7 روز از خواندن این قیمت‌ها گذشته است و ممکن است تغییر کرده باشند.",
+  ),
   iranLocked: bi("Iranian manufacturers are part of the pharmacy plan.", "تولیدکنندگان داخلی بخشی از اشتراک داروخانه است."),
   iranCount: bi("{n} licensed products", "{n} فرآورده دارای مجوز"),
   iranCodes: bi("IRC {p} · generic code {g}", "کد \u2066IRC\u2069 {p} · کد ژنریک {g}"),
-  iranSource: bi("Source: Iran FDA product register (irc.fda.gov.ir); approved prices per pack.", "منبع: سامانه فرآورده‌های دارای مجوز سازمان غذا و دارو (irc.fda.gov.ir)؛ قیمت مصوب هر بسته."),
+  iranSource: bi(
+    "Source: Iran Food and Drug Administration, register of licensed finished products (irc.fda.gov.ir). Prices are the approved consumer prices in PharmaVault’s snapshot.",
+    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(irc.fda.gov.ir)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت است.",
+  ),
   toman: bi("Toman", "تومان"),
   iranCols: {
     company: bi("Manufacturer (brand owner)", "تولیدکننده (صاحب برند)"),
@@ -457,7 +468,7 @@ export const compoundingGuide = {
   ],
 };
 
-/** Live search of the Iran FDA product register, with the alternatives of each generic. */
+/** Search of PharmaVault’s snapshot of the Iran FDA product register, with the alternatives of each generic. */
 export const iranDrugs = {
   key: "iran-drugs",
   title: bi("Iranian licensed medicines and generic substitution", "داروهای دارای مجوز ایران و جایگزینی ژنریک"),
@@ -472,14 +483,13 @@ export const iranDrugs = {
     "At least 3 characters. The INN in English (e.g. Metformin) returns the most complete results; then choose the single ingredient or the fixed-dose combination you need.",
     "دست‌کم 3 حرف. نام ژنریک بین‌المللی \u2066(INN)\u2069 به انگلیسی، مثلاً Metformin، کامل‌ترین نتیجه را می‌دهد؛ سپس تک‌جزئی یا ترکیب ثابت \u2066(FDC)\u2069 موردنظر را انتخاب کنید.",
   ),
-  none: bi("No licensed product found for “{q}”.", "فرآورده دارای مجوزی برای «{q}» پیدا نشد."),
-  unavailable: bi(
-    "The Iran FDA register is not answering right now, and PharmaVault has no stored copy for “{q}” yet. Try the INN in English (e.g. Metformin), or try again in a few minutes.",
-    "سامانه سازمان غذا و دارو در حال حاضر پاسخ نمی‌دهد و نسخه ذخیره‌شده‌ای برای «{q}» در فارماوالت وجود ندارد. نام ژنریک به انگلیسی، مثلاً Metformin، را امتحان کنید یا چند دقیقه دیگر دوباره جستجو کنید.",
+  none: bi(
+    "PharmaVault’s snapshot of the Iran FDA register has no licensed product for “{q}”.",
+    "در نسخه ذخیره‌شده فارماوالت از سامانه سازمان غذا و دارو، فرآورده دارای مجوزی برای «{q}» نیست.",
   ),
-  unreadable: bi(
-    "The register answered, but its page could not be read. Open the search on the register itself.",
-    "سامانه پاسخ داد اما صفحه آن خوانده نشد. جستجو را در خود سامانه باز کنید.",
+  unavailable: bi(
+    "PharmaVault does not have a snapshot of the licensed-product register yet. Sync starts from the admin page.",
+    "نسخه ذخیره‌شده فهرست فرآورده‌های دارای مجوز هنوز در فارماوالت آماده نیست. همگام‌سازی از صفحه مدیریت آغاز می‌شود.",
   ),
   locked: bi("This search is part of the pharmacy plan.", "این جستجو در اشتراک داروخانه در دسترس است."),
   generic: bi("Generic code {code}", "کد ژنریک {code}"),
@@ -499,15 +509,15 @@ export const iranDrugs = {
     "انتخاب دارو: هر گزینه یک ماده مؤثره تک‌جزئی یا یک ترکیب ثابت \u2066(FDC)\u2069 است، با همه قدرت‌های موجود.",
   ),
   optionCount: bi("{d} strengths · {n} products", "{d} قدرت · {n} فرآورده"),
-  stored: bi(
-    "The Iran FDA register is not answering right now; these results come from PharmaVault's stored copy of the register, renewed daily at 18:00 (Tehran).",
-    "سامانه سازمان غذا و دارو در این لحظه پاسخ نمی‌دهد؛ نتایج زیر از نسخه ذخیره‌شده فارماوالت است که هر روز ساعت 18 به‌روز می‌شود.",
+  stale: bi(
+    "These prices were read more than 7 days ago and may have changed. The figure is the approved price on the snapshot date.",
+    "بیش از 7 روز از خواندن این قیمت‌ها گذشته است و ممکن است تغییر کرده باشند. مبلغ، قیمت مصوب در تاریخ همین نسخه است.",
   ),
-  updated: bi("Updated daily at 18:00 \u2066(Tehran)\u2069 · last update: {date}", "به‌روزرسانی روزانه ساعت 18 · آخرین به‌روزرسانی این نتیجه: {date}"),
+  updated: bi("Snapshot: {date}", "تاریخ نسخه: {date}"),
   rial: bi("Rial", "ریال"),
   toman: bi("Toman", "تومان"),
   source: bi(
-    "Source: Iran Food and Drug Administration — register of licensed finished products (irc.fda.gov.ir), updated daily at 18:00 (Tehran). Prices are the approved consumer prices recorded in the register. Substitution remains subject to the prescriber and current Iran FDA regulations.",
-    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(irc.fda.gov.ir)\u2069؛ به‌روزرسانی روزانه ساعت 18. قیمت‌ها قیمت مصوب مصرف‌کننده ثبت‌شده در سامانه است. جایگزینی دارو تابع نظر پزشک معالج و ضوابط جاری سازمان غذا و دارو است.",
+    "Source: Iran Food and Drug Administration — register of licensed finished products (irc.fda.gov.ir). Prices are the approved consumer prices in PharmaVault’s snapshot of that register. Substitution remains subject to the prescriber and current Iran FDA regulations.",
+    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(irc.fda.gov.ir)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت از همین سامانه است. جایگزینی دارو تابع نظر پزشک معالج و ضوابط جاری سازمان غذا و دارو است.",
   ),
 };

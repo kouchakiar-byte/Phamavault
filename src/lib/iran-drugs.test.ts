@@ -1,0 +1,130 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { expandNames, expandWords, foldName, likeContains } from "./iran-drug-match.ts";
+import {
+  afterDiscoveryProbe,
+  codesToWithdraw,
+  decidePage,
+  initialCheckpoint,
+  isStaleSnapshot,
+  LIST_PAGE_CAP,
+  NAME_PAGE_CAP,
+  nextPriceReadAt,
+  normalizeCheckpoint,
+  pageStep,
+  STALE_AFTER_MS,
+} from "./iran-drug-sync-logic.ts";
+
+const day = 24 * 60 * 60 * 1000;
+
+const NAMES = ["epinephrine", "adrenaline", "acetaminophen", "paracetamol", "penicillin"];
+const PAIRS: Record<string, string[]> = {
+  epinephrine: ["adrenaline"],
+  adrenaline: ["epinephrine"],
+  acetaminophen: ["paracetamol"],
+  paracetamol: ["acetaminophen"],
+};
+const spell = (word: string) => [foldName(word), ...(PAIRS[foldName(word)] ?? [])];
+
+describe("name folding and INN expansion", () => {
+  it("folds Arabic letters, Persian digits and ZWNJ", () => {
+    assert.equal(foldName("متفورمين"), "متفورمین");
+    assert.equal(foldName("ك"), "ک");
+    assert.equal(foldName("\u06f1\u06f2a"), "12a");
+    assert.equal(foldName("a‌b"), "a b");
+  });
+
+  it("expands Epi to epinephrine and adrenaline", () => {
+    const [group] = expandWords("Epi", NAMES, spell);
+    assert.ok(group.includes("epi"));
+    assert.ok(group.includes("epinephrine"));
+    assert.ok(group.includes("adrenaline"));
+  });
+
+  it("expands a full US name to the INN", () => {
+    const group = expandNames("acetaminophen", NAMES, spell);
+    assert.ok(group.includes("acetaminophen"));
+    assert.ok(group.includes("paracetamol"));
+  });
+
+  it("keeps each word as its own group and drops words under 3 characters", () => {
+    assert.equal(expandWords("ab", NAMES, spell).length, 0);
+    const groups = expandWords("epi pen", NAMES, spell);
+    assert.equal(groups.length, 2);
+    assert.ok(groups[0].includes("adrenaline"));
+    assert.ok(groups[1].includes("pen"));
+  });
+
+  it("escapes LIKE wildcards in a contains pattern", () => {
+    assert.equal(likeContains("100%"), "%100\\%%");
+    assert.equal(likeContains("a_b"), "%a\\_b%");
+    assert.equal(likeContains("a\\b"), "%a\\\\b%");
+  });
+});
+
+describe("sync bookkeeping", () => {
+  const seen = new Set(["a", "b"]);
+
+  it("reads a page as next, end, stuck or empty", () => {
+    assert.equal(decidePage([], 100, seen), "empty");
+    assert.equal(decidePage([{ productCode: "" }], 100, seen), "empty");
+    assert.equal(decidePage([{ productCode: "a" }, { productCode: "b" }], 100, seen), "stuck");
+    assert.equal(
+      decidePage(Array.from({ length: 100 }, (_, i) => ({ productCode: `n${i}` })), 100, seen),
+      "next",
+    );
+    assert.equal(decidePage([{ productCode: "a" }, { productCode: "fresh" }], 100, seen), "end");
+  });
+
+  it("treats a dead register as fatal and a rejected empty query as a name walk", () => {
+    assert.equal(afterDiscoveryProbe({ ok: false, status: null, unreadable: false, decision: null }), "fatal");
+    assert.equal(afterDiscoveryProbe({ ok: false, status: 500, unreadable: false, decision: null }), "fatal");
+    assert.equal(afterDiscoveryProbe({ ok: false, status: 404, unreadable: false, decision: null }), "names");
+    assert.equal(afterDiscoveryProbe({ ok: true, status: null, unreadable: true, decision: "empty" }), "names");
+    assert.equal(afterDiscoveryProbe({ ok: true, status: null, unreadable: false, decision: "stuck" }), "names");
+    assert.equal(afterDiscoveryProbe({ ok: true, status: null, unreadable: false, decision: "end" }), "list-done");
+    assert.equal(afterDiscoveryProbe({ ok: true, status: null, unreadable: false, decision: "next" }), "list-more");
+  });
+
+  it("stops a known listing when a page adds nothing new", () => {
+    assert.equal(pageStep("next"), "next");
+    assert.equal(pageStep("end"), "stop");
+    assert.equal(pageStep("stuck"), "stop");
+    assert.equal(pageStep("empty"), "stop");
+  });
+
+  it("keeps the price date when the price is unchanged", () => {
+    const prev = { priceRial: 660000, priceReadAt: "2026-10-25T14:31:51.000Z" };
+    assert.equal(nextPriceReadAt(prev, 660000, "2026-12-16T00:00:00.000Z"), prev.priceReadAt);
+    assert.equal(nextPriceReadAt(prev, 700000, "2026-12-16T00:00:00.000Z"), "2026-12-16T00:00:00.000Z");
+    assert.equal(nextPriceReadAt(null, 660000, "2026-12-16T00:00:00.000Z"), "2026-12-16T00:00:00.000Z");
+    assert.equal(nextPriceReadAt({ priceRial: 660000, priceReadAt: null }, 660000, "now"), "now");
+  });
+
+  it("marks IRCs withdrawn only after a finished sync that saw the whole list", () => {
+    const rows = [
+      { code: "seen", syncId: "9" },
+      { code: "old", syncId: "3" },
+      { code: "legacy", syncId: null },
+    ];
+    assert.deepEqual(codesToWithdraw(rows, "9", false, false), []);
+    assert.deepEqual(codesToWithdraw(rows, "9", true, true), []);
+    assert.deepEqual(codesToWithdraw(rows, "9", true, false), ["old", "legacy"]);
+  });
+
+  it("treats a missing or week-old snapshot as stale", () => {
+    const now = Date.parse("2026-12-16T00:00:00.000Z");
+    assert.equal(isStaleSnapshot(null, now), true);
+    assert.equal(isStaleSnapshot(new Date(now - STALE_AFTER_MS - day), now), true);
+    assert.equal(isStaleSnapshot(new Date(now - day), now), false);
+    assert.equal(STALE_AFTER_MS, 7 * day);
+  });
+
+  it("keeps a page cap large enough for a long INN and for the full list", () => {
+    assert.ok(NAME_PAGE_CAP >= 10);
+    assert.ok(LIST_PAGE_CAP >= 500);
+    assert.equal(normalizeCheckpoint(null).strategy, "discover-p1");
+    assert.equal(normalizeCheckpoint({ strategy: "names", nameIndex: 4, truncated: true }).nameIndex, 4);
+    assert.equal(normalizeCheckpoint({ strategy: "nope" }).strategy, initialCheckpoint().strategy);
+  });
+});

@@ -1,21 +1,16 @@
 /*
- * Live search of the Iran FDA product register (irc.fda.gov.ir/nfi). The
- * register is reachable from servers inside Iran only, so the site's own
- * server asks it one query at a time — no bulk copy — keeps each answer for a
- * day, and caps how often it asks, so the public register is never loaded.
- * Every product the register returns is also kept in the database, so when the
- * register does not answer, any name found in that stored copy — the exact
- * search, a brand, a company or part of a title, written in English or
- * Persian, under its US or international name, or with a small typo — is
- * shown, with its date. Each night, besides renewing the most asked searches,
- * the site asks for a few generic names it knows and has not stored yet, so
- * the stored copy grows steadily without ever copying the register in bulk.
- * Server only.
+ * Licensed products from the Iran FDA register (irc.fda.gov.ir/nfi), stored
+ * in Postgres and searched there. A reader's search never calls the register;
+ * the sync job (src/lib/iran-drug-sync.ts) is what fetches pages. Server only.
  */
 
+import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db } from "./db";
-import { nearWords, seedTerms, spellings } from "./drug-names";
+import { expandQuery, foldName, likeContains, seedTerms } from "./drug-names";
 import { ircGet } from "./irc-http";
+import { isStaleSnapshot, STALE_AFTER_MS } from "./iran-drug-sync-logic";
+
+type Sql = Pick<Pool | PoolClient, "query">;
 
 export const IRC_ORIGIN = "https://irc.fda.gov.ir";
 export const ircSearchUrl = (term: string, page = 1, size = 10) =>
@@ -47,169 +42,24 @@ export type IranGeneric = {
 
 export type IranDrugResult = {
   term: string;
-  /** "ok", "empty" (no products), "unreadable" (page fetched but not understood) or "unavailable" (register not reachable). */
-  status: "ok" | "empty" | "unreadable" | "unavailable";
+  /** "ok", "empty" (the snapshot has products, none match) or "unavailable" (no snapshot, or the database is down). */
+  status: "ok" | "empty" | "unavailable";
   generics: IranGeneric[];
   total: number;
   fetchedAt: string;
   source: string;
-  /** True when the register did not answer and this is the last stored copy. */
-  stored?: boolean;
+  /** True when there is no snapshot yet, or the newest one is older than 7 days. */
+  stale: boolean;
 };
 
-/** Lower case, Arabic ي/ك as Persian ی/ک, Persian digits as Latin, no ZWNJ: how stored products are matched. */
-const fold = (s: string) =>
-  latinDigits(s)
-    .toLowerCase()
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[\u200c\u200e\u200f]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+/** Folded text a search matches: titles, brand, companies and both codes. */
+export const searchText = (d: IranDrug) =>
+  foldName([d.titleFa, d.titleEn, d.brandFa, d.brandEn, d.brandOwner, d.licenseHolder, d.productCode, d.genericCode].join(" | "));
 
-const searchText = (d: IranDrug) => fold([d.titleFa, d.titleEn, d.brandFa, d.brandEn, d.brandOwner, d.licenseHolder, d.productCode, d.genericCode].join(" | "));
-
-/** The last good answer to this exact search, or null. */
-async function storedResult(key: string): Promise<IranDrugResult | null> {
-  if (!databaseConfigured()) return null;
-  try {
-    const { rows } = await (await db()).query<{ result: IranDrugResult }>("select result from iran_drug_cache where term = $1", [key]);
-    return rows[0] ? { ...rows[0].result, stored: true } : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Stored products whose search text contains, for every group, at least one of its spellings. */
-async function matchStored(groups: string[][]): Promise<{ data: IranDrug; seen_at: Date }[]> {
-  const params: string[] = [];
-  const where = groups
-    .map((alts) => `(${alts.map((a) => `strpos(search, $${params.push(a)}) > 0`).join(" or ")})`)
-    .join(" and ");
-  const { rows } = await (await db()).query<{ data: IranDrug; seen_at: Date }>(
-    `select data, seen_at from iran_drug_products where ${where} order by seen_at desc limit 500`,
-    params,
-  );
-  return rows;
-}
-
-/** Every word in the stored copy, renewed every 6 hours: what a mistyped search word is checked against. */
-let vocabulary: { at: number; words: Promise<string[]> } | undefined;
-const storedWords = () => {
-  if (!vocabulary || Date.now() - vocabulary.at > 6 * 3600_000) {
-    vocabulary = {
-      at: Date.now(),
-      words: db()
-        .then((pool) =>
-          pool.query<{ w: string }>(
-            String.raw`select distinct w from iran_drug_products, regexp_split_to_table(search, '[\s|()/,+\-]+') w where length(w) >= 3`,
-          ),
-        )
-        .then((r) => r.rows.map((row) => row.w))
-        .catch(() => []),
-    };
-  }
-  return vocabulary.words;
-};
-
-/**
- * Stored products that match every word of the search, in any of its known
- * spellings (English or Persian name, US or international name); failing that,
- * with each word also matched to stored words one typo away.
- */
-async function storedProducts(base: IranDrugResult): Promise<IranDrugResult | null> {
-  if (!databaseConfigured()) return null;
-  const terms = fold(base.term).split(" ").filter((w) => w.length >= 2).slice(0, 5);
-  if (!terms.length) return null;
-  try {
-    let rows = await matchStored(terms.map(spellings));
-    if (!rows.length) {
-      const words = await storedWords();
-      const groups = terms.map((w) => [...new Set([...spellings(w), ...spellings(w).flatMap((s) => nearWords(s, words))])]);
-      if (groups.some((g, i) => g.length > spellings(terms[i]).length)) rows = await matchStored(groups);
-    }
-    if (!rows.length) return null;
-    const generics = groupByGeneric(rows.map((r) => r.data));
-    const newest = rows.reduce((t, r) => Math.max(t, new Date(r.seen_at).getTime()), 0);
-    return { ...base, status: "ok", generics, total: rows.length, fetchedAt: new Date(newest).toISOString(), stored: true };
-  } catch {
-    return null;
-  }
-}
-
-/** Stores an answer; `asked` is 0 for the nightly generic names, so they do not count as readers' searches. */
-async function storeResult(key: string, result: IranDrugResult, asked = 1): Promise<void> {
-  if (!databaseConfigured()) return;
-  const pool = await db();
-  await pool
-    .query(
-      `insert into iran_drug_cache (term, result, fetched_at, asked) values ($1, $2, now(), $3)
-       on conflict (term) do update set result = excluded.result, fetched_at = now(), asked = iran_drug_cache.asked + $3`,
-      [key, JSON.stringify(result), asked],
-    )
-    .catch((error) => console.error("iran drug cache write failed", error));
-  await storeProducts(result);
-}
-
-/** Keeps every product of an answer, renewing those already kept. */
-async function storeProducts(result: IranDrugResult): Promise<void> {
-  const products = result.generics.flatMap((g) => g.products).filter((d) => d.productCode);
-  if (!products.length) return;
-  await (await db())
-    .query(
-      `insert into iran_drug_products (product_code, search, data, seen_at)
-       select p->>'productCode', p->>'search', p->'data', now() from jsonb_array_elements($1::jsonb) p
-       on conflict (product_code) do update set search = excluded.search, data = excluded.data, seen_at = now()`,
-      [JSON.stringify(products.map((d) => ({ productCode: d.productCode, search: searchText(d), data: d })))],
-    )
-    .catch((error) => console.error("iran drug products write failed", error));
-}
-
-/** Once per server start: products of answers stored before the product copy existed. */
-let backfilled: Promise<void> | undefined;
-const backfill = () =>
-  (backfilled ??= (async () => {
-    if (!databaseConfigured()) return;
-    const { rows } = await (await db()).query<{ result: IranDrugResult }>(
-      `select result from iran_drug_cache
-       where not exists (select 1 from iran_drug_products limit 1)`,
-    );
-    for (const r of rows) await storeProducts(r.result);
-  })().catch((error) => console.error("iran drug products backfill failed", error)));
-
-/** When the register fails, it is not asked again for 3 minutes: searches meanwhile answer at once from the stored copy. */
-let registerDownUntil = 0;
-
-/** The register did not answer: today's answer, else the stored answer to this search, else stored products that match, else "unavailable". */
-async function fallback(key: string, hit: IranDrugResult | undefined, base: IranDrugResult): Promise<IranDrugResult> {
-  if (hit) return { ...hit, stored: true };
-  await backfill();
-  return (await storedResult(key)) ?? (await storedProducts(base)) ?? base;
-}
-
-const PAGE_SIZE = 100;
-const cache = new Map<string, { at: number; result: IranDrugResult }>();
-/** How often each term was asked for: the daily refresh renews the most asked first. */
-const asked = new Map<string, number>();
-
-/** The last 18:00 Tehran time (UTC+3:30) at or before `now`: answers older than that are renewed. */
-export function lastDailyUpdate(now = Date.now()): number {
-  const tehranOffset = 3.5 * 3600_000;
-  const local = new Date(now + tehranOffset);
-  let at = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 18) - tehranOffset;
-  if (at > now) at -= 24 * 3600_000;
-  return at;
-}
-
-// At most 20 requests to the register per minute from the whole site.
-const window: number[] = [];
-const allowRequest = () => {
-  const now = Date.now();
-  while (window.length && now - window[0] > 60_000) window.shift();
-  if (window.length >= 20) return false;
-  window.push(now);
-  return true;
-};
+export const IRC_PAGE_SIZE = 100;
+/** How many matching products one search returns. A common INN can have several hundred IRCs. */
+const SEARCH_LIMIT = 2000;
+export const IRC_SOURCE = `${IRC_ORIGIN}/nfi`;
 
 const latinDigits = (s: string) =>
   s
@@ -368,144 +218,217 @@ export function groupByGeneric(drugs: IranDrug[]): IranGeneric[] {
   return [...groups.values()];
 }
 
-/** Fetches one register search page; throws when the register cannot be reached. */
-export async function fetchIrcPage(term: string, page = 1): Promise<string> {
-  const res = await ircGet(ircSearchUrl(term, page, PAGE_SIZE));
-  if (res.status < 200 || res.status >= 300) throw new Error(`IRC ${res.status}`);
-  return res.body;
-}
-
-export async function searchIranDrugs(raw: string, { count = true }: { count?: boolean } = {}): Promise<IranDrugResult> {
-  const term = raw.trim().replace(/\s+/g, " ").slice(0, 60);
-  const key = term.toLowerCase();
-  const base = { term, generics: [], total: 0, fetchedAt: new Date().toISOString(), source: ircSearchUrl(term) };
-  if (term.length < 3) return { ...base, status: "empty" };
-
-  if (count) asked.set(key, (asked.get(key) ?? 0) + 1);
-  const hit = cache.get(key);
-  // Answers are renewed daily at 18:00 Tehran time, together with the rest of the catalog.
-  if (hit && hit.at >= lastDailyUpdate()) return hit.result;
-  if (Date.now() < registerDownUntil || !allowRequest()) return fallback(key, hit?.result, { ...base, status: "unavailable" });
-
-  let html: string;
-  try {
-    html = await fetchIrcPage(term);
-  } catch {
-    registerDownUntil = Date.now() + 3 * 60_000;
-    return fallback(key, hit?.result, { ...base, status: "unavailable" });
-  }
-  const drugs = parseIrc(html);
-  // A full page means there may be more: read up to 4 further pages while the rate allows.
-  for (let page = 2; drugs.length === (page - 1) * PAGE_SIZE && page <= 5 && allowRequest(); page++) {
-    try {
-      drugs.push(...parseIrc(await fetchIrcPage(term, page)));
-    } catch {
-      break;
-    }
-  }
-  const looksLikeResults = /صاحب\s*برند|کد\s*ژنریک/.test(textLines(html).join(" "));
-  const result: IranDrugResult = {
-    ...base,
-    status: drugs.length ? "ok" : looksLikeResults ? "unreadable" : "empty",
-    generics: groupByGeneric(drugs),
-    total: 0,
-  };
-  result.total = result.generics.reduce((n, g) => n + g.products.length, 0);
-  if (result.status !== "unreadable") {
-    if (cache.size > 1000) cache.delete(cache.keys().next().value!);
-    cache.set(key, { at: Date.now(), result });
-    if (result.status === "ok") await storeResult(key, result, count ? 1 : 0);
-  } else {
-    return fallback(key, hit?.result, result);
-  }
-  return result;
-}
-
-/** How many nightly generic names are left: [asked so far, all the site knows]. */
-async function seedProgress(): Promise<[number, number]> {
-  const all = seedTerms();
-  if (!databaseConfigured()) return [0, all.length];
-  const { rows } = await (await db()).query<{ n: number }>("select count(*)::int as n from iran_drug_seeded where term = any($1)", [all]);
-  return [rows[0]?.n ?? 0, all.length];
-}
-
-/** Generic names the site knows that were never asked for, in order, up to `limit`. */
-async function unseeded(limit: number): Promise<string[]> {
-  const all = seedTerms();
-  const { rows } = await (await db()).query<{ term: string }>(
-    `select t as term from unnest($1::text[]) with ordinality u(t, i)
-     where not exists (select 1 from iran_drug_seeded s where s.term = u.t)
-       and not exists (select 1 from iran_drug_cache c where c.term = u.t)
-     order by i limit $2`,
-    [all, limit],
-  );
-  return rows.map((r) => r.term);
+/** One register page. Throws, with `status` when the register answered, when it cannot be read. */
+export async function fetchIrcDrugs(term: string, page = 1): Promise<{ drugs: IranDrug[]; unreadable: boolean }> {
+  const res = await ircGet(ircSearchUrl(term, page, IRC_PAGE_SIZE));
+  if (res.status < 200 || res.status >= 300) throw Object.assign(new Error(`IRC ${res.status}`), { status: res.status });
+  const drugs = parseIrc(res.body);
+  const unreadable = drugs.length === 0 && /صاحب\s*برند|کد\s*ژنریک/.test(textLines(res.body).join(" "));
+  return { drugs, unreadable };
 }
 
 /**
- * The daily 18:00 refresh: renews the answers of the most asked terms (up to
- * 60) and with them the stored products, then asks for up to 40 generic names
- * the site knows and has not stored yet. One request every 4 seconds, so the
- * register is never loaded; it stops as soon as the register stops answering.
+ * Writes products. `syncId` null leaves last_sync_id as it was (a nightly refresh).
+ * `seenAt` null means now. The price date moves only when the price itself moves:
+ * the same rule as nextPriceReadAt.
  */
-export async function refreshIranDrugs(limit = 60, seeds = 40): Promise<number> {
-  const terms = [...asked.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([t]) => t);
-  if (terms.length < limit && databaseConfigured()) {
-    const { rows } = await (await db())
-      .query<{ term: string }>("select term from iran_drug_cache where asked > 0 order by asked desc limit $1", [limit])
-      .catch(() => ({ rows: [] as { term: string }[] }));
-    for (const r of rows) if (terms.length < limit && !terms.includes(r.term)) terms.push(r.term);
-  }
-  let renewed = 0;
-  for (const term of terms) {
-    const hit = cache.get(term);
-    if (hit && hit.at >= lastDailyUpdate()) continue;
-    await new Promise((r) => setTimeout(r, 4_000));
-    const result = await searchIranDrugs(term, { count: false });
-    // The register stopped answering: the stored copy stays as it is until the next day.
-    if (result.stored || result.status === "unavailable") return renewed;
-    if (result.status === "ok" || result.status === "empty") renewed++;
-  }
-  if (!databaseConfigured() || seeds <= 0) return renewed;
-  for (const term of await unseeded(seeds).catch(() => [])) {
-    await new Promise((r) => setTimeout(r, 4_000));
-    const result = await searchIranDrugs(term, { count: false });
-    if (result.stored || result.status === "unavailable") break;
-    if (result.status === "unreadable") continue;
-    await (await db())
-      .query("insert into iran_drug_seeded (term, found) values ($1, $2) on conflict (term) do update set found = excluded.found, at = now()", [term, result.total])
-      .catch((error) => console.error("iran drug seed write failed", error));
-    renewed++;
-  }
-  return renewed;
+export async function saveIranProducts(
+  sql: Sql,
+  products: IranDrug[],
+  opts: { syncId: string | null; seenAt: Date | null },
+): Promise<number> {
+  const byCode = new Map<string, IranDrug>();
+  for (const drug of products) if (drug.productCode) byCode.set(drug.productCode, drug);
+  if (!byCode.size) return 0;
+  const payload = [...byCode.values()].map((drug) => ({ productCode: drug.productCode, search: searchText(drug), data: drug }));
+  await sql.query(
+    `insert into iran_drug_products (product_code, search, data, seen_at, price_read_at, last_sync_id, withdrawn_at)
+     select p->>'productCode', p->>'search', p->'data', coalesce($3::timestamptz, now()), coalesce($3::timestamptz, now()), $2::bigint, null
+     from jsonb_array_elements($1::jsonb) p
+     on conflict (product_code) do update set
+       search = excluded.search,
+       data = excluded.data,
+       seen_at = coalesce($3::timestamptz, now()),
+       withdrawn_at = null,
+       last_sync_id = case when $2::bigint is null then iran_drug_products.last_sync_id else $2::bigint end,
+       price_read_at = case
+         when iran_drug_products.price_read_at is not null
+          and iran_drug_products.data->>'priceRial' is not distinct from excluded.data->>'priceRial'
+         then iran_drug_products.price_read_at
+         else coalesce($3::timestamptz, now())
+       end`,
+    [JSON.stringify(payload), opts.syncId, opts.seenAt],
+  );
+  return byCode.size;
 }
+
+const blank = (term: string, status: IranDrugResult["status"], stale = true): IranDrugResult => ({
+  term,
+  status,
+  generics: [],
+  total: 0,
+  fetchedAt: "",
+  source: IRC_SOURCE,
+  stale,
+});
+
+type Snapshot = { at: Date | null; products: number };
+
+/** The date readers should see: the last finished full sync, or the newest stored row before the first one. */
+async function snapshot(): Promise<Snapshot> {
+  const pool = await db();
+  const { rows } = await pool.query<{ at: Date | null; products: number }>(
+    `select
+       coalesce(
+         (select finished_at from iran_drug_sync where kind = 'full' and status = 'completed' order by finished_at desc limit 1),
+         (select max(coalesce(price_read_at, seen_at)) from iran_drug_products where withdrawn_at is null)
+       ) as at,
+       (select count(*)::int from iran_drug_products where withdrawn_at is null) as products`,
+  );
+  return { at: rows[0]?.at ?? null, products: rows[0]?.products ?? 0 };
+}
+
+/** Copies answers stored before the product table was filled, keeping their original read time. */
+let backfilled: Promise<void> | undefined;
+function backfillCache(): Promise<void> {
+  backfilled ??= (async () => {
+    if (!databaseConfigured()) return;
+    const pool = await db();
+    const { rows } = await pool.query<{ result: IranDrugResult }>(
+      `select result from iran_drug_cache
+       where not exists (select 1 from iran_drug_products limit 1)`,
+    );
+    for (const row of rows) {
+      const products = row.result.generics?.flatMap((g) => g.products) ?? [];
+      const seenAt = row.result.fetchedAt ? new Date(row.result.fetchedAt) : null;
+      await saveIranProducts(pool, products, { syncId: null, seenAt });
+    }
+  })().catch((error) => console.error("iran drug cache backfill failed", error));
+  return backfilled;
+}
+
+/** Search the stored snapshot. Does not call the register. */
+export async function searchIranDrugs(raw: string): Promise<IranDrugResult> {
+  const term = raw.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!databaseConfigured()) return blank(term, "unavailable");
+  try {
+    await backfillCache();
+    const groups = expandQuery(term);
+    const shot = await snapshot();
+    const stale = isStaleSnapshot(shot.at ? new Date(shot.at) : null, Date.now(), STALE_AFTER_MS);
+    const fetchedAt = shot.at ? new Date(shot.at).toISOString() : "";
+    if (!groups.length) return { ...blank(term, "empty", stale), fetchedAt };
+    if (!shot.products) return { ...blank(term, "unavailable", true), fetchedAt };
+    const params: string[] = [];
+    const where = groups
+      .map((alts) => `(${alts.map((alt) => `search like $${params.push(likeContains(alt))} escape '\\\\'`).join(" or ")})`)
+      .join(" and ");
+    const { rows } = await (await db()).query<{ data: IranDrug }>(
+      `select data from iran_drug_products where withdrawn_at is null and ${where} limit ${SEARCH_LIMIT}`,
+      params,
+    );
+    if (!rows.length) return { ...blank(term, "empty", stale), fetchedAt };
+    const generics = groupByGeneric(rows.map((row) => row.data));
+    return {
+      term,
+      status: "ok",
+      generics,
+      total: generics.reduce((n, g) => n + g.products.length, 0),
+      fetchedAt,
+      source: IRC_SOURCE,
+      stale,
+    };
+  } catch (error) {
+    console.error("iran drug search failed", error);
+    return blank(term, "unavailable");
+  }
+}
+
+export type IranSyncView = {
+  status: "running" | "completed" | "failed" | null;
+  busy: boolean;
+  canResume: boolean;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+  snapshotAt: Date | null;
+  stale: boolean;
+  seen: number;
+  error: string | null;
+  /** Set when the latest full run finished but left a note (a page cap). */
+  note: string | null;
+  strategy: string | null;
+  listPage: number;
+  nameIndex: number;
+  namePage: number;
+  seedTotal: number;
+};
 
 export type IranDrugStats = {
   products: number;
   generics: number;
-  searches: number;
-  /** Products first stored in the last 7 days. */
-  addedWeek: number;
-  newest: Date | null;
-  seeded: number;
-  seedTotal: number;
+  withdrawn: number;
+  sync: IranSyncView;
 };
 
-/** Size of the stored copy, for the admin page. */
+const FRESH_MS = 90_000;
+
+/** Counts and the latest sync, for the admin page. */
 export async function iranDrugStats(): Promise<IranDrugStats | null> {
   if (!databaseConfigured()) return null;
   const pool = await db();
-  const [{ rows }, cacheRows, [seeded, seedTotal]] = await Promise.all([
-    pool.query<{ products: number; generics: number; added: number; newest: Date | null }>(
-      `select count(*)::int as products,
-              count(distinct nullif(data->>'genericCode', ''))::int as generics,
-              count(*) filter (where first_seen > now() - interval '7 days')::int as added,
-              max(seen_at) as newest
+  const [counts, full, errorRow] = await Promise.all([
+    pool.query<{ products: number; generics: number; withdrawn: number; newest: Date | null }>(
+      `select count(*) filter (where withdrawn_at is null)::int as products,
+              count(distinct nullif(data->>'genericCode', '')) filter (where withdrawn_at is null)::int as generics,
+              count(*) filter (where withdrawn_at is not null)::int as withdrawn,
+              max(coalesce(price_read_at, seen_at)) filter (where withdrawn_at is null) as newest
        from iran_drug_products`,
     ),
-    pool.query<{ n: number }>("select count(*)::int as n from iran_drug_cache where asked > 0"),
-    seedProgress(),
+    pool.query<{
+      status: "running" | "completed" | "failed";
+      started_at: Date;
+      finished_at: Date | null;
+      heartbeat_at: Date;
+      product_count: number;
+      error: string | null;
+      strategy: string;
+      checkpoint: { listPage?: number; nameIndex?: number; namePage?: number; strategy?: string };
+    }>(
+      `select status, started_at, finished_at, heartbeat_at, product_count, error, strategy, checkpoint
+       from iran_drug_sync where kind = 'full' order by id desc limit 1`,
+    ),
+    pool.query<{ error: string; status: string }>(
+      `select error, status from iran_drug_sync where error is not null and error <> '' order by id desc limit 1`,
+    ),
   ]);
-  const r = rows[0];
-  return { products: r.products, generics: r.generics, searches: cacheRows.rows[0].n, addedWeek: r.added, newest: r.newest, seeded, seedTotal };
+  const c = counts.rows[0];
+  const run = full.rows[0];
+  const fresh = Boolean(run && run.status === "running" && Date.now() - new Date(run.heartbeat_at).getTime() < FRESH_MS);
+  const completedAt = run?.status === "completed" ? run.finished_at : null;
+  const snapshotAt = completedAt ?? c.newest;
+  const latestError = errorRow.rows[0];
+  const ownError = run?.status === "failed" ? run.error : null;
+  const cp = run?.checkpoint ?? {};
+  return {
+    products: c.products,
+    generics: c.generics,
+    withdrawn: c.withdrawn,
+    sync: {
+      status: run?.status ?? null,
+      busy: fresh,
+      canResume: Boolean(run && (run.status === "failed" || (run.status === "running" && !fresh))),
+      startedAt: run?.started_at ?? null,
+      finishedAt: run?.finished_at ?? null,
+      snapshotAt,
+      stale: isStaleSnapshot(snapshotAt ? new Date(snapshotAt) : null, Date.now(), STALE_AFTER_MS),
+      seen: run?.product_count ?? 0,
+      error: ownError ?? (latestError?.status === "failed" ? latestError.error : null),
+      note: run?.status === "completed" ? run.error : null,
+      strategy: run ? (cp.strategy || run.strategy || null) : null,
+      listPage: cp.listPage ?? 1,
+      nameIndex: cp.nameIndex ?? 0,
+      namePage: cp.namePage ?? 1,
+      seedTotal: seedTerms().length,
+    },
+  };
 }

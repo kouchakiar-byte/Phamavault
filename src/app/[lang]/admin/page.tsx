@@ -35,7 +35,7 @@ import { getSection } from "@/content/sections";
 import { referralCopy } from "@/content/referrals";
 import { alertCopy } from "@/content/supplier-alerts";
 import { bi } from "@/i18n/bi";
-import { cancelOrder, changeSeats, extend, markOrderPaid, removeSubscriptionMember, setBlocked, setEnd, toggleRequestHandled, toggleRevoked } from "./actions";
+import { cancelOrder, changeSeats, extend, markOrderPaid, removeSubscriptionMember, setBlocked, setEnd, startIranDrugSync, toggleRequestHandled, toggleRevoked } from "./actions";
 import { toJalali } from "@/lib/rnd/jalali";
 
 /** The last day a subscription is valid, Tehran time, as a Solar Hijri date. */
@@ -54,18 +54,42 @@ const guestCopy = {
 };
 
 const iranCopy = {
-  title: bi("Iranian medicines: the site's own stored copy", "داروهای ایران: نسخه ذخیره‌شده خود سایت"),
+  title: bi("Iranian medicines: snapshot on this site", "داروهای ایران: نسخه ذخیره‌شده روی سایت"),
   lead: bi(
-    "Answers when the Iran FDA register is not reachable. It grows with every search, and each night with up to 40 generic names the site knows.",
-    "وقتی سامانه سازمان غذا و دارو در دسترس نیست، از این نسخه جواب داده می‌شود. با هر جست‌وجو و هر شب با حداکثر 40 نام ژنریک که سایت می‌شناسد بزرگ‌تر می‌شود.",
+    "Search reads this snapshot and does not call the register. Start asks the Iran FDA register from this server: an empty listing first, then the generic names the site knows if that listing does not page. One request every 4 seconds. A failed run keeps the previous rows; Resume continues it. A product is marked withdrawn only after a run finishes without seeing its IRC.",
+    "جستجو فقط از همین نسخه پاسخ می‌گیرد و به سامانه سازمان غذا و دارو وصل نمی‌شود. شروع، روی همین سرور نخست فهرست بدون نام را می‌خواند؛ اگر آن فهرست صفحه‌بندی نشود، نام‌های ژنریک شناخته‌شده یکی‌یکی پرسیده می‌شوند. فاصله هر درخواست \u20664\u2069 ثانیه است. اگر اجرا قطع شود، ردیف‌های قبلی می‌مانند و ادامه از همان نقطه است. فرآورده فقط وقتی از فهرست فعال خارج می‌شود که یک اجرای کامل تمام شود و \u2066IRC\u2069 آن را ندیده باشد.",
   ),
-  products: bi("Products stored", "فرآورده ذخیره‌شده"),
+  products: bi("Active products", "فرآورده فعال"),
   generics: bi("Generics", "ژنریک"),
-  added: bi("Added in the last 7 days", "اضافه‌شده در 7 روز گذشته"),
-  searches: bi("Readers' searches stored", "جست‌وجوی ذخیره‌شده کاربران"),
-  seeded: bi("Nightly generic names asked", "نام ژنریک پرسیده‌شده در برنامه شبانه"),
-  newest: bi("Last renewed", "آخرین به‌روزرسانی"),
+  withdrawn: bi("Withdrawn", "خارج از فهرست فعال"),
+  status: bi("Sync", "همگام‌سازی"),
+  snapshot: bi("Snapshot", "تاریخ نسخه"),
+  seen: bi("Seen in this run", "دیده در این اجرا"),
+  error: bi("Last diagnostic error", "آخرین خطای تشخیص"),
+  note: bi("Note", "یادداشت"),
+  start: bi("Start sync", "شروع همگام‌سازی"),
+  resume: bi("Resume sync", "ادامه همگام‌سازی"),
+  busy: bi("Sync is running on this server.", "همگام‌سازی روی این سرور در حال اجراست."),
+  stale: bi("No snapshot yet, or the latest one is older than 7 days.", "هنوز نسخه‌ای نیست، یا بیش از \u20667\u2069 روز از آخرین نسخه گذشته است."),
+  discover: bi("Checking whether the register can list every product", "در حال بررسی فهرست کامل"),
+  list: bi("Full list, page {n}", "فهرست کامل، صفحه {n}"),
+  names: bi("Generic name {i} of {n}, page {p}", "نام ژنریک {i} از {n}، صفحه {p}"),
+  states: {
+    running: bi("Running", "در حال اجرا"),
+    completed: bi("Completed", "تمام‌شده"),
+    failed: bi("Stopped", "متوقف‌شده"),
+    none: bi("Not started", "هنوز اجرا نشده"),
+  },
 };
+
+const iranStamp = (date: Date | null, locale: Locale) =>
+  date
+    ? date.toLocaleString(locale === "fa" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB", {
+        timeZone: "Asia/Tehran",
+        dateStyle: "medium",
+        timeStyle: "short",
+      })
+    : "—";
 
 const requestLabels = {
   title: bi("Service requests (CTD compilation, price quotes)", "درخواست‌های خدمات (تدوین CTD و استعلام قیمت)"),
@@ -316,16 +340,16 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
 
       {iranStore && (
         <Panel title={iranCopy.title} locale={locale}>
-          <p className="mb-4 text-sm text-muted">{iranCopy.lead[locale]}</p>
+          <p className="mb-4 text-sm leading-relaxed text-muted">{iranCopy.lead[locale]}</p>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             {(
               [
                 [iranCopy.products, formatNumber(iranStore.products, locale)],
                 [iranCopy.generics, formatNumber(iranStore.generics, locale)],
-                [iranCopy.added, formatNumber(iranStore.addedWeek, locale)],
-                [iranCopy.searches, formatNumber(iranStore.searches, locale)],
-                [iranCopy.seeded, `${formatNumber(iranStore.seeded, locale)} / ${formatNumber(iranStore.seedTotal, locale)}`],
-                [iranCopy.newest, iranStore.newest ? formatDate(iranStore.newest, locale) : "—"],
+                [iranCopy.withdrawn, formatNumber(iranStore.withdrawn, locale)],
+                [iranCopy.status, iranCopy.states[iranStore.sync.status ?? "none"][locale]],
+                [iranCopy.snapshot, iranStamp(iranStore.sync.snapshotAt, locale)],
+                [iranCopy.seen, formatNumber(iranStore.sync.seen, locale)],
               ] as const
             ).map(([label, value]) => (
               <div key={label.en} className="rounded-xl border border-line bg-paper p-3">
@@ -334,6 +358,40 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
               </div>
             ))}
           </dl>
+          {(iranStore.sync.busy || iranStore.sync.canResume) && iranStore.sync.strategy && (
+            <p className="mt-4 text-sm text-muted">
+              {iranStore.sync.strategy === "list"
+                ? iranCopy.list[locale].replace("{n}", locale === "fa" ? `\u2066${iranStore.sync.listPage}\u2069` : String(iranStore.sync.listPage))
+                : iranStore.sync.strategy === "names"
+                  ? iranCopy.names[locale]
+                      .replace("{i}", locale === "fa" ? `\u2066${iranStore.sync.nameIndex + 1}\u2069` : String(iranStore.sync.nameIndex + 1))
+                      .replace("{n}", locale === "fa" ? `\u2066${iranStore.sync.seedTotal}\u2069` : String(iranStore.sync.seedTotal))
+                      .replace("{p}", locale === "fa" ? `\u2066${iranStore.sync.namePage}\u2069` : String(iranStore.sync.namePage))
+                  : iranCopy.discover[locale]}
+            </p>
+          )}
+          {iranStore.sync.stale && <p className="mt-4 rounded-xl bg-capsule-400/10 px-4 py-3 text-sm text-vault-900">{iranCopy.stale[locale]}</p>}
+          {iranStore.sync.busy ? (
+            <p className="mt-4 text-sm font-semibold text-vault-900">{iranCopy.busy[locale]}</p>
+          ) : (
+            <form action={startIranDrugSync} className="mt-4">
+              <button type="submit" className="rounded-full bg-molecule-600 px-4 py-2 text-sm font-semibold text-white hover:bg-molecule-700">
+                {iranStore.sync.canResume ? iranCopy.resume[locale] : iranCopy.start[locale]}
+              </button>
+            </form>
+          )}
+          {iranStore.sync.error && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-vault-900">{iranCopy.error[locale]}</p>
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-paper p-3 text-xs text-ink" dir="ltr">{iranStore.sync.error}</pre>
+            </div>
+          )}
+          {iranStore.sync.note && (
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-vault-900">{iranCopy.note[locale]}</p>
+              <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-paper p-3 text-xs text-ink" dir="ltr">{iranStore.sync.note}</pre>
+            </div>
+          )}
         </Panel>
       )}
 

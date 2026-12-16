@@ -1,7 +1,7 @@
 import { pruneViews } from "./analytics";
 import { databaseConfigured, db, transaction } from "./db";
 import { invalidateCatalog, loadCatalog, type CatalogKind } from "./catalog";
-import { refreshIranDrugs } from "./iran-drugs";
+import { refreshOldestIranNames } from "./iran-drug-sync";
 import { tehranNow } from "./scheduler";
 import { checkSupplierAlerts } from "./supplier-alerts";
 
@@ -123,8 +123,8 @@ export async function runDailyUpdate({ force = false } = {}): Promise<RunSummary
     [day, published, new Set(urls).size, unreachable],
   );
   invalidateCatalog(); // the new run date is the "last updated" stamp
-  // Renew the most asked Iranian-medicine searches in the background (paced, a few minutes).
-  void refreshIranDrugs().catch((error) => console.error("iran drugs refresh failed", error));
+  // Re-read the oldest Iranian generic names from the register (paced). A full snapshot is separate.
+  void refreshOldestIranNames().catch((error) => console.error("iran drugs refresh failed", error));
   void pruneViews().catch((error) => console.error("page view pruning failed", error));
   // Tell readers waiting on a material that a supplier for it is now in the bank.
   void checkSupplierAlerts().catch((error) => console.error("supplier alerts failed", error));

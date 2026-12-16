@@ -181,6 +181,35 @@ create table if not exists iran_drug_seeded (
   found int not null default 0,
   at timestamptz not null default now()
 );
+-- Licensed products kept on the site. A failed sync never deletes rows.
+-- price_read_at is the time the current price was read; it stays put when a later read sees the same price.
+-- withdrawn_at is set only after a full sync finishes and did not see that IRC.
+alter table iran_drug_products add column if not exists price_read_at timestamptz;
+alter table iran_drug_products add column if not exists withdrawn_at timestamptz;
+alter table iran_drug_products add column if not exists last_sync_id bigint;
+create index if not exists iran_drug_products_sync_idx on iran_drug_products (last_sync_id);
+create index if not exists iran_drug_products_active_idx on iran_drug_products (product_code) where withdrawn_at is null;
+-- One row per generic name the sync has asked the register for, so the nightly pass can re-read the oldest first.
+create table if not exists iran_drug_terms (
+  term text primary key,
+  fetched_at timestamptz,
+  products int not null default 0,
+  last_sync_id bigint
+);
+-- One row per sync run: full snapshot or the nightly price refresh.
+create table if not exists iran_drug_sync (
+  id bigserial primary key,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  heartbeat_at timestamptz not null default now(),
+  status text not null,
+  kind text not null,
+  strategy text not null default '',
+  checkpoint jsonb not null default '{}'::jsonb,
+  product_count int not null default 0,
+  error text
+);
+create index if not exists iran_drug_sync_kind_idx on iran_drug_sync (kind, id desc);
 create table if not exists page_views (
   id bigserial primary key,
   at timestamptz not null default now(),
@@ -342,12 +371,30 @@ export async function db(): Promise<Pool> {
     if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
     g.pvPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
   }
-  g.pvSchema ??= g.pvPool.query(SCHEMA).catch((error) => {
-    g.pvSchema = undefined;
-    throw error;
-  });
+  g.pvSchema ??= g.pvPool
+    .query(SCHEMA)
+    .then(() => ensureIranTrigram(g.pvPool!))
+    .catch((error) => {
+      g.pvSchema = undefined;
+      throw error;
+    });
   await g.pvSchema;
   return g.pvPool;
+}
+
+/**
+ * Speeds up “contains” search when the server allows pg_trgm. A host that
+ * refuses the extension keeps the same LIKE query and scans the table.
+ */
+async function ensureIranTrigram(pool: Pool): Promise<void> {
+  try {
+    await pool.query("create extension if not exists pg_trgm");
+    await pool.query(
+      "create index if not exists iran_drug_products_search_trgm on iran_drug_products using gin (search gin_trgm_ops)",
+    );
+  } catch (error) {
+    console.error("pg_trgm unavailable; Iran drug search scans the table", error);
+  }
 }
 
 /** Runs `fn` in a transaction, rolling back if it throws. */
