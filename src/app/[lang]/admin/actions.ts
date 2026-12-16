@@ -17,6 +17,7 @@ import { fromJalali } from "@/lib/rnd/jalali";
 import { TEST_PAYMENT_TOMAN, createTestPayment, finishTestPayment, setTestAuthority } from "@/lib/test-payments";
 import { onlinePaymentEnabled, requestPayment } from "@/lib/zarinpal";
 import { activateOrder, addMemberAsAdmin, extendSubscription, removeMemberAsAdmin, setSubscriptionEnd, grantManually, setRevoked, setSeats } from "@/lib/subscriptions";
+import { requestIranDrugSync } from "@/lib/iran-drug-sync";
 
 export type AdminState = { error?: keyof typeof account.errors; ok?: boolean };
 
@@ -331,4 +332,11 @@ export async function startTestPayment(): Promise<TestPaymentState> {
     return { error: detail };
   }
   redirect(payUrl);
+}
+
+/** Starts or resumes the Iran FDA snapshot. The run continues in this server process. */
+export async function startIranDrugSync(): Promise<void> {
+  await requireAdmin();
+  await requestIranDrugSync();
+  refresh();
 }

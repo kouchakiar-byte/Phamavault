@@ -8,19 +8,10 @@
 
 import { rawMaterials } from "@/data";
 import { drugs } from "@/data/interactions";
+import { expandNames, expandWords, foldName } from "./iran-drug-match";
 import { INN, moieties } from "./moieties";
 
-/** Lower case, Arabic ي/ك as Persian ی/ک, Persian digits as Latin, no ZWNJ (the same folding as the stored copy). */
-export const foldName = (s: string) =>
-  s
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .toLowerCase()
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[‌‎‏]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+export { foldName, likeContains } from "./iran-drug-match";
 
 const single = (s: string) => {
   const f = foldName(s);
@@ -68,6 +59,38 @@ export const seedTerms = (): string[] => build().seeds;
 export function spellings(word: string): string[] {
   const w = foldName(word);
   return [w, ...(build().alts.get(w) ?? [])];
+}
+
+let known: string[] | undefined;
+
+/** Generic names, aliases and US/INN pairs, for prefix expansion of a short search. */
+function knownNames(): string[] {
+  if (known) return known;
+  const { seeds, alts } = build();
+  const names = new Set<string>(seeds);
+  for (const [key, set] of alts) {
+    names.add(key);
+    for (const value of set) names.add(value);
+  }
+  for (const [us, intl] of Object.entries(INN)) {
+    names.add(us.toLowerCase());
+    names.add(intl.toLowerCase());
+  }
+  known = [...names];
+  return known;
+}
+
+/**
+ * A search word plus the full names it starts, with their other spellings.
+ * "epi" reaches epinephrine and, through the US/INN pair, adrenaline.
+ */
+export function expandToken(word: string): string[] {
+  return expandNames(word, knownNames(), spellings);
+}
+
+/** Up to five words, each with its spellings. Words under 3 characters are dropped. */
+export function expandQuery(raw: string): string[][] {
+  return expandWords(raw, knownNames(), spellings);
 }
 
 /** Levenshtein distance, stopping early once it exceeds `max`. */

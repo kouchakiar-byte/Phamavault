@@ -33,6 +33,7 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"waiting" | "loading" | "done" | "failed" | "locked">("waiting");
   const [generics, setGenerics] = useState<IranGeneric[]>([]);
+  const [meta, setMeta] = useState<{ at: string; stale: boolean } | null>(null);
   const wanted = moieties(ingredient);
   const term = [...wanted][0] ?? ingredient;
 
@@ -46,7 +47,8 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
       lookup(term)
         .then((r) => {
           if (r === "locked") return setState("locked");
-          if (r.status === "unavailable" || r.status === "unreadable") return setState("failed");
+          if (r.status === "unavailable") return setState("failed");
+          setMeta({ at: r.fetchedAt, stale: r.stale });
           const target = moieties(ingredient);
           setGenerics(r.generics.filter((g) => sameSet(moieties(g.titleEn.split("(")[0]), target)));
           setState("done");
@@ -109,6 +111,19 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
             </table>
           </div>
         ))}
+      {state === "done" && meta?.at && (
+        <p className="mt-1.5 text-[0.7rem] text-muted">
+          {t.iranUpdated[locale].replace(
+            "{date}",
+            new Date(meta.at).toLocaleString(locale === "fa" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB", {
+              timeZone: "Asia/Tehran",
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
+          )}
+        </p>
+      )}
+      {state === "done" && meta?.stale && <p className="mt-1.5 text-[0.7rem] text-vault-900">{t.iranStale[locale]}</p>}
       {state === "done" && <p className="mt-1.5 text-[0.7rem] text-muted">{t.iranSource[locale]}</p>}
     </div>
   );

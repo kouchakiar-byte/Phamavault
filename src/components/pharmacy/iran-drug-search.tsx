@@ -26,7 +26,7 @@ function Title({ title }: { title: string }) {
   );
 }
 
-/** Live search of the Iran FDA register: each generic with its licensed products, cheapest first. */
+/** Snapshot search: each generic with its licensed products, cheapest first. */
 export function IranDrugSearch({ locale }: { locale: Locale }) {
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<IranDrugResult | null>(null);
@@ -63,15 +63,13 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
       setResult((await res.json()) as IranDrugResult);
       setPicked(null);
     } catch {
-      setResult({ term: q, status: "unavailable", generics: [], total: 0, fetchedAt: "", source: "" });
+      setResult({ term: q, status: "unavailable", generics: [], total: 0, fetchedAt: "", source: "", stale: true });
     }
     setState("idle");
   };
 
   const message =
-    result && result.status !== "ok"
-      ? { empty: t.none, unavailable: t.unavailable, unreadable: t.unreadable }[result.status][locale].replace("{q}", result.term)
-      : null;
+    result && result.status !== "ok" ? (result.status === "empty" ? t.none : t.unavailable)[locale].replace("{q}", result.term) : null;
 
   return (
     <div className="space-y-4">
@@ -207,20 +205,20 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
           ))}
 
       </div>
-      {result?.status === "ok" && result.stored && state === "idle" && (
-        <p className="rounded-xl bg-capsule-400/10 px-4 py-3 text-xs text-vault-900">{t.stored[locale]}</p>
-      )}
-      {result?.status === "ok" && result.fetchedAt && state === "idle" && (
+      {result?.fetchedAt && state === "idle" && (
         <p className="text-xs text-muted">
           {t.updated[locale].replace(
             "{date}",
-            new Date(result.fetchedAt).toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-GB", {
+            new Date(result.fetchedAt).toLocaleString(locale === "fa" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB", {
               timeZone: "Asia/Tehran",
               dateStyle: "medium",
               timeStyle: "short",
             }),
           )}
         </p>
+      )}
+      {result?.stale && result.status !== "unavailable" && state === "idle" && (
+        <p className="rounded-xl bg-capsule-400/10 px-4 py-3 text-xs text-vault-900">{t.stale[locale]}</p>
       )}
       <p className="text-xs leading-relaxed text-muted">{t.source[locale]}</p>
     </div>
