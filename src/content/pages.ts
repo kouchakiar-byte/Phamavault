@@ -185,6 +185,13 @@ export const pages = {
     ),
     showMore: bi("Show {n} more", "نمایش {n} مورد دیگر"),
   },
+  projects: {
+    title: bi("R&D project management", "مدیریت پروژه"),
+    lead: bi(
+      "Plan a pharmaceutical development project: lifecycle deliverables, QbD, FMEA, the ICH Q1A(R2) stability calendar, team tasks, CTD Module 3, formulation trials, f2 and an API–excipient matrix. Signed-in subscribers save their own projects; visitors see a labeled sample.",
+      "برنامه‌ریزی یک پروژه توسعه دارویی: خروجی‌های چرخه توسعه، \u2066QbD\u2069، \u2066FMEA\u2069، تقویم پایداری \u2066ICH Q1A(R2)\u2069، وظایف تیم، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس \u2066API\u2069 و \u2066Excipient\u2069. مشترک واردشده پروژه خود را ذخیره می‌کند؛ بازدیدکننده داده نمونه را می‌بیند.",
+    ),
+  },
   tools: {
     title: bi("Pharmaceutical calculations", "محاسبات داروسازی (Calculations)"),
     lead: bi(

@@ -16,6 +16,7 @@ export const FREE_LANDING: ReadonlySet<PaidSection> = new Set<PaidSection>([
   "tools",
   "pharmacy",
   "formulation",
+  "projects",
   "excipients",
   "qa",
   "references",

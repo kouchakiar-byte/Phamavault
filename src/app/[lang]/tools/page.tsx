@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Calculator, FilePlus2, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calculator, FilePlus2, FolderKanban, Sparkles } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import { Calculators } from "@/components/calculators";
 import { PageHeader } from "@/components/page-header";
@@ -43,6 +43,29 @@ function AiCard({ locale }: { locale: Locale }) {
           {aiCopy.nav[locale]}
         </span>
         <span className="mt-1 block text-sm leading-relaxed text-muted">{aiCopy.toolsCard[locale]}</span>
+      </span>
+      {locale === "fa" ? (
+        <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
+      ) : (
+        <ArrowRight className="size-5 shrink-0 text-molecule-700 transition group-hover:translate-x-1" aria-hidden="true" />
+      )}
+    </Link>
+  );
+}
+
+function ProjectsCard({ locale }: { locale: Locale }) {
+  const copy = pages.projects;
+  return (
+    <Link
+      href={href(locale, "projects")}
+      className="group mb-8 flex items-center gap-5 rounded-card border border-molecule-400/60 bg-gradient-to-l from-molecule-50 to-white p-5 transition hover:border-molecule-500 hover:shadow-md sm:p-6"
+    >
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-vault-900 text-capsule-400">
+        <FolderKanban className="size-6" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-bold text-vault-900">{copy.title[locale]}</span>
+        <span className="mt-1 block text-sm leading-relaxed text-muted">{copy.lead[locale]}</span>
       </span>
       {locale === "fa" ? (
         <ArrowLeft className="size-5 shrink-0 text-molecule-700 transition group-hover:-translate-x-1" aria-hidden="true" />
@@ -99,6 +122,7 @@ async function Tools({ locale }: { locale: Locale }) {
       {access.kind === "trial" && <TrialBanner locale={locale} day={access.day} />}
       {access.kind === "guest" && <GuestBanner locale={locale} left={guestLeft} />}
       <Container className="py-12">
+        <ProjectsCard locale={locale} />
         <CoaBuilderCard locale={locale} />
         <AiCard locale={locale} />
         {demo && <ExampleNotice locale={locale} signedIn={access.kind === "trialOver"} />}

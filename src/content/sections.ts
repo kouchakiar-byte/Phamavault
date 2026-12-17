@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Atom, BookMarked, BookOpen, Briefcase, Calculator, ClipboardCheck, Factory, FileCheck, FlaskConical, Layers, Pill, ShieldCheck, TestTubes } from "lucide-react";
+import { Atom, BookMarked, BookOpen, Briefcase, Calculator, ClipboardCheck, Factory, FileCheck, FlaskConical, FolderKanban, Layers, Pill, ShieldCheck, TestTubes } from "lucide-react";
 import { bi, type Bi } from "@/i18n/bi";
 
 export type SectionGroup = "knowledge" | "databases" | "tools" | "company";
@@ -78,6 +78,18 @@ export const sections = [
     description: bi(
       "Formulation, physical pharmacy and analytical calculations: potency, HLB, powder flow, capsule fill, coating, isotonicity, osmolarity, buffers, stability kinetics, HPLC and UV assay, system suitability, linearity, dissolution and f2, content uniformity, Karl Fischer and titration.",
       "محاسبات فرمولاسیون، فیزیکال فارماسی و آنالیز: Potency، HLB، جریان‌پذیری پودر، پرکردن کپسول، روکش‌دهی، ایزوتونیسیته، اسمولاریته، بافر، سینتیک پایداری، تعیین مقدار HPLC و UV، System suitability، خطی بودن، انحلال و f2، یکنواختی محتوا، کارل فیشر و تیتراسیون.",
+    ),
+  },
+  {
+    slug: "projects",
+    href: "projects",
+    plate: "PM",
+    icon: FolderKanban,
+    group: "tools",
+    title: bi("R&D project management", "مدیریت پروژه"),
+    description: bi(
+      "A workspace for one pharmaceutical development project: the eight-stage lifecycle, QbD, an FMEA register, the ICH Q1A(R2) stability calendar, a team board, CTD Module 3, formulation trials, f2 and an API–excipient compatibility matrix.",
+      "فضای کار یک پروژه توسعه دارویی: چرخه هشت‌مرحله‌ای، \u2066QbD\u2069، ثبت \u2066FMEA\u2069، تقویم پایداری \u2066ICH Q1A(R2)\u2069، تابلوی وظایف، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس سازگاری \u2066API\u2069 و \u2066Excipient\u2069.",
     ),
   },
   {

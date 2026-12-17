@@ -65,7 +65,11 @@ export async function sectionsFor(mobile: string): Promise<Set<PaidSection>> {
   );
   const open = new Set(rows.map((r) => r.section).filter(isPaidSection));
   // Every plan includes the references, also subscriptions bought before it became a section.
-  if (open.size) open.add("references");
+  if (open.size) {
+    open.add("references");
+    // Added to every plan after some subscriptions were sold; access follows the plan, not the stored list.
+    open.add("projects");
+  }
   return open;
 }
 
