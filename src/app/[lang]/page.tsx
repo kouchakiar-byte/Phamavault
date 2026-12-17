@@ -88,6 +88,8 @@ function sectionHighlight(slug: string, n: (x: number) => string, c: Counts): Bi
       return bi(`${n(calculations.length)} calculators`, `${n(calculations.length)} ماشین‌حساب`);
     case "formulation":
       return bi(`${n(formulation.templates.length)} dosage forms`, `${n(formulation.templates.length)} شکل دارویی`);
+    case "projects":
+      return bi("Lifecycle, QbD, stability and CTD", "چرخه توسعه، \u2066QbD\u2069، پایداری و \u2066CTD\u2069");
     case "regulatory":
       return bi(
         `${n(regulatory.ctd.length)} CTD sections · ${n(regulatory.ich.length)} ICH guidelines`,

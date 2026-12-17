@@ -25,6 +25,7 @@ import excipientsPreview from "@/assets/previews/excipients.webp";
 import materialsPreview from "@/assets/previews/materials.webp";
 import toolsPreview from "@/assets/previews/tools.webp";
 import formulationPreview from "@/assets/previews/formulation.webp";
+import projectsPreview from "@/assets/previews/projects.webp";
 import regulatoryPreview from "@/assets/previews/regulatory.webp";
 import qcPreview from "@/assets/previews/qc.webp";
 import qaPreview from "@/assets/previews/qa.webp";
@@ -42,6 +43,7 @@ const previews: Record<PaidSection, StaticImageData> = {
   materials: materialsPreview,
   tools: toolsPreview,
   formulation: formulationPreview,
+  projects: projectsPreview,
   regulatory: regulatoryPreview,
   qc: qcPreview,
   qa: qaPreview,

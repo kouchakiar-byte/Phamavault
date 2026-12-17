@@ -359,6 +359,18 @@ create table if not exists ai_requests (
   detail text
 );
 create index if not exists ai_requests_at_idx on ai_requests(at desc);
+-- R&D project workspace. One JSON document per project; share_sub opens it to that team subscription.
+create table if not exists pm_projects (
+  id text primary key,
+  owner_id bigint not null references users(id) on delete cascade,
+  share_sub bigint references subscriptions(id) on delete set null,
+  version int not null default 1,
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists pm_projects_owner_idx on pm_projects(owner_id);
+create index if not exists pm_projects_share_idx on pm_projects(share_sub);
 `;
 
 const g = globalThis as unknown as { pvPool?: Pool; pvSchema?: Promise<unknown> };
