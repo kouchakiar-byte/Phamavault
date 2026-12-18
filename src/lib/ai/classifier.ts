@@ -78,8 +78,12 @@ const hits = (text: string, patterns: RegExp[]) => patterns.reduce((n, re) => n 
 
 export type Classification = { slot: Slot; reason: string };
 
+const FORMULA = /فرمول|\bformula|دستور\s*ساخت|\bdesign\b/i;
+
 export function classify(text: string, fileCount: number): Classification {
   if (fileCount > 0) return { slot: "model2", reason: "attachment" };
+  // A formula or a design request needs the stronger model even when the question is short.
+  if (FORMULA.test(text)) return { slot: "model1", reason: "formula" };
   const reasoning = hits(text, REASONING);
   const calc = hits(text, CALC);
   const len = text.trim().length;

@@ -2,7 +2,7 @@ import { BookOpen, CheckCircle2, ChevronDown } from "lucide-react";
 import { pages } from "@/content/pages";
 import type { Handbook } from "@/data";
 import type { Locale } from "@/i18n/config";
-import { handbookAnchor } from "@/lib/handbook-anchor";
+import { handbookAnchor, topicAnchor } from "@/lib/handbook-anchor";
 import { BiTitle } from "./ui";
 
 const t = pages.handbooks;
@@ -45,7 +45,7 @@ export function HandbookLibrary({ handbooks, locale }: { handbooks: Handbook[]; 
 
             <div className="mt-6 space-y-3">
               {h.topics.map((topic) => (
-                <details key={topic.title.en} className="group rounded-card border border-line bg-white open:border-molecule-400 open:shadow-sm">
+                <details id={topicAnchor(h, topic)} key={topic.title.en} className="group scroll-mt-24 rounded-card border border-line bg-white open:border-molecule-400 open:shadow-sm">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
                     <BiTitle
                       text={topic.title}

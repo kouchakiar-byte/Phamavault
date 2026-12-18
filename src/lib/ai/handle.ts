@@ -5,25 +5,38 @@ import { aiLimits, configuredModels, costMicro, modelConfig, pricesConfigured } 
 import { classify } from "./classifier";
 import { attachmentNote } from "./files";
 import { guardInput, guardOutput, sanitizeUserText } from "./guard";
+import { presentFormula } from "./formula";
+import { contextMessages, retrievalText } from "./history";
 import { dedupeSources, retrieve } from "./knowledge";
 import { buildMessages, withFiles } from "./messages";
+import { answerWasCut } from "./finish";
 import { ProviderError, completeChat, rerankLexical } from "./provider";
 import { actorKey, logRequest, reserveRequest } from "./quota";
 import { routeChain } from "./router";
-import type { Attachment, HistoryMessage, Slot, SourceHit } from "./types";
+import type { Attachment, FormulaCard, HistoryMessage, Slot, SourceHit } from "./types";
 
 export type ChatCode = "unconfigured" | "auth" | "quota" | "rate" | "guard" | "upstream" | "bad_request";
 
 export type ChatResult =
-  | { ok: true; answer: string; slot: Slot; fallback: boolean; sources: SourceHit[]; remainingRequests: number }
+  | { ok: true; answer: string; slot: Slot; fallback: boolean; sources: SourceHit[]; remainingRequests: number; truncated: boolean; formula: FormulaCard | null; direct: boolean }
   | { ok: false; code: ChatCode; guard?: "patient_dose" | "injection"; messageKey: ChatCode | "patient_dose" | "injection" };
 
-const MAX_OUT: Record<Slot, number> = { model1: 1400, model2: 1600, model3: 700 };
+/**
+ * Output ceilings. A higher ceiling is not spent unless the model uses it.
+ * Technical answers (Model 1) and formula explanations are allowed to run longer
+ * than a short calculation. The daily token and USD caps in aiLimits() are unchanged,
+ * so a day of long answers reaches those caps sooner than a day of short ones.
+ */
+const MAX_OUT: Record<Slot, number> = { model1: 2800, model2: 2000, model3: 900 };
+const FORMULA_OUT = 3400;
 const TEMP: Record<Slot, number> = { model1: 0.2, model2: 0.2, model3: 0.1 };
-const TIMEOUT: Record<Slot, number> = { model1: 45_000, model2: 90_000, model3: 30_000 };
+const TIMEOUT: Record<Slot, number> = { model1: 70_000, model2: 90_000, model3: 35_000 };
+const FORMULA_TIMEOUT = 85_000;
 
 function localeHref(locale: Locale, path: string): string {
-  return `/${locale}/${path.replace(/^\//, "")}`;
+  const [page, hash] = path.split("#");
+  const href = `/${locale}/${page.replace(/^\//, "")}`;
+  return hash ? `${href}#${hash}` : href;
 }
 
 function clientError(error: unknown): boolean {
@@ -76,22 +89,55 @@ export async function answerQuestion(input: {
   const reservation = await reserveRequest(actor, pricesConfigured(models));
   if (!reservation.ok) return fail({ ok: false, code: "quota", messageKey: "quota" }, reservation.reason);
 
-  const preferred = classify(guarded.text, input.files.length).slot;
+  const basis = contextMessages(input.messages);
+  const continued = basis.length !== input.messages.length;
+  const classifyText = [...basis].reverse().find((message) => message.role === "user")?.content ?? guarded.text;
+  const preferred = classify(classifyText, input.files.length).slot;
   const chain = routeChain(preferred, models.map((model) => model.slot));
-  const lexical = retrieve(guarded.text, 8);
+  const formula = presentFormula(basis, input.locale);
+  if (formula?.mode === "ask" && !continued) {
+    await reservation.finish({ tokens: 0, costMicro: 0 }).catch(() => undefined);
+    await logRequest({
+      actor,
+      slot: "model1",
+      fallback: false,
+      status: "ok",
+      inputTokens: 0,
+      outputTokens: 0,
+      latencyMs: Date.now() - started,
+      attachments: input.files.length,
+      detail: "formula_ask",
+    });
+    return {
+      ok: true,
+      answer: formula.answer,
+      slot: "model1",
+      fallback: false,
+      direct: true,
+      truncated: false,
+      formula: null,
+      remainingRequests: reservation.remainingAfter,
+      sources: [],
+    };
+  }
+  const formulaPrompt = formula?.mode === "explain" ? formula.prompt : "";
+  const formulaCard = formula?.mode === "explain" && !continued ? formula.card : null;
+  const query = retrievalText(basis);
+  const lexical = retrieve(query, 14);
   const ranked = await rerankLexical(
-    guarded.text,
+    query,
     lexical.map((hit) => ({ ...hit, text: `${hit.chunk.title}\n${hit.chunk.text}` })),
   );
-  const sources = dedupeSources(ranked, 4);
-  const history = input.messages.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 4000) }));
+  const sources = dedupeSources(ranked, 6);
+  const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
   const notes = input.files.map(attachmentNote);
   const textMessages = buildMessages(
     input.locale,
     history,
     guarded.text,
     notes,
-    sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.path), text: source.text })),
+    sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
+    { formula: formulaPrompt, continue: continued },
   );
 
   let lastError = "all_failed";
@@ -102,7 +148,9 @@ export async function answerQuestion(input: {
     const attempts = rich === textMessages ? [textMessages] : [rich, textMessages];
     for (const messages of attempts) {
       try {
-        const completion = await completeChat(model, messages, MAX_OUT[slot], TEMP[slot], TIMEOUT[slot]);
+        const budget = formulaPrompt ? FORMULA_OUT : MAX_OUT[slot];
+        const timeout = formulaPrompt ? FORMULA_TIMEOUT : TIMEOUT[slot];
+        const completion = await completeChat(model, messages, budget, TEMP[slot], timeout);
         const guardedOut = guardOutput(completion.text, input.patientReplacement);
         const answer = guardedOut.text;
         await reservation.finish({ tokens: completion.inputTokens + completion.outputTokens, costMicro: costMicro(model, completion.inputTokens, completion.outputTokens) }).catch(() => undefined);
@@ -122,8 +170,11 @@ export async function answerQuestion(input: {
           answer,
           slot,
           fallback: slot !== preferred,
+          direct: false,
+          truncated: !guardedOut.replaced && (answerWasCut(completion.finishReason) || guardedOut.clipped),
+          formula: formulaCard,
           remainingRequests: reservation.remainingAfter,
-          sources: sources.map((source) => ({ title: source.title, href: localeHref(input.locale, source.path), kind: source.kind })),
+          sources: sources.map((source) => ({ title: source.title, href: localeHref(input.locale, source.href ?? source.path), kind: source.kind })),
         };
       } catch (error) {
         lastError = error instanceof ProviderError ? error.message : "network";

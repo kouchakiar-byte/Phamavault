@@ -5,8 +5,8 @@ import { getUser } from "@/lib/auth";
 import { publicAiStatus } from "@/lib/ai/config";
 import { decodeAttachment } from "@/lib/ai/files";
 import { answerQuestion } from "@/lib/ai/handle";
+import { parseHistory } from "@/lib/ai/history";
 import { clientIp } from "@/lib/rate-limit";
-import type { HistoryMessage } from "@/lib/ai/types";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
@@ -29,20 +29,6 @@ const STATUS: Record<string, number> = {
   upstream: 502,
   bad_request: 400,
 };
-
-function parseHistory(value: unknown): HistoryMessage[] | null {
-  if (!Array.isArray(value) || value.length === 0 || value.length > 12) return null;
-  const out: HistoryMessage[] = [];
-  for (const item of value) {
-    if (!item || typeof item !== "object") return null;
-    const role = (item as { role?: unknown }).role;
-    const content = (item as { content?: unknown }).content;
-    if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
-    out.push({ role, content: content.slice(0, 8000) });
-  }
-  if (out[out.length - 1]?.role !== "user") return null;
-  return out;
-}
 
 export async function POST(request: Request) {
   const host = request.headers.get("host") ?? "";
@@ -123,6 +109,9 @@ export async function POST(request: Request) {
     answer: result.answer,
     slot: result.slot,
     fallback: result.fallback,
+    direct: result.direct,
+    truncated: result.truncated,
+    formula: result.formula,
     sources: result.sources,
     remainingRequests: result.remainingRequests,
   });

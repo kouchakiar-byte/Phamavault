@@ -109,6 +109,10 @@ export const aiCopy = {
   listen: bi("Listen to the answer", "شنیدن پاسخ"),
   stopListen: bi("Stop playback", "توقف پخش"),
   examplesTitle: bi("Example questions", "نمونه پرسش"),
+  continueAnswer: bi("Continue the answer", "ادامه پاسخ"),
+  formulaReport: bi("Printable report", "گزارش قابل چاپ"),
+  formulaCsv: bi("Spreadsheet (CSV)", "صفحه گسترده (CSV)"),
+  formulaInputs: bi("Interpreted inputs", "ورودی‌های تفسیرشده"),
   examples: [
     bi(
       "Why does over-wetting in wet granulation slow dissolution, and what change to the binder level is usual?",
@@ -121,6 +125,10 @@ export const aiCopy = {
     bi(
       "Which parameters are usually checked in HPLC system suitability?",
       `در ${ltr("System suitability")} برای ${ltr("HPLC")} کدام پارامترها معمولاً بررسی می‌شوند؟`,
+    ),
+    bi(
+      "Propose a starting formula for an Ibuprofen film-coated tablet at 400 mg.",
+      `فرمول شروع قرص ${ltr("Film-coated")} از ${ltr("Ibuprofen")} با قدرت ${ltr("400 mg")} را پیشنهاد کنید.`,
     ),
   ],
   sources: bi("Related passages from the PharmaVault Knowledge Base", `گذرهای مرتبط از ${ltr("PharmaVault Knowledge Base")}`),

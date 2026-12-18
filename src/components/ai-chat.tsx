@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
+import { parseMarkdown } from "@/lib/ai/markdown";
 import { joinTranscript, pickPersianVoice, plainSpeechText } from "@/lib/ai/speech";
-import type { Slot } from "@/lib/ai/types";
+import type { FormulaCard, Slot } from "@/lib/ai/types";
 import { MAX_AUDIO_BYTES, MAX_RECORD_MS } from "@/lib/ai/voice-limits";
 
 type Source = { title: string; href: string };
@@ -21,9 +22,22 @@ type Turn = {
   notice?: boolean;
   login?: boolean;
   guard?: boolean;
+  direct?: boolean;
+  truncated?: boolean;
+  formula?: FormulaCard | null;
 };
 type ApiReply =
-  | { ok: true; answer: string; slot: Slot; fallback: boolean; sources: Source[]; remainingRequests: number }
+  | {
+      ok: true;
+      answer: string;
+      slot: Slot;
+      fallback: boolean;
+      sources: Source[];
+      remainingRequests: number;
+      direct?: boolean;
+      truncated?: boolean;
+      formula?: FormulaCard | null;
+    }
   | { ok: false; code: string; message: string };
 
 const SLOT_LABEL: Record<Slot, string> = {
@@ -51,30 +65,137 @@ function renderInline(text: string, key: string) {
 }
 
 function renderAnswer(raw: string) {
-  const text = showMixed(raw);
-  return text.split(/\n{2,}/).map((block, i) => {
-    const lines = block.split("\n");
-    const items = lines.map((line) => line.trim()).filter(Boolean);
-    if (items.length > 0 && items.every((line) => /^[-•]\s+/.test(line))) {
+  return parseMarkdown(raw).map((block, i) => {
+    if (block.kind === "h") {
+      const Tag = block.level === 2 ? "h3" : "h4";
       return (
-        <ul key={i} className="my-2 list-disc space-y-1 ps-5">
-          {items.map((line, j) => (
-            <li key={j}>{renderInline(line.replace(/^[-•]\s+/, ""), `${i}-${j}`)}</li>
+        <Tag key={i} className="mb-1 mt-3 text-sm font-bold text-vault-900">
+          {renderInline(showMixed(block.text), `h-${i}`)}
+        </Tag>
+      );
+    }
+    if (block.kind === "ul" || block.kind === "ol") {
+      const List = block.kind === "ul" ? "ul" : "ol";
+      return (
+        <List key={i} className={block.kind === "ul" ? "my-2 list-disc space-y-1 ps-5" : "my-2 list-decimal space-y-1 ps-5"}>
+          {block.items.map((item, j) => (
+            <li key={j}>{renderInline(showMixed(item), `${i}-${j}`)}</li>
           ))}
-        </ul>
+        </List>
+      );
+    }
+    if (block.kind === "table") {
+      return (
+        <div key={i} className="my-3 overflow-x-auto">
+          <table className="w-full border-collapse text-start text-xs">
+            <thead>
+              <tr>
+                {block.header.map((cell, j) => (
+                  <th key={j} className="border border-line bg-vault-50 px-2 py-1 font-bold">
+                    {renderInline(showMixed(cell), `th-${i}-${j}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) => (
+                    <td key={c} className="border border-line px-2 py-1 align-top">
+                      {renderInline(showMixed(cell), `td-${i}-${r}-${c}`)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       );
     }
     return (
       <p key={i} className="my-2 whitespace-pre-wrap">
-        {lines.map((line, j) => (
+        {block.text.split("\n").map((line, j) => (
           <span key={j}>
             {j > 0 && <br />}
-            {renderInline(line, `${i}-${j}`)}
+            {renderInline(showMixed(line), `${i}-${j}`)}
           </span>
         ))}
       </p>
     );
   });
+}
+
+function downloadText(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function openReport(html: string) {
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  if (!opened) downloadText("pharmavault-formula.html", html, "text/html;charset=utf-8");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function FormulaPanel({ formula, locale }: { formula: FormulaCard; locale: Locale }) {
+  const t = aiCopy;
+  return (
+    <div className="mb-3 rounded-xl border border-line bg-white p-3 text-ink">
+      <p className="text-sm leading-7">{showMixed(formula.sourceNote)}</p>
+      <p className="mt-2 text-xs font-bold text-muted">{t.formulaInputs[locale]}</p>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+        {formula.inputs.map((row, index) => (
+          <Fragment key={`${row.label}-${index}`}>
+            <dt className="font-semibold text-muted">{showMixed(row.label)}</dt>
+            <dd>{showMixed(row.value)}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full border-collapse text-start text-xs">
+          <thead>
+            <tr>
+              {formula.columns.map((column) => (
+                <th key={column} className="border border-line bg-vault-50 px-2 py-1 font-bold">
+                  {showMixed(column)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {formula.rows.map((row, index) => (
+              <tr key={index}>
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex} className="border border-line px-2 py-1">
+                    {showMixed(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs leading-6 text-muted">{showMixed(formula.disclaimer)}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" className="rounded-full bg-molecule-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-molecule-800" onClick={() => openReport(formula.html)}>
+          {t.formulaReport[locale]}
+        </button>
+        <button
+          type="button"
+          className="rounded-full border border-line px-3 py-1.5 text-xs font-bold text-molecule-700 hover:border-molecule-500"
+          onClick={() => downloadText("pharmavault-formula.csv", formula.csv, "text/csv;charset=utf-8")}
+        >
+          {t.formulaCsv[locale]}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 const RECORDER_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
@@ -406,7 +527,10 @@ export function AiChat({
     }
     stopRecorder(false);
     const userTurn: Turn = { id: crypto.randomUUID(), role: "user", content: question || files.map((file) => file.name).join("، ") };
-    const history = [...turns.filter((turn) => !turn.notice), userTurn].map((turn) => ({ role: turn.role, content: turn.content }));
+    const history = [...turns.filter((turn) => !turn.notice), userTurn].map((turn) => ({
+      role: turn.role,
+      content: turn.role === "assistant" && turn.formula?.brief ? `${turn.formula.brief}\n\n${turn.content}` : turn.content,
+    }));
     setTurns((current) => [...current, userTurn]);
     setText("");
     setVoiceError("");
@@ -441,6 +565,9 @@ export function AiChat({
           slot: data.slot,
           fallback: data.fallback,
           sources: data.sources,
+          direct: data.direct,
+          truncated: data.truncated,
+          formula: data.formula,
         });
       } else {
         push({
@@ -495,10 +622,11 @@ export function AiChat({
                 {turn.role === "user" ? (
                   t.you[locale]
                 ) : (
-                  <span dir="ltr">{turn.slot ? SLOT_LABEL[turn.slot] : turn.guard || turn.login ? t.guardLabel.en : t.nav.en}</span>
+                  <span dir="ltr">{turn.direct ? t.nav.en : turn.slot ? SLOT_LABEL[turn.slot] : turn.guard || turn.login ? t.guardLabel.en : t.nav.en}</span>
                 )}
               </p>
               <div className={turn.role === "user" ? "rounded-2xl rounded-ss-md bg-molecule-700 px-4 py-3 text-sm leading-7 text-white" : "rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink"}>
+                {turn.formula && <FormulaPanel formula={turn.formula} locale={locale} />}
                 {turn.role === "user" ? showMixed(turn.content) : renderAnswer(turn.content)}
                 {turn.login && (
                   <Link href={loginHref} className="mt-3 inline-flex rounded-full bg-molecule-700 px-4 py-2 text-sm font-bold text-white hover:bg-molecule-800">
@@ -534,6 +662,16 @@ export function AiChat({
                 >
                   <Volume2 className="size-3.5" aria-hidden="true" />
                   {speakingId === turn.id ? t.stopListen[locale] : t.listen[locale]}
+                </button>
+              )}
+              {turn.truncated && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  className="mt-2 text-sm font-bold text-molecule-700 hover:underline disabled:opacity-50"
+                  onClick={() => void send(t.continueAnswer[locale])}
+                >
+                  {t.continueAnswer[locale]}
                 </button>
               )}
               {turn.fallback && <p className="mt-1 text-xs text-muted">{t.fallback[locale]}</p>}
