@@ -22,6 +22,12 @@ describe("PharmaVault Classifier", () => {
     assert.equal(classify("HPLC چیست؟", 0).slot, "model3");
   });
 
+  it("sends a short formula request to Model 1", () => {
+    assert.equal(classify("فرمول قرص ایبوپروفن 400 mg را بده", 0).slot, "model1");
+    assert.equal(classify("فرمول قرص ایبوپروفن 400 mg را بده", 0).reason, "formula");
+    assert.equal(classify("Design a 10 mg ODT", 0).slot, "model1");
+  });
+
   it("sends an upload to Model 2 even when the text is technical", () => {
     assert.equal(classify("این SOP را با الزامات GMP مقایسه کن", 1).slot, "model2");
     assert.equal(classify("", 1).reason, "attachment");

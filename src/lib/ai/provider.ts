@@ -1,6 +1,8 @@
 import { embedConfig } from "./config";
 import type { EmbedConfig, ModelConfig, OutboundMessage } from "./types";
 
+export { answerWasCut } from "./finish.ts";
+
 export class ProviderError extends Error {
   constructor(
     message: string,
@@ -10,7 +12,7 @@ export class ProviderError extends Error {
   }
 }
 
-type Completion = { text: string; inputTokens: number; outputTokens: number };
+type Completion = { text: string; inputTokens: number; outputTokens: number; finishReason: string | null };
 
 function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
@@ -29,6 +31,15 @@ function readText(data: unknown): string {
   }
   const text = (choice as { text?: unknown }).text;
   return typeof text === "string" ? text : "";
+}
+
+function readFinish(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const choices = (data as { choices?: unknown }).choices;
+  const choice = Array.isArray(choices) ? choices[0] : undefined;
+  if (!choice || typeof choice !== "object") return null;
+  const reason = (choice as { finish_reason?: unknown; finishReason?: unknown }).finish_reason ?? (choice as { finishReason?: unknown }).finishReason;
+  return typeof reason === "string" ? reason : null;
 }
 
 function readUsage(data: unknown, fallbackIn: number, fallbackOut: number): { inputTokens: number; outputTokens: number } {
@@ -74,7 +85,7 @@ export async function completeChat(model: ModelConfig, messages: OutboundMessage
     const text = readText(data).trim();
     if (!text) throw new ProviderError("empty", res.status);
     const usage = readUsage(data, estimateTokens(messageText(messages)), estimateTokens(text));
-    return { text, ...usage };
+    return { text, ...usage, finishReason: readFinish(data) };
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     if (error instanceof Error && error.name === "AbortError") throw new ProviderError("timeout", null);

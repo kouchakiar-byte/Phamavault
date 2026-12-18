@@ -5,6 +5,8 @@ export type Draft = {
   title: string;
   text: string;
   path: string;
+  /** Page link when several drafts share one page but must stay distinct in retrieval. */
+  href?: string;
   /** How many windows to keep when the text is long. */
   maxWindows?: number;
 };
@@ -30,13 +32,13 @@ function splitWindow(text: string, size: number, maxWindows: number): string[] {
 }
 
 /** Splits long passages so retrieval can land inside a SOP or a supplier list. */
-export function windowChunks(drafts: Draft[], size = 1100): Chunk[] {
+export function windowChunks(drafts: Draft[], size = 1500): Chunk[] {
   const out: Chunk[] = [];
   let n = 0;
   for (const draft of drafts) {
-    const parts = splitWindow(draft.text, size, draft.maxWindows ?? 3);
+    const parts = splitWindow(draft.text, size, draft.maxWindows ?? 4);
     for (const text of parts) {
-      out.push({ id: `${draft.kind}:${n++}`, kind: draft.kind, title: draft.title, text, path: draft.path });
+      out.push({ id: `${draft.kind}:${n++}`, kind: draft.kind, title: draft.title, text, path: draft.path, href: draft.href });
     }
   }
   return out;

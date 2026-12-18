@@ -1,0 +1,338 @@
+import {
+  advise,
+  noFlags,
+  rankRoutes,
+  suggestComponents,
+  type CatalogueItem,
+  type DosageForm,
+  type Flags,
+  type Input,
+  type Result,
+  type Route,
+} from "../formulation-advisor.ts";
+import { buildPlan, type Plan } from "../formulation-plan.ts";
+import { isContinuation } from "./history.ts";
+import { normalizeAi } from "./rank.ts";
+import type { HistoryMessage } from "./types.ts";
+
+/**
+ * Turns a formula question into an engine run, a site template, or a request
+ * for the missing strength. Figures come only from advise() or from the template rows.
+ */
+
+export type OralForm = DosageForm;
+export type OtherForm = "cream" | "ointment" | "gel" | "solution" | "suspension" | "injection" | "other";
+export type FormKind = OralForm | OtherForm;
+
+export type ApiRecord = { name: string; bcs?: string; synonyms?: string };
+
+export type TemplateRow = { fn: string; material: string | null; pct: number | null };
+export type TemplateRecord = { name: { en: string; fa: string }; rows: TemplateRow[] };
+
+export type FormulaDeps = {
+  apis: readonly ApiRecord[];
+  catalogue: CatalogueItem[];
+  templates: readonly TemplateRecord[];
+};
+
+export type EngineFormula = {
+  kind: "engine";
+  api: string;
+  bcs: string;
+  form: OralForm;
+  strengthMg: number;
+  strengthLabel: string;
+  units: number;
+  assumedUnits: boolean;
+  coatGain: number | null;
+  assumedCoat: boolean;
+  flags: Flags;
+  input: Input;
+  result: Result;
+  plan: Plan;
+};
+
+export type TemplateFormula = {
+  kind: "template";
+  api: string;
+  form: OtherForm;
+  strengthLabel: string;
+  template: TemplateRecord;
+};
+
+export type FormulaRead =
+  | { kind: "none" }
+  | { kind: "ask"; missing: ("api" | "strength" | "form")[] }
+  | EngineFormula
+  | TemplateFormula
+  | { kind: "unsupported"; api: string; formLabel: string; strengthLabel: string };
+
+const ORAL = new Set<FormKind>(["ir", "fc", "chew", "odt", "cap"]);
+
+const FORM_RULES: { form: FormKind; re: RegExp }[] = [
+  { form: "fc", re: /film[-\s]?coated|فیلم[\s‌]*کوت|روکش[\s‌]*دار|روکشدار|coated tablet/i },
+  { form: "chew", re: /chewable|جویدنی/i },
+  { form: "odt", re: /\bodt\b|orodispers|orally disintegrat|باز\s*شونده در دهان/i },
+  { form: "injection", re: /injection|injectable|parenteral|آمپول|تزریقی|ویال/i },
+  { form: "other", re: /suppository|شیاف|چشمی|گوشی|بینی|ophthalmic|transdermal|پچ پوستی/i },
+  { form: "cream", re: /\bcream\b|(?<![\u0600-\u06FF])کرم(?![\u0600-\u06FF])/i },
+  { form: "ointment", re: /ointment|پماد/i },
+  { form: "gel", re: /hydrogel|(?<![\u0600-\u06FF])ژل(?!اتین)/i },
+  { form: "suspension", re: /suspension|سوسپانسیون/i },
+  { form: "solution", re: /syrup|elixir|oral solution|شربت|محلول خوراکی|قطره خوراکی/i },
+  { form: "cap", re: /capsule|کپسول/i },
+  { form: "ir", re: /immediate[-\s]?release|tablet|قرص/i },
+];
+
+const TEMPLATE_NAME: Record<Exclude<OtherForm, "injection" | "other">, RegExp> = {
+  cream: /cream/i,
+  ointment: /ointment/i,
+  gel: /hydrogel|carbomer/i,
+  solution: /oral solution/i,
+  suspension: /oral suspension/i,
+};
+
+function fold(text: string): string {
+  return text
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/٪/g, "%")
+    .replace(/\u200c/g, " ");
+}
+
+export function detectForm(text: string): FormKind | null {
+  const found = new Map<FormKind, number>();
+  for (const rule of FORM_RULES) {
+    const match = rule.re.exec(text);
+    if (match) found.set(rule.form, match.index);
+  }
+  if (found.has("fc")) return "fc";
+  if (found.has("chew")) return "chew";
+  if (found.has("odt")) return "odt";
+  if (found.has("injection")) return "injection";
+  if (found.has("other")) return "other";
+  const order: FormKind[] = ["cream", "ointment", "gel", "suspension", "solution", "cap", "ir"];
+  const present = order.filter((form) => found.has(form));
+  if (!present.length) return null;
+  present.sort((a, b) => (found.get(a) ?? 0) - (found.get(b) ?? 0));
+  return present[0];
+}
+
+function parseMg(text: string): number | null {
+  // `\b` does not see Persian letters, so the Persian unit is bounded by a lookahead.
+  const mg = text.match(/(\d+(?:[.,]\d+)?)\s*(?:mg\b|میلی\s*گرم)(?![\u0600-\u06FF])/i);
+  if (mg) {
+    const value = Number(mg[1].replace(",", "."));
+    return value > 0 && value <= 5000 ? value : null;
+  }
+  const grams = text.match(/(?<!میلی\s)(?<!m)(\d+(?:[.,]\d+)?)\s*(?:g\b|گرم)(?![\u0600-\u06FF])/i);
+  if (!grams) return null;
+  const value = Number(grams[1].replace(",", "."));
+  if (!(value > 0) || value > 5) return null;
+  return Math.round(value * 1000 * 1000) / 1000;
+}
+
+function parseConcentration(text: string): string | null {
+  const match = text.match(/(\d+(?:[.,]\d+)?)\s*mg\s*\/\s*(\d+(?:[.,]\d+)?)\s*mL/i);
+  if (match) return `${match[1].replace(",", ".")} mg/${match[2].replace(",", ".")} mL`;
+  const prose = text.match(/(\d+(?:[.,]\d+)?)\s*میلی\s*گرم(?:\s*در|\s*\/)\s*(\d+(?:[.,]\d+)?)\s*میلی\s*لیتر/);
+  if (prose) return `${prose[1].replace(",", ".")} mg/${prose[2].replace(",", ".")} mL`;
+  return null;
+}
+
+function parsePercent(text: string): string | null {
+  const withoutCoat = text.replace(/(?:weight gain|افزایش وزن(?: روکش)?|روکش)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*%/gi, " ");
+  const match = withoutCoat.match(/(\d+(?:[.,]\d+)?)\s*%/);
+  if (!match) return null;
+  return `${match[1].replace(",", ".")}%`;
+}
+
+function parseUnits(text: string): number | null {
+  const match = text.match(/(?:batch(?:\s*size)?|بچ(?:\s*سایز)?)\s*[:=]?\s*(\d[\d,\s]{2,})|(\d[\d,\s]{2,})\s*(?:units|عدد|واحد)/i);
+  const raw = match?.[1] || match?.[2];
+  if (!raw) return null;
+  const value = Number(raw.replace(/[\s,]/g, ""));
+  if (!Number.isFinite(value) || value < 10 || value > 10_000_000) return null;
+  return Math.round(value);
+}
+
+function parseOverage(text: string): number | undefined {
+  const match = text.match(/(?:overage|اورج)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%/i);
+  if (!match) return undefined;
+  const value = Number(match[1].replace(",", "."));
+  return value >= 0 && value <= 20 ? value : undefined;
+}
+
+function parseCoat(text: string): number | null {
+  const match = text.match(/(?:weight gain|افزایش وزن(?: روکش)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%|(\d+(?:[.,]\d+)?)\s*%\s*(?:weight gain|افزایش وزن روکش)/i);
+  if (!match) return null;
+  const value = Number((match[1] || match[2]).replace(",", "."));
+  return value > 0 && value <= 12 ? value : null;
+}
+
+function parseFlags(text: string, bcs: string): Flags {
+  const flags: Flags = { ...noFlags };
+  const hit = (re: RegExp) => re.test(text);
+  flags.poorFlow = hit(/poor flow|cohesive|جریان ضعیف/i);
+  flags.moisture = hit(/moisture-sensitive|حساس به رطوبت/i);
+  flags.heat = hit(/heat-sensitive|حساس به حرارت/i);
+  flags.amine = hit(/primary amine|secondary amine|داروی آمینی|آمین نوع/i);
+  flags.oxidizable = hit(/oxidiz|oxidation-prone|مستعد اکسید/i);
+  flags.hydrolysable = hit(/hydrolys|هیدرولیز/i);
+  flags.acidic = hit(/carboxylic acid|داروی اسیدی|acidic drug/i);
+  flags.cationic = hit(/cationic|کاتیونی/i);
+  flags.lowMelting = hit(/low melting|نقطه ذوب پایین/i);
+  flags.bitter = hit(/\bbitter\b|تلخ/i);
+  flags.hygroscopic = hit(/hygroscopic|هیگروسکوپ/i);
+  const poor = hit(/poorly soluble|bcs\s*(?:ii|iv|2|4)\b|کم\s*محلول/i);
+  const soluble = hit(/highly soluble|bcs\s*(?:i|iii|1|3)\b|بسیار محلول/i);
+  flags.poorlySoluble = poor || ((bcs === "2" || bcs === "4") && !soluble);
+  return flags;
+}
+
+export function matchApi(text: string, apis: readonly ApiRecord[]): ApiRecord | null {
+  const hay = normalizeAi(text);
+  let best: { api: ApiRecord; len: number; index: number } | null = null;
+  for (const api of apis) {
+    const aliases = [api.name, ...(api.synonyms ?? "").split(",")];
+    for (const alias of aliases) {
+      const needle = normalizeAi(alias);
+      if (needle.length < 4) continue;
+      const index = hay.indexOf(needle);
+      if (index < 0) continue;
+      if (!best || needle.length > best.len || (needle.length === best.len && index < best.index)) {
+        best = { api, len: needle.length, index };
+      }
+    }
+  }
+  return best?.api ?? null;
+}
+
+const NOUN = /فرمول|formula|formulation|فرمولاسیون|دستور\s*ساخت|starting composition|unit formula/i;
+const ASK = /بساز|بدهید|بده|پیشنهاد|طراحی کنید|طراحی کن|بنویسید|بنویس|تهیه کنید|تهیه کن|می‌خواهم|می خواهم|لازم دارم|design|propose|suggest|give me|prepare|draft|build me|need a/i;
+const WHY = /^(?:\s)*(?:چرا|چگونه|چطور|تفاوت|مقایسه|علت)|^\s*why\b|^\s*how (?:does|do|is)|^\s*what is the (?:effect|role|reason)/i;
+const FOLLOW = /همین|همان|هم بساز|هم بده|همین را|همین دارو|same api|instead/i;
+
+export function wantsFormula(text: string): boolean {
+  if (!text.trim() || isContinuation(text)) return false;
+  if (WHY.test(text) && !ASK.test(text)) return false;
+  const form = detectForm(text);
+  const folded = fold(text);
+  const strength = parseMg(folded) != null || parseConcentration(folded) != null || parsePercent(folded) != null;
+  if (NOUN.test(text) && ASK.test(text)) return true;
+  if (NOUN.test(text) && form && strength) return true;
+  if (ASK.test(text) && form && strength) return true;
+  return false;
+}
+
+function strengthLabel(text: string, form: FormKind | null): { label: string; mg: number | null } | null {
+  const mg = parseMg(text);
+  if (mg != null && (form == null || ORAL.has(form) || !parseConcentration(text))) return { label: `${mg} mg`, mg };
+  const concentration = parseConcentration(text);
+  if (concentration && form && !ORAL.has(form)) return { label: concentration, mg: null };
+  const percent = parsePercent(text);
+  if (percent && form && !ORAL.has(form)) return { label: percent, mg: null };
+  if (mg != null) return { label: `${mg} mg`, mg };
+  return null;
+}
+
+function enoughStrength(form: FormKind | null, found: { mg: number | null } | null): boolean {
+  if (!found) return false;
+  if (form && ORAL.has(form)) return found.mg != null;
+  return true;
+}
+
+function templateFor(form: OtherForm, templates: readonly TemplateRecord[]): TemplateRecord | null {
+  if (form === "injection" || form === "other") return null;
+  const re = TEMPLATE_NAME[form];
+  return templates.find((template) => re.test(template.name.en)) ?? null;
+}
+
+function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead {
+  const folded = fold(text);
+  const wide = fold(`${earlier}\n${text}`);
+  const form = detectForm(folded) ?? (earlier ? detectForm(fold(earlier)) : null);
+  const api = matchApi(text, deps.apis) ?? (earlier ? matchApi(earlier, deps.apis) : null);
+  const ownStrength = strengthLabel(folded, form);
+  const strength = ownStrength ?? (earlier ? strengthLabel(fold(earlier), form) : null);
+  const missing: ("api" | "strength" | "form")[] = [];
+  if (!api) missing.push("api");
+  if (!enoughStrength(form, strength)) missing.push("strength");
+  if (!form) missing.push("form");
+  if (missing.length) return { kind: "ask", missing };
+  if (!api || !form || !strength) return { kind: "ask", missing: ["api", "strength", "form"] };
+
+  if (!ORAL.has(form)) {
+    const template = templateFor(form as OtherForm, deps.templates);
+    if (!template) return { kind: "unsupported", api: api.name, formLabel: form, strengthLabel: strength.label };
+    return { kind: "template", api: api.name, form: form as OtherForm, strengthLabel: strength.label, template };
+  }
+
+  const oral = form as OralForm;
+  const routeAsked = /direct compression|پرس مستقیم|فشرده\s*سازی مستقیم/i.test(wide)
+    ? "dc"
+    : /wet granulation|گرانول(?:ا|ه‌|ه)\s*سازی مرطوب|گرانولاسیون مرطوب/i.test(wide)
+      ? "wg"
+      : /dry granulation|roller compaction|گرانولاسیون خشک|گرانول(?:ا|ه‌|ه)\s*سازی خشک/i.test(wide)
+        ? "dg"
+        : null;
+  const flags = parseFlags(wide, api.bcs ?? "");
+  const unitsAsked = parseUnits(folded) ?? (earlier ? parseUnits(fold(earlier)) : null);
+  const units = unitsAsked ?? 100_000;
+  const coatAsked = oral === "fc" ? (parseCoat(folded) ?? (earlier ? parseCoat(fold(earlier)) : null)) : null;
+  const coatGain = oral === "fc" ? (coatAsked ?? 3) : null;
+  const soluble = (api.bcs === "1" || api.bcs === "3") && !flags.poorlySoluble;
+  const preview: Input = {
+    form: oral,
+    strength: strength.mg ?? 0,
+    saltFactor: 1,
+    assay: 100,
+    water: 0,
+    overage: parseOverage(wide) ?? 0,
+    brandWeight: null,
+    flags,
+    components: [],
+    units,
+    density: oral === "cap" ? 0.6 : undefined,
+    coatGain: coatGain ?? undefined,
+    route: routeAsked,
+  };
+  const route: Route = routeAsked ?? rankRoutes(preview)[0].route;
+  const components = suggestComponents(oral, route, flags).map((component, index) => ({ ...component, id: `c${index}` }));
+  const input: Input = { ...preview, route, components };
+  const result = advise(input, deps.catalogue);
+  const plan = buildPlan({ ...input, soluble }, result);
+  return {
+    kind: "engine",
+    api: api.name,
+    bcs: api.bcs ?? "",
+    form: oral,
+    strengthMg: strength.mg ?? 0,
+    strengthLabel: strength.label,
+    units,
+    assumedUnits: unitsAsked == null,
+    coatGain,
+    assumedCoat: oral === "fc" && coatAsked == null,
+    flags,
+    input,
+    result,
+    plan,
+  };
+}
+
+/** Reads the latest question, and earlier turns only for a field the latest question does not state. */
+export function readFormula(messages: HistoryMessage[], deps: FormulaDeps): FormulaRead {
+  const users = messages.filter((message) => message.role === "user" && !isContinuation(message.content));
+  const latest = users[users.length - 1]?.content ?? "";
+  if (!latest.trim()) return { kind: "none" };
+  const earlier = users
+    .slice(0, -1)
+    .map((message) => message.content)
+    .join("\n");
+  const follow = FOLLOW.test(latest);
+  if (!wantsFormula(latest) && !(follow && wantsFormula(`${earlier}\n${latest}`))) return { kind: "none" };
+  const folded = fold(latest);
+  const formNow = detectForm(folded);
+  const selfContained = Boolean(matchApi(latest, deps.apis) && formNow && enoughStrength(formNow, strengthLabel(folded, formNow)));
+  return readOne(latest, deps, selfContained && !follow ? "" : earlier);
+}

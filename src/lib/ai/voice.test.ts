@@ -222,6 +222,7 @@ describe("spoken text", () => {
 
   it("reads the words of an answer without markdown", () => {
     assert.equal(plainSpeechText("**Binder** در `Wet granulation`\n- کند می‌کند"), "Binder در Wet granulation کند می‌کند");
+    assert.equal(plainSpeechText("## محدوده\n| جزء | mg |\n| --- | --- |\n| API | 400 |"), "محدوده جزء mg API 400");
   });
 
   it("does not name a speech vendor in the pages a visitor sees", () => {

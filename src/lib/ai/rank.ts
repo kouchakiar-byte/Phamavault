@@ -5,7 +5,10 @@ export type Chunk = {
   kind: string;
   title: string;
   text: string;
+  /** Dedupe key. Two topics of one handbook must not share it. */
   path: string;
+  /** Page link when it differs from the dedupe key. */
+  href?: string;
 };
 
 export type Ranked = { chunk: Chunk; score: number };
@@ -110,4 +113,18 @@ export function searchIndex(index: Index, query: string, limit = 8): Ranked[] {
   if (!ranked.length) return [];
   const floor = ranked[0].score * 0.35;
   return ranked.filter((hit) => hit.score >= floor).slice(0, limit);
+}
+
+/** Keeps the best-ranked passages, with more than one window from a long document. */
+export function selectPassages(hits: Ranked[], limit = 6, perPath = 2): Chunk[] {
+  const seen = new Map<string, number>();
+  const out: Chunk[] = [];
+  for (const hit of hits) {
+    const n = seen.get(hit.chunk.path) ?? 0;
+    if (n >= perPath) continue;
+    seen.set(hit.chunk.path, n + 1);
+    out.push(hit.chunk);
+    if (out.length >= limit) break;
+  }
+  return out;
 }

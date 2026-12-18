@@ -61,21 +61,22 @@ export function guardInput(text: string): { ok: true; text: string } | { ok: fal
   return { ok: true, text: clean };
 }
 
-export function scrubOutput(text: string): string {
-  return text
+export function scrubOutput(text: string): { text: string; clipped: boolean } {
+  const clean = text
     .replace(VENDORS, "PharmaVault")
     .replace(/sk-[A-Za-z0-9_-]{8,}/g, "[redacted]")
     .replace(/Bearer\s+\S+/gi, "[redacted]")
     .replace(/PV_AI_[A-Z0-9_]+/g, "[redacted]")
     .replace(/\n{3,}/g, "\n\n")
-    .trim()
-    .slice(0, 8000);
+    .trim();
+  const clipped = clean.length > 24_000;
+  return { text: clipped ? clean.slice(0, 24_000) : clean, clipped };
 }
 
 /** Replaces an answer that still tells a patient what to take. `replacement` is the safe sentence. */
-export function guardOutput(text: string, replacement: string): { text: string; replaced: boolean } {
+export function guardOutput(text: string, replacement: string): { text: string; replaced: boolean; clipped: boolean } {
   const scrubbed = scrubOutput(text);
-  if (!scrubbed) return { text: replacement, replaced: true };
-  if (patientDose(scrubbed)) return { text: replacement, replaced: true };
-  return { text: scrubbed, replaced: false };
+  if (!scrubbed.text) return { text: replacement, replaced: true, clipped: false };
+  if (patientDose(scrubbed.text)) return { text: replacement, replaced: true, clipped: false };
+  return { text: scrubbed.text, replaced: false, clipped: scrubbed.clipped };
 }

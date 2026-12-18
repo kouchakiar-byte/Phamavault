@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildIndex, searchIndex } from "./rank.ts";
+import { buildIndex, searchIndex, selectPassages } from "./rank.ts";
 import { windowChunks } from "./chunks.ts";
 
 const chunks = [
@@ -43,6 +43,20 @@ describe("PharmaVault Knowledge Base ranking", () => {
 
   it("returns nothing for an empty query", () => {
     assert.deepEqual(searchIndex(index, "و از به"), []);
+  });
+
+  it("keeps two windows of one document and still returns another document", () => {
+    const hits = [
+      { chunk: chunks[0], score: 3 },
+      { chunk: { ...chunks[0], id: "1b", text: "second window of the same handbook topic" }, score: 2 },
+      { chunk: { ...chunks[0], id: "1c", text: "third window" }, score: 1 },
+      { chunk: chunks[1], score: 1.5 },
+    ];
+    const picked = selectPassages(hits, 6, 2);
+    assert.deepEqual(
+      picked.map((chunk) => chunk.id),
+      ["1", "1b", "2"],
+    );
   });
 
   it("splits a long passage into a bounded number of windows", () => {

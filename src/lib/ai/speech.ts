@@ -15,6 +15,9 @@ export function plainSpeechText(raw: string): string {
   return raw
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*\|?\s*:?-{3,}[:|\-\s]*$/gm, " ")
+    .replace(/\|/g, " ")
     .replace(/^\s*[-•]\s+/gm, "")
     .replace(/\s+/g, " ")
     .trim()
