@@ -60,6 +60,54 @@ export const aiCopy = {
   sending: bi("Preparing the answer…", "در حال بررسی منابع و تهیه پاسخ…"),
   attach: bi("Attach a PDF or an image", "پیوست PDF یا تصویر"),
   removeFile: bi("Remove file", "حذف فایل"),
+  micStart: bi("Record a question", "ضبط پرسش"),
+  micStop: bi("Stop recording", "پایان ضبط"),
+  recording: bi("Recording… {n}", `در حال ضبط… ${ltr("{n}")}`),
+  transcribing: bi("Turning speech into text…", "در حال تبدیل گفتار به متن…"),
+  micUnsupported: bi(
+    "This browser cannot record audio. Write the question instead.",
+    "این مرورگر امکان ضبط صدا ندارد. پرسش را بنویسید.",
+  ),
+  micDenied: bi(
+    "Microphone access was denied. Allow the microphone for this site, or write the question.",
+    "دسترسی به میکروفون داده نشد. میکروفون را برای این سایت مجاز کنید، یا پرسش را بنویسید.",
+  ),
+  micMissing: bi("No microphone was found. Write the question instead.", "میکروفونی پیدا نشد. پرسش را بنویسید."),
+  micFailed: bi(
+    "The microphone could not be started. Check the browser permission, or write the question.",
+    "میکروفون شروع نشد. اجازه مرورگر را بررسی کنید، یا پرسش را بنویسید.",
+  ),
+  voiceUnavailable: bi(
+    "Speech transcription is not available with this PharmaVault AI setup. You can still write the question.",
+    `تبدیل گفتار به متن در این پیکربندی ${ltr("PharmaVault AI")} در دسترس نیست. پرسش را همچنان می‌توانید بنویسید.`,
+  ),
+  voiceUpstream: bi(
+    "The recording could not be transcribed. Please try again, or write the question.",
+    "ضبط به متن تبدیل نشد. لطفاً دوباره تلاش کنید، یا پرسش را بنویسید.",
+  ),
+  voiceEmpty: bi(
+    "No speech was recognized. Try again, or write the question.",
+    "گفتاری تشخیص داده نشد. دوباره تلاش کنید، یا پرسش را بنویسید.",
+  ),
+  voiceTooBig: bi(
+    "The recording is too large. Record a shorter question, up to 60 s.",
+    `حجم ضبط بیش از حد است. پرسش کوتاه‌تری ضبط کنید، حداکثر ${ltr("60 s")}.`,
+  ),
+  voiceBad: bi("The recording could not be read. Try again, or write the question.", "ضبط خوانده نشد. دوباره تلاش کنید، یا پرسش را بنویسید."),
+  voiceQuota: bi(
+    "Today's limit for speech transcription has been reached. You can still write the question.",
+    "سقف تبدیل گفتار امروز تکمیل شده است. پرسش را همچنان می‌توانید بنویسید.",
+  ),
+  voiceRate: bi(
+    "Recordings were sent one after another. Please wait a moment, or write the question.",
+    "ضبط‌ها پشت‌سرهم ارسال شده‌اند. لطفاً کمی بعد دوباره تلاش کنید، یا پرسش را بنویسید.",
+  ),
+  transcriptReady: bi(
+    "The text is in the question box. Correct it if needed, then send.",
+    "متن در جعبه پرسش قرار گرفت. در صورت نیاز آن را اصلاح کنید و سپس ارسال کنید.",
+  ),
+  listen: bi("Listen to the answer", "شنیدن پاسخ"),
+  stopListen: bi("Stop playback", "توقف پخش"),
   examplesTitle: bi("Example questions", "نمونه پرسش"),
   examples: [
     bi(
