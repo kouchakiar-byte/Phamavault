@@ -40,10 +40,11 @@ type ApiReply =
     }
   | { ok: false; code: string; message: string };
 
+/** The three slots stay distinct in the API. The page shows one name for every answer. */
 const SLOT_LABEL: Record<Slot, string> = {
-  model1: "PharmaVault Model 1",
-  model2: "PharmaVault Model 2",
-  model3: "PharmaVault Model 3",
+  model1: "PharmaVault AI",
+  model2: "PharmaVault AI",
+  model3: "PharmaVault AI",
 };
 
 const ACCEPT = ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif"];

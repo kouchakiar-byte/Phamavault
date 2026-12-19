@@ -47,13 +47,6 @@ async function AiScreen() {
               </span>
             </h1>
             <p className="mt-4 text-sm leading-8 text-vault-100/85 sm:text-base">{aiCopy.lead[locale]}</p>
-            <ul className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {aiCopy.models.map((item) => (
-                <li key={item.en} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-vault-100">
-                  {item[locale]}
-                </li>
-              ))}
-            </ul>
           </div>
         </Container>
       </section>
