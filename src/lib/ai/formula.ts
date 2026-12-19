@@ -16,7 +16,7 @@ import { formulation } from "@/data";
 import rawMaterials from "@/data/raw-materials.json";
 import type { Bi } from "@/i18n/bi";
 import type { Note, Role, Route } from "@/lib/formulation-advisor";
-import { readFormula, type ApiRecord, type EngineFormula, type FormulaRead, type TemplateFormula } from "./formula-engine.ts";
+import { readFormula, type ApiRecord, type ConfirmLoad, type EngineFormula, type FormulaRead, type TemplateFormula } from "./formula-engine.ts";
 import { formulaCsv, formulaHtml, formulaPlain, type FormulaDocument } from "./formula-report.ts";
 import type { FormulaCard, HistoryMessage } from "./types.ts";
 
@@ -106,6 +106,24 @@ function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument
       value: locale === "fa" ? `کلاس ${formula.bcs} در بانک سایت؛ پرچم کم‌محلول اعمال شد` : `Class ${formula.bcs} on this site; poorly soluble flag applied`,
     });
   }
+  if (formula.targetMg != null) {
+    inputs.push({
+      label: locale === "fa" ? "وزن هدف واحد" : "Target unit weight",
+      value:
+        formula.form === "fc"
+          ? `${formula.targetMg} mg (${locale === "fa" ? "وزن قرص Film-coated؛ هسته از این وزن و Film-coat weight gain حساب می‌شود" : "coated tablet; core = target / (1 + film-coat weight gain)"})`
+          : `${formula.targetMg} mg`,
+    });
+  }
+  if (formula.assumedHighLoad) {
+    inputs.push({
+      label: locale === "fa" ? "وزن هدف واحد" : "Target unit weight",
+      value:
+        locale === "fa"
+          ? "بیان نشده؛ Drug load بالا فقط با فرض صریح شما نگه داشته شد"
+          : "Not stated; high drug load kept only because you accepted that assumption",
+    });
+  }
   if (formula.form === "fc" && formula.coatGain != null) {
     inputs.push({
       label: locale === "fa" ? "Film-coat weight gain" : "Film-coat weight gain",
@@ -135,10 +153,16 @@ function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument
       return because.length ? `${label}: ${levelLabels[risk.level][locale]} — ${because.join("; ")}` : `${label}: ${levelLabels[risk.level][locale]}`;
     });
   const specs = result.specs.map((note) => say(specText, note, locale)).filter(Boolean);
+  const assumption =
+    formula.assumedHighLoad
+      ? locale === "fa"
+        ? " وزن هدف بیان نشده است و Drug load بالا فقط به درخواست شما، با برچسب فرض، نگه داشته شد."
+        : " No target weight was stated, and the high drug load is kept only as the assumption you accepted."
+      : "";
   const sourceNote =
-    locale === "fa"
+    (locale === "fa"
       ? "این اعداد خروجی موتور فرمولاسیون هوشمند PharmaVault برای اشکال جامد خوراکی است. ترکیب روکش، جدا از وزن روکش، حساب نشده است."
-      : "These figures are the PharmaVault formulation engine for an oral solid. The coat composition, apart from the coat weight, is not calculated.";
+      : "These figures are the PharmaVault formulation engine for an oral solid. The coat composition, apart from the coat weight, is not calculated.") + assumption;
   return {
     title: locale === "fa" ? "فرمول شروع — PharmaVault" : "Starting formula — PharmaVault",
     sourceNote,
@@ -221,6 +245,8 @@ Do not recalculate, round differently, add a component, or replace any figure in
 This block is not a numbered knowledge-base passage. Do not cite it as [n].
 Call the source what the block calls it: the formulation engine, or a site template that is not engine output.
 Say that a generated formula is a development starting point and must be confirmed by laboratory trials, compatibility and stability studies, and the official monograph.
+If the block says the high drug load is an explicit assumption, repeat that label and do not call it the preferred formula.
+If the block states a target unit weight, keep that weight. Do not drop it and do not go back to the minimum core weight.
 Repeat the interpreted inputs so the reader can confirm the API, the strength and the dosage form.
 If the block says no quantitative formula is available, do not invent percentages or masses.`;
 
@@ -246,9 +272,27 @@ export function presentFormula(messages: HistoryMessage[], locale: Locale): Pres
   return presentRead(read, locale);
 }
 
+function confirmAnswer(read: ConfirmLoad, locale: Locale): string {
+  const form = formName(read.form, locale);
+  const load = read.loadPct.toFixed(2);
+  if (locale === "en") {
+    return [
+      `Without a stated target tablet weight, the formulation engine puts ${read.api} ${read.strengthLabel} (${form}) at a drug load of ${load}%, which is above about 70%. That high-load formula is not the final suggestion.`,
+      "Give a target tablet weight in mg, for example: target weight 600 mg.",
+      "To keep this high-load result only as a labelled assumption, reply: continue with this assumption.",
+    ].join("\n\n");
+  }
+  return [
+    `بدون وزن هدف قرص، موتور فرمولاسیون هوشمند برای ${read.api} با قدرت ${read.strengthLabel} (${form}) به Drug load برابر ${load}% می‌رسد. این مقدار بالاتر از حدود 70% است و پیشنهاد نهایی نیست.`,
+    "وزن هدف قرص را بر حسب mg بگویید. نمونه: وزن هدف 600 mg.",
+    "اگر می‌خواهید همین نتیجه فقط با برچسب فرض ادامه پیدا کند، بنویسید: با همین فرض ادامه بده.",
+  ].join("\n\n");
+}
+
 export function presentRead(read: FormulaRead, locale: Locale): PresentedFormula | null {
   if (read.kind === "none") return null;
   if (read.kind === "ask") return { mode: "ask", answer: askAnswer(read.missing, locale) };
+  if (read.kind === "confirm-load") return { mode: "ask", answer: confirmAnswer(read, locale) };
   if (read.kind === "unsupported") {
     const body = [
       "No quantitative formula is available.",

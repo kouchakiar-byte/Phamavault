@@ -46,7 +46,7 @@ export type AttachmentMime = "application/pdf" | "image/png" | "image/jpeg" | "i
 
 export type Attachment = { name: string; mime: AttachmentMime; bytes: Uint8Array };
 
-export type SourceHit = { title: string; href: string; kind: string };
+export type SourceHit = { title: string; href: string; kind: string; n: number };
 
 /** A formula the chat may show and download. Numbers are already formatted; the browser does not recalculate them. */
 export type FormulaCard = {

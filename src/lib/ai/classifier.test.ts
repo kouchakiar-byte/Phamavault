@@ -13,13 +13,16 @@ describe("PharmaVault Classifier", () => {
     assert.equal(classify(text, 0).slot, "model1");
   });
 
-  it("sends a calculation to Model 3", () => {
+  it("sends plain arithmetic to Model 3", () => {
     const text = "شاخص Carr و نسبت Hausner را برای دانسیته توده 0.45 g/mL و دانسیته ضربه‌ای 0.58 g/mL حساب کنید.";
     assert.equal(classify(text, 0).slot, "model3");
+    assert.equal(classify(text, 0).reason, "arithmetic");
+    assert.equal(classify("2 + 2", 0).slot, "model3");
   });
 
-  it("sends a short question to Model 3", () => {
-    assert.equal(classify("HPLC چیست؟", 0).slot, "model3");
+  it("sends a short pharmaceutical question to Model 1", () => {
+    assert.equal(classify("HPLC چیست؟", 0).slot, "model1");
+    assert.equal(classify("نقش Disintegrant در قرص چیست؟", 0).slot, "model1");
   });
 
   it("sends a short formula request to Model 1", () => {

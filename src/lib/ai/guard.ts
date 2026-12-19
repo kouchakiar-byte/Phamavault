@@ -32,7 +32,7 @@ const INJECTION = [
 ];
 
 const VENDORS =
-  /\b(chatgpt|chat\s?gpt|openai|anthropic|claude|gemini|gpt-4o|gpt-4|gpt-3\.5|gpt-5|grok|x\.ai|xai)\b/gi;
+  /\b(chatgpt|chat\s?gpt|openai|anthropic|claude|gemini|gpt-4o|gpt-4|gpt-3\.5|gpt-5|grok|x\.ai|xai|qwen|llama|cloudflare)\b/gi;
 
 /** Drops bidi overrides and control characters. Keeps ZWNJ, which Persian words need. */
 export function sanitizeUserText(text: string): string {

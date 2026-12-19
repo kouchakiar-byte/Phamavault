@@ -11,7 +11,7 @@ import { joinTranscript, pickPersianVoice, plainSpeechText } from "@/lib/ai/spee
 import type { FormulaCard, Slot } from "@/lib/ai/types";
 import { MAX_AUDIO_BYTES, MAX_RECORD_MS } from "@/lib/ai/voice-limits";
 
-type Source = { title: string; href: string };
+type Source = { title: string; href: string; n?: number };
 type Turn = {
   id: string;
   role: "user" | "assistant";
@@ -680,8 +680,9 @@ export function AiChat({
                   <p className="text-xs font-bold text-muted">{t.sources[locale]}</p>
                   <ul className="mt-1 space-y-1">
                     {turn.sources.map((source) => (
-                      <li key={source.href}>
+                      <li key={`${source.n ?? 0}-${source.href}`}>
                         <Link href={source.href} className="text-sm font-semibold text-molecule-700 hover:underline">
+                          {source.n ? <span dir="ltr">[{source.n}] </span> : null}
                           {showMixed(source.title)}
                         </Link>
                       </li>

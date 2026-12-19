@@ -88,9 +88,13 @@ export function extractProse(source: string): string {
 }
 
 export function chapterTitle(source: string): { fa: string; en: string } | null {
-  const match = source.match(/chapter\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"/);
-  if (!match) return null;
-  return { fa: match[2], en: match[3] };
+  const call = source.match(/chapter\(\s*"([^"]*)"\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"/);
+  if (call) return { fa: call[2], en: call[3] };
+  // tablet-defects chapters call defectChapter({ title, en }) instead of chapter("…").
+  const title = source.match(/\btitle:\s*"([^"]*)"/);
+  const en = source.match(/\ben:\s*"([^"]*)"/);
+  if (title && en) return { fa: title[1], en: en[1] };
+  return null;
 }
 
 /** Chapter prose from tools/handbooks, when that directory is on disk. */

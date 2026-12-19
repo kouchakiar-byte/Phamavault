@@ -11,6 +11,7 @@ import { handbookAnchor, topicAnchor } from "@/lib/handbook-anchor";
 import { freeHandbookDrafts } from "./handbook-prose.ts";
 import { windowChunks, type Draft } from "./chunks.ts";
 import { buildIndex, searchIndex, selectPassages, type Chunk, type Index, type Ranked } from "./rank.ts";
+import { expandQuery } from "./synonyms.ts";
 
 type SupplierRow = { n?: string; e?: string; city?: string; prov?: string; p?: string[] };
 
@@ -234,8 +235,11 @@ export function siteIndex(): Index {
   return g.pvAiIndex;
 }
 
+/** How many lexical hits are considered before the final passage cut. */
+export const CANDIDATE_LIMIT = 40;
+
 export function retrieve(query: string, limit = 8): Ranked[] {
-  return searchIndex(siteIndex(), query, limit);
+  return searchIndex(siteIndex(), expandQuery(query), limit);
 }
 
 /** Up to two windows from one document, and several documents in one answer. */

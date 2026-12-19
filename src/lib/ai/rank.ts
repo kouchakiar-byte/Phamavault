@@ -115,6 +115,30 @@ export function searchIndex(index: Index, query: string, limit = 8): Ranked[] {
   return ranked.filter((hit) => hit.score >= floor).slice(0, limit);
 }
 
+const FORMULATION_KINDS = new Set(["handbook", "free-handbook", "excipient", "advisor", "formula-template"]);
+
+export function isFormulationQuery(query: string): boolean {
+  return /فرمول|فرمولاسیون|formulation|excipient|ماده جانبی|قرص|کپسول|tablet|capsule|granulat|گرانول|روکش|coating|disintegrat|binder|lubricant|پرس مستقیم|direct compression/i.test(query);
+}
+
+/**
+ * For a formulation question, handbook, excipient and formulation passages
+ * move ahead of a similarly scored supplier or SOP hit. A clearly stronger
+ * unrelated hit stays first.
+ */
+export function preferFormulation<T extends Ranked>(query: string, hits: T[]): T[] {
+  if (!hits.length || !isFormulationQuery(query)) return hits;
+  const top = hits.reduce((best, hit) => Math.max(best, hit.score), 0) || 1;
+  return hits
+    .map((hit, index) => ({
+      hit,
+      index,
+      score: hit.score + (FORMULATION_KINDS.has(hit.chunk.kind) ? top * 0.28 : 0),
+    }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((row) => row.hit);
+}
+
 /** Keeps the best-ranked passages, with more than one window from a long document. */
 export function selectPassages(hits: Ranked[], limit = 6, perPath = 2): Chunk[] {
   const seen = new Map<string, number>();

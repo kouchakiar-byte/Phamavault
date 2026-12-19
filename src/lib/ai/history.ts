@@ -8,20 +8,33 @@ export function isContinuation(text: string): boolean {
   return /^(?:ادامه پاسخ|ادامهٔ پاسخ|continue the answer|continue)\s*[.!]?\s*$/i.test(text.trim());
 }
 
+const SHORT_FOLLOW = 220;
+
 /**
  * Recent turns for retrieval. A short follow-up keeps the previous question and a slice of the
- * previous answer; a new long question is not buried under that answer.
+ * previous answer, so the next question stays on that topic. A new long question stands alone.
  */
 export function retrievalText(messages: HistoryMessage[]): string {
   const users = messages.filter((message) => message.role === "user" && !isContinuation(message.content));
   const latest = users[users.length - 1];
   if (!latest) return "";
-  const prev = users.length > 1 ? users[users.length - 2].content.slice(0, 500) : "";
+  const short = latest.content.trim().length < SHORT_FOLLOW;
+  const prev = short && users.length > 1 ? users[users.length - 2].content.slice(0, 500) : "";
   const assistant = [...messages].reverse().find((message) => message.role === "assistant");
   const parts = [latest.content.slice(0, 2000)];
   if (prev) parts.unshift(prev);
-  if (latest.content.trim().length < 220 && assistant) parts.push(assistant.content.slice(0, 500));
+  if (short && assistant) parts.push(assistant.content.slice(0, 500));
   return parts.join("\n");
+}
+
+/** Text the router sees. A short follow-up is classified with the previous question, so it stays on that topic. */
+export function routingText(messages: HistoryMessage[]): string {
+  const users = messages.filter((message) => message.role === "user" && !isContinuation(message.content));
+  const latest = users[users.length - 1];
+  if (!latest) return "";
+  const prev = users.length > 1 ? users[users.length - 2].content : "";
+  if (prev && latest.content.trim().length < SHORT_FOLLOW) return `${prev}\n${latest.content}`;
+  return latest.content;
 }
 
 /** Drops a trailing «ادامه پاسخ» so retrieval and the formula engine see the question being continued. */

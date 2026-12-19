@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildIndex, searchIndex, selectPassages } from "./rank.ts";
+import { buildIndex, preferFormulation, searchIndex, selectPassages } from "./rank.ts";
 import { windowChunks } from "./chunks.ts";
 
 const chunks = [
@@ -57,6 +57,20 @@ describe("PharmaVault Knowledge Base ranking", () => {
       picked.map((chunk) => chunk.id),
       ["1", "1b", "2"],
     );
+  });
+
+  it("prefers a handbook passage for a formulation question when the scores are close", () => {
+    const hits = [
+      { chunk: chunks[2], score: 10 },
+      { chunk: chunks[0], score: 8 },
+    ];
+    assert.equal(preferFormulation("فرمولاسیون قرص و Lubricant", hits)[0]?.chunk.kind, "handbook");
+    assert.equal(preferFormulation("QA-001", hits)[0]?.chunk.kind, "sop");
+    const far = [
+      { chunk: chunks[2], score: 10 },
+      { chunk: chunks[0], score: 3 },
+    ];
+    assert.equal(preferFormulation("فرمولاسیون قرص", far)[0]?.chunk.kind, "sop");
   });
 
   it("splits a long passage into a bounded number of windows", () => {
