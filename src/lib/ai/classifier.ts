@@ -4,9 +4,9 @@ import type { Slot } from "./types";
  * Lightweight PharmaVault Classifier. It routes on the question and on whether a
  * file was attached. It does not call a model.
  *
- * Model 1: formulation, technical reasoning, regulatory.
+ * Model 1: pharmaceutical and technical questions, including short ones.
  * Model 2: a PDF or an image is attached.
- * Model 3: a short question or a calculation.
+ * Model 3: plain arithmetic only.
  */
 
 const REASONING = [
@@ -72,7 +72,38 @@ const CALC = [
   /hausner/i,
   /carr index/i,
   /شاخص کار/,
+  /\d+(?:[.,]\d+)?\s*(?:mg|g|kg|µg|μg|mL|L)\s+(?:را\s+)?(?:به|to)\s+(?:mg|g|kg|µg|μg|mL|L)/i,
 ];
+
+/** A pharmaceutical or technical signal. These questions do not stay on the fast arithmetic model. */
+const PHARMA = [
+  /قرص/,
+  /کپسول/,
+  /\btablet\b/i,
+  /\bcapsule\b/i,
+  /\bapi\b/i,
+  /ماده مؤثر/,
+  /\bhplc\b/i,
+  /\bgc\b/i,
+  /\btlc\b/i,
+  /کروماتوگ/,
+  /\bassay\b/i,
+  /مونوگراف/,
+  /pharmacopoe/i,
+  /فارماکوپ/,
+  /excipient/i,
+  /\bbinder\b/i,
+  /\blubricant\b/i,
+  /disintegrat/i,
+  /granulat/i,
+  /گرانول/,
+  /coating/i,
+  /روکش/,
+  /\bbatch\b/i,
+  /(?<![\u0600-\u06FF])بچ(?![\u0600-\u06FF])/,
+];
+
+const CONCEPT = /چرا|چگونه|چطور|تفاوت|مقایسه|نقش|علت|explain|what is|why\b|how (?:does|do|is)|role of/i;
 
 const hits = (text: string, patterns: RegExp[]) => patterns.reduce((n, re) => n + (re.test(text) ? 1 : 0), 0);
 
@@ -80,16 +111,17 @@ export type Classification = { slot: Slot; reason: string };
 
 const FORMULA = /فرمول|\bformula|دستور\s*ساخت|\bdesign\b/i;
 
+function isPlainArithmetic(text: string): boolean {
+  if (FORMULA.test(text) || CONCEPT.test(text) || hits(text, REASONING) > 0 || hits(text, PHARMA) > 0) return false;
+  if (hits(text, CALC) > 0) return true;
+  return /^\s*[\d.,]+\s*[-+*/×÷]\s*[\d.,]+\s*$/.test(text.trim());
+}
+
 export function classify(text: string, fileCount: number): Classification {
   if (fileCount > 0) return { slot: "model2", reason: "attachment" };
   // A formula or a design request needs the stronger model even when the question is short.
   if (FORMULA.test(text)) return { slot: "model1", reason: "formula" };
-  const reasoning = hits(text, REASONING);
-  const calc = hits(text, CALC);
-  const len = text.trim().length;
-  if (calc > 0 && reasoning === 0) return { slot: "model3", reason: "calculation" };
-  if (calc > 0 && len < 360 && reasoning <= 1) return { slot: "model3", reason: "short-calculation" };
-  if (reasoning > 0) return { slot: "model1", reason: "technical" };
-  if (len < 280) return { slot: "model3", reason: "quick" };
+  if (isPlainArithmetic(text)) return { slot: "model3", reason: "arithmetic" };
+  if (hits(text, REASONING) > 0 || hits(text, PHARMA) > 0) return { slot: "model1", reason: "technical" };
   return { slot: "model1", reason: "default-technical" };
 }

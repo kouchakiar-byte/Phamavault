@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contextMessages, isContinuation, parseHistory, retrievalText } from "./history.ts";
+import { classify } from "./classifier.ts";
+import { contextMessages, isContinuation, parseHistory, retrievalText, routingText } from "./history.ts";
 
 describe("chat history", () => {
   it("trims a long thread instead of rejecting it", () => {
@@ -41,5 +42,24 @@ describe("chat history", () => {
     ]);
     assert.match(text, /Croscarmellose/);
     assert.match(text, /کپسول/);
+  });
+
+  it("keeps a short follow-up on the previous topic for routing", () => {
+    const messages = [
+      { role: "user" as const, content: "نقش Croscarmellose به عنوان Disintegrant در قرص چیست؟" },
+      { role: "assistant" as const, content: "Croscarmellose یک Superdisintegrant است." },
+      { role: "user" as const, content: "و برای کپسول؟" },
+    ];
+    assert.match(routingText(messages), /Disintegrant/);
+    assert.equal(classify(routingText(messages), 0).slot, "model1");
+  });
+
+  it("does not bury a new long question under the previous topic", () => {
+    const text = retrievalText([
+      { role: "user", content: "Croscarmellose disintegrant range in a tablet" },
+      { role: "assistant", content: "A superdisintegrant." },
+      { role: "user", content: `سوال تازه درباره پایداری و ناخالصی. ${"توضیح ".repeat(40)}` },
+    ]);
+    assert.equal(text.includes("Croscarmellose"), false);
   });
 });

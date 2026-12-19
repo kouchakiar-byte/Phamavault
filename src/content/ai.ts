@@ -12,13 +12,13 @@ export const aiCopy = {
   ),
   eyebrow: bi("PharmaVault Router", "PharmaVault Router"),
   lead: bi(
-    "PharmaVault Router sends each question to the fitting model: formulation and regulatory reasoning to PharmaVault Model 1, a PDF or an image to PharmaVault Model 2, and a short question or a calculation to PharmaVault Model 3. Related passages come from the PharmaVault Knowledge Base, and PharmaVault Guard checks the question and the answer.",
-    `${ltr("PharmaVault Router")} هر پرسش را به مدل متناسب می‌فرستد: استدلال فرمولاسیون و رگولاتوری به ${ltr("PharmaVault Model 1")}، فایل ${ltr("PDF")} یا تصویر به ${ltr("PharmaVault Model 2")}، و پرسش کوتاه یا محاسبه به ${ltr("PharmaVault Model 3")}. گذرهای مرتبط از ${ltr("PharmaVault Knowledge Base")} کنار پاسخ می‌آید و ${ltr("PharmaVault Guard")} پرسش و پاسخ را بررسی می‌کند.`,
+    "PharmaVault Router sends each question to the fitting model: a pharmaceutical or technical question to PharmaVault Model 1, a PDF or an image to PharmaVault Model 2, and plain arithmetic to PharmaVault Model 3. Cited passages come from the PharmaVault Knowledge Base, and PharmaVault Guard checks the question and the answer.",
+    `${ltr("PharmaVault Router")} هر پرسش را به مدل متناسب می‌فرستد: پرسش دارویی یا فنی به ${ltr("PharmaVault Model 1")}، فایل ${ltr("PDF")} یا تصویر به ${ltr("PharmaVault Model 2")}، و محاسبه عددی به ${ltr("PharmaVault Model 3")}. گذرهای استنادشده از ${ltr("PharmaVault Knowledge Base")} کنار پاسخ می‌آید و ${ltr("PharmaVault Guard")} پرسش و پاسخ را بررسی می‌کند.`,
   ),
   models: [
-    bi("PharmaVault Model 1 — formulation and regulatory reasoning", `${ltr("PharmaVault Model 1")} — فرمولاسیون و رگولاتوری`),
+    bi("PharmaVault Model 1 — pharmaceutical and technical questions", `${ltr("PharmaVault Model 1")} — پرسش دارویی و فنی`),
     bi("PharmaVault Model 2 — PDF and images", `${ltr("PharmaVault Model 2")} — ${ltr("PDF")} و تصویر`),
-    bi("PharmaVault Model 3 — short questions and calculations", `${ltr("PharmaVault Model 3")} — پرسش کوتاه و محاسبه`),
+    bi("PharmaVault Model 3 — plain arithmetic", `${ltr("PharmaVault Model 3")} — محاسبه عددی`),
   ],
   disclaimer: bi(
     "Answers are informational only. Check them against the official SmPC, the pharmacopoeia and the applicable regulatory source before any manufacturing, release or submission decision. PharmaVault AI does not determine a dose for a specific patient and does not prescribe.",
@@ -131,7 +131,7 @@ export const aiCopy = {
       `فرمول شروع قرص ${ltr("Film-coated")} از ${ltr("Ibuprofen")} با قدرت ${ltr("400 mg")} را پیشنهاد کنید.`,
     ),
   ],
-  sources: bi("Related passages from the PharmaVault Knowledge Base", `گذرهای مرتبط از ${ltr("PharmaVault Knowledge Base")}`),
+  sources: bi("Passages cited in the answer", `گذرهای استنادشده در پاسخ، از ${ltr("PharmaVault Knowledge Base")}`),
   fallback: bi("Answered by the fallback PharmaVault Model.", "پاسخ با مدل جایگزین PharmaVault داده شد."),
   guardLabel: bi("PharmaVault Guard", "PharmaVault Guard"),
   remaining: bi("{n} questions left today", "درخواست باقی‌مانده امروز: {n}"),

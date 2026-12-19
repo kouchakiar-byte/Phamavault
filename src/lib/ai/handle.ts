@@ -6,9 +6,12 @@ import { classify } from "./classifier";
 import { attachmentNote } from "./files";
 import { guardInput, guardOutput, sanitizeUserText } from "./guard";
 import { presentFormula } from "./formula";
-import { contextMessages, retrievalText } from "./history";
-import { dedupeSources, retrieve } from "./knowledge";
-import { buildMessages, withFiles } from "./messages";
+import { groundAnswer } from "./ground";
+import { contextMessages, retrievalText, routingText } from "./history";
+import { CANDIDATE_LIMIT, dedupeSources, retrieve } from "./knowledge";
+import { buildMessages, reviewMessages, withFiles } from "./messages";
+import { preferFormulation } from "./rank";
+import { solveCalculation } from "./site-calc";
 import { answerWasCut } from "./finish";
 import { ProviderError, completeChat, rerankLexical } from "./provider";
 import { actorKey, logRequest, reserveRequest } from "./quota";
@@ -91,8 +94,7 @@ export async function answerQuestion(input: {
 
   const basis = contextMessages(input.messages);
   const continued = basis.length !== input.messages.length;
-  const classifyText = [...basis].reverse().find((message) => message.role === "user")?.content ?? guarded.text;
-  const preferred = classify(classifyText, input.files.length).slot;
+  const preferred = classify(routingText(basis) || guarded.text, input.files.length).slot;
   const chain = routeChain(preferred, models.map((model) => model.slot));
   const formula = presentFormula(basis, input.locale);
   if (formula?.mode === "ask" && !continued) {
@@ -122,13 +124,21 @@ export async function answerQuestion(input: {
   }
   const formulaPrompt = formula?.mode === "explain" ? formula.prompt : "";
   const formulaCard = formula?.mode === "explain" && !continued ? formula.card : null;
+  const userTurns = basis.filter((message) => message.role === "user");
+  const latestQuestion = userTurns[userTurns.length - 1]?.content ?? "";
+  const previousQuestion = userTurns.length > 1 ? userTurns[userTurns.length - 2].content : "";
+  const calculation = formula
+    ? null
+    : (solveCalculation(latestQuestion) ??
+      (latestQuestion.trim().length < 220 && previousQuestion ? solveCalculation(`${previousQuestion}\n${latestQuestion}`) : null));
+  const calcPrompt = calculation?.prompt ?? "";
   const query = retrievalText(basis);
-  const lexical = retrieve(query, 14);
+  const lexical = retrieve(query, CANDIDATE_LIMIT);
   const ranked = await rerankLexical(
     query,
     lexical.map((hit) => ({ ...hit, text: `${hit.chunk.title}\n${hit.chunk.text}` })),
   );
-  const sources = dedupeSources(ranked, 6);
+  const sources = dedupeSources(preferFormulation(query, ranked), 6);
   const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
   const notes = input.files.map(attachmentNote);
   const textMessages = buildMessages(
@@ -137,7 +147,7 @@ export async function answerQuestion(input: {
     guarded.text,
     notes,
     sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
-    { formula: formulaPrompt, continue: continued },
+    { formula: formulaPrompt, calculation: calcPrompt, continue: continued },
   );
 
   let lastError = "all_failed";
@@ -151,16 +161,57 @@ export async function answerQuestion(input: {
         const budget = formulaPrompt ? FORMULA_OUT : MAX_OUT[slot];
         const timeout = formulaPrompt ? FORMULA_TIMEOUT : TIMEOUT[slot];
         const completion = await completeChat(model, messages, budget, TEMP[slot], timeout);
-        const guardedOut = guardOutput(completion.text, input.patientReplacement);
-        const answer = guardedOut.text;
-        await reservation.finish({ tokens: completion.inputTokens + completion.outputTokens, costMicro: costMicro(model, completion.inputTokens, completion.outputTokens) }).catch(() => undefined);
+        let text = completion.text;
+        let inputTokens = completion.inputTokens;
+        let outputTokens = completion.outputTokens;
+        let finishReason = completion.finishReason;
+        // Technical answers are drafted, then checked against the passages and the engine block.
+        // Plain arithmetic stays on one call: the calculator block is already the source of the figures.
+        if (preferred !== "model3" && input.files.length === 0 && (/\d/.test(text) || /\[\d+\]/.test(text))) {
+          try {
+            const review = await completeChat(
+              model,
+              reviewMessages(
+                input.locale,
+                text,
+                sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
+                { formula: formulaPrompt, calculation: calcPrompt, continue: continued },
+              ),
+              budget,
+              0,
+              Math.min(timeout, 45_000),
+            );
+            text = review.text;
+            inputTokens += review.inputTokens;
+            outputTokens += review.outputTokens;
+            finishReason = review.finishReason;
+          } catch {
+            // The draft stands. The check below still drops an unsupported citation or quantity.
+          }
+        }
+        const guardedOut = guardOutput(text, input.patientReplacement);
+        const grounded = guardedOut.replaced
+          ? { text: guardedOut.text, cited: [] as number[] }
+          : groundAnswer(guardedOut.text, {
+              locale: input.locale,
+              passageCount: sources.length,
+              passages: sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
+              authority: [formulaPrompt, calcPrompt].filter(Boolean).join("\n"),
+              stated: basis
+                .filter((message) => message.role === "user")
+                .map((message) => message.content)
+                .join("\n"),
+            });
+        const answer = grounded.text;
+        const cited = new Set(grounded.cited);
+        await reservation.finish({ tokens: inputTokens + outputTokens, costMicro: costMicro(model, inputTokens, outputTokens) }).catch(() => undefined);
         await logRequest({
           actor,
           slot,
           fallback: slot !== preferred,
           status: guardedOut.replaced ? "guard_output" : "ok",
-          inputTokens: completion.inputTokens,
-          outputTokens: completion.outputTokens,
+          inputTokens,
+          outputTokens,
           latencyMs: Date.now() - started,
           attachments: input.files.length,
           detail: guardedOut.replaced ? "patient_dose" : null,
@@ -171,10 +222,14 @@ export async function answerQuestion(input: {
           slot,
           fallback: slot !== preferred,
           direct: false,
-          truncated: !guardedOut.replaced && (answerWasCut(completion.finishReason) || guardedOut.clipped),
+          truncated: !guardedOut.replaced && (answerWasCut(finishReason) || guardedOut.clipped),
           formula: formulaCard,
           remainingRequests: reservation.remainingAfter,
-          sources: sources.map((source) => ({ title: source.title, href: localeHref(input.locale, source.href ?? source.path), kind: source.kind })),
+          sources: sources.flatMap((source, index) => {
+            const n = index + 1;
+            if (!cited.has(n)) return [];
+            return [{ title: source.title, href: localeHref(input.locale, source.href ?? source.path), kind: source.kind, n }];
+          }),
         };
       } catch (error) {
         lastError = error instanceof ProviderError ? error.message : "network";

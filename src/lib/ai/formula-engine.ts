@@ -12,6 +12,7 @@ import {
 } from "../formulation-advisor.ts";
 import { buildPlan, type Plan } from "../formulation-plan.ts";
 import { isContinuation } from "./history.ts";
+import { nameBases, phraseIndex } from "./names.ts";
 import { normalizeAi } from "./rank.ts";
 import type { HistoryMessage } from "./types.ts";
 
@@ -46,6 +47,10 @@ export type EngineFormula = {
   assumedUnits: boolean;
   coatGain: number | null;
   assumedCoat: boolean;
+  /** Coated-unit weight when the question stated one. Film-coated core is this divided by 1 + coat gain. */
+  targetMg: number | null;
+  /** The reader accepted a drug load above about 70% with no target weight. */
+  assumedHighLoad: boolean;
   flags: Flags;
   input: Input;
   result: Result;
@@ -60,12 +65,25 @@ export type TemplateFormula = {
   template: TemplateRecord;
 };
 
+export type ConfirmLoad = {
+  kind: "confirm-load";
+  api: string;
+  form: OralForm;
+  strengthLabel: string;
+  loadPct: number;
+  coreMg: number;
+};
+
 export type FormulaRead =
   | { kind: "none" }
   | { kind: "ask"; missing: ("api" | "strength" | "form")[] }
+  | ConfirmLoad
   | EngineFormula
   | TemplateFormula
   | { kind: "unsupported"; api: string; formLabel: string; strengthLabel: string };
+
+/** A tablet with no stated target weight is not offered as the final formula above this drug load. */
+export const HIGH_LOAD_PCT = 70;
 
 const ORAL = new Set<FormKind>(["ir", "fc", "chew", "odt", "cap"]);
 
@@ -141,10 +159,31 @@ function parseConcentration(text: string): string | null {
 }
 
 function parsePercent(text: string): string | null {
-  const withoutCoat = text.replace(/(?:weight gain|افزایش وزن(?: روکش)?|روکش)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*%/gi, " ");
-  const match = withoutCoat.match(/(\d+(?:[.,]\d+)?)\s*%/);
+  const withoutCoat = text.replace(/(?:weight gain|افزایش وزن(?: روکش)?|روکش)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:%|درصد)/gi, " ");
+  const match = withoutCoat.match(/(\d+(?:[.,]\d+)?)\s*(?:%|درصد)/);
   if (!match) return null;
   return `${match[1].replace(",", ".")}%`;
+}
+
+const TARGET =
+  /(?:وزن\s*هدف|target(?:\s+(?:tablet|unit))?\s+weight|brand(?:\s+unit)?\s+weight)(?:\s+(?:را|روی|برابر|حدود|of|about)){0,3}\s*[:=]?\s*(\d+(?:[.,]\d+)?)(?:\s*(mg\b|میلی\s*گرم|g\b|گرم))?/i;
+
+/** Stated target unit weight, in mg. For a film-coated tablet this is the coated weight. */
+export function parseTargetWeight(text: string): number | null {
+  const match = TARGET.exec(text);
+  if (!match) return null;
+  let value = Number(match[1].replace(",", "."));
+  const unit = match[2] ?? "";
+  if (/^(?:g|گرم)$/i.test(unit)) {
+    if (!(value > 0) || value > 5) return null;
+    value = Math.round(value * 1000 * 1000) / 1000;
+  }
+  if (!(value >= 40) || value > 2000) return null;
+  return value;
+}
+
+function withoutTarget(text: string): string {
+  return text.replace(TARGET, " ");
 }
 
 function parseUnits(text: string): number | null {
@@ -164,7 +203,9 @@ function parseOverage(text: string): number | undefined {
 }
 
 function parseCoat(text: string): number | null {
-  const match = text.match(/(?:weight gain|افزایش وزن(?: روکش)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%|(\d+(?:[.,]\d+)?)\s*%\s*(?:weight gain|افزایش وزن روکش)/i);
+  const match = text.match(
+    /(?:weight gain|افزایش وزن(?: روکش)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(?:%|درصد)|(\d+(?:[.,]\d+)?)\s*(?:%|درصد)\s*(?:weight gain|افزایش وزن روکش)/i,
+  );
   if (!match) return null;
   const value = Number((match[1] || match[2]).replace(",", "."));
   return value > 0 && value <= 12 ? value : null;
@@ -196,12 +237,12 @@ export function matchApi(text: string, apis: readonly ApiRecord[]): ApiRecord | 
   for (const api of apis) {
     const aliases = [api.name, ...(api.synonyms ?? "").split(",")];
     for (const alias of aliases) {
-      const needle = normalizeAi(alias);
-      if (needle.length < 4) continue;
-      const index = hay.indexOf(needle);
-      if (index < 0) continue;
-      if (!best || needle.length > best.len || (needle.length === best.len && index < best.index)) {
-        best = { api, len: needle.length, index };
+      for (const needle of nameBases(alias)) {
+        const index = phraseIndex(hay, needle);
+        if (index < 0) continue;
+        if (!best || needle.length > best.len || (needle.length === best.len && index < best.index)) {
+          best = { api, len: needle.length, index };
+        }
       }
     }
   }
@@ -212,27 +253,63 @@ const NOUN = /فرمول|formula|formulation|فرمولاسیون|دستور\s*�
 const ASK = /بساز|بدهید|بده|پیشنهاد|طراحی کنید|طراحی کن|بنویسید|بنویس|تهیه کنید|تهیه کن|می‌خواهم|می خواهم|لازم دارم|design|propose|suggest|give me|prepare|draft|build me|need a/i;
 const WHY = /^(?:\s)*(?:چرا|چگونه|چطور|تفاوت|مقایسه|علت)|^\s*why\b|^\s*how (?:does|do|is)|^\s*what is the (?:effect|role|reason)/i;
 const FOLLOW = /همین|همان|هم بساز|هم بده|همین را|همین دارو|same api|instead/i;
+const ASSUME = /با همین فرض|همین فرض را|ادامه با فرض|continue with (?:this|the) assumption|accept the (?:high[- ]load|assumption)/i;
+
+function stripQuantities(text: string): string {
+  return withoutTarget(text)
+    .replace(/(?:batch(?:\s*size)?|بچ(?:\s*سایز)?|اندازه\s*بچ)\s*[:=]?\s*\d[\d,\s]*/gi, " ")
+    .replace(/\d[\d,\s]{2,}\s*(?:units|عدد|واحد)/gi, " ")
+    .replace(/(?:weight gain|افزایش وزن(?:\s*روکش)?)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:%|درصد)/gi, " ")
+    .replace(/\d+(?:[.,]\d+)?\s*(?:mg\b|میلی\s*گرم|g\b|گرم|%|درصد|mL|میلی\s*لیتر)/gi, " ");
+}
+
+/** One remaining number on an oral-solid request, taken as mg when no unit was written. */
+function parseBareMg(text: string): number | null {
+  const rest = stripQuantities(text);
+  const nums = [...rest.matchAll(/(?<![\d.])(\d+(?:[.,]\d+)?)(?![\d])/g)]
+    .map((match) => Number(match[1].replace(",", ".")))
+    .filter((value) => value >= 1 && value <= 2000);
+  if (nums.length !== 1) return null;
+  return nums[0];
+}
+
+function hasStrength(text: string, form: FormKind | null): boolean {
+  const cleaned = withoutTarget(text);
+  if (parseMg(cleaned) != null || parseConcentration(cleaned) != null || parsePercent(cleaned) != null) return true;
+  return (form == null || (form != null && ORAL.has(form))) && parseBareMg(cleaned) != null;
+}
 
 export function wantsFormula(text: string): boolean {
   if (!text.trim() || isContinuation(text)) return false;
   if (WHY.test(text) && !ASK.test(text)) return false;
   const form = detectForm(text);
   const folded = fold(text);
-  const strength = parseMg(folded) != null || parseConcentration(folded) != null || parsePercent(folded) != null;
+  const strength = hasStrength(folded, form);
   if (NOUN.test(text) && ASK.test(text)) return true;
   if (NOUN.test(text) && form && strength) return true;
   if (ASK.test(text) && form && strength) return true;
   return false;
 }
 
+function isFormulaAddon(text: string): boolean {
+  if (!text.trim() || isContinuation(text) || wantsFormula(text)) return false;
+  const folded = fold(text);
+  return parseTargetWeight(folded) != null || parseUnits(folded) != null || parseCoat(folded) != null || ASSUME.test(text);
+}
+
 function strengthLabel(text: string, form: FormKind | null): { label: string; mg: number | null } | null {
-  const mg = parseMg(text);
-  if (mg != null && (form == null || ORAL.has(form) || !parseConcentration(text))) return { label: `${mg} mg`, mg };
-  const concentration = parseConcentration(text);
+  const cleaned = withoutTarget(text);
+  const mg = parseMg(cleaned);
+  if (mg != null && (form == null || ORAL.has(form) || !parseConcentration(cleaned))) return { label: `${mg} mg`, mg };
+  const concentration = parseConcentration(cleaned);
   if (concentration && form && !ORAL.has(form)) return { label: concentration, mg: null };
-  const percent = parsePercent(text);
+  const percent = parsePercent(cleaned);
   if (percent && form && !ORAL.has(form)) return { label: percent, mg: null };
   if (mg != null) return { label: `${mg} mg`, mg };
+  if (form == null || ORAL.has(form)) {
+    const bare = parseBareMg(cleaned);
+    if (bare != null) return { label: `${bare} mg`, mg: bare };
+  }
   return null;
 }
 
@@ -248,13 +325,14 @@ function templateFor(form: OtherForm, templates: readonly TemplateRecord[]): Tem
   return templates.find((template) => re.test(template.name.en)) ?? null;
 }
 
-function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead {
+function readOne(text: string, deps: FormulaDeps, earlier: string, acceptHighLoad: boolean): FormulaRead {
   const folded = fold(text);
+  const earlierFolded = earlier ? fold(earlier) : "";
   const wide = fold(`${earlier}\n${text}`);
-  const form = detectForm(folded) ?? (earlier ? detectForm(fold(earlier)) : null);
+  const form = detectForm(folded) ?? (earlierFolded ? detectForm(earlierFolded) : null);
   const api = matchApi(text, deps.apis) ?? (earlier ? matchApi(earlier, deps.apis) : null);
   const ownStrength = strengthLabel(folded, form);
-  const strength = ownStrength ?? (earlier ? strengthLabel(fold(earlier), form) : null);
+  const strength = ownStrength ?? (earlierFolded ? strengthLabel(earlierFolded, form) : null);
   const missing: ("api" | "strength" | "form")[] = [];
   if (!api) missing.push("api");
   if (!enoughStrength(form, strength)) missing.push("strength");
@@ -277,10 +355,11 @@ function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead 
         ? "dg"
         : null;
   const flags = parseFlags(wide, api.bcs ?? "");
-  const unitsAsked = parseUnits(folded) ?? (earlier ? parseUnits(fold(earlier)) : null);
+  const unitsAsked = parseUnits(folded) ?? (earlierFolded ? parseUnits(earlierFolded) : null);
   const units = unitsAsked ?? 100_000;
-  const coatAsked = oral === "fc" ? (parseCoat(folded) ?? (earlier ? parseCoat(fold(earlier)) : null)) : null;
+  const coatAsked = oral === "fc" ? (parseCoat(folded) ?? (earlierFolded ? parseCoat(earlierFolded) : null)) : null;
   const coatGain = oral === "fc" ? (coatAsked ?? 3) : null;
+  const target = parseTargetWeight(folded) ?? (earlierFolded ? parseTargetWeight(earlierFolded) : null);
   const soluble = (api.bcs === "1" || api.bcs === "3") && !flags.poorlySoluble;
   const preview: Input = {
     form: oral,
@@ -289,7 +368,7 @@ function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead 
     assay: 100,
     water: 0,
     overage: parseOverage(wide) ?? 0,
-    brandWeight: null,
+    brandWeight: target,
     flags,
     components: [],
     units,
@@ -302,6 +381,17 @@ function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead 
   const input: Input = { ...preview, route, components };
   const result = advise(input, deps.catalogue);
   const plan = buildPlan({ ...input, soluble }, result);
+  const highLoad = oral !== "cap" && target == null && result.apiPct > HIGH_LOAD_PCT;
+  if (highLoad && !acceptHighLoad) {
+    return {
+      kind: "confirm-load",
+      api: api.name,
+      form: oral,
+      strengthLabel: strength.label,
+      loadPct: Math.round(result.apiPct * 100) / 100,
+      coreMg: result.coreWeight,
+    };
+  }
   return {
     kind: "engine",
     api: api.name,
@@ -313,6 +403,8 @@ function readOne(text: string, deps: FormulaDeps, earlier: string): FormulaRead 
     assumedUnits: unitsAsked == null,
     coatGain,
     assumedCoat: oral === "fc" && coatAsked == null,
+    targetMg: target,
+    assumedHighLoad: highLoad && acceptHighLoad,
     flags,
     input,
     result,
@@ -330,9 +422,11 @@ export function readFormula(messages: HistoryMessage[], deps: FormulaDeps): Form
     .map((message) => message.content)
     .join("\n");
   const follow = FOLLOW.test(latest);
-  if (!wantsFormula(latest) && !(follow && wantsFormula(`${earlier}\n${latest}`))) return { kind: "none" };
+  const assume = ASSUME.test(latest);
+  const earlierWants = wantsFormula(earlier);
+  if (!wantsFormula(latest) && !(follow && wantsFormula(`${earlier}\n${latest}`)) && !(isFormulaAddon(latest) && earlierWants)) return { kind: "none" };
   const folded = fold(latest);
   const formNow = detectForm(folded);
   const selfContained = Boolean(matchApi(latest, deps.apis) && formNow && enoughStrength(formNow, strengthLabel(folded, formNow)));
-  return readOne(latest, deps, selfContained && !follow ? "" : earlier);
+  return readOne(latest, deps, selfContained && !follow && !assume ? "" : earlier, assume && earlierWants);
 }

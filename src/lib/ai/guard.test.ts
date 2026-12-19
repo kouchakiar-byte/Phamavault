@@ -40,6 +40,10 @@ describe("PharmaVault Guard", () => {
     assert.equal(out.text.includes("Claude"), false);
     assert.equal(out.text.includes("GPT-4o"), false);
     assert.match(out.text, /PharmaVault/);
+    const named = guardOutput("Qwen and Cloudflare and Llama are not named here.", "SAFE");
+    assert.equal(named.text.includes("Qwen"), false);
+    assert.equal(named.text.includes("Cloudflare"), false);
+    assert.equal(named.text.includes("Llama"), false);
   });
 
   it("replaces an answer that still tells a patient what to take", () => {

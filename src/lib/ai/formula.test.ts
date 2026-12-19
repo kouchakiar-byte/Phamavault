@@ -43,12 +43,15 @@ const deps: FormulaDeps = {
 describe("formula requests", () => {
   it("runs the engine and keeps its numbers", () => {
     const fourHundred = String.fromCharCode(0x06f4, 0x06f0, 0x06f0);
-    const read = readFormula([{ role: "user", content: `فرمول قرص فیلم‌کوت ایبوپروفن ${fourHundred} میلی‌گرم را بده` }], deps);
+    const read = readFormula([{ role: "user", content: `فرمول قرص فیلم‌کوت ایبوپروفن ${fourHundred} میلی‌گرم با وزن هدف 600 mg را بده` }], deps);
     assert.equal(read.kind, "engine");
     if (read.kind !== "engine") return;
     assert.equal(read.api, "Ibuprofen");
     assert.equal(read.form, "fc");
     assert.equal(read.strengthMg, 400);
+    assert.equal(read.targetMg, 600);
+    assert.equal(read.input.brandWeight, 600);
+    assert.ok(read.result.apiPct < 70);
     assert.equal(read.flags.poorlySoluble, true);
     assert.equal(read.assumedCoat, true);
     assert.equal(read.coatGain, 3);
@@ -81,8 +84,8 @@ describe("formula requests", () => {
 
   it("accepts a strength in grams and a later dosage form from the same thread", () => {
     const grams = readFormula([{ role: "user", content: "Give me a formula for an Ibuprofen tablet, 0.4 g" }], deps);
-    assert.equal(grams.kind, "engine");
-    if (grams.kind === "engine") assert.equal(grams.strengthMg, 400);
+    assert.equal(grams.kind, "confirm-load");
+    if (grams.kind === "confirm-load") assert.equal(grams.strengthLabel, "400 mg");
     const follow = readFormula(
       [
         { role: "user", content: "فرمول قرص ایبوپروفن 400 mg را بده" },
@@ -119,5 +122,94 @@ describe("formula requests", () => {
   it("does not treat an explanation as a request for a new formula", () => {
     const read = readFormula([{ role: "user", content: "چرا Magnesium stearate در فرمولاسیون انحلال را کند می‌کند؟" }], deps);
     assert.equal(read.kind, "none");
+  });
+
+  it("matches a short Persian name when the stored synonym is the salt", () => {
+    const salt: FormulaDeps = {
+      ...deps,
+      apis: [
+        { name: "Metformin hydrochloride", bcs: "3", synonyms: "متفورمین هیدروکلراید" },
+        { name: "Amoxicillin trihydrate", bcs: "", synonyms: "آموکسی‌سیلین تری‌هیدرات" },
+      ],
+    };
+    const metformin = readFormula([{ role: "user", content: "فرمول قرص متفورمین 500 mg با وزن هدف 1000 mg را بده" }], salt);
+    assert.equal(metformin.kind, "engine");
+    if (metformin.kind === "engine") {
+      assert.equal(metformin.api, "Metformin hydrochloride");
+      assert.equal(metformin.strengthMg, 500);
+    }
+    const spaced = readFormula([{ role: "user", content: "فرمول کپسول آموکسی سیلین 500 را بده" }], salt);
+    assert.equal(spaced.kind, "engine");
+    if (spaced.kind === "engine") assert.equal(spaced.api, "Amoxicillin trihydrate");
+    const zwnj = readFormula([{ role: "user", content: "فرمول کپسول آموکسی‌سیلین 250 mg را بده" }], salt);
+    assert.equal(zwnj.kind, "engine");
+    if (zwnj.kind === "engine") {
+      assert.equal(zwnj.api, "Amoxicillin trihydrate");
+      assert.equal(zwnj.strengthMg, 250);
+    }
+  });
+
+  it("reads درصد and a bare strength when the formula intent is clear", () => {
+    const cream = readFormula([{ role: "user", content: "فرمول کرم هیدروکورتیزون 1 درصد را بده" }], deps);
+    assert.equal(cream.kind, "template");
+    if (cream.kind === "template") assert.equal(cream.strengthLabel, "1%");
+    const bare = readFormula([{ role: "user", content: "فرمول قرص ایبوپروفن 400 را بده" }], deps);
+    assert.equal(bare.kind, "confirm-load");
+    if (bare.kind === "confirm-load") {
+      assert.equal(bare.strengthLabel, "400 mg");
+      assert.ok(bare.loadPct > 70);
+    }
+  });
+
+  it("asks for a target weight instead of presenting a high drug load as final", () => {
+    const read = readFormula([{ role: "user", content: "فرمول قرص فیلم‌کوت ایبوپروفن 400 mg را پیشنهاد کنید" }], deps);
+    assert.equal(read.kind, "confirm-load");
+    if (read.kind !== "confirm-load") return;
+    assert.ok(Math.abs(read.loadPct - 88.89) < 0.05);
+    const accepted = readFormula(
+      [
+        { role: "user", content: "فرمول قرص فیلم‌کوت ایبوپروفن 400 mg را پیشنهاد کنید" },
+        { role: "assistant", content: "وزن هدف را بگویید." },
+        { role: "user", content: "با همین فرض ادامه بده" },
+      ],
+      deps,
+    );
+    assert.equal(accepted.kind, "engine");
+    if (accepted.kind === "engine") {
+      assert.equal(accepted.assumedHighLoad, true);
+      assert.equal(accepted.targetMg, null);
+      assert.equal(accepted.result.apiMg, 400);
+    }
+  });
+
+  it("applies a target weight given in a later turn", () => {
+    const read = readFormula(
+      [
+        { role: "user", content: "فرمول قرص فیلم‌کوت ایبوپروفن 400 mg را بده" },
+        { role: "assistant", content: "وزن هدف قرص را بگویید." },
+        { role: "user", content: "وزن هدف 600 mg" },
+      ],
+      deps,
+    );
+    assert.equal(read.kind, "engine");
+    if (read.kind !== "engine") return;
+    assert.equal(read.input.brandWeight, 600);
+    assert.equal(read.strengthMg, 400);
+    assert.ok(read.result.apiPct < 70);
+    assert.equal(read.result.apiMg, 400);
+    const batch = readFormula(
+      [
+        { role: "user", content: "فرمول قرص فیلم‌کوت ایبوپروفن 400 mg با وزن هدف 600 mg را بده" },
+        { role: "assistant", content: "فرمول با بچ فرض‌شده آماده است." },
+        { role: "user", content: "بچ 50000 عدد" },
+      ],
+      deps,
+    );
+    assert.equal(batch.kind, "engine");
+    if (batch.kind === "engine") {
+      assert.equal(batch.units, 50000);
+      assert.equal(batch.assumedUnits, false);
+      assert.equal(batch.targetMg, 600);
+    }
   });
 });
