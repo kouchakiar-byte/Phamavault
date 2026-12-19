@@ -12,14 +12,9 @@ export const aiCopy = {
   ),
   eyebrow: bi("PharmaVault Router", "PharmaVault Router"),
   lead: bi(
-    "PharmaVault Router sends each question to the fitting model: a pharmaceutical or technical question to PharmaVault Model 1, a PDF or an image to PharmaVault Model 2, and plain arithmetic to PharmaVault Model 3. Cited passages come from the PharmaVault Knowledge Base, and PharmaVault Guard checks the question and the answer.",
-    `${ltr("PharmaVault Router")} هر پرسش را به مدل متناسب می‌فرستد: پرسش دارویی یا فنی به ${ltr("PharmaVault Model 1")}، فایل ${ltr("PDF")} یا تصویر به ${ltr("PharmaVault Model 2")}، و محاسبه عددی به ${ltr("PharmaVault Model 3")}. گذرهای استنادشده از ${ltr("PharmaVault Knowledge Base")} کنار پاسخ می‌آید و ${ltr("PharmaVault Guard")} پرسش و پاسخ را بررسی می‌کند.`,
+    "PharmaVault AI reviews each question and prepares the answer using the material on this site. Cited passages come from the PharmaVault Knowledge Base, and PharmaVault Guard checks the question and the answer.",
+    `${ltr("PharmaVault AI")} هر پرسش را بررسی می‌کند و پاسخ را با استفاده از مطالب سایت آماده می‌کند. گذرهای استنادشده از ${ltr("PharmaVault Knowledge Base")} کنار پاسخ می‌آید و ${ltr("PharmaVault Guard")} پرسش و پاسخ را بررسی می‌کند.`,
   ),
-  models: [
-    bi("PharmaVault Model 1 — pharmaceutical and technical questions", `${ltr("PharmaVault Model 1")} — پرسش دارویی و فنی`),
-    bi("PharmaVault Model 2 — PDF and images", `${ltr("PharmaVault Model 2")} — ${ltr("PDF")} و تصویر`),
-    bi("PharmaVault Model 3 — plain arithmetic", `${ltr("PharmaVault Model 3")} — محاسبه عددی`),
-  ],
   disclaimer: bi(
     "Answers are informational only. Check them against the official SmPC, the pharmacopoeia and the applicable regulatory source before any manufacturing, release or submission decision. PharmaVault AI does not determine a dose for a specific patient and does not prescribe.",
     `پاسخ‌ها صرفاً اطلاع‌رسانی است. پیش از هر تصمیم تولید، آزادسازی یا ثبت، آن‌ها را با ${ltr("SmPC")} رسمی، فارماکوپه و منبع رگولاتوری مربوط تطبیق دهید. ${ltr("PharmaVault AI")} برای بیمار مشخص دوز تعیین نمی‌کند و تجویز انجام نمی‌دهد.`,
@@ -39,8 +34,8 @@ export const aiCopy = {
     "پرسش‌ها پشت‌سرهم ارسال شده‌اند. لطفاً کمی بعد دوباره تلاش کنید.",
   ),
   upstream: bi(
-    "PharmaVault Model did not answer just now. Please try again shortly.",
-    `در این لحظه ${ltr("PharmaVault Model")} پاسخ نداد. لطفاً کمی بعد دوباره تلاش کنید.`,
+    "PharmaVault AI did not answer just now. Please try again shortly.",
+    `در این لحظه ${ltr("PharmaVault AI")} پاسخ نداد. لطفاً کمی بعد دوباره تلاش کنید.`,
   ),
   badRequest: bi("The question could not be read. Write it again, or attach a PDF or an image.", "پرسش خوانده نشد. آن را دوباره بنویسید، یا یک PDF یا تصویر پیوست کنید."),
   badFile: bi(
@@ -132,7 +127,7 @@ export const aiCopy = {
     ),
   ],
   sources: bi("Passages cited in the answer", `گذرهای استنادشده در پاسخ، از ${ltr("PharmaVault Knowledge Base")}`),
-  fallback: bi("Answered by the fallback PharmaVault Model.", "پاسخ با مدل جایگزین PharmaVault داده شد."),
+  fallback: bi("The answer was given by PharmaVault AI.", `پاسخ توسط ${ltr("PharmaVault AI")} داده شد.`),
   guardLabel: bi("PharmaVault Guard", "PharmaVault Guard"),
   remaining: bi("{n} questions left today", "درخواست باقی‌مانده امروز: {n}"),
   newChat: bi("New conversation", "گفتگوی تازه"),
