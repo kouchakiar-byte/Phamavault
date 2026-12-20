@@ -4,7 +4,7 @@ import type { User } from "@/lib/auth";
 import { aiLimits, configuredModels, costMicro, modelConfig, pricesConfigured } from "./config";
 import { analyseTable, analysisPrompt, specFromQuestion, type TableStats } from "./analyse";
 import { classify } from "./classifier";
-import { attachmentNote, attachmentTables } from "./files";
+import { attachmentNote, attachmentTables, isVisualFile } from "./files";
 import { guardInput, guardOutput, sanitizeUserText } from "./guard";
 import { presentFormula } from "./formula";
 import { groundAnswer } from "./ground";
@@ -44,11 +44,15 @@ export type ChatResult =
  * than a short calculation. The daily token and USD caps in aiLimits() are unchanged,
  * so a day of long answers reaches those caps sooner than a day of short ones.
  */
-const MAX_OUT: Record<Slot, number> = { model1: 2800, model2: 2000, model3: 900 };
-const FORMULA_OUT = 3400;
+const MAX_OUT: Record<Slot, number> = { model1: 4000, model2: 3200, model3: 1400 };
+const FORMULA_OUT = 4500;
 const TEMP: Record<Slot, number> = { model1: 0.2, model2: 0.2, model3: 0.1 };
-const TIMEOUT: Record<Slot, number> = { model1: 70_000, model2: 90_000, model3: 35_000 };
-const FORMULA_TIMEOUT = 85_000;
+const TIMEOUT: Record<Slot, number> = { model1: 90_000, model2: 100_000, model3: 40_000 };
+const FORMULA_TIMEOUT = 100_000;
+/** The review pass rewrites the draft, so it needs about as long as a short answer. */
+const REVIEW_TIMEOUT = 60_000;
+/** Passages given to the model: enough to cover a multi-part question from several pages. */
+const SOURCE_LIMIT = 9;
 
 function localeHref(locale: Locale, path: string): string {
   const [page, hash] = path.split("#");
@@ -108,7 +112,8 @@ export async function answerQuestion(input: {
 
   const basis = contextMessages(input.messages);
   const continued = basis.length !== input.messages.length;
-  const preferred = classify(routingText(basis) || guarded.text, input.files.length).slot;
+  // Word, Excel and CSV arrive as text, so they go to the strongest text model; only a PDF or an image needs the document model.
+  const preferred = classify(routingText(basis) || guarded.text, input.files.filter(isVisualFile).length).slot;
   const chain = routeChain(preferred, models.map((model) => model.slot));
   const formula = presentFormula(basis, input.locale);
   if (formula?.mode === "ask" && !continued) {
@@ -161,7 +166,7 @@ export async function answerQuestion(input: {
     query,
     lexical.map((hit) => ({ ...hit, text: `${hit.chunk.title}\n${hit.chunk.text}` })),
   );
-  const sources = dedupeSources(preferFormulation(query, ranked), 6);
+  const sources = dedupeSources(preferFormulation(query, ranked), SOURCE_LIMIT);
   const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
   const notes = input.files.map(attachmentNote);
   const textMessages = buildMessages(
@@ -203,7 +208,7 @@ export async function answerQuestion(input: {
               ),
               budget,
               0,
-              Math.min(timeout, 45_000),
+              Math.min(timeout, REVIEW_TIMEOUT),
             );
             text = review.text;
             inputTokens += review.inputTokens;

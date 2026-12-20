@@ -236,13 +236,13 @@ export function siteIndex(): Index {
 }
 
 /** How many lexical hits are considered before the final passage cut. */
-export const CANDIDATE_LIMIT = 40;
+export const CANDIDATE_LIMIT = 60;
 
 export function retrieve(query: string, limit = 8): Ranked[] {
   return searchIndex(siteIndex(), expandQuery(query), limit);
 }
 
 /** Up to two windows from one document, and several documents in one answer. */
-export function dedupeSources(hits: Ranked[], limit = 6): Chunk[] {
+export function dedupeSources(hits: Ranked[], limit = 9): Chunk[] {
   return selectPassages(hits, limit, 2);
 }
