@@ -3,7 +3,7 @@ import { getSection } from "@/content/sections";
 import { copy } from "@/content/site";
 import type { Locale } from "@/i18n/config";
 import { formatNumber } from "./format";
-import { coreSections, paidSections, type PaidSection } from "./pricing";
+import { coreSections, paidSections, pharmacySections, teamSections, type PaidSection } from "./pricing";
 
 const t = account.dashboard;
 
@@ -14,8 +14,11 @@ export const planItem = (plan: string) =>
 export const planName = (plan: string, locale: Locale) => planItem(plan).name[locale];
 
 export function sectionsLabel(sections: readonly string[], locale: Locale): string {
-  if (paidSections.every((s) => sections.includes(s))) return t.allSections[locale];
-  if (coreSections.every((s) => sections.includes(s))) return t.coreSections[locale];
+  const has = (list: readonly string[]) => list.every((s) => sections.includes(s));
+  if (has(paidSections)) return t.allSections[locale];
+  if (has(teamSections)) return t.teamSections[locale];
+  if (has(pharmacySections)) return t.pharmacySections[locale];
+  if (has(coreSections)) return t.coreSections[locale];
   return sections.map((s) => getSection(s as PaidSection).title[locale]).join(locale === "fa" ? "، " : ", ");
 }
 

@@ -1,10 +1,39 @@
 import { inflateRawSync, inflateSync } from "node:zlib";
+import { readCsv, readDocx, readXlsx, unzip, type Table } from "./documents.ts";
 import type { Attachment, AttachmentMime } from "./types";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_BASE64 = 5_800_000;
 
-const MIME_OK = new Set<AttachmentMime>(["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif"]);
+export const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+const MIME_OK = new Set<AttachmentMime>([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  DOCX_MIME,
+  XLSX_MIME,
+  "text/csv",
+]);
+
+/** A .docx and a .xlsx are both zip packages: the member names tell them apart. */
+function sniffZip(bytes: Uint8Array): AttachmentMime | null {
+  const names = unzip(bytes).map((entry) => entry.name);
+  if (names.includes("word/document.xml")) return DOCX_MIME;
+  if (names.includes("xl/workbook.xml")) return XLSX_MIME;
+  return null;
+}
+
+/** Text that decodes as UTF-8 without control characters and has separators on its first line. */
+function sniffCsv(bytes: Uint8Array): AttachmentMime | null {
+  const head = Buffer.from(bytes.subarray(0, 4096)).toString("utf8");
+  if (head.includes("�") || /[\u0000-\u0008\u000e-\u001f]/.test(head)) return null;
+  const firstLine = head.split(/\r?\n/)[0] ?? "";
+  return /[,;\t]/.test(firstLine) ? "text/csv" : null;
+}
 
 function sniff(bytes: Uint8Array): AttachmentMime | null {
   if (bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) return "application/pdf";
@@ -24,7 +53,9 @@ function sniff(bytes: Uint8Array): AttachmentMime | null {
   ) {
     return "image/webp";
   }
-  return null;
+  // PK\003\004: a zip, so a Word or Excel package.
+  if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return sniffZip(bytes);
+  return sniffCsv(bytes);
 }
 
 function sanitizeName(name: string): string {
@@ -40,7 +71,15 @@ export function decodeAttachment(input: { name?: unknown; mime?: unknown; data?:
   const kind = sniff(bytes);
   if (!kind || !MIME_OK.has(kind)) return { ok: false };
   const claimed = typeof input.mime === "string" ? input.mime.toLowerCase().split(";")[0].trim() : "";
-  if (claimed && claimed !== kind && !(kind === "image/jpeg" && claimed === "image/jpg")) return { ok: false };
+  const sameEnough =
+    !claimed ||
+    claimed === kind ||
+    (kind === "image/jpeg" && claimed === "image/jpg") ||
+    // Browsers label a CSV in several ways, and some send no useful type for Office files.
+    (kind === "text/csv" && /^(text\/(csv|plain|tab-separated-values)|application\/(csv|vnd\.ms-excel))$/.test(claimed)) ||
+    (kind === DOCX_MIME && /^application\/(msword|octet-stream|zip)$/.test(claimed)) ||
+    (kind === XLSX_MIME && /^application\/(vnd\.ms-excel|octet-stream|zip)$/.test(claimed));
+  if (!sameEnough) return { ok: false };
   const name = sanitizeName(typeof input.name === "string" ? input.name : "file");
   return { ok: true, file: { name, mime: kind, bytes } };
 }
@@ -105,11 +144,35 @@ export function dataUrl(file: Attachment): string {
   return `data:${file.mime};base64,${Buffer.from(file.bytes).toString("base64")}`;
 }
 
-/** Text placed in the prompt so a model that cannot read files still sees a PDF's words. */
+/** Text placed in the prompt so a model that cannot read files still sees the file's words. */
 export function attachmentNote(file: Attachment): string {
   if (file.mime === "application/pdf") {
     const text = extractPdfText(file.bytes);
     return text ? `PDF ${file.name}:\n${text}` : `PDF ${file.name}: no extractable text.`;
   }
+  if (file.mime === DOCX_MIME) {
+    const { text } = readDocx(file.bytes);
+    return text ? `Word document ${file.name}:\n${text}` : `Word document ${file.name}: no readable text.`;
+  }
+  if (file.mime === XLSX_MIME) {
+    const { text } = readXlsx(file.bytes);
+    return text ? `Excel workbook ${file.name}:\n${text}` : `Excel workbook ${file.name}: no readable cells.`;
+  }
+  if (file.mime === "text/csv") {
+    const { text } = readCsv(file.bytes, file.name);
+    return text ? `CSV ${file.name}:\n${text}` : `CSV ${file.name}: no readable rows.`;
+  }
   return `Image ${file.name} (${file.mime}).`;
 }
+
+/** The rows of every attached spreadsheet or CSV, for the analysis engine. */
+export function attachmentTables(files: Attachment[]): Table[] {
+  return files.flatMap((file) => {
+    if (file.mime === XLSX_MIME) return readXlsx(file.bytes).tables;
+    if (file.mime === "text/csv") return readCsv(file.bytes, file.name).tables;
+    return [];
+  });
+}
+
+/** Only images and PDFs can be sent to a model as bytes; the rest go as the text above. */
+export const isVisualFile = (file: Attachment) => file.mime === "application/pdf" || file.mime.startsWith("image/");

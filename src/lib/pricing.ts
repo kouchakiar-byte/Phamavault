@@ -11,8 +11,16 @@ export const paidSections = sections
 export const isPaidSection = (value: string): value is PaidSection =>
   (paidSections as readonly string[]).includes(value);
 
-/** The eleven sections of the individual and team plans; the pharmacy section comes only with the pharmacy plan. */
-export const coreSections = paidSections.filter((s) => s !== "pharmacy");
+/**
+ * What each plan opens. Every plan has PharmaVault AI. Project management comes only
+ * with the team plan, and the pharmacy section only with the pharmacy plan.
+ */
+/** The eleven sections of the individual plan (everything but pharmacy and project management). */
+export const coreSections = paidSections.filter((s) => s !== "pharmacy" && s !== "projects");
+/** The twelve sections of the team plan: the core sections plus project management. */
+export const teamSections = paidSections.filter((s) => s !== "pharmacy");
+/** The twelve sections of the pharmacy plan: the core sections plus the pharmacy section. */
+export const pharmacySections = paidSections.filter((s) => s !== "projects");
 
 export type PlanId = "individual" | "team" | "pharmacy";
 export const planIds: readonly PlanId[] = ["individual", "team", "pharmacy"];
@@ -20,7 +28,8 @@ export const planIds: readonly PlanId[] = ["individual", "team", "pharmacy"];
 export const isPlanId = (value: string): value is PlanId => (planIds as readonly string[]).includes(value);
 
 /** Sections a plan opens. */
-export const sectionsOf = (plan: PlanId): PaidSection[] => (plan === "pharmacy" ? [...paidSections] : [...coreSections]);
+export const sectionsOf = (plan: PlanId): PaidSection[] =>
+  plan === "pharmacy" ? [...pharmacySections] : plan === "team" ? [...teamSections] : [...coreSections];
 
 /** Subscription lengths offered at checkout, in months. */
 export const monthOptions = [1, 3, 6, 12] as const;

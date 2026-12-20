@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Atom, BookMarked, BookOpen, Briefcase, Calculator, ClipboardCheck, Factory, FileCheck, FlaskConical, FolderKanban, Layers, Pill, ShieldCheck, TestTubes } from "lucide-react";
+import { Atom, BookMarked, BookOpen, Briefcase, Calculator, ClipboardCheck, Factory, FileCheck, FlaskConical, FolderKanban, Layers, Pill, ShieldCheck, Sparkles, TestTubes } from "lucide-react";
 import { bi, type Bi } from "@/i18n/bi";
 
 export type SectionGroup = "knowledge" | "databases" | "tools" | "company";
@@ -81,6 +81,18 @@ export const sections = [
     ),
   },
   {
+    slug: "ai",
+    href: "ai",
+    plate: "AI",
+    icon: Sparkles,
+    group: "tools",
+    title: bi("PharmaVault AI", "هوش مصنوعی فارماوالت (PharmaVault AI)"),
+    description: bi(
+      "A pharmaceutical AI assistant that searches every PharmaVault database and handbook, answers with references, reads PDF, Word, Excel and CSV files, analyses data (mean, SD, RSD, trend, specification limits) and returns its answer as a Word or Excel file.",
+      "دستیار هوش مصنوعی تخصصی داروسازی که در همه پایگاه‌های داده و هندبوک‌های فارماوالت جستجو می‌کند، با رفرنس پاسخ می‌دهد، فایل‌های PDF، Word، Excel و CSV را می‌خواند، داده‌ها را تحلیل می‌کند (میانگین، انحراف معیار، RSD، روند و حدود مشخصات) و پاسخ را به‌صورت فایل Word یا Excel تحویل می‌دهد.",
+    ),
+  },
+  {
     slug: "projects",
     href: "projects",
     plate: "PM",
@@ -88,8 +100,8 @@ export const sections = [
     group: "tools",
     title: bi("R&D project management", "مدیریت پروژه"),
     description: bi(
-      "A workspace for one pharmaceutical development project: the eight-stage lifecycle, QbD, an FMEA register, the ICH Q1A(R2) stability calendar, a team board, CTD Module 3, formulation trials, f2 and an API–excipient compatibility matrix.",
-      "فضای کار یک پروژه توسعه دارویی: چرخه هشت‌مرحله‌ای، \u2066QbD\u2069، ثبت \u2066FMEA\u2069، تقویم پایداری \u2066ICH Q1A(R2)\u2069، تابلوی وظایف، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس سازگاری \u2066API\u2069 و \u2066Excipient\u2069.",
+      "Team plan only. A workspace for one pharmaceutical development project: the eight-stage lifecycle, QbD, an FMEA register, the ICH Q1A(R2) stability calendar, a team board, CTD Module 3, formulation trials, f2 and an API–excipient compatibility matrix.",
+      "ویژه اشتراک تیمی. فضای کار یک پروژه توسعه دارویی: چرخه هشت‌مرحله‌ای، \u2066QbD\u2069، ثبت \u2066FMEA\u2069، تقویم پایداری \u2066ICH Q1A(R2)\u2069، تابلوی وظایف، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس سازگاری \u2066API\u2069 و \u2066Excipient\u2069.",
     ),
   },
   {

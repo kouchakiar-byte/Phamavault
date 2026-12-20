@@ -42,9 +42,20 @@ export type ContentPart =
 
 export type OutboundMessage = { role: "system" | ChatRole; content: string | ContentPart[] };
 
-export type AttachmentMime = "application/pdf" | "image/png" | "image/jpeg" | "image/webp" | "image/gif";
+export type AttachmentMime =
+  | "application/pdf"
+  | "image/png"
+  | "image/jpeg"
+  | "image/webp"
+  | "image/gif"
+  | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  | "text/csv";
 
 export type Attachment = { name: string; mime: AttachmentMime; bytes: Uint8Array };
+
+/** A file the answer offers for download: Word or Excel, built on the server. */
+export type AnswerFile = { name: string; mime: string; data: string };
 
 export type SourceHit = { title: string; href: string; kind: string; n: number };
 

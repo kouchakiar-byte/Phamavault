@@ -268,7 +268,7 @@ export const freeHandbooks: FreeHandbook[] = [
 export const handbookUrl = (h: FreeHandbook) => `/api/free-handbooks/${h.slug}${h.edition ? `?v=${h.edition}` : ""}`;
 
 /** Shown side by side and freely downloadable. Order is the on-page order. */
-export const featuredHandbookSlugs = ["hplc", "tablet-defects"] as const;
+export const featuredHandbookSlugs = ["oos", "tablet-defects"] as const;
 
 export const isFreeHandbook = (handbook: { slug: string }) =>
   (featuredHandbookSlugs as readonly string[]).includes(handbook.slug);
