@@ -2,7 +2,8 @@
 
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
+import type { SearchResult } from "@/lib/site-search";
+import { Lock, Search, FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
@@ -16,6 +17,7 @@ type Turn = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  attachmentNames?: string[];
   slot?: Slot;
   fallback?: boolean;
   sources?: Source[];
@@ -60,6 +62,7 @@ const ACCEPT = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "text/csv",
+  ".pdf", ".png", ".jpeg", ".jpg", ".gif", ".webp",
   ".docx",
   ".xlsx",
   ".csv",
@@ -299,7 +302,86 @@ async function toAttachment(file: File): Promise<{ name: string; mime: string; d
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
   });
-  return { name: file.name, mime: file.type || "application/octet-stream", data };
+  return { name: file.name, mime: file.type === "application/octet-stream" ? "" : file.type, data };
+}
+
+function ResearchPanel({ locale, onInsert, disabled }: {
+  locale: Locale;
+  onInsert: (title: string) => void;
+  disabled: boolean;
+}) {
+  const fa = locale === "fa";
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const [failed, setFailed] = useState(false);
+  const q = query.trim();
+
+  useEffect(() => {
+    if (q.length < 2) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ q, lang: locale, scope: "all", n: "3" });
+        const response = await fetch(`/api/search?${params}`, { signal: controller.signal });
+        if (!response.ok) throw new Error("Search unavailable");
+        const data: SearchResult = await response.json();
+        if (!Array.isArray(data.groups)) throw new Error("Invalid results");
+        if (!controller.signal.aborted) setResult(data);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, locale]);
+
+  const label = fa ? "جست‌وجو در فارماوالت" : "Search PharmaVault";
+  return (
+    <section className="mb-3 rounded-xl border border-line bg-paper p-3" aria-label={label}>
+      <input type="search" autoComplete="off" maxLength={160} aria-label={label} dir="auto"
+        className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-molecule-500"
+        placeholder={fa ? "نام ماده، برند یا موضوع را بنویسید" : "Enter a material, brand or topic"}
+        value={query} onChange={(event) => {
+          const value = event.target.value;
+          if (value.trim() !== q) {
+            setResult(null);
+            setFailed(false);
+          }
+          setQuery(value);
+        }} />
+      <p role="status" className="mt-2 text-xs leading-6 text-muted">
+        {q.length < 2 ? (fa ? "حداقل دو حرف وارد کنید." : "Enter at least two characters.")
+          : failed ? (fa ? "جست‌وجو انجام نشد. دوباره تلاش کنید." : "Search failed. Try again.")
+          : !result ? (fa ? "در حال جست‌وجو…" : "Searching…")
+          : !result.groups.some(group => group.items.length) ? (fa ? "نتیجه‌ای پیدا نشد." : "No matches.")
+          : (fa ? "با انتخاب «افزودن»، فقط عنوان به پرسش اضافه می‌شود." : "Add inserts the title into your question.")}
+      </p>
+      {result && <div className="max-h-64 overflow-y-auto">
+        {result.fuzzy && <p className="text-xs text-muted">{fa ? "نتایج مشابه" : "Approximate matches"}</p>}
+        {result.groups.map(group => group.items.length > 0 && (
+          <section key={group.key} className="mt-2">
+            <h3 className="text-xs font-bold text-molecule-700">{group.label} ({group.total})</h3>
+            {group.items.map(hit => (
+              <div key={hit.href + hit.title} className="flex items-center gap-2 border-b border-line py-2 text-sm">
+                <Link href={hit.href} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 break-words hover:underline">
+                  {hit.locked && <Lock className="me-1 inline size-3" aria-label={fa ? "اشتراکی" : "Subscription"} />}
+                  <bdi>{hit.title}</bdi>
+                  {hit.sub && <span className="block truncate text-xs text-muted">{hit.sub}</span>}
+                </Link>
+                <button type="button" disabled={disabled} onClick={() => onInsert(hit.title)}
+                  aria-label={(fa ? "افزودن به پرسش " : "Add to question ") + hit.title}
+                  className="shrink-0 rounded-full border border-line bg-white px-3 py-2 text-xs font-bold text-molecule-700 disabled:opacity-50">
+                  {fa ? "افزودن" : "Add"}
+                </button>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>}
+    </section>
+  );
 }
 
 export function AiChat({
@@ -317,6 +399,7 @@ export function AiChat({
 }) {
   const t = aiCopy;
   const fileId = useId();
+  const [searchOpen, setSearchOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -367,25 +450,38 @@ export function AiChat({
     scrollDown();
   };
 
+  const fa = locale === "fa";
+  const busy = !configured || pending || recording || transcribing;
+  const insert = (value: string) => {
+    setText(current => current.trim() ? current.trimEnd() + "\n" + value : value);
+    boxRef.current?.focus();
+  };
+
   const onFiles = (list: FileList | null) => {
-    setFileError("");
-    if (!list?.length) return;
+    if (!list?.length || busy) return;
     const next = [...files];
+    const problems: string[] = [];
     for (const file of list) {
       if (next.length >= MAX_FILES) {
-        setFileError(t.badFile[locale]);
+        problems.push(fa ? "حداکثر 3 فایل مجاز است." : "Maximum of 3 files reached.");
         break;
       }
-      // Some browsers send no type for .docx, .xlsx and .csv, so the extension decides.
-      const name = file.name.toLowerCase();
-      const byExtension = /\.(pdf|docx|xlsx|csv|png|jpe?g|webp|gif)$/.exec(name)?.[0] ?? "";
-      const mime = file.type || "";
-      if ((!ACCEPT.includes(mime) && !ACCEPT.includes(byExtension)) || file.size <= 0 || file.size > MAX_BYTES) {
-        setFileError(t.badFile[locale]);
-        continue;
+      const ext = /\.[^.]+$/.exec(file.name.toLowerCase())?.[0] ?? "";
+      let reason = "";
+      if (file.size === 0) reason = fa ? "فایل خالی است" : "Empty file";
+      else if (file.size > MAX_BYTES) reason = fa ? "بیشتر از 4 مگابایت" : "Exceeds 4 MB";
+      else if (!ACCEPT.includes(file.type) && !ACCEPT.includes(ext)) reason = fa ? "فرمت پشتیبانی نمی‌شود" : "Unsupported format";
+      else if (next.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) {
+        reason = fa ? "قبلاً اضافه شده" : "Already attached";
       }
-      next.push(file);
+      if (reason) problems.push(file.name + " — " + reason);
+      else next.push(file);
+      if (problems.length >= 3 && next.length + problems.length < files.length + list.length) {
+        problems.push(fa ? "فایل‌های بعدی بررسی نشدند." : "Remaining files were not checked.");
+        break;
+      }
     }
+    setFileError(problems.join(" · "));
     setFiles(next);
   };
 
@@ -553,13 +649,21 @@ export function AiChat({
 
   const send = async (value: string) => {
     const question = value.trim();
-    if (pending || transcribing) return;
+    if (pendingRef.current || pending || transcribing) return;
     if (!question && files.length === 0) {
       if (!recordRef.current) push({ id: crypto.randomUUID(), role: "assistant", content: t.empty[locale], notice: true });
       return;
     }
     stopRecorder(false);
-    const userTurn: Turn = { id: crypto.randomUUID(), role: "user", content: question || files.map((file) => file.name).join("، ") };
+    if (!configured) {
+      push({ id: crypto.randomUUID(), role: "assistant", content: t.unconfigured[locale], notice: true });
+      return;
+    }
+    if (requireAccount && !signedIn) {
+      push({ id: crypto.randomUUID(), role: "assistant", content: t.auth[locale], notice: true, login: true });
+      return;
+    }
+    const userTurn: Turn = { attachmentNames: question ? files.map(file => file.name) : [], id: crypto.randomUUID(), role: "user", content: question || files.map((file) => file.name).join("، ") };
     const history = [...turns.filter((turn) => !turn.notice), userTurn].map((turn) => ({
       role: turn.role,
       content: turn.role === "assistant" && turn.formula?.brief ? `${turn.formula.brief}\n\n${turn.content}` : turn.content,
@@ -570,15 +674,13 @@ export function AiChat({
     setVoiceNote("");
     const sending = files;
     setFiles([]);
+    setFileError("");
+    const restoreDraft = () => {
+      setTurns(current => current.filter(turn => turn.id !== userTurn.id));
+      setFiles(sending);
+      setText(value);
+    };
     scrollDown();
-    if (!configured) {
-      push({ id: crypto.randomUUID(), role: "assistant", content: t.unconfigured[locale], notice: true });
-      return;
-    }
-    if (requireAccount && !signedIn) {
-      push({ id: crypto.randomUUID(), role: "assistant", content: t.auth[locale], notice: true, login: true });
-      return;
-    }
     pendingRef.current = true;
     setPending(true);
     try {
@@ -605,6 +707,7 @@ export function AiChat({
           analysedColumns: data.analysedColumns,
         });
       } else {
+        restoreDraft();
         push({
           id: crypto.randomUUID(),
           role: "assistant",
@@ -615,6 +718,7 @@ export function AiChat({
         });
       }
     } catch {
+      restoreDraft();
       push({ id: crypto.randomUUID(), role: "assistant", content: t.network[locale], notice: true });
     } finally {
       pendingRef.current = false;
@@ -663,6 +767,7 @@ export function AiChat({
               <div className={turn.role === "user" ? "rounded-2xl rounded-ss-md bg-molecule-700 px-4 py-3 text-sm leading-7 text-white" : "rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink"}>
                 {turn.formula && <FormulaPanel formula={turn.formula} locale={locale} />}
                 {turn.role === "user" ? showMixed(turn.content) : renderAnswer(turn.content)}
+                {!!turn.attachmentNames?.length && <p className="mt-2 break-all text-xs">{turn.attachmentNames.join(" · ")}</p>}
                 {turn.login && (
                   <Link href={loginHref} className="mt-3 inline-flex rounded-full bg-molecule-700 px-4 py-2 text-sm font-bold text-white hover:bg-molecule-800">
                     {t.signIn[locale]}
@@ -748,26 +853,65 @@ export function AiChat({
           ))}
           {pending && <p className="self-end text-sm text-muted">{t.sending[locale]}</p>}
         </div>
+        <div className="border-t border-line px-3 pt-3 sm:px-4">
+          <button type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen(open => !open)}
+            className="mb-2 inline-flex items-center gap-2 rounded-full bg-vault-50 px-3 py-2 text-sm font-bold text-vault-900">
+            <Search className="size-4" aria-hidden="true" />
+            {fa ? "جست‌وجو در فارماوالت" : "Search PharmaVault"}
+          </button>
+          {searchOpen && <ResearchPanel locale={locale} disabled={busy} onInsert={insert} />}
+        </div>
         <form
-          className="border-t border-line bg-white p-3 sm:p-4"
+          className="bg-white p-3 sm:p-4"
+          onDragOver={event => {
+            if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+          }}
+          onDrop={event => {
+            if (!event.dataTransfer.files.length) return;
+            event.preventDefault();
+            onFiles(event.dataTransfer.files);
+          }}
+          onPaste={event => {
+            if (!event.clipboardData.files.length || event.clipboardData.getData("text/plain")) return;
+            event.preventDefault();
+            onFiles(event.clipboardData.files);
+          }}
           onSubmit={(event) => {
             event.preventDefault();
             void send(text);
           }}
         >
-          {files.length > 0 && (
+          <p className="mb-2 text-xs leading-6 text-muted">
+            {fa ? "پیوست، کشیدن فایل یا چسباندن تصویر · حداکثر 3 فایل، هرکدام 4 مگابایت" : "Attach, drop files or paste an image · Up to 3 files, 4 MB each"}
+            <span dir="ltr"> · PDF, DOCX, XLSX, CSV, PNG, JPG, GIF, WebP</span>
+          </p>
+          {files.length > 0 && <>
+          <div className="mb-2 flex flex-wrap gap-2">
+            {[
+              { label: fa ? "خلاصه مستند" : "Summarize", prompt: fa ? "هر فایل را جداگانه خلاصه کن. برای هر نکته نام فایل و در صورت دسترسی شماره صفحه یا نام شیت را بنویس. بخش‌های ناخوانا را مشخص کن." : "Summarize each file separately. Cite filenames and available pages or sheets. Flag unreadable sections." },
+              { label: fa ? "جست‌وجو در فایل" : "Find in files", prompt: fa ? "در فایل‌های پیوست شواهد مرتبط را با نام فایل و محل دقیق در صورت دسترسی بیاور. موارد یافت‌نشده را مشخص کن. موضوع جست‌وجو: " : "Find matching evidence in the attachments. Cite filename and location where available. Flag missing evidence. Search topic: " },
+              ...(files.length > 1 ? [{ label: fa ? "مقایسه" : "Compare", prompt: fa ? "فایل‌ها را در یک جدول با نام هر فایل مقایسه کن. تفاوت اعداد، واحدها و موارد فاقد داده را جداگانه بنویس." : "Compare files in a table by filename. Flag discrepancies, unit differences and missing values." }] : []),
+              { label: fa ? "جدول Excel" : "Excel table", prompt: fa ? "داده‌های عددی را با نام فایل، عنوان، مقدار و واحد در فایل Excel ارائه کن. جای داده‌های ناموجود را خالی بگذار." : "Export numeric data to Excel with filename, parameter, value and unit. Leave missing values blank." },
+            ].map(action => (
+              <button type="button" key={action.label} disabled={busy} onClick={() => insert(action.prompt)}
+                className="rounded-full border border-line px-3 py-2 text-xs font-semibold text-molecule-700 hover:bg-vault-50 disabled:opacity-50">
+                {action.label}
+              </button>
+            ))}
+          </div>
             <ul className="mb-2 flex flex-wrap gap-2">
               {files.map((file, index) => (
-                <li key={`${file.name}-${index}`} className="inline-flex items-center gap-2 rounded-full bg-vault-50 px-3 py-1 text-xs text-vault-900">
-                  <span dir="auto">{file.name}</span>
-                  <button type="button" className="text-muted hover:text-vault-900" aria-label={t.removeFile[locale]} onClick={() => setFiles(files.filter((_, i) => i !== index))}>
+                <li key={`${file.name}-${index}`} className="inline-flex max-w-full items-center gap-2 rounded-full bg-vault-50 px-3 py-1 text-xs text-vault-900">
+                  <span className="truncate" title={file.name} dir="auto">{file.name}</span>
+                  <span dir="ltr" className="shrink-0">{Math.ceil(file.size / 1024)} KB</span>
+                  <button type="button" className="text-muted hover:text-vault-900" aria-label={t.removeFile[locale] + " " + file.name} onClick={() => { setFileError(""); setFiles(files.filter((_, i) => i !== index)); }}>
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
                 </li>
               ))}
             </ul>
-          )}
-          {fileError && <p className="mb-2 text-sm text-warn">{fileError}</p>}
+          </>}
+          {fileError && <p role="alert" className="mb-2 break-words text-sm text-warn">{fileError}</p>}
           {(recording || transcribing) && (
             <p className="mb-2 text-sm text-vault-900" role="status">
               {transcribing ? t.transcribing[locale] : t.recording[locale].replace("{n}", clock(seconds))}
@@ -826,12 +970,12 @@ export function AiChat({
                 if (voiceError) setVoiceError("");
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   void send(text);
                 }
               }}
-              className="min-h-11 flex-1 resize-y rounded-2xl border border-line bg-paper px-4 py-2 text-sm leading-7 outline-none focus:border-molecule-500 disabled:opacity-60"
+              className="min-h-11 min-w-0 flex-1 resize-y rounded-2xl border border-line bg-paper px-4 py-2 text-sm leading-7 outline-none focus:border-molecule-500 disabled:opacity-60"
             />
             <button
               type="submit"
@@ -845,7 +989,7 @@ export function AiChat({
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>{left != null ? t.remaining[locale].replace("{n}", String(left)) : ""}</span>
             {turns.length > 0 && (
-              <button type="button" className="inline-flex items-center gap-1 font-semibold text-molecule-700 hover:underline" onClick={() => { stopRecorder(false); window.speechSynthesis?.cancel(); setSpeakingId(null); setVoiceError(""); setVoiceNote(""); setTurns([]); setLeft(null); }}>
+              <button type="button" className="inline-flex items-center gap-1 font-semibold text-molecule-700 hover:underline" disabled={pending || transcribing} onClick={() => { setSearchOpen(false); setText(""); setFiles([]); setFileError(""); stopRecorder(false); window.speechSynthesis?.cancel(); setSpeakingId(null); setVoiceError(""); setVoiceNote(""); setTurns([]); setLeft(null); }}>
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 {t.newChat[locale]}
               </button>
