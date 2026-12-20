@@ -2,8 +2,9 @@ import type { Locale } from "@/i18n/config";
 import { allow } from "@/lib/rate-limit";
 import type { User } from "@/lib/auth";
 import { aiLimits, configuredModels, costMicro, modelConfig, pricesConfigured } from "./config";
+import { analyseTable, analysisPrompt, specFromQuestion, type TableStats } from "./analyse";
 import { classify } from "./classifier";
-import { attachmentNote } from "./files";
+import { attachmentNote, attachmentTables } from "./files";
 import { guardInput, guardOutput, sanitizeUserText } from "./guard";
 import { presentFormula } from "./formula";
 import { groundAnswer } from "./ground";
@@ -21,7 +22,20 @@ import type { Attachment, FormulaCard, HistoryMessage, Slot, SourceHit } from ".
 export type ChatCode = "unconfigured" | "auth" | "quota" | "rate" | "guard" | "upstream" | "bad_request";
 
 export type ChatResult =
-  | { ok: true; answer: string; slot: Slot; fallback: boolean; sources: SourceHit[]; remainingRequests: number; truncated: boolean; formula: FormulaCard | null; direct: boolean }
+  | {
+      ok: true;
+      answer: string;
+      slot: Slot;
+      fallback: boolean;
+      sources: SourceHit[];
+      remainingRequests: number;
+      truncated: boolean;
+      formula: FormulaCard | null;
+      direct: boolean;
+      /** Statistics computed from an attached spreadsheet or CSV, for the Excel download. */
+      stats: TableStats[];
+      question: string;
+    }
   | { ok: false; code: ChatCode; guard?: "patient_dose" | "injection"; messageKey: ChatCode | "patient_dose" | "injection" };
 
 /**
@@ -120,6 +134,8 @@ export async function answerQuestion(input: {
       formula: null,
       remainingRequests: reservation.remainingAfter,
       sources: [],
+      stats: [],
+      question: guarded.text,
     };
   }
   const formulaPrompt = formula?.mode === "explain" ? formula.prompt : "";
@@ -132,6 +148,13 @@ export async function answerQuestion(input: {
     : (solveCalculation(latestQuestion) ??
       (latestQuestion.trim().length < 220 && previousQuestion ? solveCalculation(`${previousQuestion}\n${latestQuestion}`) : null));
   const calcPrompt = calculation?.prompt ?? "";
+  // Spreadsheet and CSV attachments are analysed here, so the figures in the answer are arithmetic.
+  const spec = specFromQuestion(latestQuestion || guarded.text);
+  const stats = attachmentTables(input.files)
+    .map((table) => analyseTable(table, spec))
+    .filter((table): table is TableStats => table != null)
+    .slice(0, 4);
+  const statsPrompt = analysisPrompt(stats, spec);
   const query = retrievalText(basis);
   const lexical = retrieve(query, CANDIDATE_LIMIT);
   const ranked = await rerankLexical(
@@ -147,7 +170,7 @@ export async function answerQuestion(input: {
     guarded.text,
     notes,
     sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
-    { formula: formulaPrompt, calculation: calcPrompt, continue: continued },
+    { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
   );
 
   let lastError = "all_failed";
@@ -167,7 +190,8 @@ export async function answerQuestion(input: {
         let finishReason = completion.finishReason;
         // Technical answers are drafted, then checked against the passages and the engine block.
         // Plain arithmetic stays on one call: the calculator block is already the source of the figures.
-        if (preferred !== "model3" && input.files.length === 0 && (/\d/.test(text) || /\[\d+\]/.test(text))) {
+        // Data files are checked too: the statistics block is authoritative and the draft must match it.
+        if (preferred !== "model3" && (input.files.length === 0 || statsPrompt) && (/\d/.test(text) || /\[\d+\]/.test(text))) {
           try {
             const review = await completeChat(
               model,
@@ -175,7 +199,7 @@ export async function answerQuestion(input: {
                 input.locale,
                 text,
                 sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
-                { formula: formulaPrompt, calculation: calcPrompt, continue: continued },
+                { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
               ),
               budget,
               0,
@@ -196,7 +220,7 @@ export async function answerQuestion(input: {
               locale: input.locale,
               passageCount: sources.length,
               passages: sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
-              authority: [formulaPrompt, calcPrompt].filter(Boolean).join("\n"),
+              authority: [formulaPrompt, calcPrompt, statsPrompt].filter(Boolean).join("\n"),
               stated: basis
                 .filter((message) => message.role === "user")
                 .map((message) => message.content)
@@ -224,6 +248,8 @@ export async function answerQuestion(input: {
           direct: false,
           truncated: !guardedOut.replaced && (answerWasCut(finishReason) || guardedOut.clipped),
           formula: formulaCard,
+          stats,
+          question: guarded.text,
           remainingRequests: reservation.remainingAfter,
           sources: sources.flatMap((source, index) => {
             const n = index + 1;

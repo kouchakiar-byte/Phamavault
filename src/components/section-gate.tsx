@@ -49,6 +49,7 @@ const previews: Record<PaidSection, StaticImageData> = {
   qa: qaPreview,
   references: referencesPreview,
   pharmacy: pharmacyPreview,
+  ai: toolsPreview,
 };
 const p = copy.plans.pricing;
 
@@ -194,6 +195,7 @@ function Paywall({ section, locale, state }: { section: PaidSection; locale: Loc
           <p className="mx-auto mt-3 max-w-xl rounded-xl bg-molecule-50/60 px-4 py-3 text-sm leading-relaxed text-ink">{description[locale]}</p>
           <p className="mt-4 leading-relaxed text-muted">{(signedIn ? t.trialOverText : state === "guestUsed" ? t.guestUsedText : t.signupText)[locale].replace("{section}", title).replace("{total}", String(GUEST_USES))}</p>
           {section === "pharmacy" && <p className="mt-2 text-sm text-muted">{t.textPharmacy[locale]}</p>}
+          {section === "projects" && <p className="mt-2 text-sm text-muted">{t.textProjects[locale]}</p>}
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
             {!signedIn ? (
               <>
@@ -204,6 +206,8 @@ function Paywall({ section, locale, state }: { section: PaidSection; locale: Loc
               </>
             ) : section === "pharmacy" ? (
               <ButtonLink href={`${buy}?plan=pharmacy`}>{t.buyPharmacy[locale].replace("{price}", formatNumber(p.pharmacy, locale))}</ButtonLink>
+            ) : section === "projects" ? (
+              <ButtonLink href={`${buy}?plan=team`}>{t.buyTeam[locale].replace("{price}", formatNumber(p.team, locale))}</ButtonLink>
             ) : (
               <>
                 <ButtonLink href={buy}>{t.buyAll[locale].replace("{price}", formatNumber(p.full, locale))}</ButtonLink>

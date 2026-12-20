@@ -2,13 +2,13 @@
 
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
+import { FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
 import { parseMarkdown } from "@/lib/ai/markdown";
 import { joinTranscript, pickPersianVoice, plainSpeechText } from "@/lib/ai/speech";
-import type { FormulaCard, Slot } from "@/lib/ai/types";
+import type { AnswerFile, FormulaCard, Slot } from "@/lib/ai/types";
 import { MAX_AUDIO_BYTES, MAX_RECORD_MS } from "@/lib/ai/voice-limits";
 
 type Source = { title: string; href: string; n?: number };
@@ -25,6 +25,8 @@ type Turn = {
   direct?: boolean;
   truncated?: boolean;
   formula?: FormulaCard | null;
+  files?: AnswerFile[];
+  analysedColumns?: number;
 };
 type ApiReply =
   | {
@@ -37,6 +39,8 @@ type ApiReply =
       direct?: boolean;
       truncated?: boolean;
       formula?: FormulaCard | null;
+      files?: AnswerFile[];
+      analysedColumns?: number;
     }
   | { ok: false; code: string; message: string };
 
@@ -47,8 +51,21 @@ const SLOT_LABEL: Record<Slot, string> = {
   model3: "PharmaVault AI",
 };
 
-const ACCEPT = ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif"];
+const ACCEPT = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/csv",
+  ".docx",
+  ".xlsx",
+  ".csv",
+];
 const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_FILES = 3;
 
 function renderInline(text: string, key: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -132,6 +149,18 @@ function downloadText(filename: string, content: string, mime: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** A Word or Excel file the server built, saved from its base64 bytes. */
+function downloadBase64(file: AnswerFile) {
+  const bytes = Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0));
+  const blob = new Blob([bytes as BlobPart], { type: file.mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -343,12 +372,15 @@ export function AiChat({
     if (!list?.length) return;
     const next = [...files];
     for (const file of list) {
-      if (next.length >= 2) {
+      if (next.length >= MAX_FILES) {
         setFileError(t.badFile[locale]);
         break;
       }
-      const mime = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "");
-      if (!ACCEPT.includes(mime) || file.size <= 0 || file.size > MAX_BYTES) {
+      // Some browsers send no type for .docx, .xlsx and .csv, so the extension decides.
+      const name = file.name.toLowerCase();
+      const byExtension = /\.(pdf|docx|xlsx|csv|png|jpe?g|webp|gif)$/.exec(name)?.[0] ?? "";
+      const mime = file.type || "";
+      if ((!ACCEPT.includes(mime) && !ACCEPT.includes(byExtension)) || file.size <= 0 || file.size > MAX_BYTES) {
         setFileError(t.badFile[locale]);
         continue;
       }
@@ -569,6 +601,8 @@ export function AiChat({
           direct: data.direct,
           truncated: data.truncated,
           formula: data.formula,
+          files: data.files,
+          analysedColumns: data.analysedColumns,
         });
       } else {
         push({
@@ -635,6 +669,25 @@ export function AiChat({
                   </Link>
                 )}
               </div>
+              {turn.role === "assistant" && !!turn.analysedColumns && (
+                <p className="mt-2 text-xs text-muted">{t.analysed[locale].replace("{n}", String(turn.analysedColumns))}</p>
+              )}
+              {turn.role === "assistant" && !!turn.files?.length && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {turn.files.map((file) => (
+                    <button
+                      key={file.name + file.mime}
+                      type="button"
+                      onClick={() => downloadBase64(file)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+                    >
+                      {file.name.endsWith(".xlsx") ? <FileSpreadsheet className="size-3.5" aria-hidden="true" /> : <FileText className="size-3.5" aria-hidden="true" />}
+                      {(file.name.endsWith(".xlsx") ? t.download.xlsx : t.download.docx)[locale]}
+                    </button>
+                  ))}
+                  <span className="text-xs text-muted">{t.download.hint[locale]}</span>
+                </div>
+              )}
               {turn.role === "assistant" && !turn.notice && persianVoice && (
                 <button
                   type="button"

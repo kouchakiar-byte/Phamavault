@@ -55,7 +55,7 @@ async function ProjectsBody() {
       teams={teams.map((t) => ({ id: t.id, label: t.label }))}
       loginHref={`${href(locale, "account/login")}?next=${encodeURIComponent(next)}`}
       registerHref={`${href(locale, "account/register")}?next=${encodeURIComponent(next)}`}
-      buyHref={href(locale, "account/buy")}
+      buyHref={`${href(locale, "account/buy")}?plan=team`}
     />
   );
 }

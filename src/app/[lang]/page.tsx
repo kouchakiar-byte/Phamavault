@@ -36,8 +36,8 @@ import ctdPhoto from "@/assets/photos/ctd-dossier.webp";
 import flaskPhoto from "@/assets/photos/flask.webp";
 import pillsYellow from "@/assets/photos/pills-yellow.webp";
 
-// The platform's sections, CTD compilation included; enterprise solutions are a plan, not a section.
-const platformSections = sections.filter((s) => s.slug !== "enterprise");
+// Every area of the platform, the two services (CTD compilation and enterprise solutions) included.
+const platformSections = sections;
 import { copy, siteConfig } from "@/content/site";
 import { excipients, formulation, handbooks, rawMaterials, regulatory, sops } from "@/data";
 import suppliers from "@/data/suppliers.json";

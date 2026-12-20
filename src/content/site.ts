@@ -235,10 +235,10 @@ export const copy = {
 
   sectionsIntro: {
     eyebrow: bi("Inside the vault", "بخش‌های پلتفرم"),
-    title: bi("Thirteen specialised sections, one integrated platform", "سیزده بخش تخصصی در یک پلتفرم یکپارچه"),
+    title: bi("Fifteen specialised sections, one integrated platform", "پانزده بخش تخصصی در یک پلتفرم یکپارچه"),
     lead: bi(
-      "The sections are designed to work together: from an excipient you move to its suppliers, to the calculation that uses it and to the regulatory requirement that governs it. Every plan opens 11 of them; the pharmacy section comes with the pharmacy plan, and CTD compilation is a separate service.",
-      "بخش‌ها برای کار در کنار هم طراحی شده‌اند: از یک ماده جانبی به تأمین‌کنندگان آن، به محاسبه‌ای که در آن به کار می‌رود و به الزام رگولاتوری حاکم بر آن می‌رسید. هر طرح اشتراک 11 بخش را باز می‌کند؛ بخش داروخانه با اشتراک داروخانه باز می‌شود و تدوین CTD خدمتی جداگانه است.",
+      "The sections are designed to work together: from an excipient you move to its suppliers, to the calculation that uses it and to the regulatory requirement that governs it. Every plan opens at least 11 of them, PharmaVault AI included; project management comes with the team plan, the pharmacy section with the pharmacy plan, and CTD compilation is a separate service.",
+      "بخش‌ها برای کار در کنار هم طراحی شده‌اند: از یک ماده جانبی به تأمین‌کنندگان آن، به محاسبه‌ای که در آن به کار می‌رود و به الزام رگولاتوری حاکم بر آن می‌رسید. هر طرح اشتراک دست‌کم 11 بخش، از جمله هوش مصنوعی فارماوالت، را باز می‌کند؛ مدیریت پروژه ویژه اشتراک تیمی، بخش داروخانه ویژه اشتراک داروخانه، و تدوین CTD خدمتی جداگانه است.",
     ),
     open: bi("Open section", "ورود به بخش"),
   },
@@ -305,15 +305,15 @@ export const copy = {
     ),
     /** Prices in Toman per month; each `…List` is the price before that plan's discount. */
     pricing: {
-      /** Individual: the eleven core sections for one user, 10% off. */
+      /** Individual: the eleven core sections (AI included, project management not) for one user, 10% off. */
       full: 2_210_000,
       fullList: 2_455_000,
-      /** Team: the eleven core sections for six users, 20% off. */
+      /** Team: the twelve team sections (the core sections plus project management) for six users, 20% off. */
       team: 11_934_000,
       teamList: 14_917_500,
       teamUsers: 6,
       extraUser: 1_000_000,
-      /** Pharmacy: all twelve subscription sections (the pharmacy section only opens with this plan) for one user, 15% off. */
+      /** Pharmacy: twelve sections (the core sections plus pharmacy, which only opens with this plan) for one user, 15% off. */
       pharmacy: 8_700_000,
       pharmacyList: 10_235_000,
     },
@@ -324,16 +324,16 @@ export const copy = {
         id: "individual",
         name: bi("Individual", "فردی"),
         who: bi("For specialists, formulators and students", "برای کارشناسان، فرمولاتورها و دانشجویان"),
-        priceFor: bi("Full access to all 11 sections · 1 user on 1 IP", "دسترسی کامل به هر 11 بخش · یک کاربر روی یک IP"),
+        priceFor: bi("Full access to 11 sections, AI included · 1 user on 1 IP", "دسترسی کامل به 11 بخش همراه با هوش مصنوعی · یک کاربر روی یک IP"),
         saving: bi("10% off", "10% تخفیف"),
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("Monthly, or 3, 6 or 12 months at once", "ماهانه، یا 3، 6 و 12 ماهه"),
         features: [
           bi("One user on one IP", "یک کاربر روی یک IP"),
-          bi("All 11 specialised sections", "هر 11 بخش تخصصی"),
+          bi("11 specialised sections", "11 بخش تخصصی"),
+          bi("PharmaVault AI: search, file analysis, Word and Excel output", "هوش مصنوعی فارماوالت: جستجو، تحلیل فایل و خروجی Word و Excel"),
           bi("Supplier & manufacturer bank", "بانک تأمین‌کنندگان و تولیدکنندگان"),
           bi("Formulation, physical pharmacy and analytical calculators", "ماشین‌حساب‌های فرمولاسیون، فیزیکال فارماسی و آنالیز"),
-          bi("R&D project workspace, saved to the account", "فضای کار پروژه‌های R&D، ذخیره‌شده در حساب کاربری"),
           bi("SOP library and QA, QC and regulatory references", "کتابخانه SOP و مراجع QA، QC و رگولاتوری"),
         ],
         cta: bi("Subscribe", "خرید اشتراک"),
@@ -343,13 +343,15 @@ export const copy = {
         id: "enterprise",
         name: bi("Team / Organisation", "تیمی / سازمانی"),
         who: bi("For R&D, QC, QA, regulatory and supply teams of pharmaceutical companies", "برای واحدهای R&D، QC، QA، رگولاتوری و تأمین شرکت‌های دارویی"),
-        priceFor: bi("6 users on different IPs · all 11 sections", "6 کاربر با IPهای مختلف · هر 11 بخش"),
+        priceFor: bi("6 users on different IPs · 12 sections", "6 کاربر با IPهای مختلف · 12 بخش"),
         saving: bi("20% off", "20% تخفیف"),
         savingNote: bi("on the full monthly price for six users", "نسبت به قیمت پایه ماهانه شش کاربر"),
         extra: bi("Each additional user from the 7th: {extraUser} Toman per month", "هر کاربر اضافه از کاربر هفتم: {extraUser} تومان در ماه"),
         features: [
           bi("Six users on different IPs, expandable", "شش کاربر با IPهای مختلف، قابل افزایش"),
-          bi("Full access to all 11 sections for every user", "دسترسی کامل به هر 11 بخش برای همه کاربران"),
+          bi("Full access to 12 sections for every user", "دسترسی کامل به 12 بخش برای همه کاربران"),
+          bi("R&D project management, shared with the team (team plan only)", "مدیریت پروژه R&D، مشترک بین اعضای تیم (فقط اشتراک تیمی)"),
+          bi("PharmaVault AI for every user", "هوش مصنوعی فارماوالت برای همه کاربران"),
           bi("User management by the head of the unit", "مدیریت کاربران توسط مدیر واحد"),
           bi("Official quotation for the company", "پیش‌فاکتور رسمی برای شرکت"),
           bi("Dedicated support", "پشتیبانی اختصاصی"),
@@ -362,13 +364,14 @@ export const copy = {
         id: "pharmacy",
         name: bi("Pharmacy", "داروخانه"),
         who: bi("For community and hospital pharmacies", "ویژه داروخانه‌های شهری و بیمارستانی"),
-        priceFor: bi("Full access to all 12 sections · 1 user on 1 IP", "دسترسی کامل به هر 12 بخش · یک کاربر روی یک IP"),
+        priceFor: bi("Full access to 12 sections · 1 user on 1 IP", "دسترسی کامل به 12 بخش · یک کاربر روی یک IP"),
         saving: bi("15% off", "15% تخفیف"),
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("The pharmacy section opens only with this plan", "بخش داروخانه فقط با این اشتراک باز می‌شود"),
         features: [
           bi("One user on one IP", "یک کاربر روی یک IP"),
-          bi("All 12 sections, the pharmacy section included", "هر 12 بخش، همراه با بخش داروخانه"),
+          bi("12 sections, the pharmacy section included", "12 بخش، همراه با بخش داروخانه"),
+          bi("PharmaVault AI", "هوش مصنوعی فارماوالت"),
           bi("Orange Book generics and brands with the Iranian manufacturers", "داروهای ژنریک و برند Orange Book همراه با تولیدکنندگان داخلی"),
           bi("Non-sterile compounding and beyond-use dates (USP <795>)", "ساخت فرآورده‌های غیراستریل و تاریخ مصرف پس از ساخت \u2066(USP <795>)\u2069"),
           bi("Clinical and compounding calculators", "ماشین‌حساب‌های بالینی و ساخت داروهای ترکیبی"),
@@ -393,12 +396,13 @@ export const copy = {
       extraUsersValue: bi("{extraUser} per user", "{extraUser} برای هر کاربر"),
     },
     compare: [
-      { label: bi("The 11 specialised sections", "11 بخش تخصصی"), values: [true, true, true] },
+      { label: bi("The 11 core specialised sections", "11 بخش تخصصی پایه"), values: [true, true, true] },
+      { label: bi("PharmaVault AI (search, file analysis, Word and Excel output)", "هوش مصنوعی فارماوالت (جستجو، تحلیل فایل، خروجی Word و Excel)"), values: [true, true, true] },
       { label: bi("References and pharmacopoeias in pharmacy", "رفرنس‌ها و فارماکوپه‌ها در داروسازی"), values: [true, true, true] },
       { label: bi("Pharmacy section", "بخش داروخانه"), values: [false, false, true] },
       { label: bi("Supplier & manufacturer bank", "بانک تأمین‌کنندگان و تولیدکنندگان"), values: [true, true, true] },
       { label: bi("Pharmaceutical calculators and formulation tools", "ماشین‌حساب‌های داروسازی و ابزارهای فرمولاسیون"), values: [true, true, true] },
-      { label: bi("R&D project workspace", "فضای کار پروژه‌های R&D"), values: [true, true, true] },
+      { label: bi("R&D project management", "مدیریت پروژه R&D"), values: [false, true, false] },
       { label: bi("Share a project with the team subscription", "اشتراک پروژه با اشتراک تیمی"), values: [false, true, false] },
       { label: bi("SOP library, QA and QC references", "کتابخانه SOP و مراجع QA و QC"), values: [true, true, true] },
       { label: bi("CTD and ICH regulatory references", "مرجع رگولاتوری CTD و ICH"), values: [true, true, true] },
@@ -409,9 +413,9 @@ export const copy = {
     estimator: {
       title: bi("Estimate your monthly cost", "برآورد هزینه ماهانه"),
       individual: bi("Individual", "فردی"),
-      includes: bi("One user · all 11 sections", "یک کاربر · هر 11 بخش"),
+      includes: bi("One user · 11 sections, AI included", "یک کاربر · 11 بخش همراه با هوش مصنوعی"),
       pharmacy: bi("Pharmacy", "داروخانه"),
-      pharmacyIncludes: bi("One user · all 12 sections", "یک کاربر · هر 12 بخش"),
+      pharmacyIncludes: bi("One user · 12 sections, pharmacy and AI included", "یک کاربر · 12 بخش همراه با داروخانه و هوش مصنوعی"),
       team: bi("Team / Organisation", "تیمی / سازمانی"),
       users: bi("Number of users (6 or more)", "تعداد کاربران (6 یا بیشتر)"),
       perUser: bi("per user", "برای هر کاربر"),

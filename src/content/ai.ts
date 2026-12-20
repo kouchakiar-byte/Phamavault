@@ -39,8 +39,30 @@ export const aiCopy = {
   ),
   badRequest: bi("The question could not be read. Write it again, or attach a PDF or an image.", "پرسش خوانده نشد. آن را دوباره بنویسید، یا یک PDF یا تصویر پیوست کنید."),
   badFile: bi(
-    "Only a PDF or an image (PNG, JPEG, WebP, GIF) is accepted, up to 4 MB, and at most 2 files.",
-    `فقط فایل ${ltr("PDF")} یا تصویر (${ltr("PNG")}، ${ltr("JPEG")}، ${ltr("WebP")}، ${ltr("GIF")}) تا ${ltr("4 MB")} پذیرفته می‌شود، و حداکثر 2 فایل.`,
+    "Only a PDF, Word (.docx), Excel (.xlsx), CSV or an image (PNG, JPEG, WebP, GIF) is accepted, up to 4 MB, and at most 3 files.",
+    `فقط فایل ${ltr("PDF")}، ${ltr("Word (.docx)")}، ${ltr("Excel (.xlsx)")}، ${ltr("CSV")} یا تصویر (${ltr("PNG")}، ${ltr("JPEG")}، ${ltr("WebP")}، ${ltr("GIF")}) تا ${ltr("4 MB")} پذیرفته می‌شود، و حداکثر 3 فایل.`,
+  ),
+  /** Word and Excel downloads of an answer. */
+  download: {
+    docx: bi("Download as Word", "دانلود فایل Word"),
+    xlsx: bi("Download as Excel", "دانلود فایل Excel"),
+    hint: bi("The answer as a file, with its tables and statistics", "پاسخ به‌صورت فایل، همراه با جدول‌ها و آمار محاسبه‌شده"),
+  },
+  /** Headings inside the exported Word and Excel files. */
+  exportCopy: {
+    brand: bi("PharmaVault", "PharmaVault"),
+    question: bi("Question", "پرسش"),
+    answer: bi("PharmaVault AI answer", "پاسخ PharmaVault AI"),
+    sources: bi("Sources on PharmaVault", "منابع در PharmaVault"),
+    statistics: bi("Statistics", "آمار"),
+    column: bi("Column", "ستون"),
+    metric: bi("Metric", "شاخص"),
+    value: bi("Value", "مقدار"),
+  },
+  /** Said when a table was analysed, above the answer. */
+  analysed: bi(
+    "{n} numeric columns were analysed from your file; the statistics below were computed by PharmaVault.",
+    "{n} ستون عددی از فایل شما تحلیل شد؛ آمار زیر را فارماوالت محاسبه کرده است.",
   ),
   patientDose: bi(
     "PharmaVault AI does not determine a dose for a specific patient and does not prescribe. You can ask about formulation, manufacturing calculations and the technical sources on this site. A clinical decision belongs to the prescriber and the official SmPC.",
@@ -53,7 +75,7 @@ export const aiCopy = {
   placeholder: bi("Write a technical question. Shift and Enter starts a new line.", `پرسش فنی خود را بنویسید. ${ltr("Shift")} و ${ltr("Enter")} خط تازه می‌سازد.`),
   send: bi("Send", "ارسال"),
   sending: bi("Preparing the answer…", "در حال بررسی منابع و تهیه پاسخ…"),
-  attach: bi("Attach a PDF or an image", "پیوست PDF یا تصویر"),
+  attach: bi("Attach a PDF, Word, Excel, CSV or image file", "پیوست فایل PDF، Word، Excel، CSV یا تصویر"),
   removeFile: bi("Remove file", "حذف فایل"),
   micStart: bi("Record a question", "ضبط پرسش"),
   micStop: bi("Stop recording", "پایان ضبط"),

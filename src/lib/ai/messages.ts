@@ -1,6 +1,6 @@
 import type { ContentPart, HistoryMessage, OutboundMessage } from "./types.ts";
 import type { Attachment } from "./types.ts";
-import { dataUrl } from "./files.ts";
+import { dataUrl, isVisualFile } from "./files.ts";
 
 export type PromptSource = { title: string; path: string; text: string };
 
@@ -95,12 +95,13 @@ export function buildMessages(
 
 /** Model 2 receives images and the PDF bytes as well as the extracted text. */
 export function withFiles(messages: OutboundMessage[], files: Attachment[]): OutboundMessage[] {
-  if (!files.length) return messages;
+  const visual = files.filter(isVisualFile);
+  if (!visual.length) return messages;
   const next = messages.map((message) => ({ ...message }));
   const last = next[next.length - 1];
   if (!last || last.role !== "user" || typeof last.content !== "string") return messages;
   const parts: ContentPart[] = [{ type: "text", text: last.content }];
-  for (const file of files) {
+  for (const file of visual) {
     if (file.mime === "application/pdf") {
       parts.push({ type: "file", file: { filename: file.name, file_data: dataUrl(file) } });
     } else {

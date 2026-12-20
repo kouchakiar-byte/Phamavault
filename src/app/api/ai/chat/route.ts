@@ -3,8 +3,10 @@ import { aiCopy } from "@/content/ai";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getUser } from "@/lib/auth";
 import { publicAiStatus } from "@/lib/ai/config";
+import { answerDocx, answerXlsx, type ExportCopy } from "@/lib/ai/export";
 import { decodeAttachment } from "@/lib/ai/files";
 import { answerQuestion } from "@/lib/ai/handle";
+import { siteConfig } from "@/content/site";
 import { parseHistory } from "@/lib/ai/history";
 import { clientIp } from "@/lib/rate-limit";
 
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
   if (!messages) return json({ ok: false, code: "bad_request", message: say("badRequest") }, 400);
 
   const rawFiles = body.attachments == null ? [] : body.attachments;
-  if (!Array.isArray(rawFiles) || rawFiles.length > 2) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
+  if (!Array.isArray(rawFiles) || rawFiles.length > 3) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
   const files = [];
   for (const item of rawFiles) {
     if (!item || typeof item !== "object") return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
@@ -104,6 +106,22 @@ export async function POST(request: Request) {
     return json({ ok: false, code: result.code, message }, STATUS[result.code] ?? 500);
   }
 
+  // The answer as Word, and as Excel when it has a table or computed statistics.
+  const exportCopy: ExportCopy = Object.fromEntries(
+    Object.entries(aiCopy.exportCopy).map(([key, value]) => [key, value[locale]]),
+  ) as ExportCopy;
+  const answerFiles = await Promise.all([
+    answerDocx({
+      locale,
+      question: result.question,
+      answer: result.answer,
+      sources: result.sources,
+      origin: siteConfig.url,
+      copy: exportCopy,
+    }).catch(() => null),
+    Promise.resolve(answerXlsx({ locale, answer: result.answer, stats: result.stats, copy: exportCopy })).catch(() => null),
+  ]);
+
   return json({
     ok: true,
     answer: result.answer,
@@ -114,5 +132,7 @@ export async function POST(request: Request) {
     formula: result.formula,
     sources: result.sources,
     remainingRequests: result.remainingRequests,
+    analysedColumns: result.stats.reduce((n, table) => n + table.columns.length, 0),
+    files: answerFiles.filter((file) => file != null),
   });
 }

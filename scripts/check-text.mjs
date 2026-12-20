@@ -7,9 +7,11 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
+// Paths are reported with forward slashes, so the QUOTED and ALLOWED patterns
+// below match on Windows as well as on the Linux builder.
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
+    const path = join(dir, name).replace(/\\/g, "/");
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
 

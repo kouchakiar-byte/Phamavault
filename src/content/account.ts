@@ -200,8 +200,10 @@ export const account = {
     buy: bi("Buy a subscription", "خرید اشتراک"),
     buyMore: bi("Buy another subscription", "خرید اشتراک دیگر"),
     renew: bi("Renew", "تمدید"),
-    allSections: bi("All 12 sections", "هر 12 بخش"),
-    coreSections: bi("All 11 sections", "هر 11 بخش"),
+    allSections: bi("All 13 sections", "هر 13 بخش"),
+    teamSections: bi("All 12 team sections, project management included", "هر 12 بخش تیمی، همراه با مدیریت پروژه"),
+    pharmacySections: bi("All 12 sections, pharmacy included", "هر 12 بخش، همراه با داروخانه"),
+    coreSections: bi("All 11 sections, AI included", "هر 11 بخش، همراه با هوش مصنوعی"),
     until: bi("Until {date}", "تا {date}"),
     daysLeft: bi("{n} days left", "{n} روز مانده"),
     status: {
@@ -265,7 +267,7 @@ export const account = {
     lead: bi("Choose a plan and period; access opens as soon as the payment is confirmed.", "طرح و مدت را انتخاب کنید؛ دسترسی بلافاصله پس از تأیید پرداخت باز می‌شود."),
     plan: bi("Plan", "طرح"),
     sections: bi("Sections", "بخش‌ها"),
-    all: bi("All 11 sections (10% off)", "هر 11 بخش (10% تخفیف)"),
+    all: bi("All 11 sections, AI included (10% off)", "هر 11 بخش، همراه با هوش مصنوعی (10% تخفیف)"),
     allPharmacy: bi("All 12 sections, pharmacy included (15% off)", "هر 12 بخش، همراه با داروخانه (15% تخفیف)"),
     seats: bi("Number of users (at least 6)", "تعداد کاربران (حداقل 6)"),
     months: bi("Subscription period", "مدت اشتراک"),
@@ -296,15 +298,24 @@ export const account = {
       },
       scope: {
         title: bi("These vaults open for you", "این گنجینه‌ها برایتان باز می‌شود"),
-        hint: bi("The individual plan opens all 11 specialised sections.", "اشتراک فردی هر 11 بخش تخصصی را باز می‌کند."),
+        hint: bi(
+          "The individual plan opens 11 specialised sections, PharmaVault AI included. Project management comes with the team plan.",
+          "اشتراک فردی 11 بخش تخصصی، از جمله هوش مصنوعی فارماوالت، را باز می‌کند. مدیریت پروژه ویژه اشتراک تیمی است.",
+        ),
       },
       pharmacy: {
         title: bi("These vaults open for your pharmacy", "این گنجینه‌ها برای داروخانه شما باز می‌شود"),
-        hint: bi("The pharmacy plan opens all 12 sections, the pharmacy section included.", "اشتراک داروخانه هر 12 بخش، از جمله بخش داروخانه، را باز می‌کند."),
+        hint: bi(
+          "The pharmacy plan opens 12 sections: the pharmacy section and PharmaVault AI included.",
+          "اشتراک داروخانه 12 بخش، از جمله بخش داروخانه و هوش مصنوعی فارماوالت، را باز می‌کند.",
+        ),
       },
       seats: {
         title: bi("How many people get a key?", "چند نفر کلید گنجینه را می‌گیرند؟"),
-        hint: bi("Six users at least; every user gets all 11 sections.", "حداقل شش نفر؛ هر نفر به هر 11 بخش دسترسی کامل دارد."),
+        hint: bi(
+          "Six users at least; every user gets all 12 team sections, project management and PharmaVault AI included.",
+          "حداقل شش نفر؛ هر نفر به هر 12 بخش تیمی، از جمله مدیریت پروژه و هوش مصنوعی فارماوالت، دسترسی کامل دارد.",
+        ),
       },
       months: {
         title: bi("How long should it stay open?", "گنجینه تا کی برایتان باز بماند؟"),
@@ -326,16 +337,21 @@ export const account = {
   gate: {
     title: bi("This section is for subscribers", "این بخش ویژه مشترکین است"),
     text: bi(
-      "Subscribe to see “{section}”; every plan opens all 11 specialised sections.",
-      "برای دیدن «{section}» اشتراک تهیه کنید؛ هر طرح اشتراک، دسترسی کامل به هر 11 بخش تخصصی را باز می‌کند.",
+      "Subscribe to see “{section}”; every plan opens at least 11 specialised sections, PharmaVault AI included.",
+      "برای دیدن «{section}» اشتراک تهیه کنید؛ هر طرح اشتراک دست‌کم 11 بخش تخصصی، از جمله هوش مصنوعی فارماوالت، را باز می‌کند.",
     ),
     textPharmacy: bi(
       "The pharmacy section opens only with the pharmacy plan, which also opens the other 11 sections.",
       "بخش داروخانه فقط با اشتراک داروخانه باز می‌شود؛ این اشتراک 11 بخش دیگر را هم باز می‌کند.",
     ),
+    textProjects: bi(
+      "Project management opens only with the team plan (six users or more), together with the other 11 team sections.",
+      "مدیریت پروژه فقط با اشتراک تیمی (شش کاربر و بیشتر) باز می‌شود؛ این اشتراک 11 بخش دیگر را هم باز می‌کند.",
+    ),
+    buyTeam: bi("Team plan — {price} Toman / month", "اشتراک تیمی — {price} تومان در ماه"),
     buyPharmacy: bi("Pharmacy plan — {price} Toman / month", "اشتراک داروخانه — {price} تومان در ماه"),
     signIn: bi("Already subscribed? Sign in", "اشتراک دارید؟ وارد شوید"),
-    buyAll: bi("All 11 sections — {price} Toman / month", "هر 11 بخش — {price} تومان در ماه"),
+    buyAll: bi("11 sections with AI — {price} Toman / month", "11 بخش همراه با هوش مصنوعی — {price} تومان در ماه"),
     plans: bi("Compare plans", "مقایسه طرح‌ها"),
     loading: bi("Checking access…", "در حال بررسی دسترسی…"),
     signupTitle: bi("Sign up free to read this section", "برای مطالعه این بخش، رایگان ثبت‌نام کنید"),
