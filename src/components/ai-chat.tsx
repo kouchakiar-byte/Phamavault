@@ -463,13 +463,13 @@ export function AiChat({
     const problems: string[] = [];
     for (const file of list) {
       if (next.length >= MAX_FILES) {
-        problems.push(fa ? "حداکثر ۳ فایل مجاز است." : "Maximum of 3 files reached.");
+        problems.push(fa ? "حداکثر 3 فایل مجاز است." : "Maximum of 3 files reached.");
         break;
       }
       const ext = /\.[^.]+$/.exec(file.name.toLowerCase())?.[0] ?? "";
       let reason = "";
       if (file.size === 0) reason = fa ? "فایل خالی است" : "Empty file";
-      else if (file.size > MAX_BYTES) reason = fa ? "بیشتر از ۴ مگابایت" : "Exceeds 4 MB";
+      else if (file.size > MAX_BYTES) reason = fa ? "بیشتر از 4 مگابایت" : "Exceeds 4 MB";
       else if (!ACCEPT.includes(file.type) && !ACCEPT.includes(ext)) reason = fa ? "فرمت پشتیبانی نمی‌شود" : "Unsupported format";
       else if (next.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) {
         reason = fa ? "قبلاً اضافه شده" : "Already attached";
@@ -882,7 +882,7 @@ export function AiChat({
           }}
         >
           <p className="mb-2 text-xs leading-6 text-muted">
-            {fa ? "پیوست، کشیدن فایل یا چسباندن تصویر · حداکثر ۳ فایل، هرکدام ۴ مگابایت" : "Attach, drop files or paste an image · Up to 3 files, 4 MB each"}
+            {fa ? "پیوست، کشیدن فایل یا چسباندن تصویر · حداکثر 3 فایل، هرکدام 4 مگابایت" : "Attach, drop files or paste an image · Up to 3 files, 4 MB each"}
             <span dir="ltr"> · PDF, DOCX, XLSX, CSV, PNG, JPG, GIF, WebP</span>
           </p>
           {files.length > 0 && <>
