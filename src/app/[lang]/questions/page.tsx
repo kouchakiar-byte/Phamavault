@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../public/pv-questions.webp";
 import Link from "next/link";
 import { SimpleHeader } from "@/components/simple-header";
 import { Container } from "@/components/ui";
@@ -14,7 +15,7 @@ export default async function QuestionsPage() {
   const topics = Object.keys(t.topics) as Topic[];
   return (
     <>
-      <SimpleHeader locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale), label: copy.nav.home }} />
+      <SimpleHeader photo={bannerPhoto} locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale), label: copy.nav.home }} />
       <Container className="space-y-10 py-12">
         {topics.map((topic) => (
           <section key={topic}>
