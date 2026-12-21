@@ -275,7 +275,8 @@ export function Workspace({
         )}
         {notice && <p className="mb-3 text-sm text-[#fbbf24]" role="status">{notice}</p>}
 
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#07111f] px-5 py-8">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[url('/pv-projects.webp')] bg-cover bg-[position:32%_center] opacity-35 ltr:-scale-x-100" />
           <div>
             <p className="text-xs font-bold text-[#2dd4bf]" dir="ltr">PharmaVault · R&D</p>
             <h1 className="text-2xl font-extrabold">{tx("مدیریت پروژه", "Project management")}</h1>
