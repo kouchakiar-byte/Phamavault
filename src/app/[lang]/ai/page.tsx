@@ -1,3 +1,5 @@
+import bannerPhoto from "../../../../public/pv-ai.webp";
+import { HeaderPhoto } from "@/components/page-header";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { AiChat } from "@/components/ai-chat";
@@ -31,13 +33,14 @@ async function AiScreen() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-vault-900 text-white">
+        <HeaderPhoto photo={bannerPhoto} />
         <MoleculePattern className="text-white/[0.05]" />
         <div className="absolute -top-32 end-[-8%] -z-10 size-[28rem] rounded-full bg-molecule-500/15 blur-3xl" />
         <Container className="py-12 lg:py-14">
           <BackLink href={href(locale)} tone="light">
             {copy.nav.home[locale]}
           </BackLink>
-          <div className="mt-6 max-w-3xl">
+          <div className="mt-6 max-w-3xl lg:w-1/2 lg:pe-8">
             <Eyebrow inverted>
               <span dir="ltr">{aiCopy.eyebrow[locale]}</span>
             </Eyebrow>
