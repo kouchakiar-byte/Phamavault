@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../public/pv-coa-builder.webp";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { CoaBuilder, type CoaMaterial } from "@/components/coa-builder";
@@ -36,7 +37,7 @@ export default async function CoaBuilderPage() {
   const locale = await getLocale();
   return (
     <>
-      <SimpleHeader locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale, "coa-review"), label: t.back }} />
+      <SimpleHeader photo={bannerPhoto} locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale, "coa-review"), label: t.back }} />
       <Container className="py-12">
         <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
           <Builder locale={locale} />
