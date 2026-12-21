@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../../public/pv-free-handbooks.webp";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -87,7 +88,7 @@ export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/fr
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <SimpleHeader
+      <SimpleHeader photo={bannerPhoto}
         locale={locale}
         eyebrow={t.eyebrow}
         title={{ en: handbook.title.en, fa: isolateLatin(handbook.title.fa) }}

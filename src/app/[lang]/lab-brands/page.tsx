@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../public/pv-lab-brands.webp";
 import { LabBrandList } from "@/components/lab-brand-list";
 import { SimpleHeader } from "@/components/simple-header";
 import { Container } from "@/components/ui";
@@ -14,7 +15,7 @@ export default async function LabBrandsPage() {
   const suppliers = getSection("suppliers");
   return (
     <>
-      <SimpleHeader
+      <SimpleHeader photo={bannerPhoto}
         locale={locale}
         title={t.title}
         lead={t.lead}

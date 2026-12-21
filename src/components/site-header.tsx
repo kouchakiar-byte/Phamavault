@@ -11,7 +11,6 @@ import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
 import { href } from "@/lib/paths";
 import { AccountLink } from "./account-link";
-import { RndBell } from "./rnd/bell";
 import { LanguageSwitcher } from "./language-switcher";
 import { HoverMenu } from "./hover-menu";
 import { Logo } from "./logo";
@@ -166,7 +165,6 @@ export async function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <RndBell locale={locale} />
           <SiteSearch locale={locale} />
           <div className="hidden sm:block">
             <LanguageSwitcher current={locale} label={nav.language[locale]} />

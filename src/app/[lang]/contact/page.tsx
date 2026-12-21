@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../public/pv-contact.webp";
 import { Clock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { LegalPage } from "@/components/legal-page";
@@ -20,7 +21,7 @@ export default async function ContactPage() {
     { icon: Clock, label: t.hours[locale], value: c.hours[locale] },
   ];
   return (
-    <LegalPage page={contact} locale={locale}>
+    <LegalPage photo={bannerPhoto} page={contact} locale={locale}>
       <dl className="grid gap-4 sm:grid-cols-2">
         {rows
           .filter((r) => r.value)

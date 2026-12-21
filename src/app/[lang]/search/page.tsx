@@ -1,3 +1,5 @@
+import bannerPhoto from "../../../../public/pv-search.webp";
+import { HeaderPhoto } from "@/components/page-header";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { ScopePicker, SearchResults, SourceLinks } from "@/components/site-search";
@@ -78,8 +80,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/[lang]/se
   const locale = await getLocale();
   return (
     <Container className="max-w-6xl py-12 sm:py-16">
-      <h1 className="text-3xl font-bold text-vault-900">{t.title[locale]}</h1>
-      <p className="mt-3 max-w-3xl leading-relaxed text-muted">{t.lead[locale]}</p>
+      <header className="relative isolate overflow-hidden rounded-card bg-vault-900 px-6 py-10 text-white sm:px-10">
+        <HeaderPhoto photo={bannerPhoto} />
+        <h1 className="text-3xl font-bold">{t.title[locale]}</h1>
+        <p className="mt-3 leading-relaxed text-vault-100 lg:max-w-[50%]">{t.lead[locale]}</p>
+      </header>
       <div className="mt-8">
         <Suspense fallback={<SearchForm locale={locale} value="" scope="all" />}>
           <Results locale={locale} searchParams={searchParams} />
