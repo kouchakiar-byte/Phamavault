@@ -1,3 +1,4 @@
+import bannerPhoto from "../../../../public/pv-coa-review.webp";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, FilePlus2 } from "lucide-react";
 import { CoaReview } from "@/components/coa-review";
@@ -17,7 +18,7 @@ export default async function CoaReviewPage() {
   return (
     <>
       <div className="no-print">
-        <SimpleHeader locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale), label: copy.nav.home }} />
+        <SimpleHeader photo={bannerPhoto} locale={locale} title={t.title} lead={t.lead} back={{ href: href(locale), label: copy.nav.home }} />
       </div>
       <Container className="py-12">
         <Link
