@@ -1,3 +1,5 @@
+import bannerPhoto from "../../../../public/pv-free-handbooks.webp";
+import { HeaderPhoto } from "@/components/page-header";
 import Image from "next/image";
 import { BellRing, ShieldAlert, Sparkles } from "lucide-react";
 import { FeaturedHandbookGrid, HandbookDownload, handbookArchive } from "@/components/free-handbook-feature";
@@ -20,13 +22,14 @@ export default async function FreeHandbooksPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-vault-900 text-white">
+        <HeaderPhoto photo={bannerPhoto} />
         <MoleculePattern className="text-white/[0.05]" />
         <div className="absolute -top-32 end-[-8%] -z-10 size-[28rem] rounded-full bg-capsule-500/15 blur-3xl" />
         <Container className="py-14 lg:py-18">
           <BackLink href={href(locale)} tone="light">
             {copy.nav.home[locale]}
           </BackLink>
-          <div className="mt-6 max-w-3xl">
+          <div className="mt-6 max-w-3xl lg:w-1/2 lg:pe-8">
             <p className="inline-flex items-center gap-2 text-sm font-bold text-capsule-400">
               <Sparkles className="size-4" aria-hidden="true" />
               {t.eyebrow[locale]}
