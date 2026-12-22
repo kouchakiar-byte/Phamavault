@@ -132,6 +132,14 @@ export async function proxy(request: NextRequest) {
   if (!OPEN_API.test(pathname) && (await isBlockedDevice(request.cookies.get(GUEST_COOKIE)?.value))) {
     return blockedResponse(pathname.startsWith("/api/"));
   }
+  // Keep open tabs and direct clients from submitting prompts or audio during the upgrade.
+  if (process.env.PV_AI_MAINTENANCE !== "off" && pathname.startsWith("/api/ai/")) {
+    const message = preferredLocale(request) === "fa" ? "در حال ارتقا" : "Upgrade in progress";
+    return NextResponse.json(
+      { ok: false, configured: false, code: "maintenance", message },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   if (pathname.startsWith("/api/")) return NextResponse.next();
   let response = route(request);
   if (response && response.status >= 400) return response;
