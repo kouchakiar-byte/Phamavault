@@ -270,11 +270,23 @@ export default async function HomePage() {
               <span dir={locale === "fa" ? "ltr" : "rtl"}>{copy.platform[locale === "fa" ? "en" : "fa"]}</span>
             </p>
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-7">
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                <LogoMark className="size-10" />
-                <div>
-                  <p className="text-base font-bold">{copy.nav.sections[locale]}</p>
-                  <p className="text-xs font-semibold text-vault-100/70">{copy.platform[locale]}</p>
+              <div className="relative -mx-5 -mt-5 overflow-hidden rounded-t-3xl border-b border-white/10 bg-[#031e32] sm:-mx-7 sm:-mt-7">
+                <div className="relative aspect-[2.5/1] min-[480px]:aspect-[3.8/1]">
+                  <Image
+                    src="/pv-about.webp"
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 540px, (min-width: 1024px) 45vw, 100vw"
+                    className="object-cover object-left"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#031e32] to-transparent to-35% min-[480px]:bg-gradient-to-l min-[480px]:from-[#031e32] min-[480px]:from-25% min-[480px]:to-transparent min-[480px]:to-50%" />
+                </div>
+                <div className="relative flex items-center gap-3 px-5 pb-4 min-[480px]:absolute min-[480px]:inset-y-0 min-[480px]:right-0 min-[480px]:w-[37%] min-[480px]:flex-col min-[480px]:justify-center min-[480px]:gap-1 min-[480px]:p-2 min-[480px]:text-center">
+                  <LogoMark className="size-10" />
+                  <div>
+                    <p className="text-base font-bold">{copy.nav.sections[locale]}</p>
+                    <p className="text-xs font-semibold text-vault-100">{copy.platform[locale]}</p>
+                  </div>
                 </div>
               </div>
               <ul className="mt-4 grid gap-1.5">
