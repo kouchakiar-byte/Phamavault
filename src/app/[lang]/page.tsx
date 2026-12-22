@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Factory,
@@ -20,7 +20,8 @@ import {
   TestTubes,
   Truck,
 } from "lucide-react";
-import { withBrand } from "@/components/brand";
+import { goldWord, VaultWord, withBrand } from "@/components/brand";
+import { LogoMark } from "@/components/logo";
 import { PriceEstimator } from "@/components/price-estimator";
 import { WeeklyCase } from "@/components/weekly-case";
 import { BiTitle, ButtonLink, Container, MoleculePattern, SectionHead } from "@/components/ui";
@@ -28,6 +29,7 @@ import { calculation, calculations, featuredCalculations } from "@/content/calcu
 import { referenceSections } from "@/content/references";
 import { searchCopy } from "@/content/search";
 import { sections } from "@/content/sections";
+import { DnaHelix } from "@/components/dna-helix";
 import { HeroStats } from "@/components/hero-stats";
 import { LabCollage } from "@/components/lab-collage";
 import ctdPhoto from "@/assets/photos/ctd-dossier.webp";
@@ -182,89 +184,76 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Search and featured areas */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#edf7fb] via-white to-white text-vault-900">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 text-molecule-700/15 [mask-image:linear-gradient(to_right,black,transparent_32%,transparent_68%,black)]" aria-hidden="true">
-          <MoleculePattern className="text-molecule-700/15" />
-        </div>
-        <Container className="relative pb-9 pt-3 lg:pt-10">
-          <EnamadSeal locale={locale} compact className="mx-auto mb-3 w-fit !border-line !bg-white/85 shadow-sm xl:absolute xl:start-8 xl:top-5 [&_p]:!text-vault-900 [&_p+p]:hidden [&_svg]:!text-molecule-700" />
-          <h1 className="text-center text-[clamp(1.5rem,4vw,3rem)] font-extrabold leading-snug tracking-tight">
-            {copy.slogan[locale]}
-          </h1>
-          <div className="mx-auto mt-3 h-1 w-24 rounded-full bg-molecule-700" />
-          <form action={href(locale, "search")} role="search" className="mx-auto mt-6 flex max-w-3xl items-center gap-1 rounded-2xl border border-line bg-white p-1.5 shadow-lg shadow-vault-900/10 focus-within:ring-4 focus-within:ring-molecule-500/20">
-            <input type="search" name="q" aria-label={searchCopy.label[locale]}
-              placeholder={locale === "fa" ? "جست‌وجوی ماده، دارو یا تأمین‌کننده" : "Search materials, medicines or suppliers"}
-              className="pv-bare-input min-w-0 flex-1 bg-transparent px-2 py-2 text-base text-vault-900 outline-none placeholder:text-sm placeholder:text-muted sm:px-5 sm:text-lg sm:placeholder:text-lg" />
-            <button type="submit" aria-label={searchCopy.button[locale]} className="grid h-11 w-14 shrink-0 place-items-center rounded-xl bg-molecule-700 text-white transition-colors hover:bg-molecule-800 sm:h-12 sm:w-20">
-              <Search className="size-6" aria-hidden="true" />
-            </button>
-          </form>
-          <div className="mx-auto mt-4 flex flex-wrap justify-center gap-2 text-sm">
-            <span className="sr-only">{hero.popular[locale]}</span>
-            {hero.popularQueries.map((q) => (
-              <Link key={q} href={`${href(locale, "search")}?q=${encodeURIComponent(q)}`}
-                className="rounded-full bg-vault-100/70 px-3 py-1.5 font-semibold hover:bg-molecule-700 hover:text-white sm:px-5">
-                {q}
-              </Link>
-            ))}
-          </div>
-
-          <div className="relative isolate mt-7 overflow-hidden rounded-3xl bg-[#031e32] text-white md:flex md:min-h-64 md:items-center lg:min-h-72">
-            <div className="relative aspect-[2.4/1] md:absolute md:inset-0 md:-z-10 md:aspect-auto">
-              <Image src="/pv-about.webp" fill sizes="(min-width: 1280px) 1216px, 100vw" alt="" fetchPriority="high"
-                className="object-cover object-left md:object-[30%_center] md:ltr:-scale-x-100" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#031e32] via-transparent md:bg-gradient-to-r md:from-[#031e32] md:via-[#031e32]/20 md:to-transparent md:rtl:bg-gradient-to-l" />
-            </div>
-            <div className="relative px-5 pb-6 pt-1 md:w-[46%] md:py-10 md:ps-10 lg:ps-14">
-              <p className="text-lg font-bold text-capsule-400 sm:text-xl"><bdi>PharmaVault</bdi></p>
-              <h2 className="mt-1 text-2xl font-extrabold leading-snug lg:text-4xl">{copy.platform[locale]}</h2>
-              <p className="mt-2 text-sm text-white/90 lg:text-lg">{locale === "fa" ? "از تحقیق و توسعه تا تولید دارو" : "From research and development to manufacturing"}</p>
-              <a href="#featured-areas" className="mt-5 inline-flex items-center gap-4 rounded-xl border border-white px-5 py-2.5 text-sm font-bold transition-colors hover:bg-white hover:text-vault-900">
-                {locale === "fa" ? "مشاهده بخش‌ها" : "Explore sections"}
-                <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div id="featured-areas" className="mt-8 flex scroll-mt-24 items-center justify-between gap-2">
-            <h2 className="text-xl font-extrabold sm:text-2xl lg:text-3xl">{locale === "fa" ? "بخش‌های تخصصی" : "Specialist sections"}</h2>
-            <a href="#sections" className="py-2 text-sm font-bold text-molecule-700 hover:underline">{locale === "fa" ? "مشاهده همه" : "View all"}</a>
-          </div>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {[
-              { path: "ai", photo: "ai", label: "PharmaVault AI" },
-              { path: "handbooks", photo: "free-handbooks", label: locale === "fa" ? "هندبوک‌ها" : "Handbooks" },
-              { path: "qc", photo: "coa-review", label: locale === "fa" ? "کنترل کیفیت" : "Quality control" },
-              { path: "lab-brands", photo: "lab-brands", label: locale === "fa" ? "تجهیزات آزمایشگاهی" : "Lab equipment" },
-            ].map(({ path, photo, label }) => (
-              <li key={path} className="min-w-0">
-                <Link href={href(locale, path)} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-md shadow-vault-900/10 hover:border-molecule-500 focus-visible:ring-2 focus-visible:ring-molecule-700 motion-safe:transition motion-safe:hover:-translate-y-1">
-                  <div className="relative aspect-[2/1] overflow-hidden bg-vault-900">
-                    <Image src={`/pv-${photo}.webp`} alt="" fill sizes="(min-width: 1280px) 290px, (min-width: 1024px) 24vw, 48vw" className="object-cover object-[14%_center] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
-                  </div>
-                  <span className="flex flex-1 items-center justify-between gap-1 px-2 py-3 text-xs font-extrabold sm:px-4 sm:text-base">
-                    <bdi>{label}</bdi>
-                    <ArrowRight className="size-4 shrink-0 text-molecule-700 rtl:-scale-x-100" aria-hidden="true" />
+      {/* Hero */}
+      <section className="relative isolate overflow-hidden bg-vault-900 text-white">
+        <MoleculePattern className="text-white/[0.05]" />
+        <div className="absolute -top-40 end-[-10%] -z-10 size-[36rem] rounded-full bg-molecule-500/20 blur-3xl" />
+        {/* Phone: brand and search, then the sections panel, then the counts. Desktop: the panel beside both, which sit centred against its height. */}
+        <Container className="grid grid-cols-1 items-start gap-10 pb-16 pt-8 sm:pt-10 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-20 lg:pt-12">
+          <div className="fade-in lg:col-start-1 lg:row-start-2">
+            {/* e-Namad requires its seal at the top of the home page */}
+            <EnamadSeal locale={locale} compact className="mb-5" />
+            {/* Brand: the vault mark beside the name, as tall as the name and slogan together */}
+            <h1 className="flex max-w-full items-center gap-3 sm:gap-5" dir="ltr">
+              <LogoMark tight className="h-[6.25rem] w-auto shrink-0 sm:h-[8.9rem]" />
+              <span className="flex min-w-0 flex-col justify-center">
+                <span
+                  className="block text-[2.2rem] font-bold leading-none tracking-tight text-white sm:text-6xl"
+                  style={{ fontFamily: "var(--font-plex-sans)" }}
+                >
+                  Pharma
+                  <VaultWord />
+                </span>
+                {(locale === "fa" ? (["fa", "en"] as const) : (["en", "fa"] as const)).map((lang, i) => (
+                  <span
+                    key={lang}
+                    lang={lang}
+                    dir={lang === "fa" ? "rtl" : "ltr"}
+                    className={`block font-bold ${i === 0 ? "mt-2.5 text-xl sm:mt-3 sm:text-3xl" : "mt-1.5 whitespace-nowrap text-[0.7rem] tracking-tight sm:text-lg sm:tracking-normal"} ${
+                      lang === "fa" ? "text-molecule-400" : "text-white"
+                    }`}
+                    style={{ textAlign: lang === "fa" && locale === "en" ? "left" : "start", ...(lang === "en" ? { fontFamily: "var(--font-plex-sans)" } : {}) }}
+                  >
+                    {lang === "fa" ? goldWord(copy.slogan.fa, "گنجینه") : goldWord(copy.slogan.en, "Vault")}
                   </span>
+                ))}
+              </span>
+            </h1>
+            {/* A DNA strand under the name, over the hero's benzene-ring pattern */}
+            <DnaHelix orientation="horizontal" rungs={26} className="mt-5 hidden h-14 w-full max-w-lg sm:block" />
+            <p className="mt-5 max-w-2xl text-2xl font-bold leading-relaxed text-white sm:text-3xl">{hero.headline[locale]}</p>
+            <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-molecule-400">{hero.audience[locale]}</p>
+            {/* The site-wide search, first and large: a plain GET form to /search */}
+            <form action={href(locale, "search")} role="search" className="mt-7 flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white p-2 shadow-2xl shadow-black/30 transition focus-within:ring-4 focus-within:ring-molecule-400/40">
+              <Search className="ms-2 size-6 shrink-0 self-center text-molecule-700" aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                placeholder={searchCopy.placeholder[locale]}
+                aria-label={searchCopy.label[locale]}
+                className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base text-vault-900 outline-none placeholder:text-muted/70 pv-bare-input sm:text-lg"
+              />
+              <button type="submit" className="rounded-xl bg-molecule-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-molecule-800 sm:px-7 sm:text-base">
+                {searchCopy.button[locale]}
+              </button>
+            </form>
+            <div className="mt-4 flex max-w-2xl flex-wrap items-center gap-2 text-sm">
+              <span className="text-vault-100/60">{hero.popular[locale]}</span>
+              {hero.popularQueries.map((q) => (
+                <Link
+                  key={q}
+                  href={`${href(locale, "search")}?q=${encodeURIComponent(q)}`}
+                  className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-vault-100/90 transition hover:border-capsule-400 hover:bg-capsule-400 hover:text-vault-950"
+                >
+                  {q}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section className="bg-vault-900 text-white">
-        <Container className="py-8">
-          <div className="text-center">
-            <h2 className="text-xl font-bold leading-relaxed sm:text-2xl">{hero.headline[locale]}</h2>
-            <p className="mx-auto mt-2 max-w-3xl text-sm leading-7 text-vault-100">{hero.audience[locale]}</p>
-            <p className="mt-4 flex justify-center items-center gap-2 text-sm font-semibold text-capsule-400">
+              ))}
+            </div>
+            <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-capsule-400">
               <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
               {hero.trustLine[locale].replace("{s}", num(counts.suppliers)).replace("{p}", num(counts.supplierMaterials))}
             </p>
-            <div className="mt-6 flex justify-center flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <ButtonLink href={href(locale, "suppliers")}>{hero.supplierSearch[locale]}</ButtonLink>
               <WeekHandbookLink locale={locale} />
               <ButtonLink href={href(locale, "#plans")} variant="outline-light">
@@ -273,7 +262,43 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mx-auto mt-6 max-w-4xl">
+          {/* The "vault" panel: every section one click away */}
+          <div className="fade-in [animation-delay:.1s] lg:col-start-2 lg:row-span-4 lg:row-start-1">
+            <p className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 whitespace-nowrap px-4 py-1.5 text-xs font-bold tracking-wide text-molecule-400 sm:text-sm">
+              {copy.platform[locale]}
+              <span className="text-molecule-400/60" aria-hidden="true">·</span>
+              <span dir={locale === "fa" ? "ltr" : "rtl"}>{copy.platform[locale === "fa" ? "en" : "fa"]}</span>
+            </p>
+            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-7">
+              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+                <LogoMark className="size-10" />
+                <div>
+                  <p className="text-base font-bold">{copy.nav.sections[locale]}</p>
+                  <p className="text-xs font-semibold text-vault-100/70">{copy.platform[locale]}</p>
+                </div>
+              </div>
+              <ul className="mt-4 grid gap-1.5">
+                {platformSections.map(({ slug, href: path, icon: Icon, title }) => (
+                  <li key={slug}>
+                    <Link
+                      href={href(locale, path)}
+                      className="group flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-2.5 py-2 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-400 hover:bg-gradient-to-l hover:from-capsule-400 hover:to-capsule-500 hover:text-vault-950 hover:shadow-lg hover:shadow-capsule-500/30 focus-visible:scale-[0.97] motion-reduce:transform-none"
+                    >
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-molecule-500/15 text-molecule-400 transition group-hover:bg-vault-950/90 group-hover:text-capsule-400">
+                        <Icon className="size-[1.1rem]" aria-hidden="true" />
+                      </span>
+                      <span className="flex-1 text-sm font-bold sm:text-[0.95rem]">{title[locale]}</span>
+                      <ArrowUpRight
+                        className="size-4 shrink-0 text-vault-100/40 transition group-hover:text-vault-950 rtl:-scale-x-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="fade-in lg:col-start-1 lg:row-start-3">
             {/* The vault at a glance: live counts */}
             <HeroStats
               locale={locale}
