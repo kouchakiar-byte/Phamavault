@@ -27,8 +27,9 @@ async function AiScreen() {
   // Read the request before the configuration, so the configured flag is not frozen at build time.
   await headers();
   const locale = await getLocale();
-  const user = await getUser();
-  const status = publicAiStatus();
+  const upgrading = process.env.PV_AI_MAINTENANCE !== "off";
+  const user = upgrading ? null : await getUser();
+  const status = upgrading ? null : publicAiStatus();
   const here = href(locale, "ai");
   return (
     <>
@@ -49,18 +50,26 @@ async function AiScreen() {
                 <BrandName plate /> AI
               </span>
             </h1>
-            <p className="mt-4 text-sm leading-8 text-vault-100/85 sm:text-base">{aiCopy.lead[locale]}</p>
+            <p className="mt-4 text-sm leading-8 text-vault-100/85 sm:text-base">{upgrading ? (locale === "fa" ? "دسترسی به گفت‌وگو در زمان ارتقا موقتاً متوقف شده است." : "Chat is temporarily unavailable during this upgrade.") : aiCopy.lead[locale]}</p>
           </div>
         </Container>
       </section>
       <Container className="py-8 sm:py-10">
-        <AiChat
-          locale={locale}
-          configured={status.configured}
-          requireAccount={status.requireAccount}
-          signedIn={user != null}
-          loginHref={`${href(locale, "account/login")}?next=${encodeURIComponent(here)}`}
-        />
+        {status === null ? (
+          <div className="rounded-2xl border border-molecule-500/30 bg-molecule-500/5 px-6 py-10 text-center">
+            <h2 className="text-2xl font-extrabold text-vault-900">
+              {locale === "fa" ? "در حال ارتقا" : "Upgrade in progress"}
+            </h2>
+          </div>
+        ) : (
+          <AiChat
+            locale={locale}
+            configured={status.configured}
+            requireAccount={status.requireAccount}
+            signedIn={user != null}
+            loginHref={`${href(locale, "account/login")}?next=${encodeURIComponent(here)}`}
+          />
+        )}
       </Container>
     </>
   );
