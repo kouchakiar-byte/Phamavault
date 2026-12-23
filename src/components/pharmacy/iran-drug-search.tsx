@@ -91,6 +91,13 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
           <Search className="size-4" aria-hidden="true" />
           {t.search[locale]}
         </button>
+        <a
+          href={q ? `https://nfi.ttac.ir/search?q=${encodeURIComponent(q)}` : "https://nfi.ttac.ir/"}
+          target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+          className="inline-flex items-center justify-center rounded-full border border-molecule-600 px-4 py-2.5 text-sm font-semibold text-molecule-700 hover:bg-molecule-50"
+        >
+          {locale === "fa" ? "جستجو در سامانه رسمی TTAC ↗" : "Search official TTAC ↗"}
+        </a>
       </form>
       <p className="text-xs text-muted">{t.hint[locale]}</p>
 
@@ -152,6 +159,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-vault-900">{p.brandOwner}</p>
+                      {p.validUntil && <p className="text-xs text-muted">TTAC · {locale === "fa" ? "اعتبار پروانه" : "License valid through (Jalali)"} <bdi>{p.validUntil}</bdi></p>}
                       {p.licenseHolder && p.licenseHolder !== p.brandOwner && (
                         <p className="text-xs text-muted">
                           {t.cols.licence[locale]}: {p.licenseHolder}
