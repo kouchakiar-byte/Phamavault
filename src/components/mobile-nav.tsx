@@ -36,7 +36,8 @@ export function MobileNav({ items, menuLabel, closeLabel, footer, cta, ctaAfter 
       {open && (
         <nav
           id="mobile-nav"
-          className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg"
+          aria-label={menuLabel}
+          className="absolute inset-x-0 top-full max-h-[calc(100vh_-_100%)] overflow-y-auto overscroll-y-contain border-b border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-lg supports-[height:100dvh]:max-h-[calc(100dvh_-_100%)]"
         >
           <ul className="mx-auto max-w-7xl px-4 py-3">
             {items.map((item, i) => (
