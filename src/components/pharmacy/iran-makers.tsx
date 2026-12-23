@@ -64,9 +64,6 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
   return (
     <div ref={box} className="mt-1">
       {(state === "waiting" || state === "loading") && <p className="text-sm text-muted">{t.iranLoading[locale]}</p>}
-      {term && <a href={`https://nfi.ttac.ir/search?q=${encodeURIComponent(term.trim())}`} target="_blank" rel="noopener noreferrer" className="inline-flex py-2 text-sm font-semibold text-molecule-700 underline underline-offset-4">
-        {locale === "fa" ? "بررسی در سامانه رسمی TTAC ↗" : "Search official TTAC ↗"}
-      </a>}
       {state === "failed" && <p className="text-sm text-muted">{t.iranFailed[locale]}</p>}
       {state === "locked" && <p className="text-sm text-muted">{t.iranLocked[locale]}</p>}
       {state === "done" && generics.length === 0 && <p className="text-sm text-muted">{t.iranNone[locale]}</p>}
@@ -95,7 +92,6 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
                   <tr key={p.productCode || p.brandOwner + p.pack}>
                     <td className="font-medium text-vault-900">
                       {p.brandOwner}
-                      {p.validUntil && <small className="block text-muted">TTAC · <bdi>{p.validUntil}</bdi></small>}
                       {(p.brandFa || p.brandEn) && (
                         <span className="block text-xs font-normal text-molecule-700">{locale === "fa" ? p.brandFa || p.brandEn : p.brandEn || p.brandFa}</span>
                       )}
