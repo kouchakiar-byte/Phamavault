@@ -7,6 +7,7 @@
 import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db } from "./db";
 import { expandQuery, foldName, likeContains, seedTerms } from "./drug-names";
+import { tehranJalali } from "./nfi-paste";
 import { ircGet } from "./irc-http";
 import { isStaleSnapshot, STALE_AFTER_MS } from "./iran-drug-sync-logic";
 
@@ -17,6 +18,9 @@ export const ircSearchUrl = (term: string, page = 1, size = 10) =>
   `${IRC_ORIGIN}/nfi/Search?Term=${encodeURIComponent(term)}&PageNumber=${page}&PageSize=${size}`;
 
 export type IranDrug = {
+  validUntil?: string;
+  gtin?: string;
+  source?: string;
   titleFa: string;
   titleEn: string;
   brandOwner: string;
@@ -326,7 +330,7 @@ export async function searchIranDrugs(raw: string): Promise<IranDrugResult> {
     // The explicit PostgreSQL escape string decodes to one LIKE escape character.
     const { rows } = await (await db()).query<{ data: IranDrug; read_at: Date }>(
       `select data, coalesce(price_read_at, seen_at) as read_at
-       from iran_drug_products where withdrawn_at is null and ${where}
+       from iran_drug_products where withdrawn_at is null and (data->>'validUntil' is null or data->>'validUntil' >= $${params.push(tehranJalali(new Date()))}) and ${where}
        order by read_at asc, product_code limit ${SEARCH_LIMIT}`,
       params,
     );
