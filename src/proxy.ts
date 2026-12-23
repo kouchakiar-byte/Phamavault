@@ -5,6 +5,8 @@ import excipients from "@/data/excipients.json";
 import sops from "@/data/sops.json";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
 import { excipientSlug } from "@/lib/excipient-slug";
+import { contentRead, collectionGuard } from "@/lib/collection-guard";
+import { isVerifiedSearchBot } from "@/lib/search-bots";
 import { isAiBot } from "@/lib/ai-bots";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { isBlockedDevice } from "@/lib/blocked-devices";
@@ -48,9 +50,6 @@ function redirect(request: NextRequest, path: string) {
   return NextResponse.redirect(url, 308);
 }
 
-/** Search engines that should crawl freely (user agents can be faked, so this only skips the page limit). */
-const CRAWLERS = /googlebot|bingbot|yandex(bot)?|duckduckbot|applebot|enamad/i;
-
 /**
  * Full-page loads per address: generous for a person, too few for a script copying the site page by
  * page. In-app navigations (RSC requests and prefetches) are not counted.
@@ -61,23 +60,15 @@ function overLimit(request: NextRequest): boolean {
   // open, not a page load. It has its own, larger budget, so a team working behind one office address
   // does not use up the page budget and lock itself out.
   if (request.headers.has("next-action")) return !allow(`action:${clientIp(request.headers)}`, 1500, 5 * 60_000);
-  if (CRAWLERS.test(request.headers.get("user-agent") ?? "")) return false;
   return !allow(`page:${clientIp(request.headers)}`, 240, 5 * 60_000);
 }
 
-function route(request: NextRequest): NextResponse | undefined {
+function route(request: NextRequest, verified: boolean): NextResponse | undefined {
   const { pathname } = request.nextUrl;
-  // AI training crawlers are refused outright; robots.txt (not matched here) still tells them so politely.
-  if (isAiBot(request.headers.get("user-agent") ?? "")) {
-    return new NextResponse("Automated collection of this site for AI training is not permitted.", {
-      status: 403,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noai, noimageai" },
-    });
-  }
-  if (overLimit(request)) {
+  if (!verified && overLimit(request)) {
     return new NextResponse("تعداد درخواست‌ها از این نشانی بیش از حد مجاز است. لطفاً چند دقیقه دیگر دوباره تلاش کنید.\nToo many requests. Please try again in a few minutes.", {
       status: 429,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "300" },
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "300", "Cache-Control": "private, no-store" },
     });
   }
   const [, lang, section, slug, ...rest] = pathname.split("/");
@@ -128,6 +119,34 @@ const OPEN_API = /^\/api\/(cron|pay)(\/|$)/;
 /** Referral links (?ref=code): the first code a visitor arrives with is kept for 30 days, until sign-up. */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const api = pathname.startsWith("/api/");
+  const read = contentRead(pathname, request.method);
+  const agent = request.headers.get("user-agent");
+  if ((!api || read) && isAiBot(agent ?? "")) {
+    return new NextResponse("Automated collection of this site for AI training is not permitted.", {
+      status: 403,
+      headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noai, noimageai" },
+    });
+  }
+  // Protect data endpoints and in-app reads before the API early return.
+  const ip = clientIp(request.headers);
+  const verified = read && !api && await isVerifiedSearchBot(agent, ip);
+  if (read && !verified) {
+    const cookie = request.cookies.get(GUEST_COOKIE)?.value;
+    const wait = collectionGuard({
+      path: pathname, params: request.nextUrl.searchParams, ip,
+      guest: cookie && GUEST_ID.test(cookie) ? cookie : undefined,
+      prefetch: request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch",
+    });
+    if (wait) {
+      const message = preferredLocale(request) === "fa"
+        ? "به دلیل تعداد زیاد درخواست‌ها، دسترسی موقتاً محدود شد. لطفاً پس از " + wait + " ثانیه دوباره تلاش کنید."
+        : "Too many requests. Try again in " + wait + " seconds.";
+      return new NextResponse(message, { status: 429, headers: {
+        "Content-Type": "text/plain; charset=utf-8", "Retry-After": String(wait), "Cache-Control": "private, no-store",
+      } });
+    }
+  }
   // Browsers of blocked accounts see nothing of the site, signed in or not, however they arrive.
   if (!OPEN_API.test(pathname) && (await isBlockedDevice(request.cookies.get(GUEST_COOKIE)?.value))) {
     return blockedResponse(pathname.startsWith("/api/"));
@@ -141,7 +160,7 @@ export async function proxy(request: NextRequest) {
     );
   }
   if (pathname.startsWith("/api/")) return NextResponse.next();
-  let response = route(request);
+  let response = route(request, verified);
   if (response && response.status >= 400) return response;
   const secure = process.env.NODE_ENV === "production";
   // Pages that pass straight through carry their path to the section gate, which counts a
