@@ -28,6 +28,7 @@ function Title({ title }: { title: string }) {
 
 /** Snapshot search: each generic with its licensed products, cheapest first. */
 export function IranDrugSearch({ locale }: { locale: Locale }) {
+  const [waitSeconds, setWaitSeconds] = useState(0);
   const [query, setQuery] = useState("");
   const [result, setResult] = useState<IranDrugResult | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "locked" | "guest">("idle");
@@ -53,9 +54,15 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
     if (q.length < 3) return;
+    setWaitSeconds(0);
     setState("loading");
     try {
       const res = await fetch(`/api/iran-drugs?q=${encodeURIComponent(q)}`);
+      if (res.status === 429) {
+        setWaitSeconds(Number(res.headers.get("Retry-After")) || 60);
+        setResult(null);
+        return setState("idle");
+      }
       if (res.status === 403) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         return setState(body.error === "guest" ? "guest" : "locked");
@@ -95,6 +102,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
       <p className="text-xs text-muted">{t.hint[locale]}</p>
 
       <div aria-live="polite" className="space-y-5">
+        {waitSeconds > 0 && <p className="rounded-xl bg-capsule-400/10 p-3 text-sm">{locale === "fa" ? "تعداد درخواست‌ها زیاد است. لطفاً پس از " + waitSeconds + " ثانیه دوباره تلاش کنید." : "Too many requests. Try again in " + waitSeconds + " seconds."}</p>}
         {state === "loading" && <p className="text-sm text-muted">{t.loading[locale]}</p>}
         {state === "locked" && <p className="rounded-xl bg-capsule-400/10 px-4 py-3 text-sm text-vault-900">{t.locked[locale]}</p>}
         {state === "guest" && <GuestLimit locale={locale} />}
