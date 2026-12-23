@@ -85,6 +85,13 @@ async function claimFull(resumeOnly = false): Promise<{ id: string; checkpoint: 
     const row = rows[0];
     const fresh = Boolean(row && row.status === "running" && Date.now() - new Date(row.heartbeat_at).getTime() < FRESH_MS);
     if (fresh) return "busy";
+    // A home checkpoint is advanced only by its paired computer. A manual
+    // server restart may supersede an abandoned home session, never inherit it.
+    if (row?.status === "running" && (row.checkpoint as { home?: string } | null)?.home) {
+      if (resumeOnly) return "busy";
+      await client.query("update iran_drug_sync set status='failed', finished_at=now() where id=$1", [row.id]);
+      row.status = "superseded";
+    }
     if (row && (row.status === "failed" || row.status === "running")) {
       const cp = normalizeCheckpoint(row.checkpoint);
       await client.query(
