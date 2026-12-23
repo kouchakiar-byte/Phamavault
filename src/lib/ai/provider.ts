@@ -1,4 +1,6 @@
-import { embedConfig } from "./config";
+import { db } from "@/lib/db";
+import { tehranDay } from "./quota-rules";
+import { aiLimits, embedConfig } from "./config";
 import type { EmbedConfig, ModelConfig, OutboundMessage } from "./types";
 
 export { answerWasCut } from "./finish.ts";
@@ -59,7 +61,54 @@ function messageText(messages: OutboundMessage[]): string {
     .join("\n");
 }
 
+// Provider calls, not user requests, are the billable unit. One shared row
+// serializes all workers, retries, continuations, and embedding requests.
+const SITE = "budget:site:v1";
+const denied = () => new ProviderError("site_budget", 429);
+
+async function reserveSite(input: number, output: number, inputRate: number, outputRate: number) {
+  const cap = Math.min(2_000_000, aiLimits().dailyUsdMicro);
+  const price = (i: number, o: number) => Math.ceil(i * inputRate + o * outputRate);
+  const hold = price(input, output);
+  if (!Number.isSafeInteger(hold) || hold <= 0 || hold > cap) throw denied();
+  const pool = await db();
+  const day = tehranDay();
+  // Seed from pre-upgrade usage once. Never fall back to a per-process counter.
+  await pool.query(
+    `insert into ai_usage (actor, day, cost_micro)
+     select $1, $2, coalesce(sum(cost_micro), 0) from ai_usage
+     where day = $2 and actor <> $1
+     on conflict (actor, day) do nothing`,
+    [SITE, day],
+  );
+  const result = await pool.query(
+    `update ai_usage set cost_micro = cost_micro + $3::bigint
+     where actor = $1 and day = $2 and cost_micro + $3::bigint <= $4::bigint`,
+    [SITE, day, hold, cap],
+  );
+  if (result.rowCount !== 1) throw denied();
+  // On timeout, ambiguous billing, or missing usage keep the full reservation.
+  return async (data: unknown) => {
+    const { inputTokens, outputTokens } = readUsage(data, -1, output ? -1 : 0);
+    if (!Number.isSafeInteger(inputTokens) || inputTokens <= 0 ||
+        !Number.isSafeInteger(outputTokens) || outputTokens < 0) return;
+    const delta = price(inputTokens, outputTokens) - hold;
+    if (!delta) return;
+    await pool.query(
+      "update ai_usage set cost_micro = cost_micro + $3::bigint where actor = $1 and day = $2",
+      [SITE, day, delta],
+    ).catch(() => console.error("AI budget settlement failed"));
+  };
+}
+
 export async function completeChat(model: ModelConfig, messages: OutboundMessage[], maxTokens: number, temperature: number, timeoutMs: number): Promise<Completion> {
+  // Conservative UTF-8 byte allowance including framing and encoded files.
+  // Do not start an unpriced request, even when it is a fallback model.
+  const ir = model.inputUsdPerMtok;
+  const orate = model.outputUsdPerMtok;
+  if (!ir || !orate || !Number.isSafeInteger(maxTokens) || maxTokens <= 0) throw denied();
+  const bound = Buffer.byteLength(JSON.stringify(messages)) + 1024 + 64 * messages.length;
+  const settle = await reserveSite(bound, maxTokens, ir, orate).catch(() => { throw denied(); });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -82,6 +131,7 @@ export async function completeChat(model: ModelConfig, messages: OutboundMessage
     } catch {
       throw new ProviderError("bad_response", res.status);
     }
+    await settle(data);
     const text = readText(data).trim();
     if (!text) throw new ProviderError("empty", res.status);
     const usage = readUsage(data, estimateTokens(messageText(messages)), estimateTokens(text));
@@ -99,6 +149,10 @@ export async function embedTexts(cfg: EmbedConfig, inputs: string[]): Promise<nu
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15_000);
   try {
+    // Liara text-embedding-3-large: $0.13/M plus 25% fee, rounded up.
+    if (cfg.model !== "openai/text-embedding-3-large") return null;
+    const bound = Buffer.byteLength(JSON.stringify(inputs)) + 64 * inputs.length + 64;
+    const settle = await reserveSite(bound, 0, 0.163, 0);
     const res = await fetch(`${cfg.baseUrl}/embeddings`, {
       method: "POST",
       redirect: "error",
@@ -112,6 +166,7 @@ export async function embedTexts(cfg: EmbedConfig, inputs: string[]): Promise<nu
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { data?: { index?: number; embedding?: unknown }[] };
+    await settle(data);
     if (!Array.isArray(data.data)) return null;
     const vectors: number[][] = [];
     for (const row of [...data.data].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))) {
