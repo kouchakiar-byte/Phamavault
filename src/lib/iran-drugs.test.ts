@@ -1,3 +1,4 @@
+import { parseNfiPaste, tehranJalali } from "./nfi-paste.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expandNames, expandWords, foldName, likeContains } from "./iran-drug-match.ts";
@@ -14,6 +15,42 @@ import {
   pageStep,
   STALE_AFTER_MS,
 } from "./iran-drug-sync-logic.ts";
+
+describe("TTAC mobile paste", () => {
+  const now = new Date("2026-12-24T01:00:00Z");
+  const sample = `متفورمین
+نتایج جستجو - حدود 199 نتیجه
+متفورمین کامپ هگزال قرص خوراکی 500 mg/5 mg
+METFORMIN HYDROCHLORIDE / GLIBENCLAMIDE · METFORMIN COMP HEXAL TABLET ORAL 500 mg/5 mg
+صاحب پروانه: داروسازی بهستان
+صاحب برند: داروسازی بهستان
+تاریخ اعتبار پروانه تولید یا واردات
+1395/12/20
+IRC: 5155752199680611
+GTIN: 06260782100228
+کد ژنریک: 17197
+قیمت مصرف‌کننده
+226,200 ریال
+تعداد در بسته
+30 عدد`;
+  const current = sample.replace("1395", "1406");
+  it("does not offer an expired license and preserves the GTIN leading zero", () => {
+    const [r] = parseNfiPaste(sample, now);
+    assert.equal(r.issue, "expired");
+    assert.equal(r.card?.gtin, "06260782100228");
+    assert.equal(r.card?.priceRial, 226200);
+    assert.equal(r.card?.genericCode, "17197");
+    assert.equal(tehranJalali(now), "1405/10/03");
+  });
+  it("normalizes Persian digits and detects duplicates across consecutive cards", () => {
+    const digits = current.replace(/\d/g, d => String.fromCharCode(0x06f0 + Number(d)));
+    const rows = parseNfiPaste(digits + "\n" + current, now);
+    assert.deepEqual(rows.map(r => r.issue), ["duplicate", "duplicate"]);
+    assert.equal(parseNfiPaste(digits, now)[0].issue, "");
+    assert.equal(parseNfiPaste(current.replace("226,200", "22,6"), now)[0].issue, "invalid");
+    assert.equal(parseNfiPaste("https://nfi.ttac.ir/", now).length, 0);
+  });
+});
 
 const day = 24 * 60 * 60 * 1000;
 

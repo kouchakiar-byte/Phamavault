@@ -340,6 +340,11 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
 
       {iranStore && (
         <Panel title={iranCopy.title} locale={locale}>
+          <form method="get" action="/api/admin/nfi-import" className="mb-4">
+            <button type="submit" className="rounded-full bg-molecule-600 px-4 py-2 text-sm font-semibold text-white hover:bg-molecule-700">
+              {locale === "fa" ? "ورود نتایج TTAC با گوشی" : "Import TTAC results from mobile"}
+            </button>
+          </form>
           <p className="mb-4 text-sm leading-relaxed text-muted">{iranCopy.lead[locale]}</p>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             {(
