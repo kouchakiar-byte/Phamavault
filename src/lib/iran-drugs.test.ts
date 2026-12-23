@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expandNames, expandWords, foldName, likeContains } from "./iran-drug-match.ts";
 import {
+  validDesktopPage,
   afterDiscoveryProbe,
   codesToWithdraw,
   decidePage,
@@ -126,5 +127,23 @@ describe("sync bookkeeping", () => {
     assert.equal(normalizeCheckpoint(null).strategy, "discover-p1");
     assert.equal(normalizeCheckpoint({ strategy: "names", nameIndex: 4, truncated: true }).nameIndex, 4);
     assert.equal(normalizeCheckpoint({ strategy: "nope" }).strategy, initialCheckpoint().strategy);
+  });
+});
+
+describe("desktop register import", () => {
+  const item = { productCode: "1234567890123456", genericCode: "817", titleFa: "", titleEn: "Test", brandOwner: "A", licenseHolder: "B", priceRial: 2000 };
+  const label = "صاحب برند";
+  it("accepts a complete card and an explicit no-results page", () => {
+    assert.equal(validDesktopPage([item], label, 100), true);
+    assert.equal(validDesktopPage([], "موردی یافت نشد", 100), true);
+  });
+  it("rejects challenges, malformed and partially parsed cards", () => {
+    assert.equal(validDesktopPage([], "Please sign in", 100), false);
+    assert.equal(validDesktopPage([], label + " یافت نشد", 100), false);
+    assert.equal(validDesktopPage([item], label.repeat(2), 100), false);
+    assert.equal(validDesktopPage([item, item], label.repeat(2), 100), false);
+    assert.equal(validDesktopPage([{ ...item, productCode: "x" }], label, 100), false);
+    assert.equal(validDesktopPage([{ ...item, priceRial: Infinity }], label, 100), false);
+    assert.equal(validDesktopPage([item], label, 0), false);
   });
 });
