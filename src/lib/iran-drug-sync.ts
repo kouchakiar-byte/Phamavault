@@ -61,7 +61,7 @@ export async function requestIranDrugSync(): Promise<"started" | "busy"> {
   fullInflight = true;
   try {
     const claimed = await claimFull();
-    if (claimed === "busy") {
+    if (claimed === "busy" || claimed === "idle") {
       fullInflight = false;
       return "busy";
     }
@@ -75,7 +75,7 @@ export async function requestIranDrugSync(): Promise<"started" | "busy"> {
   }
 }
 
-async function claimFull(): Promise<{ id: string; checkpoint: SyncCheckpoint } | "busy"> {
+async function claimFull(resumeOnly = false): Promise<{ id: string; checkpoint: SyncCheckpoint } | "busy" | "idle"> {
   return transaction(async (client) => {
     await client.query("select pg_advisory_xact_lock(hashtext('iran-drug-full-sync'))");
     const { rows } = await client.query<{ id: string; status: string; heartbeat_at: Date; checkpoint: unknown }>(
@@ -93,6 +93,7 @@ async function claimFull(): Promise<{ id: string; checkpoint: SyncCheckpoint } |
       );
       return { id: row.id, checkpoint: cp };
     }
+    if (resumeOnly) return "idle";
     const cp = initialCheckpoint();
     const inserted = await client.query<{ id: string }>(
       `insert into iran_drug_sync (status, kind, strategy, checkpoint) values ('running', 'full', $1, $2::jsonb) returning id::text`,
@@ -189,7 +190,11 @@ async function runList(id: string, state: Run, seen: Set<string>): Promise<boole
       return false;
     }
     const decision = decidePage(pulled.drugs, IRC_PAGE_SIZE, seen);
-    if (decision === "empty" || decision === "stuck") return true;
+    if (decision === "stuck") {
+      await fail(id, state.cp, new Error("register repeated a page; keeping the previous snapshot"));
+      return false;
+    }
+    if (decision === "empty") return true;
     const next = { ...state.cp, strategy: "list" as const, listPage: page + 1 };
     await commitPage(id, state, pulled.drugs, next, seen, true, false);
     if (decision === "end") return true;
@@ -247,13 +252,21 @@ async function readName(id: string, state: Run, seen: Set<string>, term: string,
 }
 
 async function pull(id: string, state: Run, term: string, page: number): Promise<Pull> {
-  await touch(id, state.cp);
-  await pace();
-  try {
-    return { ok: true, ...(await fetchIrcDrugs(term, page)) };
-  } catch (error) {
-    const status = (error as { status?: unknown }).status;
-    return { ok: false, status: typeof status === "number" ? status : null, error };
+  for (let attempt = 0; ; attempt++) {
+    await touch(id, state.cp);
+    await pace();
+    try {
+      return { ok: true, ...(await fetchIrcDrugs(term, page)) };
+    } catch (error) {
+      const { status, code } = (error ?? {}) as { status?: unknown; code?: string };
+      const transient = [502, 503, 504].includes(Number(status)) ||
+        ["ETIMEDOUT", "ECONNRESET", "EAI_AGAIN"].includes(code ?? "");
+      if (attempt === 0 && transient) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        continue;
+      }
+      return { ok: false, status: typeof status === "number" ? status : null, error };
+    }
   }
 }
 
@@ -283,7 +296,8 @@ async function complete(id: string, cp: SyncCheckpoint): Promise<void> {
 }
 
 async function finishRow(client: Sql, id: string, cp: SyncCheckpoint): Promise<void> {
-  if (!cp.truncated) {
+  // A seed-name crawl cannot establish withdrawal from the national register.
+  if (!cp.truncated && cp.strategy === "list") {
     await client.query(
       `update iran_drug_products set withdrawn_at = coalesce(withdrawn_at, now())
        where last_sync_id is distinct from $1::bigint`,
@@ -365,8 +379,7 @@ async function describeFailure(error: unknown): Promise<string> {
 
 /**
  * Re-reads the generic names whose prices were read longest ago. Stops at the
- * first error and never marks a product withdrawn. Skipped while a full sync
- * is unfinished, so the two never call the register together.
+ * first error. An unfinished full sync takes priority over nightly name updates.
  */
 export async function refreshOldestIranNames(limit = NIGHTLY_NAMES): Promise<number> {
   if (!databaseConfigured() || fullInflight || nightlyInflight) return 0;
@@ -380,10 +393,14 @@ export async function refreshOldestIranNames(limit = NIGHTLY_NAMES): Promise<num
 
 async function refreshOldest(limit: number): Promise<number> {
   const pool = await db();
-  const { rows: blocking } = await pool.query(
-    `select 1 from iran_drug_sync where kind = 'full' and status in ('running', 'failed') limit 1`,
-  );
-  if (blocking.length) return 0;
+  // Under the same lock as a manual start, resume only a failed or abandoned run.
+  // Never create a full scan on the daily clock or compete with a fresh worker.
+  const pending = await claimFull(true);
+  if (pending === "busy") return 0;
+  if (pending !== "idle") {
+    await runFull(pending.id, pending.checkpoint);
+    return 0;
+  }
   const terms = await oldestTerms(limit);
   if (!terms.length) return 0;
   const inserted = await pool.query<{ id: string }>(
