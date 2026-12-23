@@ -23,10 +23,11 @@ function parseCard(head: string, body: string) {
   if (!/[آ-ی]/.test(titleFa) || /[آ-ی]/.test(titleEn) || titleEn.length > 550 || titleFa.length > 350) return null;
   const text = flat(body).replace(/\bNFI\b/gi, " ");
   const owner = text.match(/^\s*:?\s*(.{1,160}?)\s*صاحب\s*برند\s*:?\s*(.{1,160}?)\s*تاریخ\s*اعتبار\s*پروانه\s*تولید\s*یا\s*واردات/);
-  const info = text.match(/واردات\s*[?؟:]?\s*(1\d{3})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*IRC\s*:?\s*(\d{16})\s*(?:GTIN\s*:?\s*(\d{8,14})\s*)?کد\s*ژنریک\s*:?\s*(\d{1,12})\s*قیمت\s*مصرف\s*کننده\s*:?\s*(?:ریال\s*)?([\d,٬]+)\s*(?:ریال\s*)?تعداد\s*در\s*بسته\s*:?\s*(\d{1,7})\s*عدد/i);
+  const info = text.match(/واردات\s*[?؟:]?\s*(1\d{3})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*IRC\s*:?\s*(\d{16})\s*(?:GTIN\s*:?\s*(\d{8,14})\s*)?کد\s*ژنریک\s*:?\s*(\d{1,12})\s*قیمت\s*مصرف\s*کننده\s*:?\s*(?:ریال\s*)?([\d,\u066c]+)\s*(?:ریال\s*)?تعداد\s*در\s*بسته\s*:?\s*(\d{1,7})\s*عدد/i);
+  if (!/قیمت\s*مصرف\s*کننده\s*:?\s*(?:ریال|[\d,\u066c]+\s*ریال)/.test(text)) return null;
   if (!owner || !info || !owner[1].trim() || !owner[2].trim()) return null;
-  if (!/^(?:\d+|\d{1,3}(?:[,٬]\d{3})+)$/.test(info[7]) || !Number(info[8])) return null;
-  const priceRial = Number(info[7].replace(/[,٬]/g, ""));
+  if (!/^(?:\d+|\d{1,3}(?:[,\u066c]\d{3})+)$/.test(info[7]) || !Number(info[8])) return null;
+  const priceRial = Number(info[7].replace(/[,\u066c]/g, ""));
   if (!Number.isSafeInteger(priceRial) || priceRial <= 0) return null;
   const m = Number(info[2]), d = Number(info[3]);
   if (!m || m > 12 || !d || d > (m <= 6 ? 31 : 30)) return null;
