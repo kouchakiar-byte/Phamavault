@@ -122,6 +122,18 @@ export function ScopePicker({
   );
 }
 
+export function TtacLink({ query, locale }: { query: string; locale: Locale }) {
+  const term = query.trim();
+  if (term.length < 2) return null;
+  return (
+    <a href={`https://nfi.ttac.ir/search?q=${encodeURIComponent(term)}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+      className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-molecule-600 bg-white px-4 py-2 text-sm font-semibold text-molecule-700 hover:bg-molecule-50">
+      <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+      <span className="truncate">{locale === "fa" ? "جستجوی دارو در TTAC" : "Find medicines on TTAC"} · <bdi>{term}</bdi></span>
+    </a>
+  );
+}
+
 /** Links that run the same query in authoritative external databases. */
 export function SourceLinks({ locale, scope, query, compact = false }: { locale: Locale; scope: SearchScope; query: string; compact?: boolean }) {
   const sources = sourcesFor(scope, query);
@@ -331,6 +343,7 @@ function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
           ) : (
             <SearchResults result={shown} locale={locale} active={active} onPick={onClose} />
           )}
+          <TtacLink query={q} locale={locale} />
           {shown?.sourceQuery && <SourceLinks locale={locale} scope={scope} query={shown.sourceQuery} compact />}
         </div>
 
