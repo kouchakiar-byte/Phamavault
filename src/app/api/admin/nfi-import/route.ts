@@ -12,13 +12,16 @@ function page(body: string) {
   *{box-sizing:border-box}body{background:#f4f7fa;color:#112642;font:16px/1.9 Tahoma,sans-serif;margin:0}main{max-width:42rem;margin:auto;padding:16px}h1{font-size:1.3rem}a{color:#066e6b}label,section,textarea{display:block;background:white;border:1px solid #d5dfe6;border-radius:16px;padding:14px;margin:12px 0;overflow-wrap:anywhere}textarea{font:inherit;width:100%}button{cursor:pointer;background:#087c78;color:white;border:0;padding:10px 20px;font:inherit;border-radius:30px}input{width:20px;height:20px;vertical-align:middle}strong{color:#953d19}small{display:block}</style>
   <main><a href="/fa/admin">بازگشت به مدیریت</a><h1>ورود نتایج دارویی از TTAC</h1>${body}</main></html>`, { headers: {
     "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://nfi.ttac.ir; frame-ancestors 'none'; base-uri 'none'",
   } });
 }
 
 export async function GET() {
   if (!(await admin())) return new Response(null, { status: 403 });
-  return page(`<section><a href="https://nfi.ttac.ir/" target="_blank" rel="noopener noreferrer">باز کردن سامانه رسمی</a>
+  return page(`<section><form action="https://nfi.ttac.ir/search" method="get" target="_blank" rel="noopener noreferrer">
+    <label>جستجوی مدیر در سامانه رسمی TTAC
+    <input type="search" dir="auto" name="q" required maxlength="100" style="display:block;width:100%;height:48px;border:1px solid #90b3b1;border-radius:10px;padding:8px;font:inherit" placeholder="مثلا متفورمین"></label>
+    <button type="submit">جستجو در TTAC ↗</button></form>
     <p>پس از جستجو، متن یک یا چند کارت را از نام فارسی تا تعداد در بسته انتخاب و کپی کنید. متن را اینجا بچسبانید. لینک یا عکس به‌تنهایی کافی نیست.</p>
     <form method="post" action="${path}"><textarea required name="text" dir="auto" rows="9" maxlength="150000" aria-label="متن نتایج" placeholder="متن نتایج را اینجا بچسبانید"></textarea><button>پیش‌نمایش و بررسی</button></form></section>
     <small>فقط ردیف‌های انتخاب‌شده ثبت می‌شوند. شرکت صاحب پروانه به‌تنهایی نشان‌دهنده تولید داخل نیست.</small>`);
@@ -37,7 +40,7 @@ export async function POST(request: Request) {
   const valid = rows.flatMap(r => r.card && !r.issue ? [r.card] : []);
   const selected = new Set(form.getAll("irc").map(String));
   if (form.get("save") === "yes") {
-    const payload = valid.filter(c => selected.has(c.productCode)).map(c => ({ code: c.productCode, data: c, search: searchText(c) }));
+    const payload = valid.filter(c => selected.has(c.productCode)).map(c => ({ code: c.productCode, data: { ...c, source: "TTAC" }, search: searchText(c) }));
     if (!payload.length) return page("هیچ مورد مجازی انتخاب نشد." + back);
     const result = await pool.query(`insert into iran_drug_products(product_code, data, search, seen_at, price_read_at)
       select p->>'code', p->'data', p->>'search', now(), now() from jsonb_array_elements($1::jsonb) p
