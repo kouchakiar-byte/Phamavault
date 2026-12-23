@@ -33,11 +33,11 @@ export async function GET(request: Request) {
   }
   const row = (await (await db()).query<Row>(latest)).rows[0];
   const state = row?.checkpoint?.home ? `<p>${row.status === "completed" ? "پایان اجرا" : "اجرای ناتمام"} · ${row.product_count} فرآورده ذخیره شده · ${row.checkpoint.step} صفحه بررسی شده</p>` : "";
-  return screen(`${state}<ol><li>روی کامپیوتری که سایت سازمان غذا و دارو را باز می‌کند، پایتون ۳٫۹ یا جدیدتر داشته باشید.</li>
+  return screen(`${state}<ol><li>روی کامپیوتری که سایت سازمان غذا و دارو را باز می‌کند، پایتون 3.9 یا جدیدتر داشته باشید.</li>
   <li><a href="?download=1">دانلود ابزار فارماوالت</a> و اجرای آن در پوشه دانلود با دستور <code dir="ltr">py PharmaVault-Sync.py</code> در مک یا لینوکس به جای py از python3 استفاده کنید.</li>
   <li>کد زیر را بسازید و در ابزار وارد کنید. تا پایان، کامپیوتر روشن و متصل بماند. برای توقف از Ctrl+C استفاده کنید. با اجرای مجدد از صفحه ذخیره‌شده ادامه می‌دهید.</li></ol>
   <p>صدور کد جدید، کد قبلی را باطل می‌کند. فقط یک نسخه از ابزار را اجرا کنید. در حالت جست‌وجوی نام‌ها پوشش کامل فهرست تضمین نمی‌شود. فرآورده‌های غایب حذف نمی‌شوند.</p>
-  <form method="post" action="${path}"><button>صدور کد ۱۲ ساعته و شروع یا ادامه</button></form>`);
+  <form method="post" action="${path}"><button>صدور کد 12 ساعته و شروع یا ادامه</button></form>`);
 }
 
 async function issue() {
