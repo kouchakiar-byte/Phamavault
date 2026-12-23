@@ -2,7 +2,7 @@ import bannerPhoto from "../../../../public/pv-search.webp";
 import { HeaderPhoto } from "@/components/page-header";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
-import { ScopePicker, SearchResults, SourceLinks } from "@/components/site-search";
+import { ScopePicker, SearchResults, SourceLinks, TtacLink } from "@/components/site-search";
 import { Container } from "@/components/ui";
 import { searchCopy as t } from "@/content/search";
 import type { Locale } from "@/i18n/config";
@@ -28,6 +28,7 @@ async function Results({ locale, searchParams }: { locale: Locale; searchParams:
   return (
     <>
       <SearchForm locale={locale} value={q} scope={scope} />
+      <TtacLink query={q} locale={locale} />
       {q.length < 2 ? (
         <p className="mt-8 text-muted">{t.empty[locale]}</p>
       ) : (
