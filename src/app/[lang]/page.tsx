@@ -270,7 +270,7 @@ export default async function HomePage() {
               <div className="relative -mx-5 -mt-5 overflow-hidden rounded-t-3xl border-b border-white/10 bg-[#031e32] sm:-mx-7 sm:-mt-7">
                 <div className="relative aspect-[2.5/1] min-[480px]:aspect-[3.8/1]">
                   <Image
-                    src="/pv-about.webp"
+                    src="/pv-sections-team.webp"
                     alt=""
                     fill
                     sizes="(min-width: 1280px) 540px, (min-width: 1024px) 45vw, 100vw"
