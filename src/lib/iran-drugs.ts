@@ -321,22 +321,27 @@ export async function searchIranDrugs(raw: string): Promise<IranDrugResult> {
     if (!shot.products) return { ...blank(term, "unavailable", true), fetchedAt };
     const params: string[] = [];
     const where = groups
-      .map((alts) => `(${alts.map((alt) => `search like $${params.push(likeContains(alt))} escape '\\\\'`).join(" or ")})`)
+      .map((alts) => `(${alts.map((alt) => `search like $${params.push(likeContains(alt))} escape E'\\\\'`).join(" or ")})`)
       .join(" and ");
-    const { rows } = await (await db()).query<{ data: IranDrug }>(
-      `select data from iran_drug_products where withdrawn_at is null and ${where} limit ${SEARCH_LIMIT}`,
+    // The explicit PostgreSQL escape string decodes to one LIKE escape character.
+    const { rows } = await (await db()).query<{ data: IranDrug; read_at: Date }>(
+      `select data, coalesce(price_read_at, seen_at) as read_at
+       from iran_drug_products where withdrawn_at is null and ${where}
+       order by read_at asc, product_code limit ${SEARCH_LIMIT}`,
       params,
     );
     if (!rows.length) return { ...blank(term, "empty", stale), fetchedAt };
+    // A recent update to an unrelated medicine must not make an old price look current.
+    const oldest = new Date(rows[0].read_at);
     const generics = groupByGeneric(rows.map((row) => row.data));
     return {
       term,
       status: "ok",
       generics,
       total: generics.reduce((n, g) => n + g.products.length, 0),
-      fetchedAt,
+      fetchedAt: oldest.toISOString(),
       source: IRC_SOURCE,
-      stale,
+      stale: stale || isStaleSnapshot(oldest, Date.now(), STALE_AFTER_MS),
     };
   } catch (error) {
     console.error("iran drug search failed", error);
