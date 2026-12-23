@@ -372,10 +372,12 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
           )}
           {iranStore.sync.stale && <p className="mt-4 rounded-xl bg-capsule-400/10 px-4 py-3 text-sm text-vault-900">{iranCopy.stale[locale]}</p>}
           <div className="mt-4 rounded-xl border border-molecule-600/25 p-4">
-            <a href="/api/admin/iran-home" className="font-bold text-molecule-700 underline underline-offset-4">
-              {locale === "fa" ? "همگام‌سازی از کامپیوتر و دانلود ابزار" : "Sync from your computer and download the helper"}
-            </a>
-            <p className="mt-1 text-sm text-ink">{locale === "fa" ? "اگر سرور به سازمان غذا و دارو وصل نمی‌شود، از لینک بالا برای شروع و ادامه استفاده کنید. دکمه سرور می‌تواند اجرای محلی متوقف‌شده را جایگزین کند." : "Use this link to start or resume local sync when the server cannot reach the register. Server sync can replace an idle local run."}</p>
+            <form action="/api/admin/iran-home" method="get">
+              <button type="submit" className="font-bold text-molecule-700 underline underline-offset-4">
+                {locale === "fa" ? "همگام‌سازی از کامپیوتر و دانلود ابزار" : "Sync from your computer and download the helper"}
+              </button>
+            </form>
+            <p className="mt-1 text-sm text-ink">{locale === "fa" ? "اگر سرور به سازمان غذا و دارو وصل نمی‌شود، از دکمه بالا برای شروع و ادامه استفاده کنید. دکمه سرور می‌تواند اجرای محلی متوقف‌شده را جایگزین کند." : "Use this button to start or resume local sync when the server cannot reach the register. Server sync can replace an idle local run."}</p>
           </div>
           {iranStore.sync.busy ? (
             <p className="mt-4 text-sm font-semibold text-vault-900">{iranCopy.busy[locale]}</p>
