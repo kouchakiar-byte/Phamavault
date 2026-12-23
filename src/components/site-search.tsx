@@ -231,6 +231,7 @@ export function SiteSearch({ locale }: { locale: Locale }) {
 
 function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
   const router = useRouter();
+  const [waitSeconds, setWaitSeconds] = useState(0);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -246,8 +247,14 @@ function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
     const timer = setTimeout(() => {
       setLoading(true);
       fetch(`/api/search?q=${encodeURIComponent(q)}&lang=${locale}&n=5&scope=${scope}`, { signal: ctrl.signal })
-        .then((r) => r.json() as Promise<SearchResult>)
+        .then(async (r) => {
+          if (ctrl.signal.aborted) return null;
+          setWaitSeconds(r.status === 429 ? Number(r.headers.get("Retry-After")) || 60 : 0);
+          if (!r.ok) return null;
+          return await r.json() as SearchResult;
+        })
         .then((r) => {
+          if (ctrl.signal.aborted) return;
           setResult(r);
           setActive(0);
         })
@@ -324,7 +331,9 @@ function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
         </div>
 
         <div ref={list} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
-          {!shown ? (
+          {waitSeconds > 0 && q.length >= 2 ? (
+            <p role="status" className="rounded-xl bg-capsule-400/10 p-3 text-sm">{locale === "fa" ? "تعداد درخواست‌ها زیاد است. لطفاً پس از " + waitSeconds + " ثانیه دوباره تلاش کنید." : "Too many requests. Try again in " + waitSeconds + " seconds."}</p>
+          ) : !shown ? (
             <SearchExamples locale={locale} onPick={setQuery} />
           ) : shown.total === 0 ? (
             <p className="text-sm text-muted">{loading ? t.loading[locale] : t.none[locale].replace("{q}", shown.query)}</p>
