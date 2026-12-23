@@ -18,15 +18,17 @@ const lookup = (term: string) => {
     p = fetch(`/api/iran-drugs?q=${encodeURIComponent(term)}`).then(
       (res): Promise<IranDrugResult | "locked"> => (res.status === 403 ? Promise.resolve("locked") : res.json()),
     );
-    p.catch(() => requests.delete(term));
+    // Share concurrent card lookups only. A failed lookup must not stick until reload.
     requests.set(term, p);
+    const release = () => requests.delete(term);
+    void p.then(release, release);
   }
   return p;
 };
 
 /**
  * The Iranian licensed products of an Orange Book ingredient, read from the
- * Iran FDA register when the card scrolls into view. Products match when they
+ * local register snapshot when the card scrolls into view. Products match when they
  * have exactly the same active moieties (salts and dosage words aside).
  */
 export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient: string }) {
