@@ -3,7 +3,7 @@ import { getUser } from "@/lib/auth";
 import { db, transaction } from "@/lib/db";
 import { seedTerms } from "@/lib/drug-names";
 import { IRC_PAGE_SIZE, parseIrc, saveIranProducts, textLines } from "@/lib/iran-drugs";
-import { decidePage, emptyListRejects, initialCheckpoint, LIST_PAGE_CAP, NAME_PAGE_CAP, type SyncCheckpoint } from "@/lib/iran-drug-sync-logic";
+import { validDesktopPage, decidePage, emptyListRejects, initialCheckpoint, LIST_PAGE_CAP, NAME_PAGE_CAP, type SyncCheckpoint } from "@/lib/iran-drug-sync-logic";
 
 // Home imports may add/update products, never infer withdrawals from missing pages.
 const path = "/api/admin/iran-home";
@@ -107,12 +107,7 @@ export async function POST(request: Request) {
     if (!refused && (status !== 200 || !html.trim())) return reject(422);
     const drugs = refused ? [] : parseIrc(html);
     const codes = drugs.map(d => d.productCode);
-    if (drugs.length > IRC_PAGE_SIZE || new Set(codes).size !== codes.length ||
-        drugs.some(d => !/^\d{16}$/.test(d.productCode) || !/^\d{1,12}$/.test(d.genericCode) ||
-          !(d.titleEn || d.titleFa) || !d.brandOwner || !d.licenseHolder ||
-          (d.priceRial !== null && !Number.isSafeInteger(d.priceRial)))) return reject(422);
-    // A login page, error document or challenge is never evidence of an empty result.
-    if (!refused && !codes.length && !/(یافت نشد|موردی یافت نگردید|نتیجه‌ای وجود ندارد|no results?|no records?)/i.test(textLines(html).join(" "))) return reject(422);
+    if (!refused && !validDesktopPage(drugs, textLines(html).join(" "), IRC_PAGE_SIZE)) return reject(422);
     const fingerprint = digest(codes.join(","));
     const repeated = !!codes.length && cp.previous === fingerprint;
     const decision = decidePage(drugs, IRC_PAGE_SIZE, new Set<string>());
@@ -139,6 +134,7 @@ export async function POST(request: Request) {
       done = decision !== "next";
       if (!done) cp.listPage++;
     }
+    if (done && !row.product_count && !codes.length) return reject(422);
     await saveIranProducts(client, drugs, { syncId: row.id, seenAt: null });
     cp.step++;
     const result = await client.query<{product_count: number}>(`update iran_drug_sync set checkpoint=$2, strategy=$3, heartbeat_at=now(),
