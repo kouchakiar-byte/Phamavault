@@ -761,7 +761,9 @@
     "هیدروکلریک اسید 37%|Hydrochloric acid 37%",
     "Potassium dihydrogen phosphate|"
    ],
-   "note": "فهرست محصول از صفحه شرکت در سایت سندیکا؛ محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405)."
+   "note": "فهرست محصول از صفحه شرکت در سایت سندیکا؛ محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405).",
+   "web": "https://www.etoocpharmed.com/",
+   "addr": "تهران، خیابان شریعتی، خیابان بهار شیراز، پلاک 7، طبقه سوم، واحد 18"
   },
   {
    "n": "مجتمع صنایع شیمیایی دکتر مجللی",
@@ -927,7 +929,9 @@
     "Household Usage Gelatin – 40 g retail packaging|",
     "Pharmaceutical Gelatin – 25 kg bulk packaging (Pharma Grade)|"
    ],
-   "note": "محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405)."
+   "note": "محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405).",
+   "web": "https://gelatinhalal.com/",
+   "site": "قزوین، شهر صنعتی البرز"
   },
   {
    "n": "درسا دارو",
@@ -990,10 +994,11 @@
    "c": [
     "api"
    ],
-   "prov": "تهران",
-   "city": "تهران",
+   "prov": "البرز",
+   "city": "سیمین‌دشت",
    "tel": [
-    "021-44661783"
+    "026-36670217",
+    "026-36670517"
    ],
    "mail": "info@hiva-pharmed.com",
    "src": "https://cppsynd.com/",
@@ -1016,7 +1021,9 @@
     "لیناگلیپتین|Linagliptin",
     "نیلوتینیب هیدروکلراید|Nilotinib hydrochloride"
    ],
-   "note": "محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405)."
+   "note": "محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405).",
+   "web": "https://www.hiva-pharmed.com/",
+   "addr": "شهرک صنعتی سیمین‌دشت، خیابان صنعت، کوچه صنعتگر، پلاک 861"
   },
   {
    "n": "کیمیا اثر سلامت",
@@ -3960,7 +3967,8 @@
     "روغن آووکادو|Avocado oil"
    ],
    "note": "نام فارسی شرکت از روی دامنه نوشته شده و تأیید نشده است.",
-   "via": 1
+   "via": 1,
+   "mail": "info@behbodchem.com"
   },
   {
    "n": "آدونیس گل دارو",
@@ -5481,7 +5489,8 @@
    "p": [
     "HPMC (هیدروکسی پروپیل متیل سلولز)|Hypromellose, HPMC"
    ],
-   "via": 1
+   "via": 1,
+   "mail": "info@oxinshimi.com"
   },
   {
    "n": "شیمی برتر",
@@ -5640,7 +5649,8 @@
    ],
    "note": "مواد اولیه داروسازی و آرایشی (از جمله فیلترهای UV سری Uvinul).",
    "via": 1,
-   "cs": 1
+   "cs": 1,
+   "mail": "parsinchem@gmail.com"
   },
   {
    "n": "طبیعت کالا",
@@ -5817,7 +5827,8 @@
    "prov": "تهران",
    "city": "—",
    "tel": [
-    "021-44274418"
+    "021-26918627",
+    "09103115157"
    ],
    "note": "تأمین از برندهای Roquette، Meggle، DSM، BASF، Croda و Evonik.",
    "src": "https://ixpo.ir/62709/",
@@ -5832,7 +5843,8 @@
     "ایزوپروپیل الکل|Isopropyl alcohol",
     "پروپیلن گلیکول|Propylene glycol",
     "مواد جانبی (Excipients) Roquette و Meggle (لاکتوز، نشاسته، پلی‌ال)|Roquette / Meggle excipients, Lactose"
-   ]
+   ],
+   "web": "https://atsepanta.com/"
   },
   {
    "n": "آوینا تجارت اطلس",
@@ -6576,7 +6588,8 @@
     "EUDRAGIT (Evonik)|EUDRAGIT polymers (Evonik)",
     "ویتامین‌ها و مواد شیمیایی ظریف (DSM)|Vitamins and fine chemicals (DSM)"
    ],
-   "web": "https://akbarieh.ir/"
+   "web": "https://akbarieh.ir/",
+   "mail": "info@akbarieh.ir"
   },
   {
    "n": "داروسازی گیاه اسانس",
@@ -7124,7 +7137,9 @@
     "ویتامین D3 پودری 100,000 IU|Vitamin D3 powder 100,000 IU",
     "ویتامین E (مایع و پودر)|Vitamin E (liquid and powder)"
    ],
-   "note": "تأمین مواد مؤثره و مواد جانبی (Excipients) برای تولیدکنندگان دارو (از 2017). نشانی: تهران، خیابان انقلاب، خیابان ابوریحان. فهرست محصول و تلفن از سایت رسمی شرکت (آبان 1405)."
+   "note": "تأمین مواد مؤثره و مواد جانبی (Excipients) برای تولیدکنندگان دارو (از 2017). نشانی: تهران، خیابان انقلاب، خیابان ابوریحان. فهرست محصول و تلفن از سایت رسمی شرکت (آبان 1405).",
+   "mail": "info@vierapharmed.com",
+   "addr": "تهران، خیابان انقلاب، خیابان ابوریحان، مینا ده، پلاک 7، واحد 6"
   },
   {
    "n": "زیست تشخیص کوشا (زیستاکو)",
@@ -7230,10 +7245,10 @@
    "prov": "تهران",
    "city": "تهران",
    "tel": [
-    "021-22894201-02"
+    "021-26714776"
    ],
    "mail": "ameretatcompany@gmail.com",
-   "addr": "تهران، خیابان دکتر علی شریعتی، خیابان محمود گل‌نبی، پلاک 56، ساختمان آریانا، طبقه سوم، واحد 15",
+   "addr": "تهران، خیابان شریعتی، بن‌بست ارشاد، پلاک 4، ساختمان ارکیده، بلوک 1، طبقه 4، واحد 15",
    "note": "عضو وابسته سندیکا؛ حلال‌های کروماتوگرافی، محلول کارل فیشر و مواد شیمیایی گرید فارماکوپه.",
    "src": "https://cppsynd.com/امرتات-شیمی/",
    "p": [
@@ -7244,7 +7259,8 @@
     "ایزوپروپانول گرید HPLC|Isopropanol HPLC grade",
     "مواد شیمیایی گرید دارویی (فارماکوپه)|Pharmacopoeial-grade chemicals",
     "واکنشگرها و شناساگرهای آزمایشگاهی|Laboratory reagents and indicators"
-   ]
+   ],
+   "web": "https://amertatco.com/"
   },
   {
    "n": "افشان شیمی مهر",
@@ -7274,7 +7290,9 @@
    "prov": "تهران",
    "city": "تهران",
    "tel": [
-    "021-44342364"
+    "021-44342273",
+    "021-44342364",
+    "081-34737707"
    ],
    "mail": "info.tadbirdarou@gmail.com",
    "note": "پلت‌های دارویی و ساشه‌های مکمل؛ محصولات تکمیلی از فهرست کلی محصولات سندیکا (مهر 1405).",
@@ -7441,7 +7459,8 @@
     "پلت دیکلوفناک سدیم 40%|Diclofenac sodium pellets 40%",
     "پلت دیکلوفناک سدیم 45%|Diclofenac sodium pellets 45%",
     "پلت دیکلوفناک سدیم 52%|Diclofenac Sodium Pellet 52%"
-   ]
+   ],
+   "web": "https://tadbirdarou.com/"
   },
   {
    "n": "آنتی‌بیوتیک‌سازی ایران",
@@ -8540,7 +8559,8 @@
     "رفرنس استاندارد USP|USP reference standards",
     "رفرنس استاندارد EP|EP (EDQM) reference standards",
     "رفرنس استاندارد BP|BP reference standards"
-   ]
+   ],
+   "mail": "info@rabinazma.com"
   },
   {
    "n": "آرین پژوه",
@@ -8636,13 +8656,19 @@
    ],
    "prov": "خراسان رضوی",
    "city": "جوین (ایستگاه نقاب)",
-   "tel": [],
-   "partial": 1,
-   "note": "عضو سندیکای تولیدکنندگان مواد موثره دارویی؛ اطلاعات تماس در فهرست سندیکا (مهر 1405) ثبت نشده است. تلفن سندیکا: 021-65012536 واحد اسید سیتریک شرکت کشت و صنعت جوین با ظرفیت سالانه 20,000 تن، در ایستگاه نقاب (خراسان رضوی) طبق پروفایل EMIS.",
+   "tel": [
+    "051-45293202",
+    "021-22052612",
+    "051-38533536"
+   ],
+   "note": "تولید اسید سیتریک در واحد جوین، ایستگاه نقاب.",
    "src": "https://cppsynd.com/محصولات/",
    "p": [
     "اسید سیتریک|Citric acid"
-   ]
+   ],
+   "web": "https://jovein.com/",
+   "mail": "info@jovein.com",
+   "addr": "خراسان رضوی، شهرستان جوین، بالاتر از ایستگاه راه‌آهن نقاب"
   },
   {
    "n": "خورشید کادووس",
@@ -10643,7 +10669,8 @@
    "prov": "تهران",
    "city": "تهران",
    "tel": [
-    "021-66567255"
+    "021-88254810",
+    "09126777451"
    ],
    "mail": "zahrakamali6531@gmail.com",
    "addr": "تهران، شهرآرا، کوچه پیک، خیابان سپهری، پلاک 46، طبقه 3، واحد 9",
@@ -10653,7 +10680,8 @@
     "تجهیزات آزمایشگاهی|Laboratory equipment",
     "خدمات و آزمون‌های آزمایشگاهی|Laboratory testing services"
    ],
-   "hi": 1
+   "hi": 1,
+   "web": "https://www.raimandgroup.com/"
   },
   {
    "n": "گروه صنایع پتروشیمی بنیان",
@@ -11309,7 +11337,9 @@
     "پیش‌ساز شیمیایی|Chemical precursor",
     "کپسول خالی|Empty capsule",
     "بسته‌بندی اولیه|Primary packaging"
-   ]
+   ],
+   "mail": "contact@hanpars.com",
+   "addr": "تهران، بلوار آفریقا، خیابان ظفر، پلاک 326، طبقه سوم"
   },
   {
    "n": "سروش نوین توزیع دارو",
@@ -12034,6 +12064,220 @@
     "بطری‌های بهداشتی ⁦PE⁩|PE bottles",
     "بطری چایلدپروف|Child-proof bottles",
     "بطری قطره‌چکان|Dropper bottles"
+   ]
+  },
+  {
+   "n": "فرزین پلیمر نیکا",
+   "e": "Farzin Polymer Nika",
+   "t": "m",
+   "c": [
+    "pkg"
+   ],
+   "prov": "البرز",
+   "city": "کرج",
+   "tel": [
+    "026-36670700",
+    "026-36670800",
+    "026-36670600"
+   ],
+   "web": "https://farzinco.com/",
+   "src": "https://farzinco.com/",
+   "addr": "کرج، شهرک صنعتی سیمین‌دشت، ابتدای خیابان امید، پلاک 4",
+   "p": [
+    "ظروف دارویی پلی‌اتیلن، پلی‌پروپیلن و پت|PE, PP and PET pharmaceutical containers",
+    "درب چایلدپروف|Child-resistant caps",
+    "درب پیچی و فلیپ‌تاپ|Screw and flip-top caps"
+   ]
+  },
+  {
+   "n": "طرح گستر الوند",
+   "e": "Tarh Gostar Alvand",
+   "t": "m",
+   "c": [
+    "pkg"
+   ],
+   "prov": "البرز",
+   "city": "کرج",
+   "tel": [
+    "026-33196000"
+   ],
+   "web": "https://tgplast.com/",
+   "src": "https://tgplast.com/",
+   "mail": "info@tgplast.com",
+   "site": "کرج، شهرک صنعتی سیمین‌دشت",
+   "p": [
+    "بطری و ظروف پلاستیکی دارویی|Plastic pharmaceutical bottles and containers",
+    "ظروف آرایشی و بهداشتی|Cosmetic and personal care containers"
+   ]
+  },
+  {
+   "n": "صنایع بسته‌بندی آیدانار",
+   "e": "Aidanar Packaging Industries",
+   "t": "m",
+   "c": [
+    "pkg"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-88847821"
+   ],
+   "web": "https://www.aidanar.com/",
+   "src": "https://www.aidanar.com/",
+   "p": [
+    "فیلم پی‌وی‌سی سخت و نیمه‌سخت|Rigid and semi-rigid PVC film",
+    "بسته‌بندی بلیستر دارویی|Pharmaceutical blister packaging"
+   ]
+  },
+  {
+   "n": "آلتون سلامت اکسیر ایرانیان",
+   "e": "Alton Salamat Exir Iranian",
+   "t": "t",
+   "c": [
+    "exc"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-22253745"
+   ],
+   "web": "https://altonsalamat.com/",
+   "src": "https://altonsalamat.com/",
+   "mail": "info@altonsalamat.com",
+   "p": [
+    "مواد جانبی دارویی|Pharmaceutical excipients",
+    "روغن‌های طبیعی|Natural oils"
+   ]
+  },
+  {
+   "n": "مانا پردیس کیمیا",
+   "e": "Mana Pardis Kimia",
+   "t": "m",
+   "c": [
+    "cos",
+    "sup"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-66965829"
+   ],
+   "web": "https://herbalkimia.com/",
+   "src": "https://herbalkimia.com/",
+   "mail": "info@herbalkimia.com",
+   "p": [
+    "روغن‌های گیاهی|Plant oils",
+    "عصاره‌های گیاهی|Herbal extracts",
+    "عرقیات گیاهی|Herbal distillates"
+   ]
+  },
+  {
+   "n": "اکسیر گستر رازی",
+   "e": "Exir Gostar Razi",
+   "t": "t",
+   "c": [
+    "cos",
+    "sup"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-44019432",
+    "021-44019562"
+   ],
+   "web": "https://exirgostar.com/",
+   "src": "https://exirgostar.com/",
+   "p": [
+    "عصاره زنجبیل|Ginger extract",
+    "اسانس اکالیپتوس|Eucalyptus essential oil"
+   ]
+  },
+  {
+   "n": "اسانس و عصاره آراز (آراز اسانس)",
+   "e": "Araz Essence",
+   "t": "m",
+   "c": [
+    "cos"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "09122067530",
+    "09129438694"
+   ],
+   "web": "https://araz-essence.com/",
+   "src": "https://araz-essence.com/",
+   "addr": "تهران، میدان هروی، خیابان وفامنش، کوچه جمالی غربی (گیتی)، پلاک 71، زنگ 11",
+   "p": [
+    "اسانس‌های گیاهی|Essential oils",
+    "عصاره‌های گیاهی|Botanical extracts",
+    "روغن‌های پرس سرد|Cold-pressed oils"
+   ]
+  },
+  {
+   "n": "ژیک هرب",
+   "e": "Zheek Herb",
+   "t": "m",
+   "c": [
+    "cos",
+    "sup"
+   ],
+   "prov": "مازندران",
+   "city": "تنکابن",
+   "tel": [
+    "011-54333655"
+   ],
+   "web": "https://www.zheekherb.com/",
+   "src": "https://www.zheekherb.com/",
+   "p": [
+    "عصاره آویشن|Thyme extract",
+    "عصاره رزماری|Rosemary extract",
+    "عصاره بابونه|Chamomile extract",
+    "عصاره زعفران|Saffron extract",
+    "گلاب|Rose water"
+   ]
+  },
+  {
+   "n": "کیمیا ژن پژوه پارس",
+   "e": "Kimiagene Pajooh Pars",
+   "t": "m",
+   "c": [
+    "lab"
+   ],
+   "prov": "تهران",
+   "city": "تهران",
+   "tel": [
+    "021-77053992"
+   ],
+   "web": "https://kimiagene.com/",
+   "src": "https://kimiagene.com/",
+   "site": "شهر قدس، بلوار کلهر، خیابان گلستان، کوچه پارسیان، پلاک 2",
+   "p": [
+    "آون آزمایشگاهی|Laboratory oven",
+    "هیتر بلاک|Block heater",
+    "شیکر ارلن بالن|Flask shaker"
+   ]
+  },
+  {
+   "n": "امین تجارت برساد",
+   "e": "Amin Tejarat Barsad",
+   "t": "t",
+   "c": [
+    "sup"
+   ],
+   "prov": "البرز",
+   "city": "کرج",
+   "tel": [
+    "026-34090700"
+   ],
+   "web": "https://amintejarat.com/",
+   "src": "https://amintejarat.com/",
+   "addr": "کرج، مهرشهر، فاز 1، نبش خیابان 113، مجتمع سپهر، طبقه دوم، واحد 209",
+   "note": "مواد اولیه غذایی و مکمل. گرید دارویی این اقلام تأیید نشده است.",
+   "p": [
+    "کنسانتره پروتئین شیر|Milk protein concentrate MPC",
+    "پودر آب پنیر|Whey powder",
+    "پودر لاکتوز|Lactose powder"
    ]
   }
  ],
