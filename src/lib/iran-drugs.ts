@@ -1,13 +1,13 @@
 /*
  * Licensed products from the Iran FDA register (irc.fda.gov.ir/nfi), stored
- * in Postgres and searched there. A reader's search never calls the register;
- * the sync job (src/lib/iran-drug-sync.ts) is what fetches pages. Server only.
+ * in Postgres and searched there. Local misses can import verified TTAC cards.
+ * The full register is refreshed by src/lib/iran-drug-sync.ts. Server only.
  */
 
 import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db } from "./db";
-import { expandQuery, foldName, likeContains, seedTerms } from "./drug-names";
-import { tehranJalali } from "./nfi-paste";
+import { expandQuery, foldName, likeContains, seedTerms, spellings } from "./drug-names";
+import { nfiPage, nfiTerm, tehranJalali } from "./nfi-paste";
 import { ircGet } from "./irc-http";
 import { isStaleSnapshot, STALE_AFTER_MS } from "./iran-drug-sync-logic";
 
@@ -239,13 +239,13 @@ export async function fetchIrcDrugs(term: string, page = 1): Promise<{ drugs: Ir
 export async function saveIranProducts(
   sql: Sql,
   products: IranDrug[],
-  opts: { syncId: string | null; seenAt: Date | null },
+  opts: { syncId: string | null; seenAt: Date | null; supplement?: boolean },
 ): Promise<number> {
   const byCode = new Map<string, IranDrug>();
   for (const drug of products) if (drug.productCode) byCode.set(drug.productCode, drug);
   if (!byCode.size) return 0;
   const payload = [...byCode.values()].map((drug) => ({ productCode: drug.productCode, search: searchText(drug), data: drug }));
-  await sql.query(
+  const saved = await sql.query(
     `insert into iran_drug_products (product_code, search, data, seen_at, price_read_at, last_sync_id, withdrawn_at)
      select p->>'productCode', p->>'search', p->'data', coalesce($3::timestamptz, now()), coalesce($3::timestamptz, now()), $2::bigint, null
      from jsonb_array_elements($1::jsonb) p
@@ -260,10 +260,14 @@ export async function saveIranProducts(
           and iran_drug_products.data->>'priceRial' is not distinct from excluded.data->>'priceRial'
          then iran_drug_products.price_read_at
          else coalesce($3::timestamptz, now())
-       end`,
-    [JSON.stringify(payload), opts.syncId, opts.seenAt],
+       end
+     where not $4::boolean or (iran_drug_products.withdrawn_at is null
+       and iran_drug_products.data->>'source' = 'https://nfi.ttac.ir/'
+       and iran_drug_products.data->>'genericCode' = excluded.data->>'genericCode'
+       and iran_drug_products.data->>'validUntil' <= excluded.data->>'validUntil')`,
+    [JSON.stringify(payload), opts.syncId, opts.seenAt, opts.supplement ?? false],
   );
-  return byCode.size;
+  return saved.rowCount ?? 0;
 }
 
 const blank = (term: string, status: IranDrugResult["status"], stale = true): IranDrugResult => ({
@@ -311,22 +315,90 @@ function backfillCache(): Promise<void> {
   return backfilled;
 }
 
-/** Search the stored snapshot. Does not call the register. */
+const NFI = "https://nfi.ttac.ir/search";
+const pendingNfi = new Map<string, Promise<number>>();
+let nextNfi = 0;
+
+// Supplement the snapshot only. Never revive a withdrawn code or overwrite an
+// existing IRC record with a partial result from another source.
+async function importNfi(name: string): Promise<number> {
+  const url = new URL(NFI);
+  url.searchParams.set("q", name);
+  const response = await fetch(url, {
+    cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5500),
+    headers: { Accept: "text/html" },
+  });
+  if (!response.ok || !response.body) throw new Error("TTAC HTTP " + response.status);
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let html = "", bytes = 0;
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    bytes += chunk.value.length;
+    if (bytes > 2_000_000) {
+      await reader.cancel();
+      throw new Error("TTAC page too large");
+    }
+    html += decoder.decode(chunk.value, { stream: true });
+  }
+  const terms = spellings(name).filter(w => w.length >= 3);
+  const cards = nfiPage(textLines(html + decoder.decode()).join("\n"))
+    .filter(card => terms.some(word => searchText(card).includes(word)));
+  if (!cards.length) return 0;
+  return saveIranProducts(await db(), cards, { syncId: null, seenAt: null, supplement: true });
+}
+
+export function supplementIranName(term: string): Promise<number> {
+  const folded = foldName(term);
+  const name = nfiTerm(folded, [...seedTerms(), "epinephrine", "adrenaline", "clopidogrel", "metformin"], spellings(folded.replace(/ /g, "")));
+  if (!name) return Promise.resolve(0);
+  const pending = pendingNfi.get(name);
+  if (pending) return pending;
+  if (pendingNfi.size || Date.now() < nextNfi) return Promise.resolve(0);
+  nextNfi = Date.now() + 4000;
+  const work = importNfi(name).finally(() => pendingNfi.delete(name));
+  pendingNfi.set(name, work);
+  return work;
+}
+
+/** Local hits have no dependency on either upstream. Retry a miss only once. */
 export async function searchIranDrugs(raw: string): Promise<IranDrugResult> {
+  const local = await searchSnapshot(raw);
+  if (local.status === "ok" || !databaseConfigured() || local.term.length < 3) return local;
+  try {
+    if (await supplementIranName(local.term)) return searchSnapshot(local.term);
+  } catch {
+    // Never discard the previous snapshot or log a visitor's query.
+    console.warn("TTAC supplement unavailable");
+  }
+  return local;
+}
+
+async function searchSnapshot(raw: string): Promise<IranDrugResult> {
   const term = raw.trim().replace(/\s+/g, " ").slice(0, 60);
   if (!databaseConfigured()) return blank(term, "unavailable");
   try {
     await backfillCache();
+    const folded = foldName(term);
+    const compact = folded.replace(/ /g, "");
+    const name = nfiTerm(folded, [...seedTerms(), "epinephrine", "adrenaline", "clopidogrel", "metformin"], spellings(compact));
     const groups = expandQuery(term);
+    if (name && groups.length === 1) groups[0] = [...new Set([...groups[0], ...spellings(name)])];
     const shot = await snapshot();
     const stale = isStaleSnapshot(shot.at ? new Date(shot.at) : null, Date.now(), STALE_AFTER_MS);
     const fetchedAt = shot.at ? new Date(shot.at).toISOString() : "";
     if (!groups.length) return { ...blank(term, "empty", stale), fetchedAt };
     if (!shot.products) return { ...blank(term, "unavailable", true), fetchedAt };
     const params: string[] = [];
-    const where = groups
+    let where = groups
       .map((alts) => `(${alts.map((alt) => `search like $${params.push(likeContains(alt))} escape E'\\\\'`).join(" or ")})`)
       .join(" and ");
+    if (name && groups.length > 1) {
+      const alternatives = spellings(name).map(w => "search like $" + params.push(likeContains(w)));
+      where = "((" + where + ") or " + alternatives.join(" or ") + ")";
+    }
+    if (/^\d{8,14}$/.test(folded)) where = "((" + where + ") or data->>'gtin' = $" + params.push(folded) + ")";
     // The explicit PostgreSQL escape string decodes to one LIKE escape character.
     const { rows } = await (await db()).query<{ data: IranDrug; read_at: Date }>(
       `select data, coalesce(price_read_at, seen_at) as read_at
