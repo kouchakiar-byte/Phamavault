@@ -126,3 +126,20 @@ export function isStaleSnapshot(at: Date | null, now: number, windowMs = STALE_A
   if (!at || Number.isNaN(at.getTime())) return true;
   return now - at.getTime() > windowMs;
 }
+
+/** Guard a desktop upload before advancing its cursor. A missing or partially
+ * parsed set of cards is not evidence that the national register is empty. */
+export function validDesktopPage(
+  rows: { productCode: string; genericCode: string; titleFa: string; titleEn: string; brandOwner: string; licenseHolder: string; priceRial: number | null }[],
+  text: string,
+  limit: number,
+): boolean {
+  const cards = text.match(/صاحب\s*برند/g)?.length ?? 0;
+  if (!rows.length) {
+    return !cards && !/کد\s*ژنریک/.test(text) && /(یافت نشد|موردی یافت نگردید|نتیجه‌ای وجود ندارد|no results?|no records?)/i.test(text);
+  }
+  return rows.length <= limit && cards === rows.length && new Set(rows.map(d => d.productCode)).size === rows.length &&
+    rows.every(d => /^\d{16}$/.test(d.productCode) && /^\d{1,12}$/.test(d.genericCode) &&
+      !!(d.titleEn || d.titleFa) && !!d.brandOwner && !!d.licenseHolder &&
+      (d.priceRial === null || (d.priceRial >= 0 && Number.isSafeInteger(d.priceRial))));
+}
