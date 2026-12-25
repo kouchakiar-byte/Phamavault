@@ -3,7 +3,8 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { SearchResult } from "@/lib/site-search";
-import { Lock, Search, FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
+import { LogoMark } from "./logo";
+import { ArrowUp, Lock, Search, FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
@@ -34,7 +35,6 @@ type Turn = {
   question?: string;
   stats?: unknown;
   canExport?: { docx: boolean; xlsx: boolean };
-  checking?: boolean;
 };
 type ApiReply =
   | {
@@ -447,7 +447,11 @@ export function AiChat({
   requireAccount,
   signedIn,
   loginHref,
+  home = false,
+  upgrading = false,
 }: {
+  home?: boolean;
+  upgrading?: boolean;
   locale: Locale;
   configured: boolean;
   requireAccount: boolean;
@@ -759,8 +763,8 @@ export function AiChat({
       });
       const data = await readChatReply(
         res,
-        (text) => {
-          setDraftText(text);
+        (draft) => {
+          setDraftText(draft);
           scrollDown();
         },
         (phase) => {
@@ -813,6 +817,202 @@ export function AiChat({
     }
   };
 
+  const conversation = turns.map((turn) => (
+    <article key={turn.id} className={turn.role === "user" ? "max-w-[42rem] self-start" : "max-w-[42rem] self-end"} dir="auto">
+      <p className="mb-1 text-xs font-bold text-muted">
+        {turn.role === "user" ? (
+          t.you[locale]
+        ) : (
+          <span dir="ltr">{turn.direct ? t.nav.en : turn.slot ? SLOT_LABEL[turn.slot] : turn.guard || turn.login ? t.guardLabel.en : t.nav.en}</span>
+        )}
+      </p>
+      <div className={turn.role === "user" ? "rounded-2xl rounded-ss-md bg-molecule-700 px-4 py-3 text-sm leading-7 text-white" : "rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink"}>
+        {turn.formula && <FormulaPanel formula={turn.formula} locale={locale} />}
+        {turn.role === "user" ? showMixed(turn.content) : renderAnswer(turn.content)}
+        {!!turn.attachmentNames?.length && <p className="mt-2 break-all text-xs">{turn.attachmentNames.join(" · ")}</p>}
+        {turn.login && (
+          <Link href={loginHref} className="mt-3 inline-flex rounded-full bg-molecule-700 px-4 py-2 text-sm font-bold text-white hover:bg-molecule-800">
+            {t.signIn[locale]}
+          </Link>
+        )}
+      </div>
+      {turn.role === "assistant" && !!turn.analysedColumns && (
+        <p className="mt-2 text-xs text-muted">{t.analysed[locale].replace("{n}", String(turn.analysedColumns))}</p>
+      )}
+      {turn.role === "assistant" && !turn.notice && (turn.canExport?.docx || turn.canExport?.xlsx || !!turn.files?.length) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {(turn.files ?? []).map((file) => (
+            <button
+              key={file.name + file.mime}
+              type="button"
+              onClick={() => downloadBase64(file)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+            >
+              {file.name.endsWith(".xlsx") ? <FileSpreadsheet className="size-3.5" aria-hidden="true" /> : <FileText className="size-3.5" aria-hidden="true" />}
+              {(file.name.endsWith(".xlsx") ? t.download.xlsx : t.download.docx)[locale]}
+            </button>
+          ))}
+          {!turn.files?.length && turn.canExport?.docx && (
+            <button
+              type="button"
+              onClick={() => void downloadExport(turn, "docx", locale)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+            >
+              <FileText className="size-3.5" aria-hidden="true" />
+              {t.download.docx[locale]}
+            </button>
+          )}
+          {!turn.files?.length && turn.canExport?.xlsx && (
+            <button
+              type="button"
+              onClick={() => void downloadExport(turn, "xlsx", locale)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+            >
+              <FileSpreadsheet className="size-3.5" aria-hidden="true" />
+              {t.download.xlsx[locale]}
+            </button>
+          )}
+          <span className="text-xs text-muted">{t.download.hint[locale]}</span>
+        </div>
+      )}
+      {turn.role === "assistant" && !turn.notice && pickVoiceForLang(speechVoices, turn.language ?? detectQuestionLanguage(turn.content, locale)) && (
+        <button
+          type="button"
+          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-molecule-700 hover:underline"
+          aria-pressed={speakingId === turn.id}
+          aria-label={speakingId === turn.id ? t.stopListen[locale] : t.listen[locale]}
+          onClick={() => {
+            const synth = window.speechSynthesis;
+            if (!synth) return;
+            if (speakingId === turn.id) {
+              synth.cancel();
+              setSpeakingId(null);
+              return;
+            }
+            synth.cancel();
+            const spoken = plainSpeechText(turn.content);
+            if (!spoken) return;
+            const lang = turn.language ?? detectQuestionLanguage(turn.content, locale);
+            const voice = pickVoiceForLang(synth.getVoices(), lang);
+            if (!voice) return;
+            const utter = new SpeechSynthesisUtterance(spoken);
+            utter.voice = voice;
+            utter.lang = voice.lang || (lang === "en" ? "en-US" : "fa-IR");
+            utter.onend = () => setSpeakingId((current) => (current === turn.id ? null : current));
+            utter.onerror = () => setSpeakingId((current) => (current === turn.id ? null : current));
+            setSpeakingId(turn.id);
+            synth.speak(utter);
+          }}
+        >
+          <Volume2 className="size-3.5" aria-hidden="true" />
+          {speakingId === turn.id ? t.stopListen[locale] : t.listen[locale]}
+        </button>
+      )}
+      {turn.truncated && (
+        <button
+          type="button"
+          disabled={pending}
+          className="mt-2 text-sm font-bold text-molecule-700 hover:underline disabled:opacity-50"
+          onClick={() => void send(t.continueAnswer[turn.language ?? locale])}
+        >
+          {t.continueAnswer[turn.language ?? locale]}
+        </button>
+      )}
+      {turn.fallback && <p className="mt-1 text-xs text-muted">{t.fallback[locale]}</p>}
+      {turn.sources && turn.sources.length > 0 && (
+        <div className="mt-2">
+          <p className="text-xs font-bold text-muted">{t.sources[locale]}</p>
+          <ul className="mt-1 space-y-1">
+            {turn.sources.map((source) => (
+              <li key={`${source.n ?? 0}-${source.href}`}>
+                <Link href={source.href} className="text-sm font-semibold text-molecule-700 hover:underline">
+                  {source.n ? <span dir="ltr">[{source.n}] </span> : null}
+                  {showMixed(source.title)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </article>
+  ));
+
+  if (home) {
+    const fa = locale === "fa";
+    const prompts = fa
+      ? ["چرا قرص لب‌پر می‌شود؟", "علت ترک روکش قرص"]
+      : ["Why do tablets chip?", "What causes coating cracks?"];
+    const label = fa ? "سؤال خود را بنویسید…" : "Enter your question…";
+    return (
+      <section id="home-ai" aria-label="PharmaVault AI" className="mt-6 max-w-2xl min-w-0 rounded-3xl bg-linear-to-br from-[#daf9f3] via-white to-[#fffae8] px-3 py-5 text-vault-900 shadow-xl sm:px-6">
+        <style>{`
+          @keyframes pvHomeShine { from { background-position: 100% } to { background-position: 0% } }
+          @keyframes pvHomeRain { to { transform: translateY(50%); } }
+          #home-ai .pv-gold { background: linear-gradient(115deg,#a36400,#da9f22,#ab7009 42%,#ffe897 50%,#ad7214 58%,#dfa42e) 0 0/220% 100%; background-clip:text; -webkit-background-clip:text; color:transparent; }
+          @media (prefers-reduced-motion:no-preference) {
+            #home-ai .pv-gold { animation:pvHomeShine 4s infinite; }
+            #home-ai .pv-code { animation:pvHomeRain 1s linear infinite; }
+          }
+        `}</style>
+        <h2 dir="ltr" className="flex items-center justify-center text-[clamp(1.35rem,7.6vw,2.35rem)] leading-none font-extrabold tracking-tight" style={{ fontFamily: "var(--font-plex-sans), sans-serif" }}>
+          <span className="relative me-2 w-[2.2em] shrink-0" aria-hidden="true">
+            <LogoMark className="w-full" />
+            {pending && (
+              <span className="absolute inset-0 flex justify-center overflow-hidden bg-vault-950/50 font-mono text-[.27em] leading-tight tracking-normal text-emerald-300" style={{ clipPath: "polygon(50% 9%,85% 29%,85% 71%,50% 91%,15% 71%,15% 29%)" }}>
+                {Array.from("PHARMA01AI", (letter, i) => (
+                  <span key={i} className="pv-code relative -top-full h-[200%]" style={{ animationDelay: -i * .31 + "s", animationDuration: 1 + (i % 4) * .28 + "s" }}>
+                    {[0, 1].map(k => <span key={k} className="flex h-1/2 flex-col justify-evenly"><span>1</span><span>{letter}</span><span>0</span><span className="text-white">{i}</span><span className="text-capsule-400">{letter}</span></span>)}
+                  </span>
+                ))}
+              </span>
+            )}
+          </span>
+          <span className="text-[#008057]">Pharma</span><span className="pv-gold">Vault</span><span className="relative ms-1.5 text-[#0a2854]">AI<Sparkles aria-hidden="true" className="absolute -top-2 -right-2 size-3 text-amber-500" /></span>
+        </h2>
+        <p className="mx-auto my-3 max-w-sm text-center text-sm leading-6 font-semibold text-vault-800">
+          {fa ? "از هوش مصنوعی تخصصی داروسازی فارماوالت سؤال خود را بپرسید." : "Ask PharmaVault’s specialised pharmaceutical AI your question."}
+        </p>
+        {!configured ? (
+          <p className="text-center text-sm" role="status">{upgrading ? (fa ? "در حال ارتقا" : "Upgrade in progress") : t.unconfigured[locale]}</p>
+        ) : (
+          <>
+            <form className="flex items-center gap-2 rounded-2xl border border-molecule-400 bg-white p-1.5 focus-within:ring-2 focus-within:ring-molecule-400" onSubmit={(event) => { event.preventDefault(); void send(text); }}>
+              <Sparkles className="ms-1 size-5 shrink-0 text-molecule-700" aria-hidden="true" />
+              <input dir="auto" required value={text} onChange={event => setText(event.target.value)} disabled={pending} placeholder={label} aria-label={label} className="pv-bare-input min-w-0 flex-1 text-base text-vault-900 outline-none placeholder:text-muted" />
+              <button type="submit" disabled={pending || !text.trim()} aria-label={fa ? "ارسال سؤال" : "Send question"} className="grid size-11 shrink-0 place-items-center rounded-xl bg-vault-900 text-white hover:bg-vault-800 disabled:cursor-not-allowed">
+                <ArrowUp aria-hidden="true" className="size-5" />
+              </button>
+            </form>
+            {!turns.length && <div className="mt-3 flex flex-wrap justify-center gap-2">
+              {prompts.map(prompt => <button type="button" key={prompt} onClick={() => void send(prompt)} className="rounded-full border border-molecule-500/30 bg-white px-3 py-2 text-xs text-molecule-800 hover:border-molecule-700">{prompt}</button>)}
+            </div>}
+            {turns.length > 0 && <div data-copy-ok>
+              <p className="my-3 text-xs leading-6 text-vault-800">{t.disclaimer[locale]}</p>
+              <div ref={listRef} aria-live="polite" aria-busy={pending} className="flex max-h-[60dvh] min-w-0 flex-col gap-4 overflow-auto overscroll-contain rounded-xl bg-white p-3 text-start wrap-anywhere [&_article]:max-w-full">
+                {conversation}
+                {pending && (
+                  <article className="max-w-[42rem] self-end" dir="auto">
+                    <p className="mb-1 text-xs font-bold text-muted"><span dir="ltr">PharmaVault AI</span></p>
+                    <div className="rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink">
+                      {draftText ? renderAnswer(draftText) : <p className="text-muted">{t.sending[locale]}</p>}
+                      {streamPhase === "checking" && <p className="mt-2 text-xs text-muted">{t.checking[locale]}</p>}
+                    </div>
+                  </article>
+                )}
+              </div>
+              {!pending && retryValue && (
+                <button type="button" className="mt-2 text-sm font-bold text-molecule-700 hover:underline" onClick={() => void send(retryValue)}>
+                  {t.retry[locale]}
+                </button>
+              )}
+              <button type="button" className="mt-3 text-sm font-semibold text-molecule-700" disabled={pending} onClick={() => { setTurns([]); setText(""); setLeft(null); setRetryValue(""); window.speechSynthesis?.cancel(); setSpeakingId(null); }}>{fa ? "گفت‌وگوی جدید" : "New conversation"}</button>
+            </div>}
+          </>
+        )}
+      </section>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-xl border border-capsule-400/60 bg-capsule-50 px-4 py-3 text-sm leading-7 text-vault-900">{t.disclaimer[locale]}</p>
@@ -841,125 +1041,7 @@ export function AiChat({
               </ul>
             </div>
           )}
-          {turns.map((turn) => (
-            <article key={turn.id} className={turn.role === "user" ? "max-w-[42rem] self-start" : "max-w-[42rem] self-end"} dir="auto">
-              <p className="mb-1 text-xs font-bold text-muted">
-                {turn.role === "user" ? (
-                  t.you[locale]
-                ) : (
-                  <span dir="ltr">{turn.direct ? t.nav.en : turn.slot ? SLOT_LABEL[turn.slot] : turn.guard || turn.login ? t.guardLabel.en : t.nav.en}</span>
-                )}
-              </p>
-              <div className={turn.role === "user" ? "rounded-2xl rounded-ss-md bg-molecule-700 px-4 py-3 text-sm leading-7 text-white" : "rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink"}>
-                {turn.formula && <FormulaPanel formula={turn.formula} locale={locale} />}
-                {turn.role === "user" ? showMixed(turn.content) : renderAnswer(turn.content)}
-                {!!turn.attachmentNames?.length && <p className="mt-2 break-all text-xs">{turn.attachmentNames.join(" · ")}</p>}
-                {turn.login && (
-                  <Link href={loginHref} className="mt-3 inline-flex rounded-full bg-molecule-700 px-4 py-2 text-sm font-bold text-white hover:bg-molecule-800">
-                    {t.signIn[locale]}
-                  </Link>
-                )}
-              </div>
-              {turn.role === "assistant" && !!turn.analysedColumns && (
-                <p className="mt-2 text-xs text-muted">{t.analysed[locale].replace("{n}", String(turn.analysedColumns))}</p>
-              )}
-              {turn.role === "assistant" && !turn.notice && (turn.canExport?.docx || turn.canExport?.xlsx || !!turn.files?.length) && (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {(turn.files ?? []).map((file) => (
-                    <button
-                      key={file.name + file.mime}
-                      type="button"
-                      onClick={() => downloadBase64(file)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
-                    >
-                      {file.name.endsWith(".xlsx") ? <FileSpreadsheet className="size-3.5" aria-hidden="true" /> : <FileText className="size-3.5" aria-hidden="true" />}
-                      {(file.name.endsWith(".xlsx") ? t.download.xlsx : t.download.docx)[locale]}
-                    </button>
-                  ))}
-                  {!turn.files?.length && turn.canExport?.docx && (
-                    <button
-                      type="button"
-                      onClick={() => void downloadExport(turn, "docx", locale)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
-                    >
-                      <FileText className="size-3.5" aria-hidden="true" />
-                      {t.download.docx[locale]}
-                    </button>
-                  )}
-                  {!turn.files?.length && turn.canExport?.xlsx && (
-                    <button
-                      type="button"
-                      onClick={() => void downloadExport(turn, "xlsx", locale)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
-                    >
-                      <FileSpreadsheet className="size-3.5" aria-hidden="true" />
-                      {t.download.xlsx[locale]}
-                    </button>
-                  )}
-                  <span className="text-xs text-muted">{t.download.hint[locale]}</span>
-                </div>
-              )}
-              {turn.role === "assistant" && !turn.notice && pickVoiceForLang(speechVoices, turn.language ?? detectQuestionLanguage(turn.content, locale)) && (
-                <button
-                  type="button"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-molecule-700 hover:underline"
-                  aria-pressed={speakingId === turn.id}
-                  aria-label={speakingId === turn.id ? t.stopListen[locale] : t.listen[locale]}
-                  onClick={() => {
-                    const synth = window.speechSynthesis;
-                    if (!synth) return;
-                    if (speakingId === turn.id) {
-                      synth.cancel();
-                      setSpeakingId(null);
-                      return;
-                    }
-                    synth.cancel();
-                    const spoken = plainSpeechText(turn.content);
-                    if (!spoken) return;
-                    const lang = turn.language ?? detectQuestionLanguage(turn.content, locale);
-                    const voice = pickVoiceForLang(synth.getVoices(), lang);
-                    if (!voice) return;
-                    const utter = new SpeechSynthesisUtterance(spoken);
-                    utter.voice = voice;
-                    utter.lang = voice.lang || (lang === "en" ? "en-US" : "fa-IR");
-                    utter.onend = () => setSpeakingId((current) => (current === turn.id ? null : current));
-                    utter.onerror = () => setSpeakingId((current) => (current === turn.id ? null : current));
-                    setSpeakingId(turn.id);
-                    synth.speak(utter);
-                  }}
-                >
-                  <Volume2 className="size-3.5" aria-hidden="true" />
-                  {speakingId === turn.id ? t.stopListen[locale] : t.listen[locale]}
-                </button>
-              )}
-              {turn.truncated && (
-                <button
-                  type="button"
-                  disabled={pending}
-                  className="mt-2 text-sm font-bold text-molecule-700 hover:underline disabled:opacity-50"
-                  onClick={() => void send(t.continueAnswer[turn.language ?? locale])}
-                >
-                  {t.continueAnswer[locale]}
-                </button>
-              )}
-              {turn.fallback && <p className="mt-1 text-xs text-muted">{t.fallback[locale]}</p>}
-              {turn.sources && turn.sources.length > 0 && (
-                <div className="mt-2">
-                  <p className="text-xs font-bold text-muted">{t.sources[locale]}</p>
-                  <ul className="mt-1 space-y-1">
-                    {turn.sources.map((source) => (
-                      <li key={`${source.n ?? 0}-${source.href}`}>
-                        <Link href={source.href} className="text-sm font-semibold text-molecule-700 hover:underline">
-                          {source.n ? <span dir="ltr">[{source.n}] </span> : null}
-                          {showMixed(source.title)}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </article>
-          ))}
+          {conversation}
           {pending && (
             <article className="max-w-[42rem] self-end" dir="auto">
               <p className="mb-1 text-xs font-bold text-muted"><span dir="ltr">PharmaVault AI</span></p>

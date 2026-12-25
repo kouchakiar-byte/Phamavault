@@ -1,3 +1,8 @@
+import { Suspense } from "react";
+import { headers } from "next/headers";
+import { AiChat } from "@/components/ai-chat";
+import { publicAiStatus } from "@/lib/ai/config";
+import { getUser } from "@/lib/auth";
 import { CtdRequest } from "@/components/ctd-request";
 import { FeaturedHandbookGrid } from "@/components/free-handbook-feature";
 import Image from "next/image";
@@ -158,6 +163,25 @@ function RequestButton({ href: link, variant, children }: { href: string; varian
   );
 }
 
+// Resolve the same runtime flags as the full assistant without caching a visitor's session.
+async function HomeAssistant({ locale }: { locale: Locale }) {
+  await headers();
+  const upgrading = process.env.PV_AI_MAINTENANCE !== "off";
+  const status = upgrading ? null : publicAiStatus();
+  const user = status?.requireAccount ? await getUser().catch(() => null) : null;
+  return (
+    <AiChat
+      home
+      upgrading={upgrading}
+      locale={locale}
+      configured={status?.configured ?? false}
+      requireAccount={status?.requireAccount ?? false}
+      signedIn={user != null}
+      loginHref={href(locale, "account/login") + "?next=" + encodeURIComponent(href(locale) + "#home-ai")}
+    />
+  );
+}
+
 export default async function HomePage() {
   const locale = await getLocale();
   const counts: Counts = {
@@ -221,7 +245,8 @@ export default async function HomePage() {
             <p className="mt-5 max-w-2xl text-2xl font-bold leading-relaxed text-white sm:text-3xl">{hero.headline[locale]}</p>
             <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-molecule-400">{hero.audience[locale]}</p>
             {/* The site-wide search, first and large: a plain GET form to /search */}
-            <form action={href(locale, "search")} role="search" className="mt-7 flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white p-2 shadow-2xl shadow-black/30 transition focus-within:ring-4 focus-within:ring-molecule-400/40">
+            <h2 className="mt-7 text-xl font-bold text-white">{locale === "fa" ? "جست‌وجوی فارماوالت" : "Search PharmaVault"}</h2>
+            <form action={href(locale, "search")} role="search" aria-label={searchCopy.label[locale]} className="mt-3 flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white p-2 shadow-2xl shadow-black/30 transition focus-within:ring-4 focus-within:ring-molecule-400/40">
               <Search className="ms-2 size-6 shrink-0 self-center text-molecule-700" aria-hidden="true" />
               <input
                 type="search"
@@ -246,12 +271,33 @@ export default async function HomePage() {
                 </Link>
               ))}
             </div>
-            <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-capsule-400">
+            <Suspense fallback={<div className="mt-6 min-h-48 max-w-2xl rounded-3xl bg-white/10" aria-busy="true" />}>
+              <HomeAssistant locale={locale} />
+            </Suspense>
+            <h2 className="mt-7 flex items-center gap-2 text-xl font-bold text-white">
+              <Factory aria-hidden="true" className="size-6 text-molecule-400" />
+              <Link className="hover:underline" href={href(locale, "suppliers")}>
+                {locale === "fa" ? "بانک تأمین‌کنندگان" : "Supplier directory"}
+              </Link>
+            </h2>
+            <form action={href(locale, "suppliers")} role="search" aria-label={hero.supplierSearch[locale]} className="mt-3 flex max-w-2xl items-center gap-2 rounded-2xl bg-white p-2 shadow-lg focus-within:ring-4 focus-within:ring-molecule-400/40">
+              <Search className="ms-1 size-5 shrink-0 text-molecule-700" aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                placeholder={locale === "fa" ? "نام شرکت، ماده یا تجهیزات" : "Company, material or equipment"}
+                aria-label={hero.supplierSearch[locale]}
+                className="pv-bare-input min-w-0 flex-1 bg-transparent py-2 text-base text-vault-900 outline-none placeholder:text-muted/70"
+              />
+              <button type="submit" className="rounded-xl bg-molecule-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-molecule-800 sm:px-7 sm:text-base">
+                {searchCopy.button[locale]}
+              </button>
+            </form>
+            <p className="mt-4 flex max-w-2xl items-center justify-center gap-2 text-center text-xs font-semibold text-capsule-400 sm:text-sm">
               <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
               {hero.trustLine[locale].replace("{s}", num(counts.suppliers)).replace("{p}", num(counts.supplierMaterials))}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
-              <ButtonLink href={href(locale, "suppliers")}>{hero.supplierSearch[locale]}</ButtonLink>
               <WeekHandbookLink locale={locale} />
               <ButtonLink href={href(locale, "#plans")} variant="outline-light">
                 {hero.seePlans[locale]}
