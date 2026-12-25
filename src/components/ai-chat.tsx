@@ -8,7 +8,8 @@ import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
 import { parseMarkdown } from "@/lib/ai/markdown";
-import { joinTranscript, pickPersianVoice, plainSpeechText } from "@/lib/ai/speech";
+import { detectQuestionLanguage } from "@/lib/ai/language";
+import { joinTranscript, pickVoiceForLang, plainSpeechText } from "@/lib/ai/speech";
 import type { AnswerFile, FormulaCard, Slot } from "@/lib/ai/types";
 import { MAX_AUDIO_BYTES, MAX_RECORD_MS } from "@/lib/ai/voice-limits";
 
@@ -29,6 +30,11 @@ type Turn = {
   formula?: FormulaCard | null;
   files?: AnswerFile[];
   analysedColumns?: number;
+  language?: Locale;
+  question?: string;
+  stats?: unknown;
+  canExport?: { docx: boolean; xlsx: boolean };
+  checking?: boolean;
 };
 type ApiReply =
   | {
@@ -43,6 +49,10 @@ type ApiReply =
       formula?: FormulaCard | null;
       files?: AnswerFile[];
       analysedColumns?: number;
+      stats?: unknown;
+      question?: string;
+      language?: Locale;
+      canExport?: { docx: boolean; xlsx: boolean };
     }
   | { ok: false; code: string; message: string };
 
@@ -154,6 +164,24 @@ function downloadText(filename: string, content: string, mime: string) {
   link.download = filename;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadExport(turn: Turn, format: "docx" | "xlsx", locale: Locale) {
+  const res = await fetch("/api/ai/export", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      locale,
+      language: turn.language ?? locale,
+      format,
+      question: turn.question ?? "",
+      answer: turn.content,
+      sources: turn.sources ?? [],
+      stats: turn.stats ?? [],
+    }),
+  });
+  const data = (await res.json()) as { ok?: boolean; file?: AnswerFile };
+  if (data.ok && data.file) downloadBase64(data.file);
 }
 
 /** A Word or Excel file the server built, saved from its base64 bytes. */
@@ -272,15 +300,12 @@ type Recording = {
   limit: number;
 };
 
-function usePersianVoice(): SpeechSynthesisVoice | null {
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
+function useSpeechVoices(): SpeechSynthesisVoice[] {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   useEffect(() => {
     const synth = window.speechSynthesis;
     if (!synth) return;
-    const pick = () => {
-      const found = pickPersianVoice(synth.getVoices());
-      setVoice((current) => (current && found && current.voiceURI === found.voiceURI && current.lang === found.lang ? current : found));
-    };
+    const pick = () => setVoices(synth.getVoices());
     pick();
     const later = window.setTimeout(pick, 250);
     synth.addEventListener("voiceschanged", pick);
@@ -289,7 +314,39 @@ function usePersianVoice(): SpeechSynthesisVoice | null {
       synth.removeEventListener("voiceschanged", pick);
     };
   }, []);
-  return voice;
+  return voices;
+}
+
+const CHAT_TIMEOUT_MS = 180_000;
+
+async function readChatReply(
+  res: Response,
+  onDraft: (text: string) => void,
+  onStatus: (phase: string) => void,
+): Promise<ApiReply> {
+  const type = res.headers.get("content-type") ?? "";
+  if (!type.includes("text/event-stream") || !res.body) return (await res.json()) as ApiReply;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let done: ApiReply | null = null;
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop() ?? "";
+    for (const part of parts) {
+      const event = /^event:\s*(.+)$/m.exec(part)?.[1]?.trim() ?? "message";
+      const dataLine = /^data:\s*(.+)$/m.exec(part)?.[1];
+      if (!dataLine) continue;
+      const data = JSON.parse(dataLine) as Record<string, unknown>;
+      if (event === "draft" && typeof data.text === "string") onDraft(data.text);
+      else if (event === "status" && typeof data.phase === "string") onStatus(data.phase);
+      else if (event === "done" || event === "error") done = data as ApiReply;
+    }
+  }
+  return done ?? { ok: false, code: "upstream", message: "" };
 }
 
 async function toAttachment(file: File): Promise<{ name: string; mime: string; data: string }> {
@@ -418,7 +475,10 @@ export function AiChat({
   const aliveRef = useRef(true);
   const startingRef = useRef(false);
   const pendingRef = useRef(false);
-  const persianVoice = usePersianVoice();
+  const speechVoices = useSpeechVoices();
+  const [retryValue, setRetryValue] = useState("");
+  const [streamPhase, setStreamPhase] = useState<"retrieving" | "drafting" | "checking" | "">("");
+  const [draftText, setDraftText] = useState("");
 
   useEffect(() => {
     aliveRef.current = true;
@@ -523,10 +583,11 @@ export function AiChat({
     const timer = window.setTimeout(() => controller.abort(), 50_000);
     try {
       const audio = await blobToBase64(blob);
+      const spoken = text.trim() ? detectQuestionLanguage(text, locale) : undefined;
       const res = await fetch("/api/ai/transcribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, audio }),
+        body: JSON.stringify({ locale, audio, language: spoken }),
         signal: controller.signal,
       });
       const data = (await res.json()) as { ok?: boolean; text?: string; message?: string };
@@ -683,14 +744,29 @@ export function AiChat({
     scrollDown();
     pendingRef.current = true;
     setPending(true);
+    setRetryValue("");
+    setDraftText("");
+    setStreamPhase("retrieving");
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), CHAT_TIMEOUT_MS);
     try {
       const attachments = await Promise.all(sending.map(toAttachment));
       const res = await fetch("/api/ai/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
         body: JSON.stringify({ locale, messages: history, attachments }),
+        signal: controller.signal,
       });
-      const data = (await res.json()) as ApiReply;
+      const data = await readChatReply(
+        res,
+        (text) => {
+          setDraftText(text);
+          scrollDown();
+        },
+        (phase) => {
+          if (phase === "retrieving" || phase === "drafting" || phase === "checking") setStreamPhase(phase);
+        },
+      );
       if (data.ok) {
         setLeft(data.remainingRequests);
         push({
@@ -705,9 +781,14 @@ export function AiChat({
           formula: data.formula,
           files: data.files,
           analysedColumns: data.analysedColumns,
+          language: data.language ?? detectQuestionLanguage(question, locale),
+          question: data.question ?? question,
+          stats: data.stats,
+          canExport: data.canExport ?? { docx: true, xlsx: Boolean(data.analysedColumns) },
         });
       } else {
         restoreDraft();
+        setRetryValue(value);
         push({
           id: crypto.randomUUID(),
           role: "assistant",
@@ -717,12 +798,17 @@ export function AiChat({
           guard: data.code === "guard",
         });
       }
-    } catch {
+    } catch (error) {
       restoreDraft();
-      push({ id: crypto.randomUUID(), role: "assistant", content: t.network[locale], notice: true });
+      setRetryValue(value);
+      const timedOut = error instanceof DOMException && error.name === "AbortError";
+      push({ id: crypto.randomUUID(), role: "assistant", content: timedOut ? t.timeout[locale] : t.network[locale], notice: true });
     } finally {
+      window.clearTimeout(timer);
       pendingRef.current = false;
       setPending(false);
+      setDraftText("");
+      setStreamPhase("");
       scrollDown();
     }
   };
@@ -777,9 +863,9 @@ export function AiChat({
               {turn.role === "assistant" && !!turn.analysedColumns && (
                 <p className="mt-2 text-xs text-muted">{t.analysed[locale].replace("{n}", String(turn.analysedColumns))}</p>
               )}
-              {turn.role === "assistant" && !!turn.files?.length && (
+              {turn.role === "assistant" && !turn.notice && (turn.canExport?.docx || turn.canExport?.xlsx || !!turn.files?.length) && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {turn.files.map((file) => (
+                  {(turn.files ?? []).map((file) => (
                     <button
                       key={file.name + file.mime}
                       type="button"
@@ -790,10 +876,30 @@ export function AiChat({
                       {(file.name.endsWith(".xlsx") ? t.download.xlsx : t.download.docx)[locale]}
                     </button>
                   ))}
+                  {!turn.files?.length && turn.canExport?.docx && (
+                    <button
+                      type="button"
+                      onClick={() => void downloadExport(turn, "docx", locale)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+                    >
+                      <FileText className="size-3.5" aria-hidden="true" />
+                      {t.download.docx[locale]}
+                    </button>
+                  )}
+                  {!turn.files?.length && turn.canExport?.xlsx && (
+                    <button
+                      type="button"
+                      onClick={() => void downloadExport(turn, "xlsx", locale)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-vault-900 transition hover:border-capsule-400 hover:text-capsule-700"
+                    >
+                      <FileSpreadsheet className="size-3.5" aria-hidden="true" />
+                      {t.download.xlsx[locale]}
+                    </button>
+                  )}
                   <span className="text-xs text-muted">{t.download.hint[locale]}</span>
                 </div>
               )}
-              {turn.role === "assistant" && !turn.notice && persianVoice && (
+              {turn.role === "assistant" && !turn.notice && pickVoiceForLang(speechVoices, turn.language ?? detectQuestionLanguage(turn.content, locale)) && (
                 <button
                   type="button"
                   className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-molecule-700 hover:underline"
@@ -810,9 +916,12 @@ export function AiChat({
                     synth.cancel();
                     const spoken = plainSpeechText(turn.content);
                     if (!spoken) return;
+                    const lang = turn.language ?? detectQuestionLanguage(turn.content, locale);
+                    const voice = pickVoiceForLang(synth.getVoices(), lang);
+                    if (!voice) return;
                     const utter = new SpeechSynthesisUtterance(spoken);
-                    utter.voice = persianVoice;
-                    utter.lang = persianVoice.lang || "fa-IR";
+                    utter.voice = voice;
+                    utter.lang = voice.lang || (lang === "en" ? "en-US" : "fa-IR");
                     utter.onend = () => setSpeakingId((current) => (current === turn.id ? null : current));
                     utter.onerror = () => setSpeakingId((current) => (current === turn.id ? null : current));
                     setSpeakingId(turn.id);
@@ -828,7 +937,7 @@ export function AiChat({
                   type="button"
                   disabled={pending}
                   className="mt-2 text-sm font-bold text-molecule-700 hover:underline disabled:opacity-50"
-                  onClick={() => void send(t.continueAnswer[locale])}
+                  onClick={() => void send(t.continueAnswer[turn.language ?? locale])}
                 >
                   {t.continueAnswer[locale]}
                 </button>
@@ -851,7 +960,20 @@ export function AiChat({
               )}
             </article>
           ))}
-          {pending && <p className="self-end text-sm text-muted">{t.sending[locale]}</p>}
+          {pending && (
+            <article className="max-w-[42rem] self-end" dir="auto">
+              <p className="mb-1 text-xs font-bold text-muted"><span dir="ltr">PharmaVault AI</span></p>
+              <div className="rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink">
+                {draftText ? renderAnswer(draftText) : <p className="text-muted">{t.sending[locale]}</p>}
+                {streamPhase === "checking" && <p className="mt-2 text-xs text-muted">{t.checking[locale]}</p>}
+              </div>
+            </article>
+          )}
+          {!pending && retryValue && (
+            <button type="button" className="self-end text-sm font-bold text-molecule-700 hover:underline" onClick={() => void send(retryValue)}>
+              {t.retry[locale]}
+            </button>
+          )}
         </div>
         <div className="border-t border-line px-3 pt-3 sm:px-4">
           <button type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen(open => !open)}

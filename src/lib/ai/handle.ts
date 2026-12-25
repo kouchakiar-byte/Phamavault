@@ -1,25 +1,41 @@
 import type { Locale } from "@/i18n/config";
 import { allow } from "@/lib/rate-limit";
 import type { User } from "@/lib/auth";
-import { aiLimits, configuredModels, costMicro, modelConfig, pricesConfigured } from "./config";
+import { aiLimits, configuredModels, costMicro, embedConfig, modelConfig, pricesConfigured } from "./config";
 import { analyseTable, analysisPrompt, specFromQuestion, type TableStats } from "./analyse";
 import { classify } from "./classifier";
 import { attachmentNote, attachmentTables, isVisualFile } from "./files";
-import { guardInput, guardOutput, sanitizeUserText } from "./guard";
+import { guardInput, guardOutput, sanitizeUserText, scrubOutput } from "./guard";
 import { presentFormula } from "./formula";
 import { groundAnswer } from "./ground";
 import { contextMessages, retrievalText, routingText } from "./history";
 import { CANDIDATE_LIMIT, dedupeSources, retrieve } from "./knowledge";
+import { answerLanguage } from "./language";
 import { buildMessages, reviewMessages, withFiles } from "./messages";
 import { preferFormulation } from "./rank";
+import { needsReviewPass } from "./review";
 import { solveCalculation } from "./site-calc";
 import { answerWasCut } from "./finish";
-import { ProviderError, completeChat, rerankLexical } from "./provider";
+import {
+  ProviderError,
+  chatHold,
+  completeChat,
+  embedHold,
+  openSiteBudget,
+  queryEmbedText,
+  rerankLexical,
+  streamChat,
+  type SiteBudget,
+} from "./provider";
 import { actorKey, logRequest, reserveRequest } from "./quota";
 import { routeChain } from "./router";
 import type { Attachment, FormulaCard, HistoryMessage, Slot, SourceHit } from "./types";
 
 export type ChatCode = "unconfigured" | "auth" | "quota" | "rate" | "guard" | "upstream" | "bad_request";
+
+export type ChatStreamEvent =
+  | { type: "status"; phase: "retrieving" | "drafting" | "checking" }
+  | { type: "draft"; text: string };
 
 export type ChatResult =
   | {
@@ -35,6 +51,7 @@ export type ChatResult =
       /** Statistics computed from an attached spreadsheet or CSV, for the Excel download. */
       stats: TableStats[];
       question: string;
+      language: "fa" | "en";
     }
   | { ok: false; code: ChatCode; guard?: "patient_dose" | "injection"; messageKey: ChatCode | "patient_dose" | "injection" };
 
@@ -64,6 +81,29 @@ function clientError(error: unknown): boolean {
   return error instanceof ProviderError && error.status != null && error.status >= 400 && error.status < 500 && error.status !== 429;
 }
 
+function groundDraft(
+  text: string,
+  input: {
+    language: "fa" | "en";
+    sources: { title: string; text: string }[];
+    formulaPrompt: string;
+    calcPrompt: string;
+    statsPrompt: string;
+    stated: string;
+  },
+) {
+  const guardedOut = guardOutput(text, "");
+  if (guardedOut.replaced) return { guardedOut, grounded: { text: guardedOut.text, cited: [] as number[] } };
+  const grounded = groundAnswer(guardedOut.text, {
+    locale: input.language,
+    passageCount: input.sources.length,
+    passages: input.sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
+    authority: [input.formulaPrompt, input.calcPrompt, input.statsPrompt].filter(Boolean).join("\n"),
+    stated: input.stated,
+  });
+  return { guardedOut, grounded };
+}
+
 export async function answerQuestion(input: {
   locale: Locale;
   messages: HistoryMessage[];
@@ -72,6 +112,7 @@ export async function answerQuestion(input: {
   ip: string;
   /** Safe sentence used when the model still writes a patient dose. */
   patientReplacement: string;
+  stream?: (event: ChatStreamEvent) => void;
 }): Promise<ChatResult> {
   const started = Date.now();
   const limits = aiLimits();
@@ -107,6 +148,7 @@ export async function answerQuestion(input: {
   if (!guarded.ok) return fail({ ok: false, code: "guard", guard: guarded.code, messageKey: guarded.code }, guarded.code);
   if (!guarded.text && input.files.length === 0) return fail({ ok: false, code: "bad_request", messageKey: "bad_request" }, "empty");
 
+  const language = answerLanguage(input.messages, input.locale);
   const reservation = await reserveRequest(actor, pricesConfigured(models));
   if (!reservation.ok) return fail({ ok: false, code: "quota", messageKey: "quota" }, reservation.reason);
 
@@ -115,7 +157,7 @@ export async function answerQuestion(input: {
   // Word, Excel and CSV arrive as text, so they go to the strongest text model; only a PDF or an image needs the document model.
   const preferred = classify(routingText(basis) || guarded.text, input.files.filter(isVisualFile).length).slot;
   const chain = routeChain(preferred, models.map((model) => model.slot));
-  const formula = presentFormula(basis, input.locale);
+  const formula = presentFormula(basis, language);
   if (formula?.mode === "ask" && !continued) {
     await reservation.finish({ tokens: 0, costMicro: 0 }).catch(() => undefined);
     await logRequest({
@@ -141,6 +183,7 @@ export async function answerQuestion(input: {
       sources: [],
       stats: [],
       question: guarded.text,
+      language,
     };
   }
   const formulaPrompt = formula?.mode === "explain" ? formula.prompt : "";
@@ -160,23 +203,45 @@ export async function answerQuestion(input: {
     .filter((table): table is TableStats => table != null)
     .slice(0, 4);
   const statsPrompt = analysisPrompt(stats, spec);
+  input.stream?.({ type: "status", phase: "retrieving" });
   const query = retrievalText(basis);
   const lexical = retrieve(query, CANDIDATE_LIMIT);
+  const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
+  const notes = input.files.map(attachmentNote);
+  const firstModel = modelConfig(chain[0] ?? preferred);
+  let budget: SiteBudget | undefined;
+  if (firstModel && pricesConfigured(models)) {
+    try {
+      const draftHold = chatHold(firstModel, [{ role: "user", content: `${query}\n${guarded.text}\n${notes.join("\n")}`.slice(0, 24_000) || "q" }], formulaPrompt ? FORMULA_OUT : MAX_OUT[firstModel.slot]);
+      const reviewHold = preferred === "model3" ? 0 : draftHold;
+      const embed = embedConfig()
+        ? embedHold([queryEmbedText(query), ...lexical.map((hit) => `${hit.chunk.title}\n${hit.chunk.text}`.slice(0, 500))])
+        : 0;
+      budget = await openSiteBudget(draftHold + reviewHold + embed + 50);
+    } catch {
+      // Keep the previous per-call reservation path when the shared hold cannot be opened.
+      budget = undefined;
+    }
+  }
   const ranked = await rerankLexical(
     query,
     lexical.map((hit) => ({ ...hit, text: `${hit.chunk.title}\n${hit.chunk.text}` })),
+    budget,
   );
   const sources = dedupeSources(preferFormulation(query, ranked), SOURCE_LIMIT);
-  const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
-  const notes = input.files.map(attachmentNote);
+  const promptSources = sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text }));
   const textMessages = buildMessages(
-    input.locale,
+    language,
     history,
     guarded.text,
     notes,
-    sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
+    promptSources,
     { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
   );
+  const stated = basis
+    .filter((message) => message.role === "user")
+    .map((message) => message.content)
+    .join("\n");
 
   let lastError = "all_failed";
   for (const slot of chain) {
@@ -186,29 +251,49 @@ export async function answerQuestion(input: {
     const attempts = rich === textMessages ? [textMessages] : [rich, textMessages];
     for (const messages of attempts) {
       try {
-        const budget = formulaPrompt ? FORMULA_OUT : MAX_OUT[slot];
+        const tokenBudget = formulaPrompt ? FORMULA_OUT : MAX_OUT[slot];
         const timeout = formulaPrompt ? FORMULA_TIMEOUT : TIMEOUT[slot];
-        const completion = await completeChat(model, messages, budget, TEMP[slot], timeout);
+        input.stream?.({ type: "status", phase: "drafting" });
+        let draft = "";
+        const completion = input.stream
+          ? await streamChat(model, messages, tokenBudget, TEMP[slot], timeout, (piece) => {
+              draft += piece;
+              input.stream?.({ type: "draft", text: scrubOutput(draft).text });
+            }, budget)
+          : await completeChat(model, messages, tokenBudget, TEMP[slot], timeout, budget);
         let text = completion.text;
         let inputTokens = completion.inputTokens;
         let outputTokens = completion.outputTokens;
         let finishReason = completion.finishReason;
-        // Technical answers are drafted, then checked against the passages and the engine block.
+        const preview = groundDraft(text, { language, sources, formulaPrompt, calcPrompt, statsPrompt, stated });
+        // Technical answers are drafted, then checked against the passages and the engine block
+        // only when the question is high-stakes or deterministic grounding already failed.
         // Plain arithmetic stays on one call: the calculator block is already the source of the figures.
-        // Data files are checked too: the statistics block is authoritative and the draft must match it.
-        if (preferred !== "model3" && (input.files.length === 0 || statsPrompt) && (/\d/.test(text) || /\[\d+\]/.test(text))) {
+        if (
+          needsReviewPass({
+            slot: preferred,
+            question: latestQuestion || guarded.text,
+            draft: preview.guardedOut.text,
+            grounded: preview.grounded.text,
+            formula: Boolean(formulaPrompt),
+            files: input.files.length,
+            stats: Boolean(statsPrompt),
+          })
+        ) {
+          input.stream?.({ type: "status", phase: "checking" });
           try {
             const review = await completeChat(
               model,
               reviewMessages(
-                input.locale,
+                language,
                 text,
-                sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text })),
+                promptSources,
                 { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
               ),
-              budget,
+              tokenBudget,
               0,
               Math.min(timeout, REVIEW_TIMEOUT),
+              budget,
             );
             text = review.text;
             inputTokens += review.inputTokens;
@@ -222,17 +307,15 @@ export async function answerQuestion(input: {
         const grounded = guardedOut.replaced
           ? { text: guardedOut.text, cited: [] as number[] }
           : groundAnswer(guardedOut.text, {
-              locale: input.locale,
+              locale: language,
               passageCount: sources.length,
               passages: sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
               authority: [formulaPrompt, calcPrompt, statsPrompt].filter(Boolean).join("\n"),
-              stated: basis
-                .filter((message) => message.role === "user")
-                .map((message) => message.content)
-                .join("\n"),
+              stated,
             });
         const answer = grounded.text;
         const cited = new Set(grounded.cited);
+        await budget?.finish().catch(() => undefined);
         await reservation.finish({ tokens: inputTokens + outputTokens, costMicro: costMicro(model, inputTokens, outputTokens) }).catch(() => undefined);
         await logRequest({
           actor,
@@ -255,6 +338,7 @@ export async function answerQuestion(input: {
           formula: formulaCard,
           stats,
           question: guarded.text,
+          language,
           remainingRequests: reservation.remainingAfter,
           sources: sources.flatMap((source, index) => {
             const n = index + 1;
@@ -270,6 +354,7 @@ export async function answerQuestion(input: {
     }
   }
 
+  await budget?.finish(true).catch(() => undefined);
   await reservation.finish(null).catch(() => undefined);
   await logRequest({
     actor,

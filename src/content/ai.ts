@@ -75,6 +75,12 @@ export const aiCopy = {
   placeholder: bi("Write a technical question. Shift and Enter starts a new line.", `پرسش فنی خود را بنویسید. ${ltr("Shift")} و ${ltr("Enter")} خط تازه می‌سازد.`),
   send: bi("Send", "ارسال"),
   sending: bi("Preparing the answer…", "در حال بررسی منابع و تهیه پاسخ…"),
+  checking: bi("Checking the answer against the sources…", "در حال تطبیق پاسخ با منابع…"),
+  timeout: bi(
+    "PharmaVault AI took too long to answer. Please try again.",
+    `پاسخ ${ltr("PharmaVault AI")} بیش از حد طول کشید. لطفاً دوباره تلاش کنید.`,
+  ),
+  retry: bi("Try again", "تلاش دوباره"),
   attach: bi("Attach a PDF, Word, Excel, CSV or image file", "پیوست فایل PDF، Word، Excel، CSV یا تصویر"),
   removeFile: bi("Remove file", "حذف فایل"),
   micStart: bi("Record a question", "ضبط پرسش"),

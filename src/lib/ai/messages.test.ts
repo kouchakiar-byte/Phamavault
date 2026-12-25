@@ -10,7 +10,7 @@ describe("expert prompt", () => {
     assert.match(prompt, /Do not invent numeric limits/);
     assert.match(prompt, /PharmaVault AI/);
     assert.match(prompt, /formal written Persian/);
-    assert.equal(prompt.includes("language of the question"), false);
+    assert.match(prompt, /language of the question is Persian/);
     assert.equal(prompt.includes("x".repeat(1500)), true);
     assert.equal(PASSAGE_CHARS >= 1500, true);
   });
