@@ -41,9 +41,9 @@ If the question is ambiguous in a way that changes the answer (dosage form, rout
 const CONTINUE = `The latest user message asks you to continue an answer that was cut off. Continue from the cutoff. Do not repeat finished sections. Do not change any figure, range, component or citation already given.`;
 
 function languageRule(locale: "fa" | "en"): string {
-  // The page locale chooses the language. The language of the question does not.
-  if (locale === "en") return "Answer in clear professional English.";
-  return "Answer in fluent, formal written Persian, the way an experienced Iranian industrial pharmacist writes a technical report: natural Persian sentences, not a word-for-word translation of English. Keep standard pharmaceutical terms in English (Disintegrant, Binder, Lubricant, Glidant, Medium, Assay, System suitability, HPLC, SOP, SmPC, Excipient, CQA, CPP). Use English digits. Put a space between a number and its unit, for example 10 mg or 900 mL. Do not use colloquial Persian.";
+  // The language of the question chooses the answer language. The page locale does not.
+  if (locale === "en") return "Answer in clear professional English. The language of the question is English.";
+  return "Answer in fluent, formal written Persian, the way an experienced Iranian industrial pharmacist writes a technical report: natural Persian sentences, not a word-for-word translation of English. Keep standard pharmaceutical terms in English (Disintegrant, Binder, Lubricant, Glidant, Medium, Assay, System suitability, HPLC, SOP, SmPC, Excipient, CQA, CPP). Use English digits. Put a space between a number and its unit, for example 10 mg or 900 mL. Do not use colloquial Persian. The language of the question is Persian.";
 }
 
 const REVIEW = `You are the senior reviewer checking a draft answer for PharmaVault AI before it is shown to a pharmaceutical professional.

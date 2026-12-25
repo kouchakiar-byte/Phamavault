@@ -134,6 +134,7 @@ export async function transcribeWorkersAi(
   audioBase64: string,
   timeoutMs = 45_000,
   fetchImpl: typeof fetch = fetch,
+  language?: "fa" | "en",
 ): Promise<TranscribeResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -148,7 +149,7 @@ export async function transcribeWorkersAi(
         Authorization: `Bearer ${target.apiKey}`,
         "User-Agent": "PharmaVault/1.0",
       },
-      body: JSON.stringify({ audio: audioBase64, task: "transcribe" }),
+      body: JSON.stringify({ audio: audioBase64, task: "transcribe", ...(language ? { language } : {}) }),
     });
     if (!res.ok) {
       console.error("ai-voice", res.status);

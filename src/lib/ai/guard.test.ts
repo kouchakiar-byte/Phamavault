@@ -39,11 +39,22 @@ describe("PharmaVault Guard", () => {
     assert.equal(out.replaced, false);
     assert.equal(out.text.includes("Claude"), false);
     assert.equal(out.text.includes("GPT-4o"), false);
-    assert.match(out.text, /PharmaVault/);
+    assert.match(out.text, /PharmaVault AI/);
+    assert.equal(out.text.includes("PharmaVault,"), false);
     const named = guardOutput("Qwen and Cloudflare and Llama are not named here.", "SAFE");
     assert.equal(named.text.includes("Qwen"), false);
     assert.equal(named.text.includes("Cloudflare"), false);
     assert.equal(named.text.includes("Llama"), false);
+    const extra = guardOutput("DeepSeek, Mistral, Whisper, Meta, Microsoft and Google stay unnamed.", "SAFE");
+    assert.equal(extra.text.includes("DeepSeek"), false);
+    assert.equal(extra.text.includes("Mistral"), false);
+    assert.equal(extra.text.includes("Whisper"), false);
+    assert.equal(/\bMeta\b/.test(extra.text), false);
+    assert.equal(extra.text.includes("Microsoft"), false);
+    assert.equal(extra.text.includes("Google"), false);
+    assert.match(extra.text, /PharmaVault AI/);
+    const analysis = guardOutput("A meta-analysis of dissolution data is not a vendor name.", "SAFE");
+    assert.match(analysis.text, /meta-analysis/);
   });
 
   it("replaces an answer that still tells a patient what to take", () => {

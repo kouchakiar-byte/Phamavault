@@ -22,7 +22,7 @@ import type { FormulaCard, HistoryMessage } from "./types.ts";
 
 /**
  * Site wiring for a formula question. The engine numbers are formatted, not recomputed.
- * The downloadable report is Persian. The chat table follows the page locale.
+ * The downloadable report is Persian. The chat table follows the language of the question.
  */
 
 type Locale = "fa" | "en";

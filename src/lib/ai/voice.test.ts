@@ -171,6 +171,10 @@ describe("Workers AI call", () => {
     assert.equal(headers.Authorization, "Bearer test-key");
     const body = JSON.parse(String(calls[0].init.body)) as { audio?: string; task?: string; language?: string };
     assert.deepEqual(body, { audio: "AAAA", task: "transcribe" });
+    const hinted = await transcribeWorkersAi(target, "AAAA", 1000, fetchImpl, "fa");
+    assert.equal(hinted.ok, true);
+    const hintedBody = JSON.parse(String(calls[1].init.body)) as { language?: string };
+    assert.equal(hintedBody.language, "fa");
     assert.equal(calls[0].init.redirect, "error");
     assert.equal(JSON.stringify(result).includes("test-key"), false);
   });

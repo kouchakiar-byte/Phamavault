@@ -10,6 +10,19 @@ export function pickPersianVoice<T extends { lang: string }>(voices: readonly T[
   return voices.find((voice) => isPersianVoiceLang(voice.lang)) ?? null;
 }
 
+export function isEnglishVoiceLang(lang: string): boolean {
+  const value = lang.trim().toLowerCase().replace(/_/g, "-");
+  return value === "en" || value.startsWith("en-");
+}
+
+export function pickEnglishVoice<T extends { lang: string }>(voices: readonly T[]): T | null {
+  return voices.find((voice) => isEnglishVoiceLang(voice.lang)) ?? null;
+}
+
+export function pickVoiceForLang<T extends { lang: string }>(voices: readonly T[], lang: "fa" | "en"): T | null {
+  return lang === "en" ? pickEnglishVoice(voices) : pickPersianVoice(voices);
+}
+
 /** Drops markdown the model uses, so playback reads the words. */
 export function plainSpeechText(raw: string): string {
   return raw

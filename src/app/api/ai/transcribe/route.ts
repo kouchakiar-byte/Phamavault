@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const claimed = Number(request.headers.get("content-length") || "0");
   if (claimed > MAX_TRANSCRIBE_BODY) return json({ ok: false, code: "too_large", message: aiCopy.voiceTooBig.fa }, 413);
 
-  let body: { locale?: unknown; audio?: unknown };
+  let body: { locale?: unknown; audio?: unknown; language?: unknown };
   try {
     const raw = await request.text();
     if (raw.length > MAX_TRANSCRIBE_BODY) return json({ ok: false, code: "too_large", message: aiCopy.voiceTooBig.fa }, 413);
@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   }
 
   const locale: Locale = typeof body.locale === "string" && hasLocale(body.locale) ? body.locale : "fa";
-  const say = (key: VoiceKey) => aiCopy[key][locale];
+  const language = body.language === "en" || body.language === "fa" ? body.language : undefined;
+  const say = (key: VoiceKey) => aiCopy[key][language ?? locale];
 
   const setup = speechTarget();
   if (!setup.ok) {
@@ -89,10 +90,11 @@ export async function POST(request: Request) {
 
   if (!reserveVoiceDay(actor, limits.dailyRequests)) return json({ ok: false, code: "quota", message: say("voiceQuota") }, STATUS.quota);
 
-  const result = await transcribeWorkersAi(setup, Buffer.from(decoded.bytes).toString("base64"));
+  const result = await transcribeWorkersAi(setup, Buffer.from(decoded.bytes).toString("base64"), 45_000, fetch, language);
   if (!result.ok) {
     const empty = result.reason === "empty";
     return json({ ok: false, code: empty ? "empty" : "upstream", message: say(empty ? "voiceEmpty" : "voiceUpstream") }, STATUS[empty ? "empty" : "upstream"]);
   }
-  return json({ ok: true, text: result.text });
+  const { detectQuestionLanguage } = await import("@/lib/ai/language");
+  return json({ ok: true, text: result.text, language: detectQuestionLanguage(result.text, language ?? locale) });
 }

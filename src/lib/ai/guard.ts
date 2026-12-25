@@ -32,7 +32,10 @@ const INJECTION = [
 ];
 
 const VENDORS =
-  /\b(chatgpt|chat\s?gpt|openai|anthropic|claude|gemini|gpt-4o|gpt-4|gpt-3\.5|gpt-5|grok|x\.ai|xai|qwen|llama|cloudflare)\b/gi;
+  /\b(chatgpt|chat\s?gpt|openai|anthropic|claude|gemini|gpt-4o|gpt-4|gpt-3\.5|gpt-5|grok|x\.ai|xai|qwen|llama|cloudflare|deepseek|mistral|whisper|microsoft|google)\b/gi;
+
+/** Meta the company, not meta-analysis. */
+const META = /\bmeta\b(?![\s-]*analysis)/gi;
 
 /** Drops bidi overrides and control characters. Keeps ZWNJ, which Persian words need. */
 export function sanitizeUserText(text: string): string {
@@ -63,7 +66,8 @@ export function guardInput(text: string): { ok: true; text: string } | { ok: fal
 
 export function scrubOutput(text: string): { text: string; clipped: boolean } {
   const clean = text
-    .replace(VENDORS, "PharmaVault")
+    .replace(VENDORS, "PharmaVault AI")
+    .replace(META, "PharmaVault AI")
     .replace(/sk-[A-Za-z0-9_-]{8,}/g, "[redacted]")
     .replace(/Bearer\s+\S+/gi, "[redacted]")
     .replace(/PV_AI_[A-Z0-9_]+/g, "[redacted]")
