@@ -1,14 +1,18 @@
 /**
  * Server-side check after the model writes. A citation must name a passage that
- * was actually supplied. A quantity with a unit must appear in those passages,
- * in the formulation or calculation block, or in the user's own question.
+ * was actually supplied. A quantity with a unit is checked against the passage
+ * that sentence cites, not against a matching number anywhere in the context.
  * Anything else is removed or marked for official-source verification.
  */
+
+export type GroundPassage = { title: string; text: string; section?: string };
 
 export type GroundInput = {
   locale: "fa" | "en";
   passageCount: number;
   passages: string;
+  /** Individual passages, used for claim-by-claim checks. */
+  passageList?: GroundPassage[];
   /** Formulation block and calculator block. Masses are checked against this when it is present. */
   authority: string;
   /** The user's own words, so repeating a stated strength is not treated as an invention. */
@@ -65,19 +69,56 @@ export function citedNumbers(text: string, passageCount: number): number[] {
   return [...found].sort((a, b) => a - b);
 }
 
+function passageBlob(passages: GroundPassage[], indexes: number[]): string {
+  return indexes
+    .map((n) => passages[n - 1])
+    .filter(Boolean)
+    .map((passage) => `${passage.section ?? ""}\n${passage.title}\n${passage.text}`)
+    .join("\n");
+}
+
+function splitClaims(text: string): string[] {
+  const parts: string[] = [];
+  let buf = "";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i] ?? "";
+    buf += ch;
+    const decimal = ch === "." && /\d/.test(text[i - 1] ?? "") && /\d/.test(text[i + 1] ?? "");
+    if (!decimal && (ch === "." || ch === "!" || ch === "?" || ch === "؟" || ch === "\n")) {
+      parts.push(buf);
+      buf = "";
+    }
+  }
+  if (buf) parts.push(buf);
+  return parts;
+}
+
 export function groundAnswer(text: string, input: GroundInput): { text: string; cited: number[] } {
   const mark = MARK[input.locale];
   const authority = collect(input.authority);
   const stated = collect(input.stated);
-  const general = collect(input.passages).concat(stated);
+  const list = input.passageList?.length
+    ? input.passageList
+    : input.passages
+      ? [{ title: "", text: input.passages }]
+      : [];
+  const general = collect(input.passages || list.map((passage) => `${passage.title}\n${passage.text}`).join("\n")).concat(stated);
   const both = authority.concat(general);
-  const replaced = text.replace(QUANTITY, (full, raw: string, _space: string, unit: string) => {
-    const mass = MASS.has(unit.toLowerCase());
-    // A formula mass must match the engine block, or be a figure the user already stated.
-    const allowed = mass && authority.length ? authority.concat(stated) : both;
-    return supported(raw, allowed) ? full : mark;
-  });
-  const cleaned = replaced
+
+  const claims = splitClaims(text);
+  const rewritten = claims
+    .map((claim) => {
+      const cites = citedNumbers(claim, input.passageCount);
+      const scoped = cites.length ? collect(passageBlob(list, cites)).concat(stated) : both;
+      return claim.replace(QUANTITY, (full, raw: string, _space: string, unit: string) => {
+        const mass = MASS.has(unit.toLowerCase());
+        const allowed = mass && authority.length ? authority.concat(stated) : cites.length ? scoped.concat(authority) : both;
+        return supported(raw, allowed) ? full : mark;
+      });
+    })
+    .join("");
+
+  const cleaned = rewritten
     .replace(/\[(\d{1,2})\]/g, (full, raw: string) => {
       const n = Number(raw);
       return n >= 1 && n <= input.passageCount ? full : "";

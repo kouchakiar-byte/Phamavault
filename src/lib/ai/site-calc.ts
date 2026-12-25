@@ -1,3 +1,5 @@
+import { solveMore } from "./site-calc-more.ts";
+
 /**
  * Plain arithmetic answered with the same equations as the site calculators.
  * The model may explain this block. It may not replace the figures.
@@ -172,5 +174,13 @@ function parseConversion(text: string): SiteCalculation | null {
 /** The first calculation the question states completely. Null when the numbers are not enough. */
 export function solveCalculation(text: string): SiteCalculation | null {
   const folded = fold(text);
-  return parseFlow(folded) ?? parseRsd(folded) ?? parseDilution(folded) ?? parsePotency(folded) ?? parsePercent(folded) ?? parseConversion(folded);
+  return (
+    parseFlow(folded) ??
+    parseRsd(folded) ??
+    parseDilution(folded) ??
+    parsePotency(folded) ??
+    parsePercent(folded) ??
+    parseConversion(folded) ??
+    solveMore(folded)
+  );
 }

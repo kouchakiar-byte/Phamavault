@@ -18,6 +18,7 @@ const STATUS: Record<string, number> = {
   bad_audio: 400,
   too_large: 413,
   empty: 200,
+  script: 200,
   upstream: 502,
   bad_request: 400,
 };
@@ -26,7 +27,7 @@ function json(body: unknown, status = 200) {
   return Response.json(body, { ...noStore, status });
 }
 
-type VoiceKey = "unconfigured" | "auth" | "voiceUnavailable" | "voiceRate" | "voiceQuota" | "voiceTooBig" | "voiceBad" | "voiceEmpty" | "voiceUpstream" | "badRequest";
+type VoiceKey = "unconfigured" | "auth" | "voiceUnavailable" | "voiceRate" | "voiceQuota" | "voiceTooBig" | "voiceBad" | "voiceEmpty" | "voiceScript" | "voiceUpstream" | "badRequest";
 
 /**
  * Turns a short recording into text for the question box.
@@ -93,7 +94,10 @@ export async function POST(request: Request) {
   const result = await transcribeWorkersAi(setup, Buffer.from(decoded.bytes).toString("base64"), 45_000, fetch, language);
   if (!result.ok) {
     const empty = result.reason === "empty";
-    return json({ ok: false, code: empty ? "empty" : "upstream", message: say(empty ? "voiceEmpty" : "voiceUpstream") }, STATUS[empty ? "empty" : "upstream"]);
+    const script = result.reason === "script";
+    const code = empty ? "empty" : script ? "script" : "upstream";
+    const key = empty ? "voiceEmpty" : script ? "voiceScript" : "voiceUpstream";
+    return json({ ok: false, code, message: say(key) }, STATUS[code]);
   }
   const { detectQuestionLanguage } = await import("@/lib/ai/language");
   return json({ ok: true, text: result.text, language: detectQuestionLanguage(result.text, language ?? locale) });

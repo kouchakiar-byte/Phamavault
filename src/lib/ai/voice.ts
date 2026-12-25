@@ -126,7 +126,25 @@ function voiceRows(): Map<string, number> {
   return g.pvAiVoice.rows;
 }
 
-export type TranscribeResult = { ok: true; text: string } | { ok: false; reason: "upstream" | "empty" };
+export type TranscribeResult = { ok: true; text: string } | { ok: false; reason: "upstream" | "empty" | "script" };
+
+const FINGLISH =
+  /\b(chera|chetori|mikham|mikhad|hast|nist|baraye|ghors|doro|konid|konam|bede|lotfan|salam|mamnoon|merci|chiye|chie|koja|cheraa)\b/i;
+
+/**
+ * Persian speech should come back in Persian script. Latin-only Finglish is drift.
+ * English technical terms mixed into a Persian sentence are kept.
+ */
+export function inspectPersianTranscript(text: string, expected?: "fa" | "en"): { ok: true } | { ok: false; reason: "script" } {
+  if (expected === "en") return { ok: true };
+  const persian = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
+  const latin = text.match(/[A-Za-z]/g)?.length ?? 0;
+  if (expected !== "fa" && persian === 0) return { ok: true };
+  if (persian >= 3) return { ok: true };
+  if (latin >= 8 && persian === 0) return { ok: false, reason: "script" };
+  if (FINGLISH.test(text) && persian < 3) return { ok: false, reason: "script" };
+  return { ok: true };
+}
 
 /** Calls the Workers AI run endpoint. Failures carry no audio, transcript or key. */
 export async function transcribeWorkersAi(
@@ -167,6 +185,8 @@ export async function transcribeWorkersAi(
     if (text == null) return { ok: false, reason: "upstream" };
     const trimmed = text.replace(/\s+/g, " ").trim().slice(0, MAX_TRANSCRIPT_CHARS);
     if (!trimmed) return { ok: false, reason: "empty" };
+    const script = inspectPersianTranscript(trimmed, language);
+    if (!script.ok) return { ok: false, reason: "script" };
     return { ok: true, text: trimmed };
   } catch (error) {
     console.error("ai-voice", error instanceof Error ? error.name : "error");

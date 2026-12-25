@@ -43,4 +43,21 @@ describe("answer grounding", () => {
     assert.match(out.text, /88\.9%/);
     assert.equal(out.text.includes("تطبیق شود"), false);
   });
+
+  it("checks a cited quantity against that passage, not against a number in another passage", () => {
+    const out = groundAnswer("The Binder level is 2% [1]. The unrelated figure 8% [1] is not in that passage.", {
+      locale: "en",
+      passageCount: 2,
+      passages: "Binder level is 2%.\nA different test uses 8%.",
+      passageList: [
+        { title: "QC — Binder", text: "Binder level is 2%.", section: "Quality Control (QC)" },
+        { title: "Handbook — other", text: "A different test uses 8%." },
+      ],
+      authority: "",
+      stated: "",
+    });
+    assert.match(out.text, /2%/);
+    assert.equal(out.text.includes("8%"), false);
+    assert.match(out.text, /verify in the official source/);
+  });
 });

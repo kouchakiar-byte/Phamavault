@@ -112,6 +112,10 @@ export const aiCopy = {
     "No speech was recognized. Try again, or write the question.",
     "گفتاری تشخیص داده نشد. دوباره تلاش کنید، یا پرسش را بنویسید.",
   ),
+  voiceScript: bi(
+    "Persian speech was transcribed in Latin letters. Record again, or write the question in Persian script.",
+    "گفتار فارسی با حروف لاتین پیاده شد. دوباره ضبط کنید، یا پرسش را با خط فارسی بنویسید.",
+  ),
   voiceTooBig: bi(
     "The recording is too large. Record a shorter question, up to 60 s.",
     `حجم ضبط بیش از حد است. پرسش کوتاه‌تری ضبط کنید، حداکثر ${ltr("60 s")}.`,

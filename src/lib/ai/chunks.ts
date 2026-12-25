@@ -9,6 +9,8 @@ export type Draft = {
   href?: string;
   /** How many windows to keep when the text is long. */
   maxWindows?: number;
+  sectionFa?: string;
+  sectionEn?: string;
 };
 
 function splitWindow(text: string, size: number, maxWindows: number): string[] {
@@ -38,7 +40,16 @@ export function windowChunks(drafts: Draft[], size = 1500): Chunk[] {
   for (const draft of drafts) {
     const parts = splitWindow(draft.text, size, draft.maxWindows ?? 4);
     for (const text of parts) {
-      out.push({ id: `${draft.kind}:${n++}`, kind: draft.kind, title: draft.title, text, path: draft.path, href: draft.href });
+      out.push({
+        id: `${draft.kind}:${n++}`,
+        kind: draft.kind,
+        title: draft.title,
+        text,
+        path: draft.path,
+        href: draft.href,
+        sectionFa: draft.sectionFa,
+        sectionEn: draft.sectionEn,
+      });
     }
   }
   return out;
