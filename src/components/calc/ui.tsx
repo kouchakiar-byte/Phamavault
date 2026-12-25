@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { bi, type Bi } from "@/i18n/bi";
 import type { Locale } from "@/i18n/config";
 import { account } from "@/content/account";
@@ -107,6 +107,43 @@ export function Choice({ ctx, id, label, options }: { ctx: Ctx; id: string; labe
 
 export type Result = { label: Bi; value: string; hidden?: boolean };
 
+const REVEAL_MS = 1200;
+
+/** Decorative only. Never substitute simulated numbers for the calculated values. */
+function DigitRain({ locale }: { locale: Locale }) {
+  return (
+    <div className="absolute inset-0 isolate flex items-center justify-center overflow-hidden rounded-xl bg-[#031b1c] motion-reduce:hidden print:hidden">
+      <style>{`
+        @keyframes pvCalcRain { to { transform: translateY(50%); } }
+        @keyframes pvCalcProgress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      `}</style>
+      <div aria-hidden="true" dir="ltr" className="absolute inset-0 -z-10 flex justify-around overflow-hidden font-mono text-xs select-none">
+        {Array.from({ length: 24 }, (_, i) => {
+          const digits = String(314159265 + i * 2718281);
+          return (
+            <span
+              key={i}
+              className="relative -top-full h-[200%] text-center text-emerald-400"
+              style={{ animation: `pvCalcRain ${750 + (i * 137) % 610}ms linear -${i * 83}ms infinite` }}
+            >
+              {[0, 1].map((half) => (
+                <span key={half} className="flex h-1/2 flex-col justify-evenly leading-none" style={{ maskImage: "linear-gradient(transparent, #000 80%, #000 90%, transparent)" }}>
+                  <span className="whitespace-pre text-emerald-400/70">{digits.slice(0, 6).split("").join("\n")}</span>
+                  <span className="text-emerald-100" style={{ textShadow: "0 0 7px #34efab" }}>{digits[6]}</span>
+                </span>
+              ))}
+            </span>
+          );
+        })}
+      </div>
+      <span className="rounded-full border border-emerald-300/30 bg-[#031b1c]/95 px-4 py-1.5 text-sm font-bold text-emerald-100">
+        {locale === "fa" ? "در حال محاسبه…" : "Calculating…"}
+      </span>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-emerald-300" style={{ animation: `pvCalcProgress ${REVEAL_MS}ms linear both` }} />
+    </div>
+  );
+}
+
 export function Panel({ ctx, title, form, results, message, note, children }: {
   ctx: Ctx;
   title: Bi;
@@ -116,8 +153,35 @@ export function Panel({ ctx, title, form, results, message, note, children }: {
   note: Bi;
   children?: ReactNode;
 }) {
+  const visible = results.filter((r) => !r.hidden);
+  const signature = JSON.stringify(visible.map((r) => [r.label.en, r.value]));
+  const [beforeEdit, setBeforeEdit] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Capture before each input handler updates the live results. A new edit cancels
+  // the previous reveal. Never queue numeric snapshots to display later.
+  function beginEdit() {
+    window.clearTimeout(timer.current);
+    if (ctx.demo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setBeforeEdit(null);
+      return;
+    }
+    setBeforeEdit(signature);
+    timer.current = window.setTimeout(() => setBeforeEdit(null), REVEAL_MS);
+  }
+  const revealing = beforeEdit !== null && beforeEdit !== signature && !ctx.demo && !message
+    && visible.some((r) => r.value !== DASH && /[0-9]/.test(r.value));
+
   return (
-    <div className="flex flex-col gap-5 rounded-card border border-line bg-white p-6">
+    <div
+      className="flex flex-col gap-5 rounded-card border border-line bg-white p-6"
+      onChangeCapture={beginEdit}
+      onClickCapture={(event) => {
+        // Presets and add/remove row buttons can also change a result.
+        if (event.target instanceof Element && event.target.closest("button")) beginEdit();
+      }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BiTitle as="h2" text={title} locale={ctx.locale} className="text-xl font-bold text-vault-900" />
         {ctx.demo && (
@@ -126,10 +190,10 @@ export function Panel({ ctx, title, form, results, message, note, children }: {
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">{form}</div>
-        <div className="flex h-fit flex-col gap-3 rounded-xl bg-vault-50 p-5">
-          {results
-            .filter((r) => !r.hidden)
-            .map((r) => (
+        <div className="relative h-fit min-w-0 rounded-xl bg-vault-50 p-5" aria-live="polite" aria-atomic="true" aria-busy={revealing}>
+          {revealing && <DigitRain key={signature} locale={ctx.locale} />}
+          <div className={revealing ? "invisible flex flex-col gap-3 motion-reduce:visible print:visible" : "flex flex-col gap-3"}>
+            {visible.map((r) => (
               <div key={r.label.en} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-2.5 text-sm text-muted">
                 <span>{r.label[ctx.locale]}</span>
                 {/[؀-ۿ]/.test(r.value) ? (
@@ -141,9 +205,8 @@ export function Panel({ ctx, title, form, results, message, note, children }: {
                 )}
               </div>
             ))}
-          <p className="min-h-5 text-sm text-warn" aria-live="polite">
-            {message}
-          </p>
+            <p className="min-h-5 text-sm text-warn">{message}</p>
+          </div>
         </div>
       </div>
       {children}
