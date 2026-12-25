@@ -1,4 +1,4 @@
-import { parseNfiPaste, tehranJalali } from "./nfi-paste.ts";
+import { nfiPage, nfiTerm, parseNfiPaste, tehranJalali } from "./nfi-paste.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expandNames, expandWords, foldName, likeContains } from "./iran-drug-match.ts";
@@ -34,6 +34,19 @@ GTIN: 06260782100228
 تعداد در بسته
 30 عدد`;
   const current = sample.replace("1395", "1406");
+  it("checks TTAC page cards before supplementing the snapshot", () => {
+    const rows = nfiPage(current.replace("حدود 199", "حدود\n199"), now);
+    assert.equal(rows[0]?.titleEn, "METFORMIN HYDROCHLORIDE / GLIBENCLAMIDE");
+    assert.equal(rows[0]?.brandEn, "METFORMIN COMP HEXAL TABLET ORAL 500 mg/5 mg");
+    assert.equal(nfiPage(sample, now).length, 0);
+    assert.equal(nfiPage(current + "\n" + current, now).length, 0);
+    assert.equal(nfiPage("<html></html>", now).length, 0);
+  });
+  it("maps names without forwarding free text", () => {
+    assert.equal(nfiTerm("اپی نفرین", [], []), "epinephrine");
+    assert.equal(nfiTerm("متفورمین", [], []), "metformin");
+    assert.equal(nfiTerm("test message", ["metformin"], []), undefined);
+  });
   it("does not offer an expired license and preserves the GTIN leading zero", () => {
     const [r] = parseNfiPaste(sample, now);
     assert.equal(r.issue, "expired");
