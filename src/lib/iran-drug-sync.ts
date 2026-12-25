@@ -9,7 +9,7 @@
 import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db, transaction } from "./db";
 import { seedTerms } from "./drug-names";
-import { fetchIrcDrugs, IRC_ORIGIN, IRC_PAGE_SIZE, saveIranProducts, type IranDrug } from "./iran-drugs";
+import { fetchIrcDrugs, IRC_ORIGIN, IRC_PAGE_SIZE, saveIranProducts, supplementIranName, type IranDrug } from "./iran-drugs";
 import {
   afterDiscoveryProbe,
   decidePage,
@@ -352,7 +352,22 @@ async function rememberTerm(
 }
 
 async function fail(id: string, cp: SyncCheckpoint, error: unknown): Promise<void> {
-  const text = await describeFailure(error);
+  // An NFI page is partial. Keep the IRC checkpoint and never run withdrawal on it.
+  const diagnostic = await describeFailure(error);
+  let saved = 0;
+  let unavailable = false;
+  try {
+    const catalogue = seedTerms();
+    const start = (Math.floor(Date.now() / 86400000) * 3) % Math.max(1, catalogue.length);
+    const rotating = catalogue.slice(start).concat(catalogue.slice(0, start)).slice(0, 3);
+    for (const name of new Set(["epinephrine", "clopidogrel", "metformin", ...rotating])) {
+      await pace();
+      saved += await supplementIranName(name);
+    }
+  } catch {
+    unavailable = true;
+  }
+  const text = diagnostic + "\nTTAC partial refresh: " + saved + " saved" + (unavailable ? " (interrupted)" : "");
   console.error(`iran drug sync ${id} stopped`, text);
   await (await db())
     .query(
