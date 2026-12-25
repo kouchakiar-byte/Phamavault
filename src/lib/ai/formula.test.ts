@@ -114,6 +114,8 @@ describe("formula requests", () => {
     if (cream.kind === "template") {
       assert.equal(cream.template.rows[0]?.pct, 1);
       assert.equal(cream.template.rows[1]?.pct, null);
+      assert.equal(cream.unitAmount, 100);
+      assert.equal(cream.assumedUnit, true);
     }
     const injection = readFormula([{ role: "user", content: "فرمول آمپول ایبوپروفن 10 mg را بساز" }], deps);
     assert.equal(injection.kind, "unsupported");

@@ -359,6 +359,16 @@ create table if not exists ai_requests (
   detail text
 );
 create index if not exists ai_requests_at_idx on ai_requests(at desc);
+-- Saved PharmaVault AI conversations. Question text stays on the owner's account only.
+create table if not exists ai_conversations (
+  id text primary key,
+  user_id bigint not null references users(id) on delete cascade,
+  title text not null default '',
+  messages jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists ai_conversations_user_idx on ai_conversations(user_id, updated_at desc);
 -- R&D project workspace. One JSON document per project; share_sub opens it to that team subscription.
 create table if not exists pm_projects (
   id text primary key,

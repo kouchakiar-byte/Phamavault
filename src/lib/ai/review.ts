@@ -44,8 +44,11 @@ export function needsReviewPass(input: {
   formula: boolean;
   files: number;
   stats: boolean;
+  coa?: boolean;
+  synthesis?: boolean;
 }): boolean {
   if (input.slot === "model3") return false;
+  if (input.coa || input.synthesis) return true;
   if (input.files > 0 && !input.stats) return false;
   if (isFormulaQuestion(input.question, input.formula)) return true;
   if (isRegulatoryQuestion(input.question)) return true;

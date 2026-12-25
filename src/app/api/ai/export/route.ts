@@ -6,7 +6,7 @@ import { answerDocx, answerXlsx, type ExportCopy } from "@/lib/ai/export";
 import type { TableStats } from "@/lib/ai/analyse";
 import { detectQuestionLanguage } from "@/lib/ai/language";
 import { siteConfig } from "@/content/site";
-import type { SourceHit } from "@/lib/ai/types";
+import type { FormulaCard, SourceHit } from "@/lib/ai/types";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
@@ -22,6 +22,31 @@ function asStats(value: unknown): TableStats[] {
     if (typeof row.name !== "string" || typeof row.rows !== "number" || !Array.isArray(row.columns)) return [];
     return [{ name: row.name.slice(0, 80), rows: row.rows, columns: row.columns as TableStats["columns"] }];
   });
+}
+
+function asFormula(value: unknown): FormulaCard | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Partial<FormulaCard>;
+  if (!Array.isArray(row.columns) || !Array.isArray(row.rows) || !Array.isArray(row.inputs)) return null;
+  const columns = row.columns.filter((cell): cell is string => typeof cell === "string").slice(0, 8).map((cell) => cell.slice(0, 80));
+  const rows = row.rows.slice(0, 40).flatMap((line) => (Array.isArray(line) ? [line.map((cell) => String(cell ?? "").slice(0, 120))] : []));
+  if (!columns.length || !rows.length) return null;
+  return {
+    source: row.source === "engine" ? "engine" : "template",
+    sourceNote: typeof row.sourceNote === "string" ? row.sourceNote.slice(0, 800) : "",
+    disclaimer: typeof row.disclaimer === "string" ? row.disclaimer.slice(0, 800) : "",
+    inputs: row.inputs.slice(0, 12).flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const pair = item as { label?: unknown; value?: unknown };
+      if (typeof pair.label !== "string" || typeof pair.value !== "string") return [];
+      return [{ label: pair.label.slice(0, 80), value: pair.value.slice(0, 200) }];
+    }),
+    columns,
+    rows,
+    brief: "",
+    html: "",
+    csv: "",
+  };
 }
 
 function asSources(value: unknown): SourceHit[] {
@@ -54,6 +79,7 @@ export async function POST(request: Request) {
     answer?: unknown;
     sources?: unknown;
     stats?: unknown;
+    formula?: unknown;
   };
   try {
     const raw = await request.text();
@@ -76,6 +102,7 @@ export async function POST(request: Request) {
   const user = await getUser().catch(() => null);
   if (limits.requireAccount && !user) return json({ ok: false, code: "auth", message: say("auth") }, 401);
 
+  const formula = asFormula(body.formula);
   const exportCopy: ExportCopy = Object.fromEntries(
     Object.entries(aiCopy.exportCopy).map(([key, value]) => [key, value[language]]),
   ) as ExportCopy;
@@ -88,12 +115,13 @@ export async function POST(request: Request) {
       sources: asSources(body.sources),
       origin: siteConfig.url,
       copy: exportCopy,
+      formula,
     }).catch(() => null);
     if (!file) return json({ ok: false, code: "upstream", message: aiCopy.upstream[language] }, 502);
     return json({ ok: true, file });
   }
 
-  const file = answerXlsx({ locale: language, answer, stats: asStats(body.stats), copy: exportCopy });
+  const file = answerXlsx({ locale: language, answer, stats: asStats(body.stats), copy: exportCopy, formula });
   if (!file) return json({ ok: false, code: "bad_request", message: say("badRequest") }, 400);
   return json({ ok: true, file });
 }

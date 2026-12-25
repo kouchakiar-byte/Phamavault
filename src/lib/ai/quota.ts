@@ -82,8 +82,11 @@ async function reserveDb(actor: string, limits: AiLimits, enforceCost: boolean):
   };
 }
 
-export async function reserveRequest(actor: string, enforceCost: boolean): Promise<Reservation | { ok: false; reason: QuotaReason }> {
-  const limits = aiLimits();
+export async function reserveRequest(
+  actor: string,
+  enforceCost: boolean,
+  limits: AiLimits = aiLimits(),
+): Promise<Reservation | { ok: false; reason: QuotaReason }> {
   if (!databaseConfigured()) return reserveMemory(actor, limits, enforceCost);
   try {
     return await reserveDb(actor, limits, enforceCost);

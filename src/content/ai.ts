@@ -76,6 +76,7 @@ export const aiCopy = {
   send: bi("Send", "ارسال"),
   sending: bi("Preparing the answer…", "در حال بررسی منابع و تهیه پاسخ…"),
   checking: bi("Checking the answer against the sources…", "در حال تطبیق پاسخ با منابع…"),
+  retrieving: bi("Looking up the Knowledge Base…", "در حال جست‌وجو در پایگاه دانش…"),
   timeout: bi(
     "PharmaVault AI took too long to answer. Please try again.",
     `پاسخ ${ltr("PharmaVault AI")} بیش از حد طول کشید. لطفاً دوباره تلاش کنید.`,
@@ -163,6 +164,28 @@ export const aiCopy = {
   guardLabel: bi("PharmaVault Guard", "PharmaVault Guard"),
   remaining: bi("{n} questions left today", "درخواست باقی‌مانده امروز: {n}"),
   newChat: bi("New conversation", "گفتگوی تازه"),
+  history: bi("Saved conversations", "گفتگوهای ذخیره‌شده"),
+  historyEmpty: bi("No saved conversation yet.", "هنوز گفتگوی ذخیره‌شده‌ای نیست."),
+  historyUnavailable: bi(
+    "Saved conversations are unavailable just now. This chat still works on this page.",
+    "گفتگوهای ذخیره‌شده در این لحظه در دسترس نیستند. همین گفتگو روی این صفحه کار می‌کند.",
+  ),
+  historySignIn: bi("Sign in to save conversations to your account.", "برای ذخیره گفتگو در حساب، وارد شوید."),
+  renameChat: bi("Rename", "تغییر نام"),
+  deleteChat: bi("Delete", "حذف"),
+  readingScan: bi(
+    "This PDF has little extractable text. PharmaVault AI is reading the scanned pages.",
+    `این ${ltr("PDF")} متن قابل استخراج کمی دارد. ${ltr("PharmaVault AI")} صفحه‌های اسکن‌شده را می‌خواند.`,
+  ),
+  scannedPdf: bi(
+    "This PDF is scanned or image-only, and PharmaVault AI cannot read the pages in this setup. Attach a text PDF, or paste the table.",
+    `این ${ltr("PDF")} اسکن‌شده یا فقط تصویر است و در این پیکربندی ${ltr("PharmaVault AI")} نمی‌تواند صفحه‌ها را بخواند. یک ${ltr("PDF")} متنی پیوست کنید، یا جدول را بچسبانید.`,
+  ),
+  coaTitle: bi("Certificate of Analysis check", "بررسی برگه آنالیز (CoA)"),
+  coaOos: bi("OOS", "OOS"),
+  coaNear: bi("Near-Limit (OOT warning)", "نزدیک حد (هشدار OOT)"),
+  coaPass: bi("Pass", "قبول"),
+  coaOpen: bi("Unparseable", "خوانده‌نشده"),
   you: bi("You", "شما"),
   empty: bi("Write a question first.", "ابتدا پرسش را بنویسید."),
   toolsCard: bi(
