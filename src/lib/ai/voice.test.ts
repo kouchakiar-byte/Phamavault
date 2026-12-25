@@ -7,6 +7,7 @@ import {
   cloudflareWorkersAccount,
   decodeAudioPayload,
   looksLikeAudio,
+  inspectPersianTranscript,
   readTranscript,
   reserveVoiceDay,
   speechTarget,
@@ -193,6 +194,22 @@ describe("Workers AI call", () => {
     }
     const empty = await transcribeWorkersAi(target, webm(), 1000, async () => new Response(JSON.stringify({ success: true, result: { text: "   " } }), { status: 200 }));
     assert.deepEqual(empty, { ok: false, reason: "empty" });
+  });
+
+  it("rejects Latin Finglish when Persian speech was expected", async () => {
+    const fetchImpl: typeof fetch = async () => new Response(JSON.stringify({ success: true, result: { text: "chera enhelal kond ast lotfan" } }), { status: 200 });
+    const drifted = await transcribeWorkersAi(target, "AAAA", 1000, fetchImpl, "fa");
+    assert.deepEqual(drifted, { ok: false, reason: "script" });
+    const persian = await transcribeWorkersAi(target, "AAAA", 1000, async () => new Response(JSON.stringify({ success: true, result: { text: "چرا انحلال کند است؟" } }), { status: 200 }), "fa");
+    assert.equal(persian.ok, true);
+  });
+});
+
+describe("Persian-script voice check", () => {
+  it("accepts Persian script and English when English was requested", () => {
+    assert.deepEqual(inspectPersianTranscript("چرا Dissolution کند است؟", "fa"), { ok: true });
+    assert.deepEqual(inspectPersianTranscript("Why is dissolution slow?", "en"), { ok: true });
+    assert.deepEqual(inspectPersianTranscript("chera enhelal kond ast", "fa"), { ok: false, reason: "script" });
   });
 });
 

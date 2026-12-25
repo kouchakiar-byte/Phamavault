@@ -8,12 +8,14 @@ import { attachmentNote, attachmentTables, isVisualFile } from "./files";
 import { guardInput, guardOutput, sanitizeUserText, scrubOutput } from "./guard";
 import { presentFormula } from "./formula";
 import { groundAnswer } from "./ground";
-import { contextMessages, retrievalText, routingText } from "./history";
+import { contextMessages, HISTORY_ACTIVE, retrievalText, rollingSummary, routingText } from "./history";
 import { CANDIDATE_LIMIT, dedupeSources, retrieve } from "./knowledge";
 import { answerLanguage } from "./language";
 import { buildMessages, reviewMessages, withFiles } from "./messages";
 import { preferFormulation } from "./rank";
+import { retrieveHybrid } from "./retrieve";
 import { needsReviewPass } from "./review";
+import { citeTitle } from "./sections";
 import { solveCalculation } from "./site-calc";
 import { answerWasCut } from "./finish";
 import {
@@ -23,7 +25,6 @@ import {
   embedHold,
   openSiteBudget,
   queryEmbedText,
-  rerankLexical,
   streamChat,
   type SiteBudget,
 } from "./provider";
@@ -85,7 +86,7 @@ function groundDraft(
   text: string,
   input: {
     language: "fa" | "en";
-    sources: { title: string; text: string }[];
+    sources: { title: string; text: string; section?: string }[];
     formulaPrompt: string;
     calcPrompt: string;
     statsPrompt: string;
@@ -98,6 +99,7 @@ function groundDraft(
     locale: input.language,
     passageCount: input.sources.length,
     passages: input.sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
+    passageList: input.sources,
     authority: [input.formulaPrompt, input.calcPrompt, input.statsPrompt].filter(Boolean).join("\n"),
     stated: input.stated,
   });
@@ -206,7 +208,8 @@ export async function answerQuestion(input: {
   input.stream?.({ type: "status", phase: "retrieving" });
   const query = retrievalText(basis);
   const lexical = retrieve(query, CANDIDATE_LIMIT);
-  const history = basis.slice(0, -1).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
+  const summary = rollingSummary(basis);
+  const history = basis.slice(0, -1).slice(-HISTORY_ACTIVE).map((message) => ({ role: message.role, content: sanitizeUserText(message.content).slice(0, 8000) }));
   const notes = input.files.map(attachmentNote);
   const firstModel = modelConfig(chain[0] ?? preferred);
   let budget: SiteBudget | undefined;
@@ -223,20 +226,21 @@ export async function answerQuestion(input: {
       budget = undefined;
     }
   }
-  const ranked = await rerankLexical(
-    query,
-    lexical.map((hit) => ({ ...hit, text: `${hit.chunk.title}\n${hit.chunk.text}` })),
-    budget,
-  );
-  const sources = dedupeSources(preferFormulation(query, ranked), SOURCE_LIMIT);
-  const promptSources = sources.map((source) => ({ title: source.title, path: localeHref(input.locale, source.href ?? source.path), text: source.text }));
+  const ranked = await retrieveHybrid(query, budget, CANDIDATE_LIMIT);
+  const sources = dedupeSources(preferFormulation(query, ranked.length ? ranked : lexical), SOURCE_LIMIT);
+  const promptSources = sources.map((source) => ({
+    title: citeTitle(source, language),
+    path: localeHref(input.locale, source.href ?? source.path),
+    text: source.text,
+    section: language === "en" ? source.sectionEn : source.sectionFa,
+  }));
   const textMessages = buildMessages(
     language,
     history,
     guarded.text,
     notes,
     promptSources,
-    { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
+    { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued, summary },
   );
   const stated = basis
     .filter((message) => message.role === "user")
@@ -265,7 +269,7 @@ export async function answerQuestion(input: {
         let inputTokens = completion.inputTokens;
         let outputTokens = completion.outputTokens;
         let finishReason = completion.finishReason;
-        const preview = groundDraft(text, { language, sources, formulaPrompt, calcPrompt, statsPrompt, stated });
+        const preview = groundDraft(text, { language, sources: promptSources, formulaPrompt, calcPrompt, statsPrompt, stated });
         // Technical answers are drafted, then checked against the passages and the engine block
         // only when the question is high-stakes or deterministic grounding already failed.
         // Plain arithmetic stays on one call: the calculator block is already the source of the figures.
@@ -288,7 +292,7 @@ export async function answerQuestion(input: {
                 language,
                 text,
                 promptSources,
-                { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued },
+                { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued, summary },
               ),
               tokenBudget,
               0,
@@ -309,7 +313,8 @@ export async function answerQuestion(input: {
           : groundAnswer(guardedOut.text, {
               locale: language,
               passageCount: sources.length,
-              passages: sources.map((source) => `${source.title}\n${source.text}`).join("\n"),
+              passages: promptSources.map((source) => `${source.title}\n${source.text}`).join("\n"),
+              passageList: promptSources,
               authority: [formulaPrompt, calcPrompt, statsPrompt].filter(Boolean).join("\n"),
               stated,
             });
@@ -343,7 +348,7 @@ export async function answerQuestion(input: {
           sources: sources.flatMap((source, index) => {
             const n = index + 1;
             if (!cited.has(n)) return [];
-            return [{ title: source.title, href: localeHref(input.locale, source.href ?? source.path), kind: source.kind, n }];
+            return [{ title: citeTitle(source, language), href: localeHref(input.locale, source.href ?? source.path), kind: source.kind, n }];
           }),
         };
       } catch (error) {

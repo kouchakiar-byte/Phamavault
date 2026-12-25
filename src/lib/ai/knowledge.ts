@@ -10,7 +10,9 @@ import { excipientSlug } from "@/lib/excipient-slug";
 import { handbookAnchor, topicAnchor } from "@/lib/handbook-anchor";
 import { freeHandbookDrafts } from "./handbook-prose.ts";
 import { windowChunks, type Draft } from "./chunks.ts";
+import { knowledgeCenterDrafts, orangeBookDraft } from "./knowledge-center.ts";
 import { buildIndex, searchIndex, selectPassages, type Chunk, type Index, type Ranked } from "./rank.ts";
+import { sectionOf } from "./sections.ts";
 import { expandQuery } from "./synonyms.ts";
 
 type SupplierRow = { n?: string; e?: string; city?: string; prov?: string; p?: string[] };
@@ -227,7 +229,12 @@ function siteDrafts(): Draft[] {
   }
 
   drafts.push(...freeHandbookDrafts());
-  return drafts;
+  drafts.push(...knowledgeCenterDrafts());
+  return drafts.map((item) => {
+    if (item.sectionFa && item.sectionEn) return item;
+    const section = sectionOf(item.kind);
+    return { ...item, sectionFa: section.fa, sectionEn: section.en };
+  });
 }
 
 export function siteIndex(): Index {
@@ -239,7 +246,18 @@ export function siteIndex(): Index {
 export const CANDIDATE_LIMIT = 60;
 
 export function retrieve(query: string, limit = 8): Ranked[] {
-  return searchIndex(siteIndex(), expandQuery(query), limit);
+  const hits = searchIndex(siteIndex(), expandQuery(query), limit);
+  const extra = orangeBookDraft(query);
+  if (!extra) return hits;
+  const windows = windowChunks([extra]);
+  const extraHits = windows.map((chunk, index) => ({ chunk, score: 12 - index }));
+  const seen = new Set(hits.map((hit) => hit.chunk.id));
+  return [...extraHits.filter((hit) => !seen.has(hit.chunk.id)), ...hits].slice(0, Math.max(limit, extraHits.length));
+}
+
+/** Chunks whose path or title match a Knowledge Center section, for tests. */
+export function indexedKinds(): string[] {
+  return [...new Set(siteIndex().chunks.map((chunk) => chunk.kind))].sort();
 }
 
 /** Up to two windows from one document, and several documents in one answer. */

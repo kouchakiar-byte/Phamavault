@@ -9,6 +9,9 @@ export type Chunk = {
   path: string;
   /** Page link when it differs from the dedupe key. */
   href?: string;
+  /** Knowledge Center section, shown with a citation. */
+  sectionFa?: string;
+  sectionEn?: string;
 };
 
 export type Ranked = { chunk: Chunk; score: number };
