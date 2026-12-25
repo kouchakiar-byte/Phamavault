@@ -114,10 +114,9 @@ function stringsFromContent(content: string): string {
   return out.join(" ");
 }
 
-/** Best-effort text from a PDF. Scanned pages return little or nothing; Model 2 can still see the file. */
-export function extractPdfText(bytes: Uint8Array): string {
+function pdfStreams(bytes: Uint8Array): { raw: string; contents: string[] } {
   const raw = Buffer.from(bytes).toString("latin1");
-  const parts: string[] = [];
+  const contents: string[] = [];
   const re = /stream\r?\n([\s\S]*?)endstream/g;
   for (const match of raw.matchAll(re)) {
     let data = Buffer.from(match[1] ?? "", "latin1");
@@ -134,10 +133,69 @@ export function extractPdfText(bytes: Uint8Array): string {
         }
       }
     }
-    parts.push(stringsFromContent(data.toString("latin1")));
+    contents.push(data.toString("latin1"));
   }
+  return { raw, contents };
+}
+
+/** Best-effort text from a PDF. Scanned pages return little or nothing; Model 2 can still see the file. */
+export function extractPdfText(bytes: Uint8Array): string {
+  const { raw, contents } = pdfStreams(bytes);
+  const parts = contents.map(stringsFromContent);
   if (!parts.join("").trim()) parts.push(stringsFromContent(raw));
   return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, 12_000);
+}
+
+function layoutFromContent(content: string): string {
+  const lined = content.replace(/T\*/g, "\n").replace(/Td\b/g, "\n");
+  const lines: string[] = [];
+  let current: string[] = [];
+  const flush = () => {
+    const line = current.join(" ").replace(/[ \t]+/g, " ").trim();
+    if (line) lines.push(line);
+    current = [];
+  };
+  const re = /\(((?:\\.|[^\\)])*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ|\n/g;
+  for (const match of lined.matchAll(re)) {
+    if (match[0] === "\n") {
+      flush();
+      continue;
+    }
+    if (match[1] != null) current.push(decodePdfString(match[1]));
+    else if (match[2] != null) {
+      for (const piece of match[2].matchAll(/\(((?:\\.|[^\\)])*)\)/g)) current.push(decodePdfString(piece[1] ?? ""));
+    }
+  }
+  flush();
+  return lines.join("\n");
+}
+
+/** PDF text with line breaks kept, so a Certificate of Analysis table can be read. */
+export function extractPdfLayout(bytes: Uint8Array): string {
+  const { raw, contents } = pdfStreams(bytes);
+  const blocks = (contents.length ? contents : [raw]).map(layoutFromContent).filter(Boolean);
+  if (!blocks.length) return extractPdfText(bytes);
+  return blocks.join("\n").trim().slice(0, 12_000);
+}
+
+export type PdfScan = { pages: number; chars: number; charsPerPage: number; scanned: boolean };
+
+/** A PDF whose pages yield almost no extractable text is treated as scanned or image-only. */
+export function pdfScanInfo(bytes: Uint8Array): PdfScan {
+  const raw = Buffer.from(bytes).toString("latin1");
+  const pages = Math.max(1, (raw.match(/\/Type\s*\/Page(?!s)/g) ?? []).length);
+  const text = extractPdfText(bytes);
+  const chars = (text.match(/[A-Za-z0-9\u0600-\u06FF]/g) ?? []).length;
+  const charsPerPage = chars / pages;
+  const images = /\/Subtype\s*\/Image/.test(raw);
+  // Empty pages, or image pages with only a few stray characters, are scanned.
+  // A short text PDF such as a one-line extract is not treated as scanned.
+  const scanned = chars === 0 || charsPerPage < 8 || (images && charsPerPage < 40);
+  return { pages, chars, charsPerPage, scanned };
+}
+
+export function isScannedPdf(file: Attachment): boolean {
+  return file.mime === "application/pdf" && pdfScanInfo(file.bytes).scanned;
 }
 
 export function dataUrl(file: Attachment): string {
@@ -147,7 +205,13 @@ export function dataUrl(file: Attachment): string {
 /** Text placed in the prompt so a model that cannot read files still sees the file's words. */
 export function attachmentNote(file: Attachment): string {
   if (file.mime === "application/pdf") {
-    const text = extractPdfText(file.bytes);
+    const scan = pdfScanInfo(file.bytes);
+    const text = extractPdfLayout(file.bytes) || extractPdfText(file.bytes);
+    if (scan.scanned) {
+      return text
+        ? `PDF ${file.name}: scanned or image-only (${scan.pages} page(s), little extractable text). The document model must read the file. Partial text:\n${text}`
+        : `PDF ${file.name}: scanned or image-only (${scan.pages} page(s), no extractable text). The document model must read the file.`;
+    }
     return text ? `PDF ${file.name}:\n${text}` : `PDF ${file.name}: no extractable text.`;
   }
   if (file.mime === DOCX_MIME) {

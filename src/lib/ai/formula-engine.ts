@@ -63,6 +63,12 @@ export type TemplateFormula = {
   form: OtherForm;
   strengthLabel: string;
   template: TemplateRecord;
+  /** Pack or dose used to turn % w/w into a mass. */
+  unitAmount: number;
+  unitLabel: string;
+  assumedUnit: boolean;
+  units: number;
+  assumedUnits: boolean;
 };
 
 export type ConfirmLoad = {
@@ -193,6 +199,34 @@ function parseUnits(text: string): number | null {
   const value = Number(raw.replace(/[\s,]/g, ""));
   if (!Number.isFinite(value) || value < 10 || value > 10_000_000) return null;
   return Math.round(value);
+}
+
+/** Pack size for a cream, ointment or gel, in g; dose or bottle for an oral liquid, in mL. */
+export function parsePackSize(text: string, form: OtherForm): { amount: number; label: string } | null {
+  const liquid = form === "solution" || form === "suspension";
+  if (liquid) {
+    const ml = text.match(/(\d+(?:[.,]\d+)?)\s*(?:mL|میلی\s*لیتر)/i);
+    if (!ml) return null;
+    const amount = Number(ml[1].replace(",", "."));
+    if (!(amount >= 1) || amount > 1000) return null;
+    return { amount, label: `${amount} mL` };
+  }
+  const grams = text.match(/(\d+(?:[.,]\d+)?)\s*(?:g\b|گرم)(?![\u0600-\u06FF])/i);
+  if (!grams) return null;
+  const amount = Number(grams[1].replace(",", "."));
+  if (!(amount >= 1) || amount > 1000) return null;
+  return { amount, label: `${amount} g` };
+}
+
+function parseBatchMass(text: string, form: OtherForm): number | null {
+  const liquid = form === "solution" || form === "suspension";
+  const match = liquid
+    ? text.match(/(?:batch(?:\s*size)?|بچ(?:\s*سایز)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(?:L\b|لیتر)/i)
+    : text.match(/(?:batch(?:\s*size)?|بچ(?:\s*سایز)?)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(?:kg\b|کیلوگرم)/i);
+  if (!match) return null;
+  const value = Number(match[1].replace(",", "."));
+  if (!(value > 0) || value > 10_000) return null;
+  return value;
 }
 
 function parseOverage(text: string): number | undefined {
@@ -343,7 +377,27 @@ function readOne(text: string, deps: FormulaDeps, earlier: string, acceptHighLoa
   if (!ORAL.has(form)) {
     const template = templateFor(form as OtherForm, deps.templates);
     if (!template) return { kind: "unsupported", api: api.name, formLabel: form, strengthLabel: strength.label };
-    return { kind: "template", api: api.name, form: form as OtherForm, strengthLabel: strength.label, template };
+    const other = form as OtherForm;
+    const pack = parsePackSize(folded, other) ?? (earlierFolded ? parsePackSize(earlierFolded, other) : null);
+    const liquid = other === "solution" || other === "suspension";
+    const unitAmount = pack?.amount ?? 100;
+    const unitLabel = pack?.label ?? (liquid ? "100 mL" : "100 g");
+    const batchMass = parseBatchMass(folded, other) ?? (earlierFolded ? parseBatchMass(earlierFolded, other) : null);
+    const unitsAsked = parseUnits(folded) ?? (earlierFolded ? parseUnits(earlierFolded) : null);
+    const unitsFromMass = batchMass != null ? Math.max(1, Math.round((batchMass * 1000) / unitAmount)) : null;
+    const units = unitsAsked ?? unitsFromMass ?? 100;
+    return {
+      kind: "template",
+      api: api.name,
+      form: other,
+      strengthLabel: strength.label,
+      template,
+      unitAmount,
+      unitLabel,
+      assumedUnit: pack == null,
+      units,
+      assumedUnits: unitsAsked == null && unitsFromMass == null,
+    };
   }
 
   const oral = form as OralForm;

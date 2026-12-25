@@ -4,7 +4,11 @@ import type { User } from "@/lib/auth";
 import { aiLimits, configuredModels, costMicro, embedConfig, modelConfig, pricesConfigured } from "./config";
 import { analyseTable, analysisPrompt, specFromQuestion, type TableStats } from "./analyse";
 import { classify } from "./classifier";
-import { attachmentNote, attachmentTables, isVisualFile } from "./files";
+import { analyseCoa, coaPrompt, type CoaCheck } from "./coa-spec";
+import { attachmentNote, attachmentTables, isScannedPdf, isVisualFile } from "./files";
+import { aiPlanFor } from "./plan-lookup";
+import { planAllowances } from "./plan-quota";
+import { diversifySources, isSynthesisQuery, synthesisPrompt } from "./synthesis";
 import { guardInput, guardOutput, sanitizeUserText, scrubOutput } from "./guard";
 import { presentFormula } from "./formula";
 import { groundAnswer } from "./ground";
@@ -32,10 +36,10 @@ import { actorKey, logRequest, reserveRequest } from "./quota";
 import { routeChain } from "./router";
 import type { Attachment, FormulaCard, HistoryMessage, Slot, SourceHit } from "./types";
 
-export type ChatCode = "unconfigured" | "auth" | "quota" | "rate" | "guard" | "upstream" | "bad_request";
+export type ChatCode = "unconfigured" | "auth" | "quota" | "rate" | "guard" | "upstream" | "bad_request" | "scanned";
 
 export type ChatStreamEvent =
-  | { type: "status"; phase: "retrieving" | "drafting" | "checking" }
+  | { type: "status"; phase: "retrieving" | "reading" | "drafting" | "checking" }
   | { type: "draft"; text: string };
 
 export type ChatResult =
@@ -53,6 +57,7 @@ export type ChatResult =
       stats: TableStats[];
       question: string;
       language: "fa" | "en";
+      coa: CoaCheck[];
     }
   | { ok: false; code: ChatCode; guard?: "patient_dose" | "injection"; messageKey: ChatCode | "patient_dose" | "injection" };
 
@@ -117,7 +122,7 @@ export async function answerQuestion(input: {
   stream?: (event: ChatStreamEvent) => void;
 }): Promise<ChatResult> {
   const started = Date.now();
-  const limits = aiLimits();
+  const limits = planAllowances(await aiPlanFor(input.user), aiLimits());
   const models = configuredModels();
   const actor = actorKey(input.user?.id ?? null, input.ip);
   const last = input.messages[input.messages.length - 1];
@@ -139,7 +144,7 @@ export async function answerQuestion(input: {
   if (!models.length) return fail({ ok: false, code: "unconfigured", messageKey: "unconfigured" }, "unconfigured");
   if (limits.requireAccount && !input.user) return fail({ ok: false, code: "auth", messageKey: "auth" }, "auth");
   if (!last || last.role !== "user") return fail({ ok: false, code: "bad_request", messageKey: "bad_request" }, "history");
-  if (!allow(`ai:${actor}`, limits.rpm, 60_000)) return fail({ ok: false, code: "rate", messageKey: "rate" }, "rpm");
+  if (!allow(`ai:${actor}`, aiLimits().rpm, 60_000)) return fail({ ok: false, code: "rate", messageKey: "rate" }, "rpm");
 
   for (const message of input.messages) {
     if (message.role !== "user") continue;
@@ -151,14 +156,23 @@ export async function answerQuestion(input: {
   if (!guarded.text && input.files.length === 0) return fail({ ok: false, code: "bad_request", messageKey: "bad_request" }, "empty");
 
   const language = answerLanguage(input.messages, input.locale);
-  const reservation = await reserveRequest(actor, pricesConfigured(models));
+  const reservation = await reserveRequest(actor, pricesConfigured(models), limits);
   if (!reservation.ok) return fail({ ok: false, code: "quota", messageKey: "quota" }, reservation.reason);
 
   const basis = contextMessages(input.messages);
   const continued = basis.length !== input.messages.length;
   // Word, Excel and CSV arrive as text, so they go to the strongest text model; only a PDF or an image needs the document model.
+  const scanned = input.files.some(isScannedPdf);
   const preferred = classify(routingText(basis) || guarded.text, input.files.filter(isVisualFile).length).slot;
-  const chain = routeChain(preferred, models.map((model) => model.slot));
+  const available = models.map((model) => model.slot);
+  // A scanned PDF has no usable text. It goes to the document model, and it is not
+  // handed to a text model as an empty extract.
+  const chain = scanned ? available.filter((slot) => slot === "model2") : routeChain(preferred, available);
+  if (scanned && !chain.length) {
+    await reservation.finish(null).catch(() => undefined);
+    return fail({ ok: false, code: "scanned", messageKey: "scanned" }, "scanned");
+  }
+  if (scanned) input.stream?.({ type: "status", phase: "reading" });
   const formula = presentFormula(basis, language);
   if (formula?.mode === "ask" && !continued) {
     await reservation.finish({ tokens: 0, costMicro: 0 }).catch(() => undefined);
@@ -186,6 +200,7 @@ export async function answerQuestion(input: {
       stats: [],
       question: guarded.text,
       language,
+      coa: [],
     };
   }
   const formulaPrompt = formula?.mode === "explain" ? formula.prompt : "";
@@ -205,6 +220,11 @@ export async function answerQuestion(input: {
     .filter((table): table is TableStats => table != null)
     .slice(0, 4);
   const statsPrompt = analysisPrompt(stats, spec);
+  const coa = analyseCoa(latestQuestion || guarded.text, input.files);
+  const coaBlock = coaPrompt(coa);
+  const synthesis = isSynthesisQuery(latestQuestion || guarded.text);
+  const synthesisBlock = synthesisPrompt(latestQuestion || guarded.text, language);
+  const calcAndStats = [calcPrompt, statsPrompt, coaBlock, synthesisBlock].filter(Boolean).join("\n\n");
   input.stream?.({ type: "status", phase: "retrieving" });
   const query = retrievalText(basis);
   const lexical = retrieve(query, CANDIDATE_LIMIT);
@@ -227,7 +247,9 @@ export async function answerQuestion(input: {
     }
   }
   const ranked = await retrieveHybrid(query, budget, CANDIDATE_LIMIT);
-  const sources = dedupeSources(preferFormulation(query, ranked.length ? ranked : lexical), SOURCE_LIMIT);
+  const sourceLimit = synthesis ? 12 : SOURCE_LIMIT;
+  const rankedOrLexical = preferFormulation(query, ranked.length ? ranked : lexical);
+  const sources = dedupeSources(synthesis ? diversifySources(query, rankedOrLexical, CANDIDATE_LIMIT) : rankedOrLexical, sourceLimit);
   const promptSources = sources.map((source) => ({
     title: citeTitle(source, language),
     path: localeHref(input.locale, source.href ?? source.path),
@@ -240,7 +262,7 @@ export async function answerQuestion(input: {
     guarded.text,
     notes,
     promptSources,
-    { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued, summary },
+    { formula: formulaPrompt, calculation: calcAndStats, continue: continued, summary },
   );
   const stated = basis
     .filter((message) => message.role === "user")
@@ -252,7 +274,7 @@ export async function answerQuestion(input: {
     const model = modelConfig(slot);
     if (!model) continue;
     const rich = slot === "model2" ? withFiles(textMessages, input.files) : textMessages;
-    const attempts = rich === textMessages ? [textMessages] : [rich, textMessages];
+    const attempts = scanned ? [rich] : rich === textMessages ? [textMessages] : [rich, textMessages];
     for (const messages of attempts) {
       try {
         const tokenBudget = formulaPrompt ? FORMULA_OUT : MAX_OUT[slot];
@@ -269,7 +291,7 @@ export async function answerQuestion(input: {
         let inputTokens = completion.inputTokens;
         let outputTokens = completion.outputTokens;
         let finishReason = completion.finishReason;
-        const preview = groundDraft(text, { language, sources: promptSources, formulaPrompt, calcPrompt, statsPrompt, stated });
+        const preview = groundDraft(text, { language, sources: promptSources, formulaPrompt, calcPrompt, statsPrompt: calcAndStats, stated });
         // Technical answers are drafted, then checked against the passages and the engine block
         // only when the question is high-stakes or deterministic grounding already failed.
         // Plain arithmetic stays on one call: the calculator block is already the source of the figures.
@@ -282,6 +304,8 @@ export async function answerQuestion(input: {
             formula: Boolean(formulaPrompt),
             files: input.files.length,
             stats: Boolean(statsPrompt),
+            coa: coa.length > 0,
+            synthesis,
           })
         ) {
           input.stream?.({ type: "status", phase: "checking" });
@@ -292,7 +316,7 @@ export async function answerQuestion(input: {
                 language,
                 text,
                 promptSources,
-                { formula: formulaPrompt, calculation: [calcPrompt, statsPrompt].filter(Boolean).join("\n\n"), continue: continued, summary },
+                { formula: formulaPrompt, calculation: calcAndStats, continue: continued, summary },
               ),
               tokenBudget,
               0,
@@ -315,7 +339,7 @@ export async function answerQuestion(input: {
               passageCount: sources.length,
               passages: promptSources.map((source) => `${source.title}\n${source.text}`).join("\n"),
               passageList: promptSources,
-              authority: [formulaPrompt, calcPrompt, statsPrompt].filter(Boolean).join("\n"),
+              authority: [formulaPrompt, calcAndStats].filter(Boolean).join("\n"),
               stated,
             });
         const answer = grounded.text;
@@ -344,6 +368,7 @@ export async function answerQuestion(input: {
           stats,
           question: guarded.text,
           language,
+          coa,
           remainingRequests: reservation.remainingAfter,
           sources: sources.flatMap((source, index) => {
             const n = index + 1;

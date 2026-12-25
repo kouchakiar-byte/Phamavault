@@ -71,12 +71,63 @@ function routeName(route: Route, locale: Locale): string {
   return routeLabels[route][locale];
 }
 
-function columns(locale: Locale, withMass: boolean): string[] {
+function columns(locale: Locale, withMass: boolean, massUnit?: string): string[] {
   const component = locale === "fa" ? "جزء" : "Component";
   const role = "Function";
   if (!withMass) return [component, role, "% w/w"];
+  if (massUnit) return [component, role, "% w/w", massUnit, locale === "fa" ? "مقدار بچ" : "Batch quantity"];
   return [component, role, "% w/w", "mg / unit", "kg / batch"];
 }
+
+const TEMPLATE_NOTES: Record<string, { ipc: Bi[]; stability: Bi[] }> = {
+  cream: {
+    ipc: [
+      { en: "Heat the oil and water phases to the same temperature, typically 70–75 °C, then emulsify.", fa: "فاز روغن و فاز آب را به یک دما، معمولاً 70 تا 75 °C، برسانید و سپس Emulsify کنید." },
+      { en: "IPC: appearance, pH of a 10% dispersion, and droplet uniformity after cooling.", fa: "IPC: ظاهر، pH دیسپرسیون 10%، و یکنواختی قطرات پس از سرد شدن." },
+      { en: "Cool with continuous mixing so the emulsion does not break.", fa: "با اختلاط پیوسته سرد کنید تا امولسیون نشکند." },
+    ],
+    stability: [
+      { en: "Confirm preservative efficacy, pH and assay on stability samples. Storage conditions follow ICH Q1A and must be checked in the official text.", fa: "اثربخشی Preservative، pH و Assay را روی نمونه‌های پایداری تأیید کنید. شرایط نگهداری مطابق ICH Q1A است و باید در متن رسمی بررسی شود." },
+      { en: "These percentages are a site template, not a registered formula.", fa: "این درصدها الگوی سایت هستند و فرمول ثبت‌شده نیستند." },
+    ],
+  },
+  ointment: {
+    ipc: [
+      { en: "Levigate the API with a portion of the base, then dilute into the remaining base.", fa: "API را با بخشی از پایه Levigate کنید و سپس در باقی پایه رقیق کنید." },
+      { en: "IPC: appearance, homogeneity and assay of the bulk ointment.", fa: "IPC: ظاهر، یکنواختی و Assay پماد بالک." },
+    ],
+    stability: [
+      { en: "Watch for bleeding, graininess and assay drift. ICH Q1A storage must be confirmed in the official guideline.", fa: "جدا شدن روغن، زبری و تغییر Assay را پایش کنید. شرایط ICH Q1A باید در راهنمای رسمی تأیید شود." },
+    ],
+  },
+  gel: {
+    ipc: [
+      { en: "Disperse Carbomer without lumps, then neutralise to about pH 6–7.", fa: "Carbomer را بدون کلوخه پخش کنید و سپس تا حدود pH 6 تا 7 خنثی کنید." },
+      { en: "IPC: pH, viscosity and appearance of the finished gel.", fa: "IPC: pH، گرانروی و ظاهر ژل نهایی." },
+    ],
+    stability: [
+      { en: "Carbomer gels can lose viscosity if pH drifts. Confirm assay, pH and viscosity on stability. ICH Q1A storage must be checked in the official text.", fa: "اگر pH جابه‌جا شود گرانروی ژل Carbomer ممکن است کم شود. Assay، pH و گرانروی را در پایداری تأیید کنید. شرایط ICH Q1A باید در متن رسمی بررسی شود." },
+    ],
+  },
+  solution: {
+    ipc: [
+      { en: "Dissolve the API fully before adding flavour. Filter if the process requires a clear solution.", fa: "API را پیش از افزودن Flavour کاملاً حل کنید. اگر فرایند محلول شفاف بخواهد، صاف کنید." },
+      { en: "IPC: appearance, pH, assay and fill volume.", fa: "IPC: ظاهر، pH، Assay و حجم پر کردن." },
+    ],
+    stability: [
+      { en: "Confirm preservative efficacy, assay and pH. ICH Q1A storage and any in-use period must be checked in the official sources.", fa: "اثربخشی Preservative، Assay و pH را تأیید کنید. شرایط ICH Q1A و دوره مصرف پس از باز شدن باید در منابع رسمی بررسی شود." },
+    ],
+  },
+  suspension: {
+    ipc: [
+      { en: "Wet the API with the wetting agent before adding the suspending vehicle.", fa: "API را پیش از افزودن Vehicle معلق‌کننده با Wetting agent خیس کنید." },
+      { en: "IPC: appearance, pH, assay, resuspendability and fill volume.", fa: "IPC: ظاهر، pH، Assay، قابلیت پخش مجدد و حجم پر کردن." },
+    ],
+    stability: [
+      { en: "Watch sedimentation and redispersion. Confirm assay and preservative efficacy. ICH Q1A storage must be checked in the official text.", fa: "ته‌نشینی و پخش مجدد را پایش کنید. Assay و اثربخشی Preservative را تأیید کنید. شرایط ICH Q1A باید در متن رسمی بررسی شود." },
+    ],
+  },
+};
 
 function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument {
   const { result } = formula;
@@ -180,33 +231,78 @@ function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument
   };
 }
 
+function statedPercent(label: string): number | null {
+  const match = /^(\d+(?:\.\d+)?)%$/.exec(label.trim());
+  if (!match) return null;
+  const value = Number(match[1]);
+  return value > 0 && value <= 50 ? value : null;
+}
+
 function templateDocument(formula: TemplateFormula, locale: Locale): FormulaDocument {
-  const rows = formula.template.rows.map((row) => {
+  const liquid = formula.form === "solution" || formula.form === "suspension";
+  const massUnit = liquid ? `${formula.unitLabel} dose` : `${formula.unitLabel} pack`;
+  const askedPct = statedPercent(formula.strengthLabel);
+  const scaled = formula.template.rows.map((row) => {
+    if (row.fn === "api" && askedPct != null) return { ...row, pct: askedPct };
+    return row;
+  });
+  const known = scaled.reduce((sum, row) => sum + (row.pct ?? 0), 0);
+  const rows = scaled.map((row) => {
     const role = formulation.functions[row.fn]?.[locale] ?? row.fn;
     const name = row.material ?? formula.api;
-    const pct = row.pct == null ? "q.s." : fixed(row.pct, 2);
-    return [name, role, pct];
+    const pctValue = row.pct == null ? Math.max(0, 100 - known) : row.pct;
+    const pct = row.pct == null ? `${fixed(pctValue, 2)} (q.s.)` : fixed(pctValue, 2);
+    const perUnit = (pctValue / 100) * formula.unitAmount;
+    const batch = perUnit * formula.units;
+    const perUnitLabel = liquid ? `${fixed(perUnit, 3)} mL*` : `${fixed(perUnit, 3)} g`;
+    const batchLabel = liquid ? `${fixed(batch / 1000, 3)} L*` : `${fixed(batch / 1000, 3)} kg`;
+    return [name, role, pct, perUnitLabel, batchLabel];
   });
+  const notes = TEMPLATE_NOTES[formula.form];
   const sourceNote =
     locale === "fa"
-      ? "این درصدها از الگوی فرمولاسیون سایت کپی شده‌اند و خروجی موتور فرمولاسیون هوشمند نیستند. موتور فقط قرص Immediate-release، Film-coated، Chewable، ODT و کپسول سخت را حساب می‌کند."
-      : "These percentages are copied from a site formulation template. They are not output of the formulation engine. The engine calculates only immediate-release, film-coated, chewable and ODT tablets, and hard capsules.";
+      ? "این درصدها از الگوی فرمولاسیون سایت آمده‌اند و خروجی موتور فرمولاسیون هوشمند نیستند. جرم هر واحد و مقدار بچ از همان درصد و اندازه بسته‌بندی حساب شده است. موتور فقط قرص Immediate-release، Film-coated، Chewable، ODT و کپسول سخت را حساب می‌کند."
+      : "These percentages come from a site formulation template. They are not output of the formulation engine. The mass per unit and the batch quantity are scaled from those percentages and the pack size. The engine calculates only immediate-release, film-coated, chewable and ODT tablets, and hard capsules.";
+  const densityNote = liquid
+    ? locale === "fa"
+      ? "برای مایع، تبدیل % w/w به حجم با فرض چگالی 1 g/mL انجام شده و با ستاره مشخص است. چگالی واقعی باید اندازه‌گیری شود."
+      : "For a liquid, % w/w was converted to volume by assuming a density of 1 g/mL, marked with an asterisk. The real density must be measured."
+    : "";
   return {
     title: locale === "fa" ? "الگوی فرمولاسیون — PharmaVault" : "Formulation template — PharmaVault",
-    sourceNote,
+    sourceNote: [sourceNote, densityNote].filter(Boolean).join(" "),
     disclaimer:
       locale === "fa"
-        ? "درصدها نقطه شروع الگوی سایت هستند و برای قدرت درخواستی دوباره محاسبه نشده‌اند. پیش از تولید باید با آزمون آزمایشگاهی و منبع رسمی تأیید شوند."
-        : "The percentages are the site template's starting point and were not recalculated for the requested strength. Confirm them with laboratory work and the official source before manufacturing.",
+        ? "درصدها نقطه شروع الگوی سایت هستند. اگر قدرت به صورت درصد بیان شده باشد، ردیف API با همان درصد تنظیم شده و Vehicle باقی‌مانده تا 100% است. پیش از تولید باید با آزمون آزمایشگاهی و منبع رسمی تأیید شوند."
+        : "The percentages are the site template's starting point. When the strength is stated as a percent, the API row is set to that percent and the vehicle is the remainder to 100%. Confirm them with laboratory work and the official source before manufacturing.",
     inputs: [
       { label: "API", value: formula.api },
       { label: locale === "fa" ? "قدرت یا غلظت بیان‌شده" : "Stated strength", value: formula.strengthLabel },
       { label: locale === "fa" ? "شکل دارویی" : "Dosage form", value: formName(formula.form, locale) },
       { label: locale === "fa" ? "الگو" : "Template", value: formula.template.name[locale] },
+      {
+        label: locale === "fa" ? "اندازه واحد" : "Unit size",
+        value: formula.assumedUnit
+          ? locale === "fa"
+            ? `${formula.unitLabel} (مقدار فرض‌شده)`
+            : `${formula.unitLabel} (assumed)`
+          : formula.unitLabel,
+      },
+      {
+        label: "Batch size",
+        value: formula.assumedUnits
+          ? locale === "fa"
+            ? `${formula.units} units (مقدار فرض‌شده)`
+            : `${formula.units} units (assumed)`
+          : `${formula.units} units`,
+      },
     ],
-    columns: columns(locale, false),
+    columns: columns(locale, true, massUnit),
     rows,
-    sections: [],
+    sections: [
+      { heading: locale === "fa" ? "پارامترهای فرایند و IPC" : "Process parameters and IPCs", lines: (notes?.ipc ?? []).map((line) => line[locale]) },
+      { heading: locale === "fa" ? "پایداری و نکات رگولاتوری" : "Stability and regulatory notes", lines: (notes?.stability ?? []).map((line) => line[locale]) },
+    ],
   };
 }
 
@@ -227,10 +323,7 @@ function toCard(doc: FormulaDocument, source: "engine" | "template"): FormulaCar
 
 function withPersianFile(card: FormulaCard, persian: FormulaDocument): FormulaCard {
   const unit = persian.rows.map((row) => ["unit", ...row]);
-  const dispensing =
-    card.source === "engine"
-      ? persian.rows.map((row) => ["dispensing", row[0] ?? "", row[1] ?? "", row[2] ?? "", row[3] ?? "", row[4] ?? ""])
-      : [];
+  const dispensing = persian.rows.map((row) => ["dispensing", row[0] ?? "", row[1] ?? "", row[2] ?? "", row[3] ?? "", row[4] ?? ""]);
   return {
     ...card,
     html: formulaHtml(persian),

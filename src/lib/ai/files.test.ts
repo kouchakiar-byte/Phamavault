@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
 import { describe, it } from "node:test";
-import { decodeAttachment, extractPdfText } from "./files.ts";
+import { decodeAttachment, extractPdfText, pdfScanInfo } from "./files.ts";
 
 function pdfWithStream(stream: Buffer, filter: string): Buffer {
   const dict = `4 0 obj << /Length ${stream.length}${filter} >> stream\n`;
@@ -37,5 +37,17 @@ describe("file checks", () => {
 
   it("rejects an oversized payload before decoding a huge string", () => {
     assert.equal(decodeAttachment({ name: "a.pdf", mime: "application/pdf", data: "A".repeat(5_800_001) }).ok, false);
+  });
+
+  it("treats an image-only PDF as scanned and a text PDF as readable", () => {
+    const textPdf = pdfWithStream(Buffer.from("BT (Assay 99.4 percent on the certificate of analysis) Tj ET", "latin1"), "");
+    assert.equal(pdfScanInfo(textPdf).scanned, false);
+    const scanned = Buffer.from(
+      "%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 4 0 R >> >> >> endobj\n4 0 obj << /Type /XObject /Subtype /Image /Width 10 /Height 10 >> stream\nxxxx\nendstream endobj\n",
+      "latin1",
+    );
+    const info = pdfScanInfo(scanned);
+    assert.equal(info.scanned, true);
+    assert.equal(info.chars, 0);
   });
 });

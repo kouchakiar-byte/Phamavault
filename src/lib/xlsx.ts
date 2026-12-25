@@ -4,7 +4,7 @@
  * Persian (cells read right to left, so mixed Persian and English keep their order). Strings are written inline, so no shared-strings table is needed; the package is the
  * store-only zip of the Word writer, so no library is needed either.
  */
-import { zip } from "./docx";
+import { zip } from "./docx.ts";
 
 export type XCell = string | number | null | undefined;
 export type XSheet = {

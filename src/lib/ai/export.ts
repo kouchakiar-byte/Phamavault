@@ -2,7 +2,7 @@ import { buildDocx, type DocBlock } from "@/lib/docx";
 import { xlsx, type XSheet } from "@/lib/xlsx";
 import { parseMarkdown } from "./markdown.ts";
 import type { TableStats } from "./analyse.ts";
-import type { AnswerFile, SourceHit } from "./types.ts";
+import type { AnswerFile, FormulaCard, SourceHit } from "./types.ts";
 
 /*
  * An answer as a file. The Word document follows the answer's own structure
@@ -42,9 +42,16 @@ export async function answerDocx(input: {
   sources: SourceHit[];
   origin: string;
   copy: ExportCopy;
+  formula?: FormulaCard | null;
 }): Promise<AnswerFile> {
   const { copy } = input;
   const blocks: DocBlock[] = [{ kind: "para", label: copy.question, text: plain(input.question).slice(0, 2000) }];
+  if (input.formula?.rows.length) {
+    blocks.push({ kind: "heading", text: input.formula.source === "engine" ? (input.locale === "fa" ? "فرمول شروع" : "Starting formula") : input.locale === "fa" ? "الگوی فرمولاسیون" : "Formulation template" });
+    blocks.push({ kind: "para", text: plain(input.formula.sourceNote) });
+    for (const row of input.formula.inputs) blocks.push({ kind: "para", label: row.label, text: row.value });
+    blocks.push({ kind: "table", columns: input.formula.columns, rows: input.formula.rows });
+  }
   for (const block of parseMarkdown(input.answer)) {
     if (block.kind === "h") blocks.push({ kind: "heading", text: plain(block.text) });
     else if (block.kind === "p") blocks.push({ kind: "para", text: plain(block.text) });
@@ -75,9 +82,17 @@ const round = (n: number) => {
 };
 
 /** The answer's tables and the computed statistics as an .xlsx. Null when there is nothing tabular. */
-export function answerXlsx(input: { locale: "fa" | "en"; answer: string; stats: TableStats[]; copy: ExportCopy }): AnswerFile | null {
+export function answerXlsx(input: { locale: "fa" | "en"; answer: string; stats: TableStats[]; copy: ExportCopy; formula?: FormulaCard | null }): AnswerFile | null {
   const rtl = input.locale === "fa";
   const sheets: XSheet[] = [];
+  if (input.formula?.rows.length) {
+    sheets.push({
+      name: (input.locale === "fa" ? "فرمول" : "Formula").slice(0, 31),
+      head: input.formula.columns,
+      rows: input.formula.rows,
+      rtl,
+    });
+  }
   parseMarkdown(input.answer).forEach((block, i) => {
     if (block.kind !== "table" || !block.header.length) return;
     sheets.push({ name: `${input.copy.answer} ${i + 1}`.slice(0, 31), head: block.header.map(plain), rows: block.rows.map((row) => row.map(plain)), rtl });

@@ -30,9 +30,10 @@ const STATUS: Record<string, number> = {
   guard: 200,
   upstream: 502,
   bad_request: 400,
+  scanned: 200,
 };
 
-type CopyKey = keyof Pick<typeof aiCopy, "unconfigured" | "auth" | "quota" | "rate" | "upstream" | "badRequest" | "badFile" | "patientDose" | "injection">;
+type CopyKey = keyof Pick<typeof aiCopy, "unconfigured" | "auth" | "quota" | "rate" | "upstream" | "badRequest" | "badFile" | "patientDose" | "injection" | "scannedPdf">;
 
 function wantsStream(request: Request): boolean {
   return (request.headers.get("accept") ?? "").includes("text/event-stream");
@@ -59,8 +60,9 @@ function successBody(result: Extract<ChatResult, { ok: true }>) {
     language: result.language,
     canExport: {
       docx: true,
-      xlsx: result.stats.length > 0 || /\|.+\|/.test(result.answer),
+      xlsx: result.stats.length > 0 || Boolean(result.formula) || /\|.+\|/.test(result.answer),
     },
+    coa: result.coa,
   };
 }
 
@@ -118,7 +120,9 @@ export async function POST(request: Request) {
                 ? say("quota")
                 : result.messageKey === "rate"
                   ? say("rate")
-                  : say("upstream");
+                  : result.messageKey === "scanned"
+                    ? say("scannedPdf")
+                    : say("upstream");
 
   const user = await getUser().catch(() => null);
   const stream = wantsStream(request);

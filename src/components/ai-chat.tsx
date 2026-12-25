@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import type { SearchResult } from "@/lib/site-search";
 import { LogoMark } from "./logo";
-import { ArrowUp, Lock, Search, FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
+import { ArrowUp, History, Lock, Search, FileSpreadsheet, FileText, Mic, Paperclip, Send, Sparkles, Square, Volume2, X } from "lucide-react";
 import { aiCopy } from "@/content/ai";
 import type { Locale } from "@/i18n/config";
 import { showMixed } from "@/lib/bidi";
@@ -35,7 +35,9 @@ type Turn = {
   question?: string;
   stats?: unknown;
   canExport?: { docx: boolean; xlsx: boolean };
+  coa?: { source: string; rows: { name: string; spec: string; result: string; verdict: string }[]; oos: number; near: number }[];
 };
+type SavedChat = { id: string; title: string; updatedAt: string };
 type ApiReply =
   | {
       ok: true;
@@ -53,6 +55,7 @@ type ApiReply =
       question?: string;
       language?: Locale;
       canExport?: { docx: boolean; xlsx: boolean };
+      coa?: Turn["coa"];
     }
   | { ok: false; code: string; message: string };
 
@@ -178,6 +181,7 @@ async function downloadExport(turn: Turn, format: "docx" | "xlsx", locale: Local
       answer: turn.content,
       sources: turn.sources ?? [],
       stats: turn.stats ?? [],
+      formula: turn.formula ?? null,
     }),
   });
   const data = (await res.json()) as { ok?: boolean; file?: AnswerFile };
@@ -481,8 +485,12 @@ export function AiChat({
   const pendingRef = useRef(false);
   const speechVoices = useSpeechVoices();
   const [retryValue, setRetryValue] = useState("");
-  const [streamPhase, setStreamPhase] = useState<"retrieving" | "drafting" | "checking" | "">("");
+  const [streamPhase, setStreamPhase] = useState<"retrieving" | "reading" | "drafting" | "checking" | "">("");
   const [draftText, setDraftText] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [saved, setSaved] = useState<SavedChat[]>([]);
+  const [historyNote, setHistoryNote] = useState("");
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -516,6 +524,65 @@ export function AiChat({
 
   const fa = locale === "fa";
   const busy = !configured || pending || recording || transcribing;
+
+  const refreshHistory = () => {
+    if (!signedIn || home) return;
+    void fetch("/api/ai/conversations")
+      .then(async (res) => {
+        const data = (await res.json()) as { ok?: boolean; persisted?: boolean; conversations?: SavedChat[] };
+        if (!data.ok) {
+          setHistoryNote(t.historyUnavailable[locale]);
+          return;
+        }
+        setSaved(Array.isArray(data.conversations) ? data.conversations : []);
+        setHistoryNote(data.persisted === false ? t.historyUnavailable[locale] : "");
+      })
+      .catch(() => setHistoryNote(t.historyUnavailable[locale]));
+  };
+
+  useEffect(() => {
+    if (!signedIn || home) return;
+    let cancelled = false;
+    void fetch("/api/ai/conversations")
+      .then(async (res) => {
+        const data = (await res.json()) as { ok?: boolean; persisted?: boolean; conversations?: SavedChat[] };
+        if (cancelled) return;
+        if (!data.ok) {
+          setHistoryNote(aiCopy.historyUnavailable[locale]);
+          return;
+        }
+        setSaved(Array.isArray(data.conversations) ? data.conversations : []);
+        setHistoryNote(data.persisted === false ? aiCopy.historyUnavailable[locale] : "");
+      })
+      .catch(() => {
+        if (!cancelled) setHistoryNote(aiCopy.historyUnavailable[locale]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, home, locale]);
+
+  const persistChat = async (nextTurns: Turn[]) => {
+    if (!signedIn || home) return;
+    const messages = nextTurns
+      .filter((turn) => !turn.notice)
+      .map((turn) => ({ role: turn.role, content: turn.content.slice(0, 8000) }))
+      .filter((turn) => turn.content.trim());
+    if (!messages.length) return;
+    try {
+      const res = await fetch("/api/ai/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: conversationId, messages }),
+      });
+      const data = (await res.json()) as { ok?: boolean; persisted?: boolean; conversation?: { id: string } | null };
+      if (data.persisted && data.conversation?.id) setConversationId(data.conversation.id);
+      if (data.persisted === false) setHistoryNote(t.historyUnavailable[locale]);
+      else void refreshHistory();
+    } catch {
+      setHistoryNote(t.historyUnavailable[locale]);
+    }
+  };
   const insert = (value: string) => {
     setText(current => current.trim() ? current.trimEnd() + "\n" + value : value);
     boxRef.current?.focus();
@@ -768,12 +835,12 @@ export function AiChat({
           scrollDown();
         },
         (phase) => {
-          if (phase === "retrieving" || phase === "drafting" || phase === "checking") setStreamPhase(phase);
+          if (phase === "retrieving" || phase === "reading" || phase === "drafting" || phase === "checking") setStreamPhase(phase);
         },
       );
       if (data.ok) {
         setLeft(data.remainingRequests);
-        push({
+        const assistantTurn: Turn = {
           id: crypto.randomUUID(),
           role: "assistant",
           content: data.answer,
@@ -789,7 +856,10 @@ export function AiChat({
           question: data.question ?? question,
           stats: data.stats,
           canExport: data.canExport ?? { docx: true, xlsx: Boolean(data.analysedColumns) },
-        });
+          coa: data.coa,
+        };
+        push(assistantTurn);
+        void persistChat([...turns.filter((turn) => !turn.notice), userTurn, assistantTurn]);
       } else {
         restoreDraft();
         setRetryValue(value);
@@ -828,6 +898,38 @@ export function AiChat({
       </p>
       <div className={turn.role === "user" ? "rounded-2xl rounded-ss-md bg-molecule-700 px-4 py-3 text-sm leading-7 text-white" : "rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink"}>
         {turn.formula && <FormulaPanel formula={turn.formula} locale={locale} />}
+        {!!turn.coa?.length && (
+          <div className="mb-3 rounded-xl border border-line bg-white p-3 text-ink">
+            <p className="text-xs font-bold text-muted">{t.coaTitle[locale]}</p>
+            {turn.coa.map((check) => (
+              <div key={check.source} className="mt-2 overflow-x-auto">
+                <p className="text-xs text-muted">{check.source}</p>
+                <table className="mt-1 w-full border-collapse text-start text-xs">
+                  <thead>
+                    <tr>
+                      <th className="border border-line bg-vault-50 px-2 py-1">Test</th>
+                      <th className="border border-line bg-vault-50 px-2 py-1">Specification</th>
+                      <th className="border border-line bg-vault-50 px-2 py-1">Result</th>
+                      <th className="border border-line bg-vault-50 px-2 py-1">Verdict</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {check.rows.map((row, index) => (
+                      <tr key={`${row.name}-${index}`}>
+                        <td className="border border-line px-2 py-1">{showMixed(row.name)}</td>
+                        <td className="border border-line px-2 py-1">{showMixed(row.spec)}</td>
+                        <td className="border border-line px-2 py-1">{showMixed(row.result)}</td>
+                        <td className="border border-line px-2 py-1">
+                          {row.verdict === "oos" ? t.coaOos[locale] : row.verdict === "near" ? t.coaNear[locale] : row.verdict === "pass" ? t.coaPass[locale] : t.coaOpen[locale]}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </div>
+        )}
         {turn.role === "user" ? showMixed(turn.content) : renderAnswer(turn.content)}
         {!!turn.attachmentNames?.length && <p className="mt-2 break-all text-xs">{turn.attachmentNames.join(" · ")}</p>}
         {turn.login && (
@@ -995,6 +1097,7 @@ export function AiChat({
                     <p className="mb-1 text-xs font-bold text-muted"><span dir="ltr">PharmaVault AI</span></p>
                     <div className="rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink">
                       {draftText ? renderAnswer(draftText) : <p className="text-muted">{t.sending[locale]}</p>}
+                      {streamPhase === "reading" && <p className="mt-2 text-xs text-muted">{t.readingScan[locale]}</p>}
                       {streamPhase === "checking" && <p className="mt-2 text-xs text-muted">{t.checking[locale]}</p>}
                     </div>
                   </article>
@@ -1005,7 +1108,7 @@ export function AiChat({
                   {t.retry[locale]}
                 </button>
               )}
-              <button type="button" className="mt-3 text-sm font-semibold text-molecule-700" disabled={pending} onClick={() => { setTurns([]); setText(""); setLeft(null); setRetryValue(""); window.speechSynthesis?.cancel(); setSpeakingId(null); }}>{fa ? "گفت‌وگوی جدید" : "New conversation"}</button>
+              <button type="button" className="mt-3 text-sm font-semibold text-molecule-700" disabled={pending} onClick={() => { setTurns([]); setText(""); setLeft(null); setRetryValue(""); setConversationId(null); window.speechSynthesis?.cancel(); setSpeakingId(null); }}>{fa ? "گفت‌وگوی جدید" : "New conversation"}</button>
             </div>}
           </>
         )}
@@ -1013,11 +1116,97 @@ export function AiChat({
     );
   }
 
+  const openSaved = async (id: string) => {
+    try {
+      const res = await fetch(`/api/ai/conversations/${id}`);
+      const data = (await res.json()) as { ok?: boolean; conversation?: { id: string; messages: { role: "user" | "assistant"; content: string }[] } };
+      if (!data.ok || !data.conversation) return;
+      setConversationId(data.conversation.id);
+      setTurns(data.conversation.messages.map((message) => ({ id: crypto.randomUUID(), role: message.role, content: message.content })));
+      setHistoryOpen(false);
+    } catch {
+      setHistoryNote(t.historyUnavailable[locale]);
+    }
+  };
+
+  const removeSaved = async (id: string) => {
+    try {
+      await fetch(`/api/ai/conversations/${id}`, { method: "DELETE" });
+      if (conversationId === id) {
+        setConversationId(null);
+        setTurns([]);
+      }
+      void refreshHistory();
+    } catch {
+      setHistoryNote(t.historyUnavailable[locale]);
+    }
+  };
+
+  const renameSaved = async (id: string, current: string) => {
+    const title = window.prompt(t.renameChat[locale], current)?.trim();
+    if (!title) return;
+    try {
+      await fetch(`/api/ai/conversations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      });
+      void refreshHistory();
+    } catch {
+      setHistoryNote(t.historyUnavailable[locale]);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-xl border border-capsule-400/60 bg-capsule-50 px-4 py-3 text-sm leading-7 text-vault-900">{t.disclaimer[locale]}</p>
       {!configured && <p className="rounded-xl border border-line bg-white px-4 py-3 text-sm leading-7 text-vault-900">{t.unconfigured[locale]}</p>}
-      <div className="flex min-h-[32rem] flex-col overflow-hidden rounded-card border border-line bg-white shadow-sm" data-copy-ok>
+      <div className="flex min-h-[32rem] flex-col overflow-hidden rounded-card border border-line bg-white shadow-sm lg:flex-row" data-copy-ok>
+        <aside className={`border-b border-line bg-paper lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-e ${historyOpen ? "block" : "hidden lg:block"}`}>
+          <div className="flex items-center justify-between gap-2 px-3 py-3">
+            <p className="text-sm font-bold text-vault-900">{t.history[locale]}</p>
+            <button
+              type="button"
+              className="text-xs font-semibold text-molecule-700"
+              onClick={() => {
+                setConversationId(null);
+                setTurns([]);
+                setText("");
+                setLeft(null);
+                setHistoryOpen(false);
+              }}
+            >
+              {t.newChat[locale]}
+            </button>
+          </div>
+          {!signedIn && <p className="px-3 pb-3 text-xs leading-6 text-muted">{t.historySignIn[locale]}</p>}
+          {historyNote && <p className="px-3 pb-3 text-xs leading-6 text-muted">{historyNote}</p>}
+          {signedIn && !saved.length && !historyNote && <p className="px-3 pb-3 text-xs leading-6 text-muted">{t.historyEmpty[locale]}</p>}
+          <ul className="max-h-64 overflow-y-auto px-2 pb-3 lg:max-h-[28rem]">
+            {saved.map((item) => (
+              <li key={item.id} className={`mb-1 rounded-lg px-2 py-2 ${conversationId === item.id ? "bg-white" : ""}`}>
+                <button type="button" className="w-full text-start text-sm text-vault-900" onClick={() => void openSaved(item.id)}>
+                  {showMixed(item.title)}
+                </button>
+                <div className="mt-1 flex gap-2 text-xs">
+                  <button type="button" className="font-semibold text-molecule-700" onClick={() => void renameSaved(item.id, item.title)}>
+                    {t.renameChat[locale]}
+                  </button>
+                  <button type="button" className="font-semibold text-warn" onClick={() => void removeSaved(item.id)}>
+                    {t.deleteChat[locale]}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between border-b border-line px-3 py-2 lg:hidden">
+          <button type="button" className="inline-flex items-center gap-2 text-sm font-bold text-vault-900" onClick={() => setHistoryOpen((open) => !open)}>
+            <History className="size-4" aria-hidden="true" />
+            {t.history[locale]}
+          </button>
+        </div>
         <div ref={listRef} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite">
           {turns.length === 0 && (
             <div>
@@ -1046,11 +1235,11 @@ export function AiChat({
             <article className="max-w-[42rem] self-end" dir="auto">
               <p className="mb-1 text-xs font-bold text-muted"><span dir="ltr">PharmaVault AI</span></p>
               <div className="rounded-2xl rounded-se-md border border-line bg-paper px-4 py-3 text-sm leading-7 text-ink">
-                {draftText ? renderAnswer(draftText) : <p className="text-muted">{t.sending[locale]}</p>}
-                {streamPhase === "checking" && <p className="mt-2 text-xs text-muted">{t.checking[locale]}</p>}
-              </div>
-            </article>
-          )}
+                      {draftText ? renderAnswer(draftText) : <p className="text-muted">{streamPhase === "reading" ? t.readingScan[locale] : t.sending[locale]}</p>}
+                      {streamPhase === "checking" && <p className="mt-2 text-xs text-muted">{t.checking[locale]}</p>}
+                    </div>
+                  </article>
+                )}
           {!pending && retryValue && (
             <button type="button" className="self-end text-sm font-bold text-molecule-700 hover:underline" onClick={() => void send(retryValue)}>
               {t.retry[locale]}
@@ -1193,13 +1382,14 @@ export function AiChat({
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <span>{left != null ? t.remaining[locale].replace("{n}", String(left)) : ""}</span>
             {turns.length > 0 && (
-              <button type="button" className="inline-flex items-center gap-1 font-semibold text-molecule-700 hover:underline" disabled={pending || transcribing} onClick={() => { setSearchOpen(false); setText(""); setFiles([]); setFileError(""); stopRecorder(false); window.speechSynthesis?.cancel(); setSpeakingId(null); setVoiceError(""); setVoiceNote(""); setTurns([]); setLeft(null); }}>
+              <button type="button" className="inline-flex items-center gap-1 font-semibold text-molecule-700 hover:underline" disabled={pending || transcribing} onClick={() => { setSearchOpen(false); setText(""); setFiles([]); setFileError(""); stopRecorder(false); window.speechSynthesis?.cancel(); setSpeakingId(null); setVoiceError(""); setVoiceNote(""); setTurns([]); setLeft(null); setConversationId(null); }}>
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 {t.newChat[locale]}
               </button>
             )}
           </div>
         </form>
+        </div>
       </div>
     </div>
   );
