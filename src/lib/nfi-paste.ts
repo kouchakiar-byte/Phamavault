@@ -46,3 +46,27 @@ export function parseNfiPaste(raw: string, now = new Date()) {
   return cards.map(card => ({ card, issue: !card ? "invalid" : card.validUntil < today ? "expired" :
     counts.get(card.productCode) !== 1 ? "duplicate" : "" }));
 }
+
+/** Accept only complete, unique, unexpired cards. A partial page never proves absence. */
+export function nfiPage(text: string, now = new Date()) {
+  const normalized = clean(text).replace(/نتایج\s*جستجو[^\d]{0,64}[\d,٬]+\s*نتیجه/, "\nنتایج جستجو 1 نتیجه\n");
+  return parseNfiPaste(normalized, now).flatMap(({ card, issue }) => {
+    if (!card || issue || !/^\d+$/.test(card.genericCode) || /^0+$/.test(card.genericCode)) return [];
+    // The second half is the trade title. Do not use its words as active ingredients.
+    const [generic, product] = card.titleEn.split(/\s*[·•]\s*/);
+    return [{ ...card, brandEn: product?.trim() || "", titleEn: generic.trim() || card.titleEn }];
+  });
+}
+
+/** Only send a catalogue name to TTAC, never a visitor's free text. */
+export function nfiTerm(term: string, seeds: readonly string[], aliases: readonly string[]) {
+  const known = new Set(seeds);
+  const compact = term.replace(/[\s‌]+/g, "");
+  const common = new Map([
+    ["اپینفرین", "epinephrine"], ["آدرنالین", "adrenaline"], ["متفورمین", "metformin"],
+    ["کلوپیدوگرل", "clopidogrel"], ["استامینوفن", "acetaminophen"],
+  ]);
+  const name = common.get(compact);
+  if (name) return name;
+  return [term, compact, ...aliases].find(s => /^[a-z][a-z-]{3,49}$/.test(s) && known.has(s));
+}
