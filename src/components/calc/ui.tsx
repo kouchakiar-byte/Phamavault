@@ -107,7 +107,7 @@ export function Choice({ ctx, id, label, options }: { ctx: Ctx; id: string; labe
 
 export type Result = { label: Bi; value: string; hidden?: boolean };
 
-const REVEAL_MS = 1200;
+const REVEAL_MS = 3000;
 
 /** Decorative only. Never substitute simulated numbers for the calculated values. */
 function DigitRain({ locale }: { locale: Locale }) {
