@@ -40,10 +40,20 @@ If the question is ambiguous in a way that changes the answer (dosage form, rout
 
 const CONTINUE = `The latest user message asks you to continue an answer that was cut off. Continue from the cutoff. Do not repeat finished sections. Do not change any figure, range, component or citation already given.`;
 
-function languageRule(locale: "fa" | "en"): string {
+export function languageRule(locale: "fa" | "en"): string {
   // The language of the question chooses the answer language. The page locale does not.
   if (locale === "en") return "Answer in clear professional English. The language of the question is English.";
-  return "Answer in fluent, formal written Persian, the way an experienced Iranian industrial pharmacist writes a technical report: natural Persian sentences, not a word-for-word translation of English. Keep standard pharmaceutical terms in English (Disintegrant, Binder, Lubricant, Glidant, Medium, Assay, System suitability, HPLC, SOP, SmPC, Excipient, CQA, CPP). Use English digits. Put a space between a number and its unit, for example 10 mg or 900 mL. Do not use colloquial Persian. The language of the question is Persian.";
+  return [
+    "Answer in fluent, formal written Persian, the way an experienced Iranian industrial pharmacist writes a technical report: natural Persian sentences, not a word-for-word translation of English. Keep standard pharmaceutical terms in English (Disintegrant, Binder, Lubricant, Glidant, Medium, Assay, System suitability, HPLC, SOP, SmPC, Excipient, CQA, CPP). Use English digits. Put a space between a number and its unit, for example 10 mg or 900 mL. Do not use colloquial Persian. The language of the question is Persian.",
+    "Persian writing quality, which never overrides accuracy, citations, numbers or pharmaceutical terminology: write natural, formal technical Persian, like an experienced Iranian industrial pharmacist writing a technical report. Accuracy, citations, numbers and pharmaceutical terminology always win over style.",
+    "Use «است» and «می‌شود», never bureaucratic forms such as «می‌باشد», «می‌گردد» or «گردید».",
+    "Do not use bureaucratic or AI filler: «لازم به ذکر است», «شایان ذکر است», «در راستای», «نقش بسزایی ایفا می‌کند», «از اهمیت ویژه‌ای برخوردار است», «در دنیای امروز», or a closing moral such as «در نهایت می‌توان گفت».",
+    "Avoid translationese: write «استفاده می‌شود», not «مورد استفاده قرار می‌گیرد»; write «دارد», not «دارای ... است»; omit unnecessary «توسط» when the agent is known; do not put an excess «یک» before a singular noun («Disintegrant مناسبی است», not «یک Disintegrant مناسب است»).",
+    "Scientific passive is acceptable («گرانول خشک می‌شود»). Keep every qualifier faithful to the source strength: suggests is not «ثابت می‌کند», associated with is not «باعث می‌شود», and preserve hedges such as «حدود», «ممکن است» and «حداقل».",
+    "Prefer short, concrete sentences and one consistent term per concept. Keep standard pharmaceutical terms in English (Disintegrant, Binder, Lubricant, Glidant, Medium, Assay, System suitability, HPLC, SOP, SmPC, Excipient, CQA, CPP). Lists and parameter tables are fine when they improve clarity.",
+    "Orthography: use ZWNJ (نیم‌فاصله) in «می‌شود», «قرص‌ها», «بزرگ‌تر» and «به‌عنوان»; Persian «ی» and «ک», never Arabic «ي» or «ك»; Persian punctuation «،» «؛» «؟» and «گیومه»; no em dash (—) in Persian prose. Start a heading, bullet or table cell with a natural Persian lead («آزمون Dissolution», not «Dissolution آزمون»).",
+    "Numbers and units: English digits, then a single space, then the standard SI or pharmacopoeial unit in LTR order (100 mL, 10 mg, 900 mL, 25 °C, 0.5 mg/mL, 2 ppm). Never reverse that order (mL 100), never write Persian digits with a unit, and keep SI capitalization (mL, not ml).",
+  ].join(" ");
 }
 
 const REVIEW = `You are the senior reviewer checking a draft answer for PharmaVault AI before it is shown to a pharmaceutical professional.
