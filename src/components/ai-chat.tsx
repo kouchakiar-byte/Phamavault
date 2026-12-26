@@ -323,6 +323,12 @@ function useSpeechVoices(): SpeechSynthesisVoice[] {
 
 const CHAT_TIMEOUT_MS = 180_000;
 
+/** Short reference and core-term tokens for the home search Matrix ring. Each is ≤ 4 characters. */
+const HOME_RAIN_COLUMNS = [
+  ["FDA", "EMC", "USP", "ICH", "WHO", "NCBI", "EDQM", "BNF", "GMP", "API"],
+  ["EMA", "BP", "EP", "NIH", "PMC", "MHRA", "PDR", "SmPC", "HPLC", "QC"],
+] as const;
+
 async function readChatReply(
   res: Response,
   onDraft: (text: string) => void,
@@ -1049,7 +1055,7 @@ export function AiChat({
       <section id="home-ai" aria-label="PharmaVault AI" className="mt-6 max-w-2xl min-w-0 rounded-3xl bg-linear-to-br from-[#daf9f3] via-white to-[#fffae8] px-3 py-5 text-vault-900 shadow-xl sm:px-6">
         <style>{`
           @keyframes pvHomeShine { from { background-position: 100% } to { background-position: 0% } }
-          @keyframes pvHomeRain { to { transform: translateY(50%); } }
+          @keyframes pvHomeRain { to { transform: translateY(-50%); } }
           #home-ai .pv-gold { background: linear-gradient(115deg,#a36400,#da9f22,#ab7009 42%,#ffe897 50%,#ad7214 58%,#dfa42e) 0 0/220% 100%; background-clip:text; -webkit-background-clip:text; color:transparent; }
           @media (prefers-reduced-motion:no-preference) {
             #home-ai .pv-gold { animation:pvHomeShine 4s infinite; }
@@ -1060,10 +1066,16 @@ export function AiChat({
           <span className="relative me-2 w-[2.2em] shrink-0" aria-hidden="true">
             <LogoMark className="w-full" />
             {pending && (
-              <span className="absolute inset-0 flex justify-center overflow-hidden bg-vault-950/50 font-mono text-[.27em] leading-tight tracking-normal text-emerald-300" style={{ clipPath: "polygon(50% 9%,85% 29%,85% 71%,50% 91%,15% 71%,15% 29%)" }}>
-                {Array.from("PHARMA01AI", (letter, i) => (
-                  <span key={i} className="pv-code relative -top-full h-[200%]" style={{ animationDelay: -i * .31 + "s", animationDuration: 1 + (i % 4) * .28 + "s" }}>
-                    {[0, 1].map(k => <span key={k} className="flex h-1/2 flex-col justify-evenly"><span>1</span><span>{letter}</span><span>0</span><span className="text-white">{i}</span><span className="text-capsule-400">{letter}</span></span>)}
+              <span dir="ltr" className="absolute inset-0 flex items-start justify-center gap-[0.28em] overflow-hidden bg-vault-950/50 px-[0.18em] font-mono text-[.26em] leading-none tracking-tight whitespace-nowrap text-emerald-300" style={{ clipPath: "polygon(50% 9%,85% 29%,85% 71%,50% 91%,15% 71%,15% 29%)" }}>
+                {HOME_RAIN_COLUMNS.map((words, i) => (
+                  <span key={i} className="pv-code flex flex-col items-center" style={{ animationDelay: -i * .7 + "s", animationDuration: 2.4 + i * .35 + "s" }}>
+                    {[0, 1].map((copy) => (
+                      <span key={copy} className="flex flex-col items-center gap-[0.42em] py-[0.28em]">
+                        {words.map((word, j) => (
+                          <span key={word} className={j === 0 ? "text-white" : j % 3 === 0 ? "text-capsule-400" : undefined} style={j === 0 ? { textShadow: "0 0 6px #6ee7b7" } : undefined}>{word}</span>
+                        ))}
+                      </span>
+                    ))}
                   </span>
                 ))}
               </span>
