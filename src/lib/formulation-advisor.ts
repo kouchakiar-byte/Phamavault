@@ -10,10 +10,69 @@
  * presented to the user as such.
  */
 
-export type DosageForm = "ir" | "fc" | "chew" | "odt" | "cap";
-export type Route = "dc" | "wg" | "dg";
-export type Role = "dil" | "bin" | "dis" | "lub" | "gli" | "wet" | "swe" | "fla" | "col" | "oth";
+import { adviseForm, componentsFromLabelForm, rankFormRoutes, suggestFormComponents } from "./formulation-forms.ts";
+
+/** Immediate-release solid oral forms covered by the original advisor. */
+export type SolidOralForm = "ir" | "fc" | "chew" | "odt" | "cap";
+export type ModifiedReleaseForm = "er" | "dr";
+export type SterileForm = "inj_sol" | "lyo" | "oph_sol";
+export type OralLiquidForm = "oral_sol" | "oral_susp";
+export type SemiSolidForm = "cream" | "gel" | "ointment";
+export type DosageForm = SolidOralForm | ModifiedReleaseForm | SterileForm | OralLiquidForm | SemiSolidForm;
+
+export type SolidRoute = "dc" | "wg" | "dg";
+export type SterileRoute = "ts" | "af" | "lyo";
+export type LiquidRoute = "sol" | "susp";
+export type SemiRoute = "emul" | "gelp" | "fuse";
+export type Route = SolidRoute | SterileRoute | LiquidRoute | SemiRoute;
+
+export type Role =
+  | "dil"
+  | "bin"
+  | "dis"
+  | "lub"
+  | "gli"
+  | "wet"
+  | "swe"
+  | "fla"
+  | "col"
+  | "oth"
+  | "pol"
+  | "coat"
+  | "plas"
+  | "anti"
+  | "veh"
+  | "buf"
+  | "ton"
+  | "solb"
+  | "aox"
+  | "che"
+  | "pre"
+  | "vis"
+  | "bulk"
+  | "lyo"
+  | "sus"
+  | "hum"
+  | "emu"
+  | "emo"
+  | "gel"
+  | "neu"
+  | "bas"
+  | "aci";
 export type Level = "high" | "medium" | "low";
+
+export const SOLID_ORAL_IR: readonly SolidOralForm[] = ["ir", "fc", "chew", "odt", "cap"];
+export const SOLID_ORAL: readonly DosageForm[] = [...SOLID_ORAL_IR, "er", "dr"];
+export const STERILE_FORMS: readonly SterileForm[] = ["inj_sol", "lyo", "oph_sol"];
+export const LIQUID_FORMS: readonly OralLiquidForm[] = ["oral_sol", "oral_susp"];
+export const SEMI_FORMS: readonly SemiSolidForm[] = ["cream", "gel", "ointment"];
+
+export const isSolidOralIr = (f: DosageForm): f is SolidOralForm => (SOLID_ORAL_IR as readonly string[]).includes(f);
+export const isSolidOral = (f: DosageForm) => (SOLID_ORAL as readonly string[]).includes(f);
+export const isSterile = (f: DosageForm): f is SterileForm => (STERILE_FORMS as readonly string[]).includes(f);
+export const isOralLiquid = (f: DosageForm): f is OralLiquidForm => (LIQUID_FORMS as readonly string[]).includes(f);
+export const isSemiSolid = (f: DosageForm): f is SemiSolidForm => (SEMI_FORMS as readonly string[]).includes(f);
+export const isSolidRoute = (r: Route): r is SolidRoute => r === "dc" || r === "wg" || r === "dg";
 
 /** [min, max, suggested start] % w/w of the core weight. */
 export type Range = [number, number, number];
@@ -44,6 +103,8 @@ export type CatalogueItem = {
   grade?: Partial<Record<Route, string>>;
   /** Synonyms used on product labels (lower case). */
   aka?: string[];
+  /** Dosage forms this item is offered for; omitted = solid oral IR (and MR cores). */
+  forms?: DosageForm[];
 };
 
 export type Flags = {
@@ -100,6 +161,18 @@ export type Input = {
   coatGain?: number;
   /** Forced route; omitted = best ranked. */
   route?: Route | null;
+  /** Fill or pack volume, mL (sterile and oral liquids). */
+  fillMl?: number;
+  /** Pack weight, g (semi-solids). */
+  packG?: number;
+  /** Multi-dose presentation (preservative rules). */
+  multiDose?: boolean;
+  /** Parenteral administration route (preservative prohibitions). */
+  admin?: "iv" | "im" | "sc" | "ith" | "epi";
+  /** Delayed-release subcoat weight gain, %. */
+  subcoatGain?: number;
+  /** Enteric-coat weight gain, %. */
+  entericGain?: number;
 };
 
 export type Note = { code: string; values?: Record<string, string | number> };
@@ -119,6 +192,8 @@ export type Row = {
   /** Role switched by the solver (e.g. MCC kept as a dry binder). */
   switched?: boolean;
   grade?: string;
+  /** Vehicle removed during lyophilization (WFI). */
+  removed?: boolean;
 };
 
 export type RouteScore = { route: Route; score: number; load: number; weight: number; pros: Note[]; cons: Note[] };
@@ -151,12 +226,20 @@ export type Result = {
   batch: { rows: { id: string; name: string; key?: string; role: Role | "api"; kg: number }[]; total: number; apiFactor: number };
   process: Note[];
   specs: Note[];
+  /** Dosage-form family; omitted on the original solid oral IR path. */
+  family?: "solid" | "sterile" | "liquid" | "semi";
+  fillMl?: number;
+  packG?: number;
+  batchL?: number;
+  container?: Note;
+  ipc?: Note[];
+  steps?: Note[];
 };
 
 /** Largest drug load (fraction of the core weight) usually workable for each route. */
-export const MAX_LOAD: Record<Route, number> = { dc: 0.35, wg: 0.9, dg: 0.6 };
+export const MAX_LOAD: Record<SolidRoute, number> = { dc: 0.35, wg: 0.9, dg: 0.6 };
 /** Loads above these are impractical for the route. */
-const HARD_LOAD: Record<Route, number> = { dc: 0.45, wg: 0.97, dg: 0.75 };
+const HARD_LOAD: Record<SolidRoute, number> = { dc: 0.45, wg: 0.97, dg: 0.75 };
 const CAP_MAX_LOAD = 0.8;
 const MIN_WEIGHT = 100;
 /** Apparent density of a compact at a solid fraction of about 0.85, g/cm³. */
@@ -179,18 +262,23 @@ export const CAPSULES: [string, number][] = [
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
 const roundUp = (w: number) => (w <= 300 ? Math.ceil(w / 5) * 5 : w <= 600 ? Math.ceil(w / 10) * 10 : Math.ceil(w / 25) * 25);
-const isTablet = (f: DosageForm) => f !== "cap";
+const isTablet = (f: DosageForm) => f !== "cap" && isSolidOral(f);
 
 /* ------------------------------------------------------------------ */
 /* Route ranking                                                        */
 /* ------------------------------------------------------------------ */
 
 export function rankRoutes(input: Input): RouteScore[] {
+  if (!isSolidOral(input.form)) return rankFormRoutes(input);
+  return rankSolidRoutes(input);
+}
+
+function rankSolidRoutes(input: Input): RouteScore[] {
   const { form, flags } = input;
   const api = apiMg(input);
   const cap = form === "cap";
   const lowDose = input.strength < 25;
-  const scored = (["dc", "wg", "dg"] as Route[]).map((route) => {
+  const scored = (["dc", "wg", "dg"] as SolidRoute[]).map((route) => {
       const pros: Note[] = [];
       const cons: Note[] = [];
       const maxLoad = cap ? (route === "dc" ? 0.7 : CAP_MAX_LOAD) : MAX_LOAD[route];
@@ -225,6 +313,14 @@ export function rankRoutes(input: Input): RouteScore[] {
         if (cap && !flags.poorFlow) {
           score += 8;
           pros.push({ code: "dcCapsule" });
+        }
+        if (form === "er") {
+          score += 6;
+          pros.push({ code: "dcEr" });
+        }
+        if (form === "dr") {
+          score += 14;
+          pros.push({ code: "dcDr" });
         }
       }
       if (route === "wg") {
@@ -342,9 +438,14 @@ function share(fillers: Slot[], rest: number): number {
 }
 
 export function advise(input: Input, catalogue: CatalogueItem[]): Result {
+  if (!isSolidOral(input.form)) return adviseForm(input, catalogue);
+  return adviseSolid(input, catalogue);
+}
+
+function adviseSolid(input: Input, catalogue: CatalogueItem[]): Result {
   const byKey = new Map(catalogue.map((c) => [c.key, c]));
   const routes = rankRoutes(input);
-  const route = input.route ?? routes[0].route;
+  const route = (input.route && isSolidRoute(input.route) ? input.route : routes[0].route) as SolidRoute;
   const auto = !input.route;
   const { form, flags } = input;
   const api = apiMg(input);
@@ -372,7 +473,7 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
       auto: !manual,
       manual,
       item,
-      grade: item?.grade?.[route],
+      grade: item?.grade?.[route as SolidRoute],
     };
     if (c.role === "dil" && !manual) {
       slot.qs = true;
@@ -486,20 +587,31 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
     }
   }
 
-  const coat = form === "fc" ? (brandCore > 0 ? (input.brandWeight as number) - core : (core * (input.coatGain ?? 3)) / 100) : 0;
+  const coat =
+    form === "fc"
+      ? brandCore > 0
+        ? (input.brandWeight as number) - core
+        : (core * (input.coatGain ?? 3)) / 100
+      : form === "dr"
+        ? (core * ((input.subcoatGain ?? 2.5) + (input.entericGain ?? 10))) / 100
+        : 0;
   const weight = r2(core + coat);
 
   // Composition checks.
   const roles = new Set(rows.map((r) => r.role));
   const items = rows.map((r) => (r.key ? byKey.get(r.key) : undefined)).filter(Boolean) as CatalogueItem[];
   const has = (pred: (i: CatalogueItem) => boolean | undefined) => items.filter(pred);
-  if (isTablet(form) && form !== "chew" && !roles.has("dis")) findings.push({ code: "needDis", level: "high" });
+  if (isTablet(form) && form !== "chew" && form !== "er" && !roles.has("dis")) findings.push({ code: "needDis", level: "high" });
   if (!roles.has("lub")) findings.push({ code: "needLub", level: "high" });
-  if (route === "wg" && !roles.has("bin")) findings.push({ code: "needBin", level: "high" });
+  if (route === "wg" && !roles.has("bin") && form !== "er") findings.push({ code: "needBin", level: "high" });
   if ((flags.poorFlow || route === "dc" || form === "cap") && !roles.has("gli")) findings.push({ code: "needGli", level: "medium" });
   if ((form === "odt" || form === "chew") && !roles.has("swe")) findings.push({ code: "needSwe", level: "medium" });
   if ((form === "odt" || form === "chew") && flags.bitter) findings.push({ code: "tasteMask", level: "medium" });
   if (flags.poorlySoluble && !roles.has("wet")) findings.push({ code: "needWet", level: "medium" });
+  if (form === "er" && !roles.has("pol")) findings.push({ code: "needPol", level: "high" });
+  if (form === "dr" && (flags.amine || flags.cationic || flags.hydrolysable)) findings.push({ code: "needSubcoat", level: "high" });
+  if (form === "dr") findings.push({ code: "entericCoat", level: "low" });
+  if (flags.amine) findings.push({ code: "nitrosamine", level: "high" });
 
   // Drug–excipient compatibility.
   if (flags.amine) for (const i of has((i) => i.reducing)) findings.push({ code: "maillard", level: "high", values: { name: i.label } });
@@ -546,8 +658,27 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
     risk("degradation", [...when(reducingAmine, "rMaillard"), ...when(peroxideOx, "rPeroxide"), ...when((flags.moisture || flags.hydrolysable) && route === "wg", "rWgWater")], [...when(flags.moisture || flags.hydrolysable, "rMoisture"), ...when(flags.heat && route === "wg", "rHeat"), ...when(flags.oxidizable, "rOx")]),
     risk("weight", [...when(flags.poorFlow && route === "dc", "rFlow")], [...when(flags.poorFlow, "rFlowGran"), ...when(form === "cap" && !roles.has("gli"), "rNoGli")]),
     risk("mechanical", [...when(apiPct > MAX_LOAD.dc * 100 && route === "dc", "rDcLoad")], [...when(flags.lowMelting, "rMelting"), ...when(apiPct > 70, "rHighLoad")]),
-    ...(isTablet(form) && form !== "chew" ? [risk("disintegration", [...when(!roles.has("dis"), "rNoDis")], [...when(flags.cationic && has((i) => i.anionic && Boolean(i.roles.dis)).length > 0, "rAnionicDis")])] : []),
+    ...(isTablet(form) && form !== "chew" && form !== "er" ? [risk("disintegration", [...when(!roles.has("dis"), "rNoDis")], [...when(flags.cationic && has((i) => i.anionic && Boolean(i.roles.dis)).length > 0, "rAnionicDis")])] : []),
   ];
+  if (form === "er") {
+    const row = risks.find((r) => r.cqa === "dissolution");
+    if (row) {
+      if (!roles.has("pol")) {
+        row.level = "high";
+        row.why = [{ code: "rNoPol" }, ...row.why];
+      } else {
+        row.why = [...row.why, { code: "rErDump" }];
+        if (row.level === "low") row.level = "medium";
+      }
+    }
+  }
+  if (form === "dr") {
+    const row = risks.find((r) => r.cqa === "dissolution");
+    if (row) {
+      row.why = [...(flags.amine || flags.cationic ? [{ code: "rDrAmine" }] : []), { code: "rDrAcid" }, ...row.why];
+      row.level = flags.amine || flags.cationic ? "high" : row.level === "low" ? "medium" : row.level;
+    }
+  }
   const penalty = risks.reduce((t, r) => t + (r.level === "high" ? 16 : r.level === "medium" ? 6 : 0), 0) + findings.filter((f) => f.level === "high").length * 6;
   const score = Math.max(0, Math.min(100, 100 - penalty - (feasible ? 0 : 25)));
 
@@ -589,6 +720,11 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
     const solids = (coreKg * (input.coatGain ?? 3)) / 100;
     process.push({ code: "pCoat", values: { s: r2(solids), q: r2((solids / 0.15) * 1.15), g: input.coatGain ?? 3 } });
   }
+  if (form === "er") process.push({ code: "pErMatrix" });
+  if (form === "dr") {
+    process.push({ code: "pSubcoat", values: { g: input.subcoatGain ?? 2.5 } });
+    process.push({ code: "pEnteric", values: { g: input.entericGain ?? 10 } });
+  }
 
   // Specifications.
   const specs: Note[] = [];
@@ -600,8 +736,8 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
     specs.push({ code: "sFriability" });
     if (tooling?.force) specs.push({ code: "sHardness", values: { lo: tooling.force[0], hi: tooling.force[1] } });
   }
-  specs.push({ code: form === "fc" ? "sDtFc" : form === "odt" ? "sDtOdt" : form === "chew" ? "sDtChew" : form === "cap" ? "sDtCap" : "sDtIr" });
-  specs.push({ code: "sDissolution" });
+  specs.push({ code: form === "fc" ? "sDtFc" : form === "odt" ? "sDtOdt" : form === "chew" ? "sDtChew" : form === "cap" ? "sDtCap" : form === "dr" ? "sDtDr" : form === "er" ? "sDtEr" : "sDtIr" });
+  specs.push({ code: form === "er" ? "sDissEr" : form === "dr" ? "sDissDr" : "sDissolution" });
   specs.push({ code: "sImpurities" });
   if (route === "wg" || flags.moisture) specs.push({ code: "sWater" });
 
@@ -627,6 +763,7 @@ export function advise(input: Input, catalogue: CatalogueItem[]): Result {
     batch: { rows: batchRows, total: batchTotal, apiFactor: r2(apiFactor * 10000) / 10000 },
     process,
     specs,
+    family: "solid",
   };
 }
 
@@ -661,6 +798,7 @@ export function toolingFor(core: number): Tooling {
 /* ------------------------------------------------------------------ */
 
 export function suggestComponents(form: DosageForm, route: Route, flags: Flags): Omit<Component, "id">[] {
+  if (!isSolidOral(form) || !isSolidRoute(route)) return suggestFormComponents(form, route, flags);
   const set: Omit<Component, "id">[] = [];
   const add = (key: string, role: Role) => set.push({ key, role });
   const sensitive = flags.moisture || flags.hydrolysable;
@@ -672,7 +810,23 @@ export function suggestComponents(form: DosageForm, route: Route, flags: Flags):
   const lub = flags.poorlySoluble || flags.acidic ? "ssf" : "mgst";
   const binder = ox ? "hpc" : route === "dc" ? "copovidone" : "pvp";
 
-  if (form === "odt") {
+  if (form === "er") {
+    add(sensitive ? "mcc" : "lactose-sd", "dil");
+    add("mcc", "dil");
+    add(flags.poorlySoluble ? "hpmc-k15" : "hpmc-k4", "pol");
+    if (route === "wg") add(binder, "bin");
+    if (route === "dg") add(ox ? "hpc" : "copovidone", "bin");
+    add("silica", "gli");
+    add(lub, "lub");
+  } else if (form === "dr") {
+    add(sensitive ? "smcc" : "mcc", "dil");
+    add(amine ? "mannitol" : sensitive ? "dcp" : "lactose-sd", "dil");
+    if (route === "wg") add(binder, "bin");
+    if (route === "dg") add(ox ? "hpc" : "copovidone", "bin");
+    add(dis, "dis");
+    add("silica", "gli");
+    add(lub, "lub");
+  } else if (form === "odt") {
     add("mannitol", "dil");
     add("mcc", "dil");
     add(ox ? "lhpc" : "crospovidone", "dis");
@@ -747,6 +901,7 @@ export function parseLabel(text: string, catalogue: CatalogueItem[]): LabelMatch
 
 /** A composition with the label's core excipients, each in its usual role for the route. */
 export function componentsFromLabel(matches: LabelMatch[], catalogue: CatalogueItem[], form: DosageForm, route: Route): Omit<Component, "id">[] {
+  if (!isSolidOral(form) || !isSolidRoute(route)) return componentsFromLabelForm(matches, catalogue, form);
   const byKey = new Map(catalogue.map((c) => [c.key, c]));
   const order: Role[] = ["dil", "bin", "dis", "wet", "gli", "lub", "swe"];
   const coated = form === "fc" && matches.some((m) => m.coating);
@@ -762,6 +917,7 @@ export function componentsFromLabel(matches: LabelMatch[], catalogue: CatalogueI
     if (m.key === "sls") role = "wet";
     if (m.key === "pgs" && out.some((o) => o.role === "dil")) role = "bin";
     if (m.key === "starch") role = "dis";
+    if (form === "er" && (m.key === "hpmc" || m.key === "hpmc-k4" || m.key === "hpmc-k15" || m.key === "hpmc-k100")) role = "pol";
     if (!out.some((o) => o.key === m.key)) out.push({ key: m.key, role });
   }
   return out;

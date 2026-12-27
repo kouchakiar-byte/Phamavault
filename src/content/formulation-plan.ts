@@ -33,6 +33,11 @@ export const planSteps: Record<string, { title: Bi; purpose: Bi; equipment: Bi }
     purpose: bi("Mix the API, filler and intragranular disintegrant before liquid addition.", "اختلاط API، Filler و Disintegrant درون‌گرانولی پیش از افزودن مایع."),
     equipment: bi("High-shear mixer granulator (impeller + chopper)", "High-shear mixer granulator (Impeller و Chopper)"),
   },
+  sDryMixEr: {
+    title: bi("Dry mixing", "Dry mixing"),
+    purpose: bi("Mix the API, filler and HPMC matrix polymer before liquid addition.", "اختلاط API، Filler و پلیمر ماتریکس HPMC پیش از افزودن مایع."),
+    equipment: bi("High-shear mixer granulator (impeller + chopper)", "High-shear mixer granulator (Impeller و Chopper)"),
+  },
   sBinderSol: {
     title: bi("Granulating fluid preparation", "تهیه Granulating fluid"),
     purpose: bi("Dissolve the binder (and any wetting agent) completely so it spreads evenly on the powder.", "انحلال کامل Binder (و Wetting agent در صورت وجود) برای پخش یکنواخت روی پودر."),
@@ -61,6 +66,16 @@ export const planSteps: Record<string, { title: Bi; purpose: Bi; equipment: Bi }
   sExtra: {
     title: bi("Extragranular blending", "Extragranular blending"),
     purpose: bi("Add the extragranular disintegrant and glidant to the sized granules.", "افزودن Disintegrant و Glidant برون‌گرانولی به گرانول کالیبره‌شده."),
+    equipment: bi("Bin blender", "Bin blender"),
+  },
+  sExtraEr: {
+    title: bi("Extragranular blending", "Extragranular blending"),
+    purpose: bi("Add the glidant to the sized ER granules; do not add a disintegrant unless the design requires it.", "افزودن Glidant به گرانول ER کالیبره‌شده؛ Disintegrant افزوده نشود مگر طراحی آن را لازم بداند."),
+    equipment: bi("Bin blender", "Bin blender"),
+  },
+  sDgBlendEr: {
+    title: bi("Pre-compaction blend", "Pre-compaction blend"),
+    purpose: bi("Blend the API, filler, HPMC matrix polymer and an intragranular part of the lubricant.", "اختلاط API، Filler، پلیمر ماتریکس HPMC و بخش درون‌گرانولی Lubricant."),
     equipment: bi("Bin blender", "Bin blender"),
   },
   sDgBlend: {
@@ -98,6 +113,21 @@ export const planSteps: Record<string, { title: Bi; purpose: Bi; equipment: Bi }
     purpose: bi("Apply the film coat to the target weight gain for appearance, swallowability and protection.", "اعمال روکش فیلمی تا Weight gain هدف برای ظاهر، Swallowability و محافظت."),
     equipment: bi("Perforated coating pan with spray guns", "Perforated coating pan با Spray gun"),
   },
+  sErMatrix: {
+    title: bi("Hydrophilic matrix formation", "تشکیل ماتریکس هیدروفیل"),
+    purpose: bi("Keep the HPMC viscosity grade and level fixed so the gel layer controls release.", "گرید گرانروی و مقدار HPMC ثابت نگه داشته شود تا لایه ژل، رهش را کنترل کند."),
+    equipment: bi("Rotary tablet press; dissolution apparatus for multipoint profiles", "Rotary tablet press؛ دستگاه Dissolution برای پروفایل چندنقطه‌ای"),
+  },
+  sSubcoat: {
+    title: bi("Protective subcoat", "Subcoat محافظ"),
+    purpose: bi("Apply an HPMC barrier so the enteric polymer does not contact an amine or acid-labile core.", "یک لایه Barrier از HPMC اعمال شود تا پلیمر Enteric با هسته آمینی یا Acid-labile تماس پیدا نکند."),
+    equipment: bi("Perforated coating pan", "Perforated coating pan"),
+  },
+  sEnteric: {
+    title: bi("Enteric coating", "پوشش Enteric"),
+    purpose: bi("Apply the enteric polymer to the target weight gain for acid resistance and buffer-stage release.", "پلیمر Enteric تا Weight gain هدف اعمال شود تا مقاومت اسیدی و رهش مرحله بافر تأمین گردد."),
+    equipment: bi("Perforated coating pan with spray guns", "Perforated coating pan با Spray gun"),
+  },
 };
 
 /** Step parameters. */
@@ -130,11 +160,15 @@ export const planParams: Record<string, Bi> = {
   pForce: bi("Breaking force target about {lo}–{hi} N (tensile strength 1–2 MPa); build a compression profile (force vs hardness, DT, friability).", "Breaking force هدف حدود {lo} تا {hi} نیوتن (Tensile strength برابر 1 تا 2 MPa)؛ تهیه Compression profile (نیرو در برابر Hardness، DT و Friability)."),
   pPrecomp: bi("Pre-compression about 10–20% of main force; start at moderate turret speed.", "Pre-compression حدود 10 تا 20% نیروی اصلی؛ شروع با سرعت متوسط Turret."),
   pIpcCompress: bi("IPC every 15–30 min: weight (individual and average), thickness, breaking force, friability, disintegration.", "IPC هر 15 تا 30 دقیقه: وزن (تکی و متوسط)، ضخامت، Breaking force، Friability و Disintegration."),
+  pIpcCompressEr: bi("IPC every 15–30 min: weight, thickness, breaking force and friability. Dissolution is the release test.", "IPC هر 15 تا 30 دقیقه: وزن، ضخامت، Breaking force و Friability. آزمون رهش، Dissolution است."),
   pFill: bi("Size {s}, fill weight {f} mg; set dosing disc / dosator height and compression.", "سایز {s} و Fill weight برابر {f} میلی‌گرم؛ تنظیم Dosing disc یا ارتفاع Dosator و Compression."),
   pFillNo: bi("Select the capsule size from the blend's tapped density.", "انتخاب سایز کپسول بر اساس Tapped density مخلوط."),
   pFillChecks: bi("IPC every 15–30 min: individual fill weights, closure, appearance.", "IPC هر 15 تا 30 دقیقه: وزن تکی، بسته‌شدن کپسول و ظاهر."),
   pCoatQty: bi("{s} kg coating solids ({g}% weight gain); about {q} kg suspension at 15% solids, including 15% for spray losses.", "{s} کیلوگرم جامد پوشش (Weight gain برابر {g}%)؛ حدود {q} کیلوگرم سوسپانسیون با 15% جامد شامل 15% اضافه برای Spray loss."),
   pCoatParams: bi("Pre-warm cores to bed 40–45 °C; low pan speed and spray rate at start, then raise; atomizing air about 1.5–2.5 bar.", "پیش‌گرم‌کردن هسته‌ها تا Bed temperature برابر 40 تا 45 °C؛ شروع با Pan speed و Spray rate پایین و سپس افزایش؛ Atomizing air حدود 1.5 تا 2.5 bar."),
+  pErMatrix: bi("ER matrix: keep HPMC viscosity grade and level fixed; avoid over-lubrication that slows gel formation.", "ماتریکس ER: گرید گرانروی و مقدار HPMC ثابت نگه داشته شود؛ از Over-lubrication که تشکیل ژل را کند می‌کند پرهیز شود."),
+  pSubcoat: bi("Protective subcoat: HPMC to about {g}% weight gain before the enteric polymer.", "Subcoat محافظ: HPMC تا حدود {g}% Weight gain پیش از پلیمر Enteric."),
+  pEnteric: bi("Enteric coat: Eudragit L30D-55 or HPMCAS to about {g}% weight gain, with TEC and talc.", "پوشش Enteric: Eudragit L30D-55 یا HPMCAS تا حدود {g}% Weight gain، با TEC و Talc."),
 };
 
 /** Precautions tied to the risk profile. */
@@ -179,6 +213,9 @@ export const planTips: Record<string, Bi> = {
   tOpaque: bi("Oxidation- or light-sensitive drug: an opaque coat (titanium dioxide) protects from light.", "داروی مستعد Oxidation یا حساس به نور: روکش Opaque (Titanium dioxide) از نور محافظت می‌کند."),
   tTasteCoat: bi("Bitter drug: the film coat also masks taste.", "داروی تلخ: روکش فیلمی طعم را نیز می‌پوشاند (Taste masking)."),
   tCoatWater: bi("Aqueous coating: keep spray rate low at start and bed temperature in range to limit water uptake by the cores.", "Aqueous coating: Spray rate پایین در شروع و Bed temperature در محدوده برای محدودکردن جذب آب توسط هسته‌ها."),
+  tErAlcohol: bi("Check alcohol-induced dose dumping; keep the tablet intact (do not crush).", "Dose dumping ناشی از الکل بررسی شود؛ قرص کامل مصرف شود (خرد نشود)."),
+  tDrAmine: bi("Amine or acid-labile API: the HPMC subcoat is required before the enteric polymer.", "API آمینی یا Acid-labile: Subcoat از HPMC پیش از پلیمر Enteric الزامی است."),
+  tDrAcid: bi("Confirm acid-stage resistance (< 10% in 2 h, 0.1 N HCl) and buffer-stage release at pH 6.8.", "مقاومت مرحله اسیدی (کمتر از 10% در 2 h در 0.1 N HCl) و رهش مرحله بافر در pH 6.8 تأیید شود."),
 };
 
 /** Challenge → strategy: the problem, the formula answer, the process answer and what to monitor. */
@@ -309,6 +346,7 @@ export const challengeText: Record<string, { title: Bi; formula: Bi; process: Bi
 export const planNotes: Record<string, Bi> = {
   dDcFactors: bi("Factors: lubricant level (0.5–1.5%), lubrication time (2–6 min), compression force (3 levels).", "Factors: غلظت Lubricant (0.5 تا 1.5%)، زمان Lubrication (2 تا 6 دقیقه) و نیروی Compression (3 سطح)."),
   dDcResponses: bi("Responses: Blend Uniformity, weight RSD, hardness, friability, disintegration, dissolution.", "Responses: Blend Uniformity، RSD وزن، Hardness، Friability، Disintegration و Dissolution."),
+  dErResponses: bi("Responses: hardness, friability and the multipoint dissolution profile.", "Responses: Hardness، Friability و پروفایل Dissolution چندنقطه‌ای."),
   dWgFactors: bi("Factors: binder level, water amount (% of dry mass), wet-massing time, impeller speed.", "Factors: غلظت Binder، مقدار آب (% جرم خشک)، زمان Wet massing و سرعت Impeller."),
   dWgResponses: bi("Responses: granule PSD and density, LOD, hardness, friability, disintegration, dissolution.", "Responses: PSD و دانسیته گرانول، LOD، Hardness، Friability، Disintegration و Dissolution."),
   dDgFactors: bi("Factors: roll force, roll gap, mill screen size, intragranular lubricant level.", "Factors: Roll force، Roll gap، اندازه الک Mill و غلظت Lubricant درون‌گرانولی."),

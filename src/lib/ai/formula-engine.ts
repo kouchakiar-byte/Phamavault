@@ -4,7 +4,6 @@ import {
   rankRoutes,
   suggestComponents,
   type CatalogueItem,
-  type DosageForm,
   type Flags,
   type Input,
   type Result,
@@ -21,7 +20,7 @@ import type { HistoryMessage } from "./types.ts";
  * for the missing strength. Figures come only from advise() or from the template rows.
  */
 
-export type OralForm = DosageForm;
+export type OralForm = "ir" | "fc" | "chew" | "odt" | "cap";
 export type OtherForm = "cream" | "ointment" | "gel" | "solution" | "suspension" | "injection" | "other";
 export type FormKind = OralForm | OtherForm;
 
