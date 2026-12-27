@@ -156,7 +156,7 @@ export const copy = {
           bi("API–excipient compatibility checker: Maillard reaction, peroxides, nitrite and nitrosamines, with mitigation and literature", "بررسی سازگاری API و Excipient: واکنش Maillard، Peroxideها، Nitrite و نیتروزآمین، همراه با راه‌حل و رفرنس"),
           bi("Manufacturing plan, DoE and ICH Q9 risk assessment for each product", "Manufacturing plan، DoE و Risk assessment طبق ICH Q9 برای هر فرآورده"),
           bi("Reference brand (RLD) by molecule from the Orange Book; a Q1 formula from the brand label", "یافتن برند مرجع (RLD) با نام مولکول از Orange Book و ساخت فرمول Q1 از برچسب برند"),
-          bi("Data sheets of 272 excipients and 857 APIs with MW and BCS class", "برگه اطلاعات 272 ماده جانبی و 857 ماده مؤثره همراه با MW و کلاس BCS"),
+          bi("Data sheets of 272 excipients and 864 APIs with MW and BCS class", "برگه اطلاعات 272 ماده جانبی و 864 ماده مؤثره همراه با MW و کلاس BCS"),
         ],
       },
       {

@@ -3184,6 +3184,17 @@
    "bcs": "3"
   },
   {
+   "name": "Enoxaparin sodium",
+   "cas": "9041-08-1",
+   "group": "cv",
+   "mw": "4500",
+   "note": {
+    "en": "Low-molecular-weight heparin (average MW about 4500 Da); freely soluble in water",
+    "fa": "هپارین با وزن مولکولی پایین (میانگین MW حدود 4500 Da)؛ آزادانه محلول در آب"
+   },
+   "synonyms": "Lovenox, Clexane, انوکساپارین سدیم, انوکساپارین, کلگزان"
+  },
+  {
    "name": "Eplerenone",
    "cas": "107724-20-9",
    "group": "cv",
@@ -4069,6 +4080,17 @@
    "synonyms": "Dapagliflozin propylene glycol monohydrate, داپاگلیفلوزین پروپاندیول, داپاگلیفلوزین"
   },
   {
+   "name": "Dulaglutide",
+   "cas": "923950-08-7",
+   "group": "met",
+   "mw": "63000",
+   "note": {
+    "en": "GLP-1 receptor agonist (IgG4 Fc fusion protein); store at 2-8 °C; aggregation-sensitive",
+    "fa": "آگونیست گیرنده ⁦GLP-1⁩ (پروتئین ادغامی ⁦IgG4 Fc⁩)؛ نگهداری در 2 تا 8 درجه؛ حساس به تجمع (آگریگاسیون)"
+   },
+   "synonyms": "Trulicity, دولاگلوتاید, ترولیسیتی"
+  },
+  {
    "name": "Empagliflozin",
    "cas": "864070-44-0",
    "group": "met",
@@ -4351,6 +4373,18 @@
     "fa": "آنتی‌اکسیدان (نوروپاتی دیابتی)؛ بسیار کم‌محلول در آب؛ حساس به نور و حرارت"
    },
    "synonyms": "Alpha-lipoic acid, Lipoic acid, آلفا لیپوئیک اسید, تیوکتیک اسید"
+  },
+  {
+   "name": "Tirzepatide",
+   "cas": "2023788-19-2",
+   "group": "met",
+   "formula": "C225H348N48O68",
+   "mw": "4813.53",
+   "note": {
+    "en": "GIP and GLP-1 receptor agonist (acylated peptide); store at 2-8 °C; aggregation-sensitive",
+    "fa": "آگونیست گیرنده‌های ⁦GIP⁩ و ⁦GLP-1⁩ (پپتید آسیله)؛ نگهداری در 2 تا 8 درجه؛ حساس به تجمع (آگریگاسیون)"
+   },
+   "synonyms": "Mounjaro, Zepbound, تیرزپاتاید, تیرزپاتید, مونجارو"
   },
   {
    "name": "Vildagliptin",
@@ -7030,6 +7064,18 @@
    "synonyms": "Hydroxyprogesterone hexanoate, 17-OHPC, هیدروکسی‌پروژسترون کاپروات"
   },
   {
+   "name": "Insulin glargine",
+   "cas": "160337-95-1",
+   "group": "hor",
+   "formula": "C267H404N72O78S6",
+   "mw": "6063.00",
+   "note": {
+    "en": "Long-acting insulin analogue; soluble at acidic pH; store at 2-8 °C",
+    "fa": "آنالوگ انسولین طولانی‌اثر؛ محلول در pH اسیدی؛ نگهداری در 2 تا 8 درجه"
+   },
+   "synonyms": "Lantus, انسولین گلارژین, لانتوس"
+  },
+  {
    "name": "Levonorgestrel",
    "cas": "797-63-7",
    "group": "hor",
@@ -7330,6 +7376,17 @@
    },
    "synonyms": "آبیراترون استات, آبیراترون",
    "bcs": "4"
+  },
+  {
+   "name": "Adalimumab",
+   "cas": "331731-18-1",
+   "group": "onc",
+   "mw": "148000",
+   "note": {
+    "en": "Anti-TNF monoclonal antibody (IgG1); store at 2-8 °C; aggregation- and freeze-sensitive",
+    "fa": "آنتی‌بادی مونوکلونال ضد ⁦TNF⁩ (IgG1)؛ نگهداری در 2 تا 8 درجه؛ حساس به تجمع و انجماد"
+   },
+   "synonyms": "Humira, آدالیموماب, هومیرا"
   },
   {
    "name": "Anastrozole",
@@ -8032,6 +8089,17 @@
    "synonyms": "Pazopanib HCl, پازوپانیب هیدروکلراید, پازوپانیب"
   },
   {
+   "name": "Pembrolizumab",
+   "cas": "1374853-91-4",
+   "group": "onc",
+   "mw": "149000",
+   "note": {
+    "en": "Anti-PD-1 monoclonal antibody (IgG4); store at 2-8 °C; protect from light",
+    "fa": "آنتی‌بادی مونوکلونال ضد ⁦PD-1⁩ (IgG4)؛ نگهداری در 2 تا 8 درجه؛ محافظت از نور"
+   },
+   "synonyms": "Keytruda, پمبرولیزوماب, کیترودا"
+  },
+  {
    "name": "Pemetrexed disodium",
    "cas": "150399-23-8",
    "group": "onc",
@@ -8274,6 +8342,17 @@
     "fa": "رتینوئید موضعی (آکنه)؛ تقریباً نامحلول در آب؛ پایدار در برابر نور"
    },
    "synonyms": "آداپالن"
+  },
+  {
+   "name": "Aflibercept",
+   "cas": "862111-32-8",
+   "group": "api",
+   "mw": "115000",
+   "note": {
+    "en": "VEGF-trap fusion protein (intravitreal); store at 2-8 °C; protect from light",
+    "fa": "پروتئین ادغامی دام ⁦VEGF⁩ (داخل زجاجیه)؛ نگهداری در 2 تا 8 درجه؛ محافظت از نور"
+   },
+   "synonyms": "Eylea, افلیبرسپت, آیلیا"
   },
   {
    "name": "Articaine hydrochloride",

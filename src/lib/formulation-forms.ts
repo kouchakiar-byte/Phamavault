@@ -170,6 +170,40 @@ export function suggestFormComponents(form: DosageForm, route: Route, flags: Fla
   return [];
 }
 
+const FORM_ROLE: Partial<Record<string, Role>> = {
+  wfi: "veh",
+  pw: "veh",
+  nacl: "ton",
+  phosphate: "buf",
+  "phosphate-m": "buf",
+  his: "buf",
+  citrate: "buf",
+  citric: "buf",
+  acetate: "buf",
+  boric: "buf",
+  phenol: "pre",
+  mcresol: "pre",
+  bak: "pre",
+  benzyl: "pre",
+  ps20: "solb",
+  ps80: "solb",
+  pg: "solb",
+  sbecd: "solb",
+  hpbetacd: "solb",
+  peg400: "solb",
+  glycerin: "ton",
+  mannitol: "ton",
+  sucrose: "ton",
+  trehalose: "lyo",
+  glycine: "bulk",
+  edta: "che",
+  naoh: "neu",
+  hcl: "aci",
+  soyoil: "emo",
+  egglecithin: "emu",
+  zinc: "oth",
+};
+
 export function componentsFromLabelForm(matches: LabelMatch[], catalogue: CatalogueItem[], form: DosageForm): Omit<Component, "id">[] {
   const byKey = new Map(catalogue.map((c) => [c.key, c]));
   const out: Omit<Component, "id">[] = [];
@@ -177,7 +211,10 @@ export function componentsFromLabelForm(matches: LabelMatch[], catalogue: Catalo
     if (!m.key) continue;
     const item = byKey.get(m.key);
     if (!item) continue;
-    const role = (Object.keys(item.roles)[0] as Role | undefined) ?? "oth";
+    let role = FORM_ROLE[m.key] ?? (Object.keys(item.roles)[0] as Role | undefined) ?? "oth";
+    if (form === "lyo" && (m.key === "mannitol" || m.key === "glycine")) role = "bulk";
+    if (form === "lyo" && (m.key === "sucrose" || m.key === "trehalose")) role = "lyo";
+    if (form === "oph_sol" && m.key === "boric") role = "buf";
     if (!out.some((o) => o.key === m.key)) out.push({ key: m.key, role });
   }
   if (!out.some((c) => c.role === "veh" || c.role === "bas")) {
@@ -233,7 +270,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
       manual,
       grade: item?.grade?.[route],
     };
-    if (manual && range && (pct < range[0] - 1e-9 || pct > range[1] + 1e-9)) {
+    if (manual && pct > 0 && range && (pct < range[0] - 1e-9 || pct > range[1] + 1e-9)) {
       row.out = true;
       findings.push({ code: "manualOut", level: "medium", values: { name: row.name, pct: r2(pct), min: range[0], max: range[1] } });
     }

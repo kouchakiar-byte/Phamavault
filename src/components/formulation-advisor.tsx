@@ -73,6 +73,8 @@ import {
 } from "@/lib/formulation-advisor";
 import { buildPlan } from "@/lib/formulation-plan";
 import type { ObResult } from "@/lib/orange-book";
+import { REFERENCE_EXAMPLES } from "@/data/reference-products";
+import type { LookupResult, ReferenceHit, ReferenceStrength } from "@/lib/reference-lookup";
 import { href } from "@/lib/paths";
 import { fixed } from "./calc-format";
 import { Field, TableWrap } from "./filters";
@@ -175,6 +177,13 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const [ob, setOb] = useState<ObResult | null>(null);
   const [obBusy, setObBusy] = useState(false);
   const [obGuest, setObGuest] = useState(false);
+  const [refQ, setRefQ] = useState("");
+  const [refBusy, setRefBusy] = useState(false);
+  const [refGuest, setRefGuest] = useState(false);
+  const [refHits, setRefHits] = useState<ReferenceHit[] | null>(null);
+  const [refLiveError, setRefLiveError] = useState("");
+  const [applied, setApplied] = useState<ReferenceHit | null>(null);
+  const [appliedStrength, setAppliedStrength] = useState(0);
   const [tab, setTab] = useState<Tab>("formula");
   const [copied, setCopied] = useState(false);
 
@@ -222,11 +231,72 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     setComponents(suggestComponents(form, route, flags).map(withId));
   }
 
-  const labelMatches = labelText.trim() ? parseLabel(labelText, advisorCatalogue) : [];
+  const labelMatches = labelText.trim() ? parseLabel(labelText, advisorCatalogue, form) : [];
   function buildFromLabel() {
     const route = routeSel || (s > 0 ? rankRoutes(input)[0].route : "wg");
     const list = componentsFromLabel(labelMatches, advisorCatalogue, form, route);
     if (list.length) setComponents(list.map(withId));
+  }
+
+  async function searchReference(q = refQ) {
+    const query = q.trim();
+    if (query.length < 2) return;
+    setRefQ(query);
+    setRefBusy(true);
+    setRefLiveError("");
+    try {
+      const res = await fetch(`/api/formulation/reference-lookup?q=${encodeURIComponent(query)}`);
+      setRefGuest(res.status === 403);
+      if (res.status === 403) {
+        setRefHits(null);
+        return;
+      }
+      const data = (await res.json()) as LookupResult;
+      setRefHits(data.results ?? []);
+      setRefLiveError(data.liveError ?? "");
+    } catch {
+      setRefHits([]);
+      setRefLiveError("network");
+    } finally {
+      setRefBusy(false);
+    }
+  }
+
+  function applyReference(hit: ReferenceHit, strength?: ReferenceStrength) {
+    const preferred = strength ?? hit.strengths.find((s) => /^5 mg\b/.test(s.label)) ?? hit.strengths[0];
+    const nextForm = hit.dosageForm;
+    const nextFlags = { ...noFlags, ...hit.inferredFlags };
+    const nextStrength = preferred?.advisorStrength ?? 0;
+    const fill = preferred?.fillMl;
+    setApi(hit.genericName);
+    setBrand(hit.brandName);
+    setForm(nextForm);
+    setStrength(nextStrength > 0 ? String(nextStrength) : "");
+    if (fill) setFillMl(String(fill));
+    else if (nextForm === "oph_sol") setFillMl("5");
+    else if (nextForm === "inj_sol" || nextForm === "lyo") setFillMl("2");
+    if (preferred?.packG) setPackG(String(preferred.packG));
+    if (hit.admin) setAdmin(hit.admin);
+    setMultiDose(Boolean(hit.multiDose));
+    setFlags(nextFlags);
+    setRouteSel(hit.recommendedRoute ?? "");
+    const text = hit.inactiveIngredients.join(", ");
+    setLabelText(text);
+    const matches = text ? parseLabel(text, advisorCatalogue, nextForm) : [];
+    const route = hit.recommendedRoute || rankRoutes({ form: nextForm, strength: nextStrength || 1, flags: nextFlags, components: [], units: 1000, fillMl: fill })[0].route;
+    const list = matches.length ? componentsFromLabel(matches, advisorCatalogue, nextForm, route) : [];
+    const withPct = list.map((c) => {
+      const match = matches.find((m) => m.key === c.key);
+      const amount = match && hit.amountsMg ? hit.amountsMg[match.text.toLowerCase()] : undefined;
+      // Label amounts are mg/mL; % w/v ≈ mg/mL ÷ 10 for an aqueous fill.
+      if (amount !== undefined && nextForm !== "lyo") return { ...c, pct: amount / 10 };
+      if ((c.key === "hcl" || c.key === "naoh") && amount === undefined) return { ...c, pct: 0 };
+      return c;
+    });
+    setComponents(withPct.map(withId));
+    setApplied(hit);
+    const idx = preferred ? hit.strengths.indexOf(preferred) : 0;
+    setAppliedStrength(idx >= 0 ? idx : 0);
   }
 
   /** Orange Book by molecule (generic name) or, without an API, by brand: every brand and generic of the single-ingredient product. */
@@ -432,6 +502,158 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
       </div>
 
       <Panel n={3} title={t.step3[locale]} icon={Search}>
+        <div className="mb-5 space-y-3 rounded-2xl border border-molecule-200 bg-molecule-50/60 p-4">
+          <p className="text-sm font-bold text-vault-900">{t.refSearch[locale]}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="fa-ref"
+              dir="auto"
+              className="field-input min-w-0 flex-1"
+              placeholder={t.refSearchPh[locale]}
+              value={refQ}
+              onChange={(e) => setRefQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void searchReference();
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => void searchReference()}
+              disabled={refBusy}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-vault-900 px-4 py-2 text-sm font-semibold text-capsule-400 transition hover:bg-vault-800 disabled:opacity-60"
+            >
+              <Search className="size-4" aria-hidden="true" />
+              {refBusy ? t.checking[locale] : t.refSearchBtn[locale]}
+            </button>
+          </div>
+          <p className="text-xs text-muted">{t.refExamples[locale]}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {REFERENCE_EXAMPLES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                dir="ltr"
+                onClick={() => void searchReference(name)}
+                className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-molecule-700 hover:border-molecule-400"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {refGuest && <GuestLimit locale={locale} />}
+          {refHits && (
+            <div className="space-y-2">
+              {refHits.length === 0 && <p className="text-sm text-muted">{t.refNoHit[locale]}</p>}
+              {refHits.map((hit) => (
+                <div key={hit.id} className="rounded-xl border border-line bg-white p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <b className="text-vault-900" dir="ltr">
+                      {hit.brandName}
+                    </b>
+                    <span className="text-muted" dir="ltr">
+                      {hit.genericName}
+                    </span>
+                    <span className="rounded-full bg-vault-50 px-2 py-0.5 text-xs">
+                      {formLabels[hit.dosageForm][locale]}
+                    </span>
+                    <span className="rounded-full bg-capsule-50 px-2 py-0.5 text-xs font-semibold text-capsule-800">{hit.origin === "curated" ? "FDA PI" : "openFDA"}</span>
+                  </div>
+                  {hit.strengths.length > 0 && (
+                    <label className="mt-2 block text-xs font-semibold text-muted">
+                      {t.refStrength[locale]}
+                      <select
+                        className="field-input mt-1"
+                        dir="ltr"
+                        value={applied?.id === hit.id ? appliedStrength : Math.max(0, hit.strengths.findIndex((s) => /^5 mg\b/.test(s.label)))}
+                        onChange={(e) => {
+                          const i = Number(e.target.value);
+                          setAppliedStrength(i);
+                          if (applied?.id === hit.id) applyReference(hit, hit.strengths[i]);
+                        }}
+                      >
+                        {hit.strengths.map((st, i) => (
+                          <option key={st.label} value={i}>
+                            {st.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {hit.inactiveIngredients.length > 0 && (
+                    <div className="mt-2 text-xs text-muted">
+                      <p>{t.refInactive[locale]}</p>
+                      <p className="mt-0.5 text-left" dir="ltr">
+                        {hit.inactiveIngredients.join(", ")}
+                      </p>
+                    </div>
+                  )}
+                  {hit.sterilizationMethod && (
+                    <div className="mt-1 text-xs text-muted">
+                      <p>{t.refMethod[locale]}</p>
+                      <p className="mt-0.5 text-left" dir="ltr">
+                        {hit.sterilizationMethod}
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => applyReference(hit, hit.strengths[Math.max(0, hit.strengths.findIndex((s) => /^5 mg\b/.test(s.label)))] ?? hit.strengths[0])}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-molecule-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-molecule-700"
+                  >
+                    <Wand2 className="size-3.5" aria-hidden="true" />
+                    {t.refApply[locale]}
+                  </button>
+                </div>
+              ))}
+              <p className="text-xs text-muted">{t.refLiveNote[locale]}</p>
+              {refLiveError && <p className="text-xs text-amber-800">{refLiveError}</p>}
+            </div>
+          )}
+          {applied && (
+            <div className="rounded-xl border border-line bg-white p-3 text-xs">
+              <p className="font-bold text-vault-900">
+                {t.refSource[locale]}: <span dir="ltr">{applied.source}</span>
+                {applied.sourceRevision ? (
+                  <>
+                    {" · "}
+                    {t.refRevision[locale]} <span dir="ltr">{applied.sourceRevision}</span>
+                  </>
+                ) : null}
+              </p>
+              <p className="mt-1 text-muted" dir="ltr">
+                {applied.formulationNotes}
+              </p>
+              <p className="mt-2 font-semibold text-vault-900">{t.refLinks[locale]}</p>
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <a href={applied.links.dailymed} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refDailymed[locale]} ↗
+                </a>
+                <a href={applied.links.fdaLabel} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refFda[locale]} ↗
+                </a>
+                <a href={applied.links.emaSmpc} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refEma[locale]} ↗
+                </a>
+                <a href={applied.links.patents} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refPatents[locale]} ↗
+                </a>
+                {applied.links.orangeBook && (
+                  <a href={applied.links.orangeBook} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                    {t.refOrange[locale]} ↗
+                  </a>
+                )}
+                {applied.links.purpleBook && (
+                  <a href={applied.links.purpleBook} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                    {t.refPurple[locale]} ↗
+                  </a>
+                )}
+              </p>
+            </div>
+          )}
+        </div>
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div className="space-y-4">
             <Field label={t.brand[locale]} htmlFor="fa-brand">
