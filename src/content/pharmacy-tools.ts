@@ -57,15 +57,19 @@ export const leaflets: Leaflet[] = [
     before: {
       title: bi("Before the first use", "پیش از اولین استفاده"),
       text: bi(
-        "If the inhaler is new or has not been used for several days, spray it into the air as the pack leaflet says, so that it gives a full dose.",
-        "اگر اسپری نو است یا چند روز از آن استفاده نشده، طبق بروشور داخل جعبه یک یا چند پاف در هوا بزنید تا دوز کامل بدهد.",
+        "If the inhaler is new or has not been used for several days, spray it into the air as the pack leaflet says, so that it gives a full dose. GINA advises a spacer for every patient who uses an inhaled corticosteroid (ICS) in a pressurised metered-dose inhaler, and a pMDI plus spacer is the preferred device for children.",
+        `اگر اسپری نو است یا چند روز از آن استفاده نشده، طبق بروشور داخل جعبه یک یا چند پاف در هوا بزنید تا دوز کامل بدهد. ${ltr("GINA")} برای هر بیماری که کورتیکواستروئید استنشاقی (${ltr("ICS")}) را با اسپری ${ltr("MDI")} مصرف می‌کند، استفاده از محفظه (${ltr("Spacer")}، آسان‌نفس) را توصیه می‌کند و برای کودکان، ${ltr("pMDI")} همراه ${ltr("Spacer")} وسیله ترجیحی است.`,
       ),
     },
     stepsTitle: bi("Each time you use it", "هر بار مصرف"),
     steps: [
       bi("Take the cap off the mouthpiece and check that it is clean.", "درپوش دهانه را بردارید و از تمیز بودن دهانه مطمئن شوید."),
       bi("Shake the inhaler well for a few seconds.", "اسپری را چند ثانیه خوب تکان دهید."),
-      bi("Sit or stand up straight and breathe out fully, away from the inhaler.", "صاف بنشینید یا بایستید و نفس خود را کامل بیرون دهید؛ دور از اسپری."),
+      bi(
+        "If you use a spacer (آسان‌نفس): fit the inhaler into the spacer, put the spacer mouthpiece in your mouth (or the face mask over the nose and mouth in a young child), press once, then breathe in slowly and deeply, or take 5 to 10 tidal breaths. Give one puff at a time.",
+        `اگر از محفظه (${ltr("Spacer")}، آسان‌نفس) استفاده می‌کنید: اسپری را به محفظه وصل کنید، دهانه محفظه را در دهان بگذارید (یا در کودک خردسال ماسک را روی بینی و دهان قرار دهید)، یک بار فشار دهید، سپس یک دم آرام و عمیق بکشید یا 5 تا 10 نفس عادی بکشید. هر بار فقط یک پاف داده شود.`,
+      ),
+      bi("Without a spacer: sit or stand up straight and breathe out fully, away from the inhaler.", "بدون محفظه: صاف بنشینید یا بایستید و نفس خود را کامل بیرون دهید؛ دور از اسپری."),
       bi("Put the mouthpiece between your teeth and close your lips around it.", "دهانه را بین دندان‌ها بگذارید و لب‌ها را دور آن ببندید."),
       bi(
         "Start breathing in slowly and deeply, and at the same moment press the canister once. Keep breathing in.",
@@ -76,19 +80,23 @@ export const leaflets: Leaflet[] = [
         "اسپری را از دهان خارج کنید و نفس خود را حدود 10 ثانیه (یا تا جایی که راحت هستید) نگه دارید؛ سپس آرام بازدم کنید.",
       ),
       bi(
-        "If a second puff is prescribed, wait about 30 to 60 seconds, shake again and repeat steps 3 to 6.",
-        "اگر پاف دوم تجویز شده است، حدود 30 تا 60 ثانیه صبر کنید، دوباره اسپری را تکان دهید و مراحل 3 تا 6 را تکرار کنید.",
+        "If a second puff is prescribed, wait about 30 to 60 seconds, shake again and repeat. With a spacer, give one actuation at a time.",
+        "اگر پاف دوم تجویز شده است، حدود 30 تا 60 ثانیه صبر کنید، دوباره اسپری را تکان دهید و تکرار کنید. با محفظه، هر بار فقط یک پاف داده شود.",
       ),
       bi("Put the cap back on.", "درپوش را دوباره روی دهانه بگذارید."),
     ],
     after: [
       bi(
-        "If the inhaler contains a corticosteroid (for example beclometasone, budesonide or fluticasone), rinse your mouth with water and spit it out after each use.",
-        "اگر اسپری حاوی کورتون است (مانند بکلومتازون، بودزوناید یا فلوتیکازون)، پس از هر بار مصرف دهان را با آب بشویید و آب را بیرون بریزید.",
+        "If the inhaler contains a corticosteroid (for example beclometasone, budesonide or fluticasone), rinse your mouth with water and spit it out after each use. A spacer also reduces local effects such as dysphonia and oral candidiasis (GINA).",
+        `اگر اسپری حاوی کورتیکواستروئید استنشاقی (${ltr("ICS")}) است (مانند بکلومتازون، بودزوناید یا فلوتیکازون)، پس از هر بار مصرف دهان را با آب بشویید و آب را بیرون بریزید. محفظه نیز عوارض موضعی مانند گرفتگی صدا و کاندیدیاز دهان را کم می‌کند (${ltr("GINA")}).`,
       ),
       bi(
-        "A spacer helps children and anyone who finds it hard to press and breathe in at the same time.",
-        `برای کودکان و کسانی که هماهنگی فشار دادن و دم برایشان دشوار است، استفاده از محفظه (${ltr("Spacer")}) توصیه می‌شود.`,
+        "Children 5 years and younger: GINA prefers a pMDI with a valved spacer — face mask under 3 years, mouthpiece for most children aged 4–5 years. Switch from mask to mouthpiece as soon as the child can use it.",
+        `کودکان 5 سال و کمتر: ${ltr("GINA")} اسپری ${ltr("pMDI")} همراه محفظه دریچه‌دار را ترجیح می‌دهد — ماسک زیر 3 سال، و دهانی برای بیشتر کودکان 4 تا 5 سال. به‌محض توانایی کودک، ماسک به دهانی تبدیل شود.`,
+      ),
+      bi(
+        "Wash a plastic spacer with detergent, do not rinse, and let it air-dry, as GINA describes, to reduce static charge.",
+        `محفظه پلاستیکی را طبق ${ltr("GINA")} با ماده شوینده بشویید، آبکشی نکنید و بگذارید در هوا خشک شود تا بار ساکن کم شود.`,
       ),
       bi(
         "Clean the plastic mouthpiece once a week as the pack leaflet says and let it dry in the air; do not put the metal canister in water.",
@@ -102,9 +110,10 @@ export const leaflets: Leaflet[] = [
       ),
     ],
     refs: [
+      { label: "GINA — Summary Guide for Asthma Management and Prevention (2025)", url: "https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf" },
+      { label: "GINA — Global Strategy for Asthma Management and Prevention", url: "https://ginasthma.org/reports/" },
       { label: "NHS — Beclometasone inhalers", url: "https://www.nhs.uk/medicines/beclometasone-inhalers/how-and-when-to-use-beclometasone-inhalers/" },
       { label: "MedlinePlus — Metered-dose inhaler", url: "https://medlineplus.gov/ency/presentations/100200_4.htm" },
-      { label: "Minnesota Department of Health — Inhaler", url: "https://www.health.state.mn.us/diseases/asthma/professionals/inhaleradult.pdf" },
     ],
   },
 ];
@@ -202,8 +211,8 @@ leaflets.push(
     ],
     refs: [
       { label: "NHS — How to use carmellose eye drops", url: "https://www.nhs.uk/medicines/carmellose-sodium/how-and-when-to-use-carmellose-sodium-eye-drops/" },
-      { label: "Gloucestershire Hospitals NHS — Eye drops", url: "https://www.gloshospitals.nhs.uk/your-visit/patient-information-leaflets/eye-drops-ghpi0067/" },
-      { label: "Sandwell and West Birmingham NHS — Your eye drops", url: "https://www.swbh.nhs.uk/wp-content/uploads/2012/07/Your-eye-drops-ML4782.pdf" },
+      { label: "Moorfields Eye Hospital NHS — How to use your eye drops", url: "https://www.moorfields.nhs.uk/for-patients/information-hub/how-to-use-your-eye-drops" },
+      { label: "NHS — How to use betamethasone eye drops", url: "https://www.nhs.uk/medicines/betamethasone-eyes-ears-and-nose/how-and-when-to-use-betamethasone-for-eyes-ears-and-nose/" },
     ],
   },
   {
@@ -273,7 +282,7 @@ leaflets.push(
     ],
     refs: [
       medline("Amoxicillin and clavulanic acid", "druginfo/meds/a685024.html"),
-      { label: "Augmentin — FDA prescribing information", url: "https://medlibrary.org/lib/rx/meds/augmentin-3/page/6/" },
+      { label: "DailyMed — Augmentin (FDA label)", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a31a42-d79e-bbb4-e063-6394a90a63ee" },
     ],
   },
   {
@@ -384,8 +393,24 @@ export const pedDoseCopy = {
   ),
   enter: bi("Enter the weight and age.", "وزن و سن کودک را وارد کنید."),
   rounding: bi(
-    "mL is rounded down to the nearest 0.5 mL; measure with the syringe or cup that comes with the product, not a kitchen spoon.",
-    `حجم به نزدیک‌ترین ${ltr("0.5 mL")} پایین‌تر گرد شده است؛ با سرنگ یا پیمانه همراه فرآورده اندازه بگیرید، نه قاشق آشپزخانه.`,
+    "Syrup and suspension volumes are rounded down to 0.5 mL; measure with the syringe or cup that comes with the product, not a kitchen spoon.",
+    `حجم شربت و سوسپانسیون به ${ltr("0.5 mL")} پایین‌تر گرد می‌شود؛ با سرنگ یا پیمانه همراه فرآورده اندازه بگیرید، نه قاشق آشپزخانه.`,
+  ),
+  roundingDrops: bi(
+    "Drop volumes are shown to 0.1 mL. Measure with a graduated oral syringe, not a kitchen spoon.",
+    `حجم قطره با دقت ${ltr("0.1 mL")} نمایش داده می‌شود. با سرنگ مدرج خوراکی اندازه بگیرید، نه قاشق آشپزخانه.`,
+  ),
+  dropSyringe: bi(
+    "Measure concentrated drops with a graduated oral syringe marked in 0.1 mL.",
+    `قطره غلیظ را با سرنگ مدرج خوراکی با درجه‌بندی ${ltr("0.1 mL")} اندازه بگیرید.`,
+  ),
+  adolescentCap: bi(
+    "Adolescent / adult labelled maximum in 24 hours",
+    "سقف برچسب نوجوان / بزرگسال در 24 ساعت",
+  ),
+  ibuAgeWarn: bi(
+    "Reference divergence: BNFC and the UK SmPC (Nurofen for Children) allow ibuprofen from 3 months and ≥5 kg. FDA OTC labelling (DailyMed, Infants’ Motrin) says ask a doctor before giving OTC ibuprofen under 6 months. Use only with physician guidance in this age band.",
+    `تفاوت مراجع: ${ltr("BNFC")} و ${ltr("SmPC")} بریتانیا (${ltr("Nurofen for Children")}) ایبوپروفن را از 3 ماهگی و وزن دست‌کم ${ltr("5 kg")} مجاز می‌دانند. برچسب ${ltr("OTC")} سازمان غذا و داروی آمریکا (${ltr("DailyMed")}، ${ltr("Infants’ Motrin")}) پیش از 6 ماهگی مصرف ${ltr("OTC")} را فقط با نظر پزشک می‌داند. در این بازه سنی فقط با راهنمایی پزشک مصرف شود.`,
   ),
   disclaimer: bi(
     "For pharmacists and doctors. A doctor's prescription takes precedence; doses are for children of normal weight without liver or kidney disease. Do not give two paracetamol-containing products together.",
@@ -420,8 +445,10 @@ export const pedDrugs: PedDrug[] = [
       ),
     ],
     refs: [
-      { label: "WHO — Pharmacological treatment of persisting pain in children (2012)" },
       { label: "BNF for Children — Paracetamol", url: "https://bnfc.nice.org.uk/drugs/paracetamol/" },
+      { label: "emc — Calpol Infant 120 mg/5 mL SmPC", url: "https://www.medicines.org.uk/emc/product/260/smpc" },
+      { label: "FDA — Acetaminophen", url: "https://www.fda.gov/drugs/safe-use-over-counter-pain-relievers-and-fever-reducers/acetaminophen" },
+      { label: "DailyMed — Infants’ Tylenol (FDA Drug Facts)", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9de7c2f-016b-4f40-8b5e-141ad194be97" },
     ],
   },
   {
@@ -446,8 +473,10 @@ export const pedDrugs: PedDrug[] = [
       ),
     ],
     refs: [
-      { label: "MSF Essential Drugs — Ibuprofen oral", url: "https://medicalguidelines.msf.org/en/viewport/EssDr/english/ibuprofen-oral-16683877.html" },
       { label: "BNF for Children — Ibuprofen", url: "https://bnfc.nice.org.uk/drugs/ibuprofen/" },
+      { label: "emc — Nurofen for Children 100 mg/5 mL SmPC", url: "https://www.medicines.org.uk/emc/product/8139/smpc" },
+      { label: "DailyMed — Infants’ Motrin (FDA OTC label)", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c57f6ded-c0bd-45ae-823a-4c02ce334d98" },
+      { label: "DailyMed — Advil (OTC ibuprofen 1,200 mg/day)", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a665e64-9f30-be37-4a83-38789f1f1e89" },
     ],
   },
 ];
@@ -619,5 +648,65 @@ export const supplementRules: SupplementRule[] = [
     effect: bi("Risk of high blood potassium, which can cause dangerous heart rhythms.", "خطر افزایش پتاسیم خون که می‌تواند به آریتمی خطرناک قلبی منجر شود."),
     action: bi("Only on a doctor's advice, with potassium checks.", "فقط با تجویز پزشک و پایش پتاسیم خون."),
     refs: [ods("Potassium", "Potassium")],
+  },
+  {
+    id: "curcumin-warfarin",
+    supplement: bi("Curcumin (turmeric supplement)", "کورکومین (مکمل زردچوبه)"),
+    drugs: bi("Warfarin and other anticoagulants or antiplatelets", "وارفارین و سایر ضدانعقادها یا ضدپلاکت‌ها"),
+    severity: "moderate",
+    effect: bi(
+      "NCCIH: if you take any medicine, talk to a clinician before turmeric or curcumin; some herbs and medicines interact. NHS specialist advice: medicinal-dose turmeric may increase bleeding risk; a raised INR with warfarin has been reported.",
+      "NCCIH: در صورت مصرف هر دارو، پیش از زردچوبه یا کورکومین با پزشک مشورت شود؛ برخی گیاهان و داروها تداخل زیان‌بار دارند. توصیه تخصصی NHS: زردچوبه با دوز دارویی ممکن است خطر خونریزی را بیشتر کند؛ افزایش INR با وارفارین گزارش شده است.",
+    ),
+    action: bi(
+      "Avoid medicinal-dose curcumin with warfarin unless the clinician agrees; monitor INR. Highly bioavailable curcumin products have been linked to liver injury (NCCIH).",
+      "کورکومین با دوز دارویی همراه وارفارین مصرف نشود مگر با موافقت پزشک؛ INR پایش شود. فرآورده‌های کورکومین با فراهمی زیستی بالا با آسیب کبدی مرتبط دانسته شده‌اند (NCCIH).",
+    ),
+    refs: [
+      nccih("Turmeric", "turmeric"),
+      { label: "NHS Wales Medicines Advice — Turmeric interactions", url: "https://www.wmic.wales.nhs.uk/turmeric-potential-interactions/" },
+    ],
+  },
+  {
+    id: "melatonin-warfarin",
+    supplement: bi("Melatonin", "ملاتونین"),
+    drugs: bi("Warfarin and other anticoagulants", "وارفارین و سایر ضدانعقادها"),
+    severity: "moderate",
+    effect: bi(
+      "NCCIH: people taking blood thinners need medical supervision with melatonin. The UK melatonin SmPC states that melatonin may affect the anticoagulant activity of warfarin.",
+      "NCCIH: مصرف‌کنندگان داروهای ضدانعقاد هنگام مصرف ملاتونین باید تحت نظارت پزشک باشند. SmPC ملاتونین بریتانیا می‌گوید ملاتونین ممکن است اثر ضدانعقادی وارفارین را تغییر دهد.",
+    ),
+    action: bi("Do not start melatonin with warfarin without medical advice; monitor INR and bleeding.", "ملاتونین همراه وارفارین بدون نظر پزشک شروع نشود؛ INR و خونریزی پایش شود."),
+    refs: [
+      nccih("Melatonin", "melatonin-what-you-need-to-know"),
+      { label: "emc — Melatonin oral solution SmPC", url: "https://www.medicines.org.uk/emc/product/15093/smpc" },
+    ],
+  },
+  {
+    id: "melatonin-sedation",
+    supplement: bi("Melatonin", "ملاتونین"),
+    drugs: bi("Benzodiazepines, zolpidem and other sedatives", "بنزودیازپین‌ها، زولپیدم و سایر داروهای خواب‌آور"),
+    severity: "moderate",
+    effect: bi(
+      "Melatonin may enhance the sedative effect of benzodiazepines and non-benzodiazepine hypnotics (melatonin SmPC, EMC).",
+      "ملاتونین ممکن است اثر خواب‌آور بنزودیازپین‌ها و خواب‌آورهای غیربنزودیازپینی را تقویت کند (SmPC ملاتونین، EMC).",
+    ),
+    action: bi("Avoid together unless a clinician advises; do not drive if drowsy.", "جز با نظر پزشک هم‌زمان مصرف نشود؛ در صورت خواب‌آلودگی رانندگی نکنید."),
+    refs: [{ label: "emc — Melatonin oral solution SmPC", url: "https://www.medicines.org.uk/emc/product/15093/smpc" }],
+  },
+  {
+    id: "grapefruit-cyp3a4",
+    supplement: bi("Grapefruit juice", "آب گریپ‌فروت"),
+    drugs: bi("Simvastatin, lovastatin and other CYP3A4 substrates named on the label", "سیمواستاتین، لوواستاتین و سایر سوبستراهای CYP3A4 ذکرشده روی برچسب"),
+    severity: "moderate",
+    effect: bi(
+      "Grapefruit juice inhibits intestinal CYP3A4 and can raise levels of some oral medicines (FDA grapefruit juice consumer information; statin labels).",
+      `آب گریپ‌فروت ${ltr("CYP3A4")} روده را مهار می‌کند و ممکن است سطح برخی داروهای خوراکی را بالا ببرد (اطلاعات مصرف‌کننده FDA درباره آب گریپ‌فروت؛ برچسب استاتین‌ها).`,
+    ),
+    action: bi("Avoid large amounts of grapefruit juice with simvastatin or lovastatin; follow each product label.", "از مصرف زیاد آب گریپ‌فروت همراه سیمواستاتین یا لوواستاتین پرهیز شود؛ برچسب هر فرآورده رعایت شود."),
+    refs: [
+      { label: "FDA — Grapefruit juice and some drugs", url: "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix" },
+      { label: "DailyMed — simvastatin labels", url: "https://dailymed.nlm.nih.gov/dailymed/" },
+    ],
   },
 ];

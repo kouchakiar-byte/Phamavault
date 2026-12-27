@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/page-header";
+import { FreshnessBadge } from "@/components/pharmacy/freshness-badge";
 import { InteractionChecker, ReferenceCheckers, SeverityScale } from "@/components/pharmacy/interaction-checker";
 import { Container } from "@/components/ui";
 import { interactionsCopy as t, pharmacyPage } from "@/content/pharmacy";
@@ -22,6 +23,7 @@ export default async function InteractionsPage() {
         back={{ href: href(locale, "pharmacy"), label: pharmacyPage.title }}
       />
       <Container className="space-y-10 py-12">
+        <FreshnessBadge locale={locale} />
         <InteractionChecker locale={locale} />
         <ReferenceCheckers locale={locale} />
         <SeverityScale locale={locale} />

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { GuestLimit } from "@/components/guest-limit";
+import { ContextLinks } from "@/components/pharmacy/context-links";
 import { Search } from "lucide-react";
 import { iranDrugs as t } from "@/content/pharmacy";
 import type { Locale } from "@/i18n/config";
@@ -153,6 +154,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
                   {g.genericCode && <span>{t.generic[locale].replace("{code}", g.genericCode)}</span>}
                   <span>{t.products[locale].replace("{n}", n(g.products.length, locale))}</span>
                 </p>
+                <ContextLinks term={g.titleEn || g.titleFa || q} locale={locale} />
               </header>
               {/* One row per product: works on a phone without sideways scrolling */}
               <ul className="divide-y divide-line">
@@ -231,7 +233,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
       {result?.stale && result.status !== "unavailable" && state === "idle" && (
         <p className="rounded-xl bg-capsule-400/10 px-4 py-3 text-xs text-vault-900">{t.stale[locale]}</p>
       )}
-      <p className="text-xs leading-relaxed text-muted">{t.source[locale].replace("irc.fda.gov.ir", "IRC / TTAC")}</p>
+      <p className="text-xs leading-relaxed text-muted">{t.source[locale]}</p>
     </div>
   );
 }

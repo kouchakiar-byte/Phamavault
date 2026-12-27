@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/page-header";
+import { FreshnessBadge } from "@/components/pharmacy/freshness-badge";
 import { PediatricDose } from "@/components/pharmacy/pediatric-dose";
 import { RefList } from "@/components/pharmacy/refs";
 import { Container } from "@/components/ui";
@@ -16,6 +17,7 @@ export default async function PediatricDosePage() {
     <>
       <PageHeader locale={locale} section="pharmacy" title={t.title} lead={t.lead} back={{ href: href(locale, "pharmacy"), label: pharmacyPage.title }} />
       <Container className="space-y-6 py-12">
+        <FreshnessBadge locale={locale} />
         <PediatricDose locale={locale} />
         <RefList refs={pedDrugs.flatMap((d) => d.refs)} locale={locale} />
       </Container>

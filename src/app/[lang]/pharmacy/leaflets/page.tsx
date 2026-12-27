@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/page-header";
+import { FreshnessBadge } from "@/components/pharmacy/freshness-badge";
 import { LeafletBoard } from "@/components/pharmacy/leaflet";
 import { Container } from "@/components/ui";
 import { pharmacyPage } from "@/content/pharmacy";
@@ -16,7 +17,10 @@ export default async function LeafletsPage() {
       <div className="no-print">
         <PageHeader locale={locale} section="pharmacy" title={t.title} lead={t.lead} back={{ href: href(locale, "pharmacy"), label: pharmacyPage.title }} />
       </div>
-      <Container className="py-12">
+      <Container className="space-y-6 py-12">
+        <div className="no-print">
+          <FreshnessBadge locale={locale} />
+        </div>
         <LeafletBoard leaflets={leaflets} locale={locale} refsLabel={pharmacyPage.refsLabel[locale]} />
       </Container>
     </div>
