@@ -17,6 +17,8 @@ export type ArchiveItem = {
   coverAlt: string;
   /** Page for this issue, /[lang]/free-handbooks/[slug]. */
   pageHref: string;
+  /** Still freely downloadable after a newer issue became this week's handbook. */
+  free?: boolean;
 };
 
 export type ArchiveLabels = {
@@ -24,6 +26,7 @@ export type ArchiveLabels = {
   title: string;
   lead: string;
   subscribers: string;
+  free?: string;
   download: string;
   checking: string;
   lockedTitle: string;
@@ -111,14 +114,27 @@ export function ArchiveList({ items, labels, links }: { items: ArchiveItem[]; la
                 <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{item.subtitle}</p>
               </Link>
               <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                {item.free ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-molecule-50 px-2.5 py-0.5 font-bold text-molecule-700">
+                    {labels.free ?? labels.subscribers}
+                  </span>
+                ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-capsule-400/15 px-2.5 py-0.5 font-bold text-capsule-700">
                   <Lock className="size-3" aria-hidden="true" />
                   {labels.subscribers}
                 </span>
+                )}
                 {item.size}
               </p>
               <div className="mt-3">
+                {item.free ? (
+                  <a href={item.url} download className="inline-flex items-center gap-2 rounded-full bg-vault-900 px-5 py-2.5 text-sm font-bold text-capsule-400 transition hover:bg-vault-800">
+                    <Download className="size-4" aria-hidden="true" />
+                    {labels.download}
+                  </a>
+                ) : (
                 <ArchiveDownload item={item} labels={labels} onLocked={() => setLocked(item.slug)} />
+                )}
               </div>
             </div>
           </div>

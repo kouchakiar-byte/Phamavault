@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { freeHandbooks } from "@/content/free-handbooks";
 import { sections } from "@/content/sections";
-import { questions } from "@/content/questions";
+import { calculationPath, calculations, calculationsReviewed } from "@/content/calculations";
+import { questions, questionsWritten } from "@/content/questions";
 import { siteConfig } from "@/content/site";
 import { excipients, generalChapters, sops } from "@/data";
 import dates from "@/data/data-dates.json";
@@ -18,6 +19,8 @@ function lastModifiedFor(path: string): string | undefined {
   if (path === "materials" || path.startsWith("materials/")) return dates.materials;
   if (path === "pharmacy" || path.startsWith("pharmacy/")) return dates.pharmacy;
   if (path === "references" || path.startsWith("references/")) return dates.references;
+  if (path === "tools" || path.startsWith("tools/")) return calculationsReviewed;
+  if (path === "questions" || path.startsWith("questions/")) return questionsWritten;
   return undefined;
 }
 
@@ -34,6 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...generalChapters.items.map((c) => ({ path: `references/general-chapters/${chapterSlug(c.ph, c.code)}`, priority: 0.6, changeFrequency: "monthly" as const })),
     ...sops.items.filter((s) => s.text).map((s) => ({ path: `qa/${s.code.toLowerCase()}`, priority: 0.6, changeFrequency: "monthly" as const, fa: true })),
     ...questions.map((q) => ({ path: `questions/${q.slug}`, priority: 0.7, changeFrequency: "monthly" as const })),
+    ...calculations.map((c) => ({ path: calculationPath(c.key), priority: 0.8, changeFrequency: "monthly" as const })),
     ...["about", "contact", "terms", "privacy"].map((path) => ({ path, priority: 0.3, changeFrequency: "monthly" as const })),
   ];
   const url = (locale: string, path: string) => `${siteConfig.url}/${locale}${path ? `/${path}` : ""}`;

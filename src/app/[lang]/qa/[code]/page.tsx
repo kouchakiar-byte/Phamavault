@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { CopyUnlock, SopCopyLock } from "@/components/sop-copy-lock";
+import { LockedPreview } from "@/components/locked-preview";
+import { GuestBanner, TrialBanner, hasFullAccess, sectionAccess } from "@/components/section-gate";
 import type { Locale } from "@/i18n/config";
 import { getUser } from "@/lib/auth";
 import { sectionsFor } from "@/lib/subscriptions";
@@ -240,8 +242,82 @@ async function CopyAccess({ code, dep }: { code: string; dep: string }) {
   return <CopyUnlock targetId="sop-doc" mark={Number(user.id)} code={code} used={used} limit={SOP_COPIES} />;
 }
 
-export default async function SopPage({ params }: PageProps<"/[lang]/qa/[code]">) {
-  const [locale, sop] = await Promise.all([getLocale(), load(params)]);
+function SopPreview({
+  locale,
+  sop,
+  dep,
+}: {
+  locale: Locale;
+  sop: { code: string; title: { fa: string; en: string }; covers: { fa: string; en: string }; text: { purpose: string; scope: string; references: string } };
+  dep: string;
+}) {
+  const full = sopFull[sop.code];
+  const headings = full
+    ? [
+        "هدف",
+        "دامنه کاربرد",
+        "مسئولیت‌ها",
+        ...(full.definitions.length ? ["تعاریف"] : []),
+        ...(full.procedure.map((p) => p.title)),
+        ...(full.records.length ? ["سوابق"] : []),
+        "مراجع",
+      ]
+    : ["هدف", "دامنه کاربرد", "مسئولیت‌ها", "روش اجرا", "سوابق و فرم‌ها", "مراجع"];
+  return (
+    <LockedPreview locale={locale} sectionHref={`qa/${sop.code.toLowerCase()}`} buyQuery="s=qa">
+      <p className="text-sm font-bold text-molecule-700">
+        <bdi>{sop.code}</bdi> · {dep}
+      </p>
+      <h2 className="mt-2 text-xl font-bold text-vault-900">{sop.title.fa}</h2>
+      {locale === "en" && <p className="mt-1 text-sm text-muted">{sop.title.en}</p>}
+      <p className="mt-3 leading-relaxed text-ink">{iso(sop.covers.fa)}</p>
+      <h3 className="mt-6 text-base font-bold text-vault-900">{locale === "fa" ? "هدف" : "Purpose"}</h3>
+      <p className="mt-1 leading-relaxed text-ink">{iso(full?.purpose ?? sop.text.purpose)}</p>
+      <h3 className="mt-5 text-base font-bold text-vault-900">{locale === "fa" ? "دامنه کاربرد" : "Scope"}</h3>
+      <p className="mt-1 leading-relaxed text-ink">{iso(full?.scope ?? sop.text.scope)}</p>
+      <h3 className="mt-5 text-base font-bold text-vault-900">{locale === "fa" ? "سرفصل‌های سند" : "Document headings"}</h3>
+      <ol className="mt-2 list-decimal space-y-1 ps-6 leading-relaxed text-ink">
+        {headings.map((h) => (
+          <li key={h}>{iso(h)}</li>
+        ))}
+      </ol>
+      <h3 className="mt-5 text-base font-bold text-vault-900">{locale === "fa" ? "مراجع" : "References"}</h3>
+      {full ? (
+        <ul className="mt-2 list-disc space-y-1 ps-6 text-sm leading-relaxed text-ink">
+          {full.references.map((r) => (
+            <li key={r} dir="auto">
+              {r}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-sm leading-relaxed text-ink">{sop.text.references}</p>
+      )}
+    </LockedPreview>
+  );
+}
+
+async function SopBody({ locale, sop }: { locale: Locale; sop: Awaited<ReturnType<typeof load>> }) {
+  const access = await sectionAccess("qa", { botsFull: false });
+  const dep = sops.departments[sop.dep];
+  if (!hasFullAccess(access)) {
+    return (
+      <Container className="py-12">
+        {locale === "en" && <p className="mb-6 text-sm text-muted">{page.inPersian.en}</p>}
+        <SopPreview locale={locale} sop={sop} dep={dep.fa} />
+      </Container>
+    );
+  }
+  return (
+    <>
+      {access.kind === "trial" && <TrialBanner locale={locale} day={access.day} />}
+      {access.kind === "guest" && <GuestBanner locale={locale} left={access.left} />}
+      <SopFullView locale={locale} sop={sop} />
+    </>
+  );
+}
+
+function SopFullView({ locale, sop }: { locale: Locale; sop: Awaited<ReturnType<typeof load>> }) {
   const { text } = sop;
   const dep = sops.departments[sop.dep];
   const heading = (n: number, title: string) => (
@@ -293,6 +369,29 @@ export default async function SopPage({ params }: PageProps<"/[lang]/qa/[code]">
   );
 
   return (
+    <Container className="py-12">
+      {locale === "en" && <p className="text-sm text-muted">{page.inPersian.en}</p>}
+      <SopCopyLock
+        {...lockProps(locale)}
+        quota={{
+          count: page.quota[sopBucket(sop.dep)][locale],
+          again: page.quota.again[locale],
+          full: page.quota.full[locale],
+          failed: page.quota.failed[locale],
+        }}
+      >
+        {doc}
+      </SopCopyLock>
+      <Suspense fallback={null}>
+        <CopyAccess code={sop.code} dep={sop.dep} />
+      </Suspense>
+    </Container>
+  );
+}
+
+export default async function SopPage({ params }: PageProps<"/[lang]/qa/[code]">) {
+  const [locale, sop] = await Promise.all([getLocale(), load(params)]);
+  return (
     <>
       <PageHeader
         locale={locale}
@@ -301,26 +400,9 @@ export default async function SopPage({ params }: PageProps<"/[lang]/qa/[code]">
         lead={sop.covers}
         back={{ href: href(locale, "qa"), label: page.backToList }}
       />
-      <Container className="py-12">
-        {locale === "en" && <p className="text-sm text-muted">{page.inPersian.en}</p>}
-
-        {/* The SOP is rendered once, locked; for subscribers CopyAccess streams in and enables its copy button. */}
-        <SopCopyLock
-          {...lockProps(locale)}
-          quota={{
-            count: page.quota[sopBucket(sop.dep)][locale],
-            again: page.quota.again[locale],
-            full: page.quota.full[locale],
-            failed: page.quota.failed[locale],
-          }}
-        >
-          {doc}
-        </SopCopyLock>
-        <Suspense fallback={null}>
-          <CopyAccess code={sop.code} dep={sop.dep} />
-        </Suspense>
-
-      </Container>
+      <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
+        <SopBody locale={locale} sop={sop} />
+      </Suspense>
     </>
   );
 }

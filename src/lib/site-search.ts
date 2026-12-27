@@ -1,4 +1,4 @@
-import { calculations } from "@/content/calculations";
+import { calculationPath, calculations } from "@/content/calculations";
 import { referenceSections } from "@/content/references";
 import { searchCopy } from "@/content/search";
 import { saltForms } from "@/content/salt-forms";
@@ -210,7 +210,7 @@ function buildStatic(): Entry[] {
         section: "tools",
         title: c.label,
         sub: c.title,
-        path: `tools?calc=${c.key}`,
+        path: calculationPath(c.key),
         extra: keys(c.title.en, c.title.fa, "equation" in c ? String(c.equation) : "", calculatorAliases[c.key]),
       }),
     );

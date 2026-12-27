@@ -4,6 +4,7 @@ import { GUEST_COOKIE, GUEST_ID, PATH_HEADER } from "@/lib/guest-cookie";
 import excipients from "@/data/excipients.json";
 import sops from "@/data/sops.json";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
+import { calculationSlug } from "@/content/calculations";
 import { excipientSlug } from "@/lib/excipient-slug";
 import { contentRead, collectionGuard } from "@/lib/collection-guard";
 import { isVerifiedSearchBot } from "@/lib/search-bots";
@@ -40,7 +41,8 @@ const MOVED: Record<string, string> = {
 const sheetSlugs = new Set(excipients.items.map((x) => excipientSlug(x.name)));
 const sopCodes = new Set(sops.items.filter((s) => s.text).map((s) => s.code.toLowerCase()));
 sopCodes.add("forms"); // the GMP form generator lives beside the SOP pages
-const known: Record<string, Set<string>> = { excipients: sheetSlugs, qa: sopCodes };
+const toolSlugs = new Set(Object.values(calculationSlug));
+const known: Record<string, Set<string>> = { excipients: sheetSlugs, qa: sopCodes, tools: toolSlugs };
 
 function redirect(request: NextRequest, path: string) {
   const url = request.nextUrl.clone();

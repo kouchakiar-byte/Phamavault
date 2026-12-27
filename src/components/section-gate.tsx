@@ -15,6 +15,7 @@ import type { PaidSection } from "@/lib/pricing";
 import { FREE_DAYS, claimTrialDay } from "@/lib/metering";
 import { guestId } from "@/lib/guest-access";
 import { PATH_HEADER } from "@/lib/guest-cookie";
+
 import { FREE_LANDING, FREE_PAGES, GUEST_USES, claimGuestUse, guestUsed } from "@/lib/guest-meter";
 import { isVerifiedSearchBot } from "@/lib/search-bots";
 import { paywallEnabled, sectionsFor } from "@/lib/subscriptions";
@@ -97,7 +98,10 @@ export type SectionAccess =
  * Who may use a section on this request: subscribers to it, admins and verified search
  * engines; a signed-in reader on one of this month's free days (taking a day if one is left).
  */
-export async function sectionAccess(section: PaidSection, { meter = true }: { meter?: boolean } = {}): Promise<SectionAccess> {
+export async function sectionAccess(
+  section: PaidSection,
+  { meter = true, botsFull = true }: { meter?: boolean; botsFull?: boolean } = {},
+): Promise<SectionAccess> {
   await cookies(); // request-time check, never prerendered
   if (!paywallEnabled()) return { kind: "free" };
   await connection(); // the free-day count and the crawler check read the clock
@@ -106,7 +110,7 @@ export async function sectionAccess(section: PaidSection, { meter = true }: { me
   const user = await getUser().catch(() => null);
   if (user?.isAdmin) return { kind: "open" };
   if (user && (await sectionsFor(user.mobile).catch(() => new Set<string>())).has(section)) return { kind: "open" };
-  if (!user && (await isVerifiedSearchBot(h.get("user-agent"), ip))) return { kind: "open" };
+  if (!user && (await isVerifiedSearchBot(h.get("user-agent"), ip))) return botsFull ? { kind: "open" } : { kind: "signup" };
   if (!user) return guestAccess(section, h, meter);
   const trial = await claimTrialDay(user.id, ip).catch(() => ({ ok: false, used: FREE_DAYS, today: false }));
   return trial.ok ? { kind: "trial", day: trial.used } : { kind: "trialOver" };
@@ -130,7 +134,17 @@ async function guestAccess(section: PaidSection, h: Headers, meter: boolean): Pr
   return r.ok ? { kind: "guest", left: r.left } : { kind: "signup", guestUsed: true };
 }
 
+/** SOP sheets and general-chapter sheets render their own public preview when locked. */
+function isLockedDocument(section: PaidSection, path: string) {
+  const parts = path.split("/").filter(Boolean).slice(1);
+  if (section === "qa") return parts.length === 2 && parts[0] === "qa" && parts[1] !== "forms";
+  if (section === "references") return parts[0] === "references" && parts[1] === "general-chapters" && Boolean(parts[2]);
+  return false;
+}
+
 async function Gate({ section, children }: { section: PaidSection; children: ReactNode }) {
+  const h = await headers();
+  if (isLockedDocument(section, h.get(PATH_HEADER) ?? "")) return children;
   const access = await sectionAccess(section);
   if (access.kind === "free") return children;
   if (access.kind === "open") return open(children);
@@ -138,6 +152,10 @@ async function Gate({ section, children }: { section: PaidSection; children: Rea
   if (access.kind === "trial") return open(children, <TrialBanner locale={locale} day={access.day} />);
   if (access.kind === "guest") return open(children, <GuestBanner locale={locale} left={access.left} />);
   return <Paywall section={section} locale={locale} state={access.kind === "signup" && access.guestUsed ? "guestUsed" : access.kind} />;
+}
+
+export function hasFullAccess(access: SectionAccess) {
+  return access.kind === "free" || access.kind === "open" || access.kind === "trial" || access.kind === "guest";
 }
 
 export function TrialBanner({ locale, day }: { locale: Locale; day: number }) {

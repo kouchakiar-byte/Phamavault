@@ -28,14 +28,15 @@ export function handbookArchiveItem(h: FreeHandbook, locale: Locale): ArchiveIte
     cover: h.cover,
     coverAlt: h.coverAlt[locale],
     pageHref: href(locale, `free-handbooks/${h.slug}`),
+    free: isFreeHandbook(h),
   };
 }
 
-/** Archive issues (everything that is not featured), in order of issue number. */
+/** Archive issues (everything except this week's latest issue), in order of issue number. */
 export function handbookArchive(locale: Locale) {
   const num = numFor(locale);
   const items: ArchiveItem[] = freeHandbooks
-    .filter((h) => !isFreeHandbook(h))
+    .filter((h) => h.slug !== featuredHandbooks[0].slug)
     .sort((a, b) => a.issue - b.issue)
     .map((h) => handbookArchiveItem(h, locale));
   const labels: ArchiveLabels = {
@@ -43,6 +44,7 @@ export function handbookArchive(locale: Locale) {
     title: t.archiveTitle[locale],
     lead: t.archiveLead[locale],
     subscribers: t.subscribers[locale],
+    free: t.free[locale],
     download: t.downloadPrevious[locale],
     checking: t.checking[locale],
     lockedTitle: t.lockedTitle[locale],
@@ -150,7 +152,7 @@ export function FeaturedHandbookGrid({ locale, details = true }: { locale: Local
   const archive = handbookArchive(locale);
   return (
     <div>
-      <div className="grid items-stretch gap-6 lg:grid-cols-2">
+      <div className={`grid items-stretch gap-6 ${featuredHandbooks.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {featuredHandbooks.map((handbook) => (
           <FreeHandbookFeature key={handbook.slug} handbook={handbook} locale={locale} details={details} />
         ))}

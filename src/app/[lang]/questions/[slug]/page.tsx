@@ -70,7 +70,7 @@ export default async function QuestionPage({ params }: PageProps<"/[lang]/questi
             <section className="flex flex-wrap items-center gap-3 rounded-card border border-capsule-400/40 bg-capsule-400/10 p-5">
               <span className="font-bold text-vault-900">{t.more[locale]}:</span>
               {handbook && (
-                <Link href={href(locale, "free-handbooks")} className="inline-flex items-center gap-2 rounded-full bg-vault-900 px-4 py-2 text-sm font-semibold text-white hover:bg-vault-800">
+                <Link href={href(locale, `free-handbooks/${handbook.slug}`)} className="inline-flex items-center gap-2 rounded-full bg-vault-900 px-4 py-2 text-sm font-semibold text-white hover:bg-vault-800">
                   <BookOpen className="size-4" aria-hidden="true" />
                   {t.handbook[locale]}: {handbook.title[locale]}
                 </Link>
@@ -81,6 +81,11 @@ export default async function QuestionPage({ params }: PageProps<"/[lang]/questi
                   {t.tool[locale]}: {coaCopy.title[locale]}
                 </Link>
               )}
+              {q.links?.map((link) => (
+                <Link key={link.path} href={href(locale, link.path)} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-vault-900 hover:border-molecule-500">
+                  {link.label[locale]}
+                </Link>
+              ))}
             </section>
           )}
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted">

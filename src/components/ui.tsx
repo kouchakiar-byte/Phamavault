@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { localeDirection, type Locale } from "@/i18n/config";
-import { otherLocale, type Bi } from "@/i18n/bi";
+import type { Locale } from "@/i18n/config";
+import type { Bi } from "@/i18n/bi";
 import { withBrand } from "./brand";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -16,17 +16,18 @@ type BiTitleProps = {
   className?: string;
   /** Classes for the main-language title. */
   primaryClassName?: string;
-  /** Classes for the second-language label. */
+  /** Kept so existing call sites compile; titles now show only the reader's language. */
   secondaryClassName?: string;
-  /** Put the second language on its own line instead of beside the first. */
+  /** Kept for call-site compatibility. */
   stacked?: boolean;
   /** Set "PharmaVault" on a white plate (navy Pharma) — for dark backgrounds. */
   brandPlate?: boolean;
 };
 
 /**
- * A title in the reader's language with the other language beside it —
- * every title on the site is shown in both Persian and English.
+ * A title in the reader's language. `/fa` and `/en` are separate sites, so the
+ * other language is not repeated beside the heading. Inline English terms that
+ * already sit inside the Persian string (HPLC, CTD, GMP) stay as written.
  */
 export function BiTitle({
   text,
@@ -34,24 +35,13 @@ export function BiTitle({
   as: Tag = "span",
   className = "",
   primaryClassName = "",
-  secondaryClassName = "",
   stacked = false,
   brandPlate = false,
 }: BiTitleProps) {
-  const other = otherLocale(locale);
   const layout = stacked ? "flex flex-col gap-1" : "flex flex-wrap items-baseline gap-x-3 gap-y-1";
   return (
     <Tag className={`${layout} ${className}`}>
       <span className={primaryClassName}>{withBrand(text[locale], { plate: brandPlate })}</span>
-      {text.en !== text.fa && (
-        <span
-          lang={other}
-          dir={localeDirection[other]}
-          className={`text-[0.6em] font-medium opacity-60 ${secondaryClassName}`}
-        >
-          {withBrand(text[other], { plate: brandPlate })}
-        </span>
-      )}
     </Tag>
   );
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { FormGenerator } from "@/components/form-generator";
+import { SectionGate } from "@/components/section-gate";
 import { PageHeader } from "@/components/page-header";
 import { Container } from "@/components/ui";
 import { formsCopy as t } from "@/content/qa-forms";
@@ -28,13 +29,13 @@ async function Generator({ locale }: { locale: Locale }) {
 export default async function FormsPage() {
   const locale = await getLocale();
   return (
-    <>
+    <SectionGate section="qa">
       <PageHeader locale={locale} section="qa" title={t.title} lead={t.lead} back={{ href: href(locale, "qa"), label: t.back }} />
       <Container className="py-12">
         <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
           <Generator locale={locale} />
         </Suspense>
       </Container>
-    </>
+    </SectionGate>
   );
 }
