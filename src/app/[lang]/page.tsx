@@ -211,7 +211,7 @@ export default async function HomePage() {
       <section className="relative isolate overflow-hidden bg-vault-900 text-white">
         <MoleculePattern className="text-white/[0.05]" />
         <div className="absolute -top-40 end-[-10%] -z-10 size-[36rem] rounded-full bg-molecule-500/20 blur-3xl" />
-        {/* Phone: brand and search, then the sections panel, then the counts. Desktop: the panel beside both, which sit centred against its height. */}
+        {/* Phone: brand, AI, search and supplier directory, then the sections panel, then the counts. Desktop: the panel beside both, which sit centred against its height. */}
         <Container className="grid grid-cols-1 items-start gap-10 pb-16 pt-8 sm:pt-10 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-20 lg:pt-12">
           <div className="fade-in lg:col-start-1 lg:row-start-2">
             {/* Brand: the vault mark beside the name, as tall as the name and slogan together */}
@@ -244,7 +244,10 @@ export default async function HomePage() {
             <DnaHelix orientation="horizontal" rungs={26} className="mt-5 hidden h-14 w-full max-w-lg sm:block" />
             <p className="mt-5 max-w-2xl text-2xl font-bold leading-relaxed text-white sm:text-3xl">{hero.headline[locale]}</p>
             <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-molecule-400">{hero.audience[locale]}</p>
-            {/* The site-wide search, first and large: a plain GET form to /search */}
+            <Suspense fallback={<div className="mt-7 min-h-48 max-w-2xl rounded-3xl bg-white/10" aria-busy="true" />}>
+              <HomeAssistant locale={locale} />
+            </Suspense>
+            {/* The site-wide search: a plain GET form to /search */}
             <h2 className="mt-7 text-xl font-bold text-white">{locale === "fa" ? "جست‌وجوی فارماوالت" : "Search PharmaVault"}</h2>
             <form action={href(locale, "search")} role="search" aria-label={searchCopy.label[locale]} className="mt-3 flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white p-2 shadow-2xl shadow-black/30 transition focus-within:ring-4 focus-within:ring-molecule-400/40">
               <Search className="ms-2 size-6 shrink-0 self-center text-molecule-700" aria-hidden="true" />
@@ -271,9 +274,6 @@ export default async function HomePage() {
                 </Link>
               ))}
             </div>
-            <Suspense fallback={<div className="mt-6 min-h-48 max-w-2xl rounded-3xl bg-white/10" aria-busy="true" />}>
-              <HomeAssistant locale={locale} />
-            </Suspense>
             <h2 className="mt-7 flex items-center gap-2 text-xl font-bold text-white">
               <Factory aria-hidden="true" className="size-6 text-molecule-400" />
               <Link className="hover:underline" href={href(locale, "suppliers")}>

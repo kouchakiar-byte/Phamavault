@@ -1052,7 +1052,7 @@ export function AiChat({
       : ["Why do tablets chip?", "What causes coating cracks?"];
     const label = fa ? "سؤال خود را بنویسید…" : "Enter your question…";
     return (
-      <section id="home-ai" aria-label="PharmaVault AI" className="mt-6 max-w-2xl min-w-0 rounded-3xl bg-linear-to-br from-[#daf9f3] via-white to-[#fffae8] px-3 py-5 text-vault-900 shadow-xl sm:px-6">
+      <section id="home-ai" aria-label="PharmaVault AI" className="mt-7 max-w-2xl min-w-0 rounded-3xl bg-linear-to-br from-[#daf9f3] via-white to-[#fffae8] px-3 py-5 text-vault-900 shadow-xl sm:px-6">
         <style>{`
           @keyframes pvHomeShine { from { background-position: 100% } to { background-position: 0% } }
           @keyframes pvHomeRain { to { transform: translateY(-50%); } }
