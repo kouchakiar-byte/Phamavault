@@ -385,6 +385,11 @@ export default async function QcPage() {
         <p className="mb-3 mt-6 font-bold text-vault-900">{m.zonesTitle[locale]}</p>
         <DataTable cols={m.zonesCols} rows={m.zones} locale={locale} mono={[2]} />
         <p className="mt-3 text-sm text-muted">{m.condNote[locale]}</p>
+        <p className="mt-2 text-sm">
+          <Link href={href(locale, "regulatory/stability")} className="font-medium text-molecule-700 hover:underline">
+            {locale === "fa" ? "راهنمای جامع پایداری ICH Q1 (2026)" : "Comprehensive ICH Q1 (2026) stability guide"}
+          </Link>
+        </p>
 
         <SubTitle id="bet" text={qc.betTitle} locale={locale} />
         <Cards items={qc.bet.map((b) => ({ k: b.title[locale], v: b.text, f: b.formula }))} locale={locale} />

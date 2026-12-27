@@ -255,7 +255,7 @@ function buildStatic(): Entry[] {
         title: joinBi([same(`ICH ${g.code}`), { en: g.en, fa: g.fa }], " — "),
         sub: same(""),
         path: `regulatory?q=${encodeURIComponent(g.code)}`,
-        extra: keys(g.en, g.fa),
+        extra: keys(g.en, g.fa, g.status.en, g.status.fa, g.summary.en, g.summary.fa),
         exact: [g.code, `ICH ${g.code}`, g.code.replace(/\(.*\)/, "")],
       }),
     );

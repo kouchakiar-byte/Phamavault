@@ -472,7 +472,7 @@ export const qc = {
   ),
 
   // ---------- Stability testing ----------
-  stabTitle: bi("Stability testing: frequency and significant change (ICH Q1A(R2) · Q1B)", `آزمون پایداری: تناوب آزمون و تغییر قابل توجه ${ltr("(ICH Q1A(R2) · Q1B)")}`),
+  stabTitle: bi("Stability testing: frequency and significant change (ICH Q1, 2026)", `آزمون پایداری: تناوب آزمون و تغییر قابل توجه ${ltr("(ICH Q1, 2026)")}`),
   stabFreq: [
     { study: bi("Long-term", "بلندمدت (Long-term)"), when: bi("Every 3 months in the first year, every 6 months in the second year, then annually (e.g. 0, 3, 6, 9, 12, 18, 24, 36 months).", "هر 3 ماه در سال اول، هر 6 ماه در سال دوم و سپس سالانه (برای نمونه 0، 3، 6، 9، 12، 18، 24 و 36 ماه).") },
     { study: bi("Accelerated", "تسریع‌شده (Accelerated)"), when: bi("At least three points including start and end of a 6-month study (e.g. 0, 3, 6 months).", "حداقل سه نقطه شامل ابتدا و انتهای مطالعه 6 ماهه (برای نمونه 0، 3 و 6 ماه).") },
@@ -488,8 +488,8 @@ export const qc = {
     bi("Failure of the dissolution criterion for 12 units.", "عدم انطباق Dissolution برای 12 واحد."),
   ],
   photo: bi(
-    "Photostability (ICH Q1B): expose to not less than 1.2 million lux hours of visible light and not less than 200 watt hours per square metre of near-UV energy, with a dark control wrapped in aluminium foil.",
-    "Photostability (ICH Q1B): مواجهه با حداقل 1.2 میلیون lux·h نور مرئی و حداقل 200 W·h/m² انرژی UV نزدیک، همراه با نمونه شاهد تاریکی (پوشیده در فویل آلومینیوم).",
+    "Photostability (ICH Q1, Section 8; formerly Q1B): confirmatory exposure of not less than 1.2 million lux hours of visible light and not less than 200 watt hours per square metre of near-UV energy, with a dark control wrapped in aluminium foil.",
+    "Photostability (ICH Q1، بخش 8؛ پیش‌تر Q1B): مواجهه تأییدی با حداقل 1.2 میلیون lux·h نور مرئی و حداقل 200 W·h/m² انرژی UV نزدیک، همراه با نمونه شاهد تاریکی (پوشیده در فویل آلومینیوم).",
   ),
 
   // ---------- Bacterial endotoxins ----------

@@ -124,8 +124,8 @@ export const sections = [
     group: "knowledge",
     title: bi("Regulatory Affairs: CTD & ICH", "امور رگولاتوری: CTD و ICH"),
     description: bi(
-      "CTD module structure, the core ICH quality guidelines, ICH Q1A(R2) stability storage conditions and bioequivalence (BE) with sample-size calculators.",
-      "ساختار ماژول‌های CTD، راهنماهای کلیدی کیفیت ICH، شرایط نگهداری مطالعات پایداری ICH Q1A(R2) و مطالعات Bioequivalence همراه با ماشین‌حساب حجم نمونه.",
+      "An eight-pillar regulatory hub: ICH status, CTD and eCTD, API sources, development, ICH Q1 (2026) stability, impurities, analytical methods and bioequivalence, and lifecycle changes.",
+      "هاب هشت‌رکنی رگولاتوری: وضعیت ICH، CTD و eCTD، منبع API، توسعه، پایداری ICH Q1 (2026)، ناخالصی‌ها، روش‌های آنالیز و Bioequivalence، و تغییرات چرخه عمر.",
     ),
   },
   {

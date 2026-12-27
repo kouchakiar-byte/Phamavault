@@ -505,8 +505,8 @@ export const copy = {
       {
         q: bi("What sources is the content based on?", "محتوای پلتفرم بر چه منابعی استوار است؟"),
         a: bi(
-          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and Q1A(R2) for stability), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
-          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066Q1A(R2)\u2069 برای پایداری) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
+          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and ICH Q1 (2026) for stability), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
+          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066ICH Q1 (2026)\u2069 برای پایداری) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
         ),
       },
       {

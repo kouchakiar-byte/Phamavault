@@ -787,114 +787,650 @@
  ],
  "ich": [
   {
-   "code": "Q1A(R2)",
-   "en": "Stability testing of new drug substances and products",
-   "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های جدید"
+   "code": "Q1",
+   "cat": "Q",
+   "en": "Stability Testing of Drug Substances and Drug Products",
+   "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های دارویی",
+   "status": {
+    "en": "Step 4 adopted 17 November 2026; Implementation (Step 5). Supersedes Q1A–Q1F and Q5C.",
+    "fa": "پذیرش Step 4 در 17 November 2026، برابر با 26 آبان 1405؛ در مرحله Implementation یعنی Step 5. جایگزین Q1A تا Q1F و Q5C."
+   },
+   "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
+   "summary": {
+    "en": "Consolidated stability guideline for synthetics and biologicals, including climatic-zone storage, filing data, photostability, in-use stability and reduced designs.",
+    "fa": "راهنمای یکپارچه پایداری برای مواد شیمیایی و بیولوژیک، شامل شرایط نگهداری مناطق اقلیمی، داده هنگام ثبت، Photostability، پایداری In-use و طرح‌های کاهش‌یافته."
+   },
+   "ctd": {
+    "en": "3.2.S.7 · 3.2.P.8",
+    "fa": "3.2.S.7 · 3.2.P.8"
+   }
   },
   {
-   "code": "Q1",
-   "en": "Consolidated stability guideline replacing Q1A–Q1E and Q5C (draft, Step 2, April 2025; Step 4 expected late 2026)",
-   "fa": "گایدلاین یکپارچه پایداری، جایگزین Q1A تا Q1E و Q5C (پیش‌نویس، مرحله 2، فروردین 1404؛ نسخه نهایی مورد انتظار اواخر 2026)"
+   "code": "Q1A(R2)",
+   "cat": "Q",
+   "en": "Stability Testing of New Drug Substances and Products (superseded)",
+   "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های جدید (جایگزین شده)",
+   "status": {
+    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
+    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+   },
+   "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
+   "summary": {
+    "en": "Legacy chemical stability guideline. Use ICH Q1 (2026) for new work; historical dossiers may still cite Q1A(R2).",
+    "fa": "راهنمای پیشین پایداری مواد شیمیایی. برای کار جدید از ICH Q1 سال 2026 استفاده شود؛ پرونده‌های قبلی ممکن است هنوز به Q1A(R2) ارجاع دهند."
+   },
+   "ctd": {
+    "en": "3.2.S.7 · 3.2.P.8",
+    "fa": "3.2.S.7 · 3.2.P.8"
+   }
   },
   {
    "code": "Q1B",
-   "en": "Photostability testing",
-   "fa": "آزمون پایداری نوری"
+   "cat": "Q",
+   "en": "Photostability Testing (superseded)",
+   "fa": "آزمون پایداری نوری (جایگزین شده)",
+   "status": {
+    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
+    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+   },
+   "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
+   "summary": {
+    "en": "Photostability principles are now in ICH Q1 Section 8 (forced versus confirmatory studies).",
+    "fa": "اصول Photostability اکنون در بخش 8 ICH Q1 آمده است (مطالعه Forced در برابر Confirmatory)."
+   },
+   "ctd": {
+    "en": "3.2.S.7.3 · 3.2.P.8.3",
+    "fa": "3.2.S.7.3 · 3.2.P.8.3"
+   }
   },
   {
    "code": "Q2(R2)",
-   "en": "Validation of analytical procedures",
-   "fa": "اعتبارسنجی روش‌های آنالیز"
+   "cat": "Q",
+   "en": "Validation of Analytical Procedures",
+   "fa": "Validation روش‌های آنالیز",
+   "status": {
+    "en": "Step 4, 1 November 2023.",
+    "fa": "Step 4، 1 November 2023."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Lifecycle validation of analytical procedures; used with Q14 for development and ongoing verification.",
+    "fa": "Validation چرخه عمر روش‌های آنالیز؛ همراه با Q14 برای توسعه و Verification مستمر به کار می‌رود."
+   },
+   "ctd": {
+    "en": "3.2.S.4 · 3.2.P.5",
+    "fa": "3.2.S.4 · 3.2.P.5"
+   }
   },
   {
    "code": "Q3A(R2)",
-   "en": "Impurities in new drug substances",
-   "fa": "ناخالصی‌ها در مواد مؤثره جدید"
+   "cat": "Q",
+   "en": "Impurities in New Drug Substances",
+   "fa": "ناخالصی‌ها در مواد مؤثره جدید",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Reporting, identification and qualification thresholds for impurities in new drug substances.",
+    "fa": "آستانه‌های گزارش، شناسایی و Qualification ناخالصی‌ها در مواد مؤثره جدید."
+   },
+   "ctd": {
+    "en": "3.2.S.3.2",
+    "fa": "3.2.S.3.2"
+   }
   },
   {
    "code": "Q3B(R2)",
-   "en": "Impurities in new drug products",
-   "fa": "ناخالصی‌ها در فرآورده‌های جدید"
+   "cat": "Q",
+   "en": "Impurities in New Drug Products",
+   "fa": "ناخالصی‌ها در فرآورده‌های جدید",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Degradation-product thresholds for new drug products, linked to stability and specification setting.",
+    "fa": "آستانه‌های محصولات تخریب در فرآورده‌های جدید، مرتبط با پایداری و تعیین Specification."
+   },
+   "ctd": {
+    "en": "3.2.P.5.5",
+    "fa": "3.2.P.5.5"
+   }
   },
   {
    "code": "Q3C(R9)",
-   "en": "Residual solvents",
-   "fa": "حلال‌های باقی‌مانده"
+   "cat": "Q",
+   "en": "Impurities: Guideline for Residual Solvents",
+   "fa": "ناخالصی‌ها: راهنمای حلال‌های باقی‌مانده",
+   "status": {
+    "en": "Step 4, 24 January 2024. Q3C(R10) is Step 2b (16 November 2026).",
+    "fa": "Step 4، 24 January 2024. نسخه Q3C(R10) در Step 2b است، 16 November 2026."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "PDE limits for residual solvents. R10 revises PDEs for dichloromethane, N,N-dimethylformamide and ethylene glycol; R9 remains the implemented text until R10 reaches Step 4.",
+    "fa": "حدود PDE حلال‌های باقی‌مانده. نسخه R10 حدود Dichloromethane، N,N-Dimethylformamide و Ethylene glycol را بازنگری می‌کند؛ تا Step 4 شدن R10، متن لازم‌الاجرا R9 است."
+   },
+   "ctd": {
+    "en": "3.2.S.2.4 · 3.2.P.5",
+    "fa": "3.2.S.2.4 · 3.2.P.5"
+   }
   },
   {
    "code": "Q3D(R2)",
-   "en": "Elemental impurities",
-   "fa": "ناخالصی‌های عنصری"
+   "cat": "Q",
+   "en": "Guideline for Elemental Impurities",
+   "fa": "راهنمای ناخالصی‌های عنصری",
+   "status": {
+    "en": "Step 4, 26 April 2022. Q3D(R3) is in maintenance.",
+    "fa": "Step 4، 26 April 2022. نسخه Q3D(R3) در فرایند Maintenance است."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "PDE limits and risk assessment for elemental impurities by route of administration.",
+    "fa": "حدود PDE و ارزیابی ریسک ناخالصی‌های عنصری بر حسب راه مصرف."
+   },
+   "ctd": {
+    "en": "3.2.P.5.4",
+    "fa": "3.2.P.5.4"
+   }
   },
   {
    "code": "Q3E",
-   "en": "Extractables and leachables (draft, Step 2, 2025; Step 4 expected 2027)",
-   "fa": "مواد استخراج‌شونده و نشت‌کننده (پیش‌نویس، مرحله 2، 2025؛ نسخه نهایی مورد انتظار 2027)"
+   "cat": "Q",
+   "en": "Guideline for Extractables and Leachables",
+   "fa": "راهنمای Extractables و Leachables",
+   "status": {
+    "en": "Step 2b, 1 August 2025 (draft; public consultation closed).",
+    "fa": "Step 2b، 1 August 2025؛ پیش‌نویس، مشاوره عمومی پایان یافته است."
+   },
+   "url": "https://ich.org/guidelines-under-development/q3e/",
+   "summary": {
+    "en": "Risk-based framework for extractables and leachables from manufacturing systems, packaging and delivery devices. Not yet a Step 4 guideline.",
+    "fa": "چارچوب مبتنی بر ریسک برای Extractables و Leachables از سامانه‌های ساخت، بسته‌بندی و وسایل Delivery. هنوز راهنمای Step 4 نیست."
+   },
+   "ctd": {
+    "en": "3.2.P.2 · 3.2.P.7",
+    "fa": "3.2.P.2 · 3.2.P.7"
+   }
+  },
+  {
+   "code": "Q5A(R2)",
+   "cat": "Q",
+   "en": "Viral Safety Evaluation of Biotechnology Products",
+   "fa": "ارزیابی ایمنی ویروسی فرآورده‌های بیوتکنولوژی",
+   "status": {
+    "en": "Step 4, 1 November 2023.",
+    "fa": "Step 4، 1 November 2023."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Viral safety testing and evaluation for products derived from cell lines of human or animal origin.",
+    "fa": "آزمون و ارزیابی ایمنی ویروسی برای فرآورده‌های مشتق از رده‌های سلولی انسانی یا حیوانی."
+   },
+   "ctd": {
+    "en": "3.2.S.2.3 · 3.2.A.2",
+    "fa": "3.2.S.2.3 · 3.2.A.2"
+   }
+  },
+  {
+   "code": "Q5C",
+   "cat": "Q",
+   "en": "Stability of Biotechnological/Biological Products (superseded)",
+   "fa": "پایداری فرآورده‌های بیوتکنولوژیک/بیولوژیک (جایگزین شده)",
+   "status": {
+    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
+    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+   },
+   "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
+   "summary": {
+    "en": "Legacy biologics stability guideline, now consolidated into ICH Q1, including Table 2 filing data.",
+    "fa": "راهنمای پیشین پایداری بیولوژیک‌ها که اکنون در ICH Q1 ادغام شده است، از جمله داده ثبت جدول 2."
+   },
+   "ctd": {
+    "en": "3.2.S.7 · 3.2.P.8",
+    "fa": "3.2.S.7 · 3.2.P.8"
+   }
+  },
+  {
+   "code": "Q5E",
+   "cat": "Q",
+   "en": "Comparability of Biotechnological/Biological Products",
+   "fa": "Comparability فرآورده‌های بیوتکنولوژیک/بیولوژیک",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Comparability after manufacturing changes for biotech products; used with Q1 for additional production sites.",
+    "fa": "Comparability پس از تغییرات ساخت فرآورده‌های بیوتک؛ همراه با Q1 برای سایت‌های تولید اضافی به کار می‌رود."
+   },
+   "ctd": {
+    "en": "3.2.S.2.6 · 3.2.P.2",
+    "fa": "3.2.S.2.6 · 3.2.P.2"
+   }
   },
   {
    "code": "Q6A",
-   "en": "Specifications for chemical substances and products",
-   "fa": "مشخصات مواد و فرآورده‌های شیمیایی"
+   "cat": "Q",
+   "en": "Specifications: Test Procedures and Acceptance Criteria for New Drug Substances and New Drug Products: Chemical Substances",
+   "fa": "مشخصات: روش‌های آزمون و معیارهای پذیرش مواد و فرآورده‌های شیمیایی جدید",
+   "status": {
+    "en": "Step 4 (current). Q6(R1) revision of Q6A and Q6B is in development.",
+    "fa": "Step 4 جاری. بازنگری Q6(R1) برای Q6A و Q6B در حال توسعه است."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Universal and specific tests and decision trees for chemical specifications.",
+    "fa": "آزمون‌های عمومی و اختصاصی و درخت‌های تصمیم برای Specification مواد شیمیایی."
+   },
+   "ctd": {
+    "en": "3.2.S.4.1 · 3.2.P.5.1",
+    "fa": "3.2.S.4.1 · 3.2.P.5.1"
+   }
+  },
+  {
+   "code": "Q6B",
+   "cat": "Q",
+   "en": "Specifications: Test Procedures and Acceptance Criteria for Biotechnological/Biological Products",
+   "fa": "مشخصات: روش‌های آزمون و معیارهای پذیرش فرآورده‌های بیوتکنولوژیک/بیولوژیک",
+   "status": {
+    "en": "Step 4 (current). Q6(R1) revision is in development.",
+    "fa": "Step 4 جاری. بازنگری Q6(R1) در حال توسعه است."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Specification principles for biological drug substances and products.",
+    "fa": "اصول Specification برای مواد و فرآورده‌های بیولوژیک."
+   },
+   "ctd": {
+    "en": "3.2.S.4.1 · 3.2.P.5.1",
+    "fa": "3.2.S.4.1 · 3.2.P.5.1"
+   }
   },
   {
    "code": "Q7",
-   "en": "Good manufacturing practice for active ingredients",
-   "fa": "اصول GMP برای مواد مؤثره"
+   "cat": "Q",
+   "en": "Good Manufacturing Practice Guide for Active Pharmaceutical Ingredients",
+   "fa": "راهنمای GMP برای مواد مؤثره دارویی",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "GMP for API manufacture, including quality management, documentation and change control.",
+    "fa": "GMP ساخت API، شامل مدیریت کیفیت، مستندسازی و کنترل تغییر."
+   },
+   "ctd": {
+    "en": "3.2.S.2",
+    "fa": "3.2.S.2"
+   }
   },
   {
    "code": "Q8(R2)",
-   "en": "Pharmaceutical development",
-   "fa": "توسعه دارویی"
+   "cat": "Q",
+   "en": "Pharmaceutical Development",
+   "fa": "توسعه دارویی",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "QTPP, CQAs, design space and control strategy for pharmaceutical development.",
+    "fa": "QTPP، CQAها، Design space و Control strategy در توسعه دارویی."
+   },
+   "ctd": {
+    "en": "3.2.P.2",
+    "fa": "3.2.P.2"
+   }
   },
   {
    "code": "Q9(R1)",
-   "en": "Quality risk management",
-   "fa": "مدیریت ریسک کیفیت"
+   "cat": "Q",
+   "en": "Quality Risk Management",
+   "fa": "مدیریت ریسک کیفیت",
+   "status": {
+    "en": "Step 4, 18 January 2023.",
+    "fa": "Step 4، 18 January 2023."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "QRM principles, formality and subjectivity; applied across development, manufacture and lifecycle.",
+    "fa": "اصول QRM، Formality و Subjectivity؛ در توسعه، ساخت و چرخه عمر به کار می‌رود."
+   },
+   "ctd": {
+    "en": "3.2.P.2 · PQS",
+    "fa": "3.2.P.2 · PQS"
+   }
   },
   {
    "code": "Q10",
-   "en": "Pharmaceutical quality system",
-   "fa": "سیستم کیفیت دارویی"
+   "cat": "Q",
+   "en": "Pharmaceutical Quality System",
+   "fa": "سیستم کیفیت دارویی",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "PQS model covering development, technology transfer, commercial manufacture and discontinuation.",
+    "fa": "مدل PQS برای توسعه، انتقال فناوری، ساخت تجاری و توقف تولید."
+   },
+   "ctd": {
+    "en": "PQS · 3.2.P.3",
+    "fa": "PQS · 3.2.P.3"
+   }
   },
   {
    "code": "Q11",
-   "en": "Development and manufacture of drug substances",
-   "fa": "توسعه و ساخت مواد مؤثره"
+   "cat": "Q",
+   "en": "Development and Manufacture of Drug Substances",
+   "fa": "توسعه و ساخت مواد مؤثره",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Development and manufacture of chemical and biotech drug substances, including starting materials.",
+    "fa": "توسعه و ساخت مواد مؤثره شیمیایی و بیوتک، شامل Starting materialها."
+   },
+   "ctd": {
+    "en": "3.2.S.2",
+    "fa": "3.2.S.2"
+   }
   },
   {
    "code": "Q12",
-   "en": "Product lifecycle management",
-   "fa": "مدیریت چرخه عمر فرآورده"
+   "cat": "Q",
+   "en": "Technical and Regulatory Considerations for Pharmaceutical Product Lifecycle Management",
+   "fa": "ملاحظات فنی و رگولاتوری مدیریت چرخه عمر فرآورده دارویی",
+   "status": {
+    "en": "Step 4, 20 November 2019.",
+    "fa": "Step 4، 20 November 2019."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Established conditions, PACMP and product lifecycle management after approval.",
+    "fa": "Established conditions، PACMP و مدیریت چرخه عمر پس از تأیید."
+   },
+   "ctd": {
+    "en": "3.2.R · lifecycle",
+    "fa": "3.2.R · چرخه عمر"
+   }
   },
   {
    "code": "Q13",
-   "en": "Continuous manufacturing",
-   "fa": "تولید پیوسته"
+   "cat": "Q",
+   "en": "Continuous Manufacturing of Drug Substances and Drug Products",
+   "fa": "تولید پیوسته مواد مؤثره و فرآورده‌های دارویی",
+   "status": {
+    "en": "Step 4, 16 November 2022.",
+    "fa": "Step 4، 16 November 2022."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Scientific and regulatory considerations for continuous manufacturing.",
+    "fa": "ملاحظات علمی و رگولاتوری تولید پیوسته."
+   },
+   "ctd": {
+    "en": "3.2.S.2 · 3.2.P.3",
+    "fa": "3.2.S.2 · 3.2.P.3"
+   }
   },
   {
    "code": "Q14",
-   "en": "Analytical procedure development",
-   "fa": "توسعه روش آنالیز"
+   "cat": "Q",
+   "en": "Analytical Procedure Development",
+   "fa": "توسعه روش آنالیز",
+   "status": {
+    "en": "Step 4, 1 November 2023.",
+    "fa": "Step 4، 1 November 2023."
+   },
+   "url": "https://www.ich.org/page/quality-guidelines",
+   "summary": {
+    "en": "Analytical procedure development, including enhanced (AQbD) approaches and the analytical target profile.",
+    "fa": "توسعه روش آنالیز، شامل رویکرد Enhanced (AQbD) و Analytical target profile."
+   },
+   "ctd": {
+    "en": "3.2.S.4 · 3.2.P.5",
+    "fa": "3.2.S.4 · 3.2.P.5"
+   }
   },
   {
    "code": "M4",
-   "en": "The Common Technical Document",
-   "fa": "سند فنی مشترک (CTD)"
+   "cat": "M",
+   "en": "Organisation of the Common Technical Document",
+   "fa": "سازمان‌دهی سند فنی مشترک (CTD)",
+   "status": {
+    "en": "Step 4 (current).",
+    "fa": "Step 4 جاری."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Five-module CTD structure used for marketing applications.",
+    "fa": "ساختار پنج‌ماژولی CTD برای پرونده‌های ثبت."
+   },
+   "ctd": {
+    "en": "Modules 2–5",
+    "fa": "ماژول‌های 2 تا 5"
+   }
+  },
+  {
+   "code": "M4Q(R1)",
+   "cat": "M",
+   "en": "The Common Technical Document for the Registration of Pharmaceuticals for Human Use: Quality",
+   "fa": "سند فنی مشترک برای ثبت داروهای انسانی: کیفیت",
+   "status": {
+    "en": "Step 4 (current). M4Q(R2) is Step 2b (14 May 2025).",
+    "fa": "Step 4 جاری. نسخه M4Q(R2) در Step 2b است، 14 May 2025."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Current Quality Module 2.3 and Module 3 structure. M4Q(R2) will revise this structure when adopted.",
+    "fa": "ساختار جاری ماژول کیفیت 2.3 و ماژول 3. پس از پذیرش، M4Q(R2) این ساختار را بازنگری می‌کند."
+   },
+   "ctd": {
+    "en": "2.3 · Module 3",
+    "fa": "2.3 · ماژول 3"
+   }
+  },
+  {
+   "code": "M4Q(R2)",
+   "cat": "M",
+   "en": "Revision of M4Q(R1): CTD Quality",
+   "fa": "بازنگری M4Q(R1): کیفیت CTD",
+   "status": {
+    "en": "Step 2b, 14 May 2025 (draft).",
+    "fa": "Step 2b، 14 May 2025؛ پیش‌نویس."
+   },
+   "url": "https://ich.org/guidelines-under-development/m4q-r2/",
+   "summary": {
+    "en": "Draft revision of CTD quality sections to cover chemical and biological products and lifecycle submissions.",
+    "fa": "پیش‌نویس بازنگری بخش کیفیت CTD برای پوشش فرآورده‌های شیمیایی و بیولوژیک و ارسال‌های چرخه عمر."
+   },
+   "ctd": {
+    "en": "2.3 · Module 3",
+    "fa": "2.3 · ماژول 3"
+   }
   },
   {
    "code": "M7(R2)",
-   "en": "Mutagenic impurities",
-   "fa": "ناخالصی‌های جهش‌زا"
+   "cat": "M",
+   "en": "Assessment and Control of DNA Reactive (Mutagenic) Impurities",
+   "fa": "ارزیابی و کنترل ناخالصی‌های DNA-reactive (جهش‌زا)",
+   "status": {
+    "en": "Step 4, 3 April 2023. M7(R3) and the M7 Nitrosamines Addendum are in development.",
+    "fa": "Step 4، 3 April 2023. نسخه‌های M7(R3) و پیوست نیتروزآمین M7 در حال توسعه‌اند."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Hazard classification and control of mutagenic impurities, including TTC and less-than-lifetime limits.",
+    "fa": "طبقه‌بندی خطر و کنترل ناخالصی‌های جهش‌زا، شامل TTC و حدود Less-than-lifetime."
+   },
+   "ctd": {
+    "en": "3.2.S.3.2 · 3.2.P.5.5",
+    "fa": "3.2.S.3.2 · 3.2.P.5.5"
+   }
+  },
+  {
+   "code": "M8",
+   "cat": "M",
+   "en": "Electronic Common Technical Document (eCTD)",
+   "fa": "سند فنی مشترک الکترونیکی (eCTD)",
+   "status": {
+    "en": "Step 4, 10 December 2015 (eCTD v4.0).",
+    "fa": "Step 4، 10 December 2015، برای eCTD v4.0."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "eCTD specification used for electronic regulatory submissions.",
+    "fa": "مشخصات eCTD برای ارسال الکترونیکی پرونده رگولاتوری."
+   },
+   "ctd": {
+    "en": "eCTD backbone",
+    "fa": "ساختار eCTD"
+   }
   },
   {
    "code": "M9",
-   "en": "Biopharmaceutics Classification System-based biowaivers",
-   "fa": "معافیت از مطالعه زیستی بر پایه BCS"
+   "cat": "M",
+   "en": "Biopharmaceutics Classification System-Based Biowaivers",
+   "fa": "Biowaiver بر پایه سیستم طبقه‌بندی بیوفارماسی (BCS)",
+   "status": {
+    "en": "Step 4, 20 November 2019.",
+    "fa": "Step 4، 20 November 2019."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "BCS-based biowaivers for immediate-release solid oral dosage forms.",
+    "fa": "Biowaiver بر پایه BCS برای اشکال جامد خوراکی Immediate-release."
+   },
+   "ctd": {
+    "en": "3.2.P.2 · Module 5",
+    "fa": "3.2.P.2 · ماژول 5"
+   }
   },
   {
    "code": "M10",
-   "en": "Bioanalytical method validation",
-   "fa": "اعتبارسنجی روش‌های بیوآنالیز"
+   "cat": "M",
+   "en": "Bioanalytical Method Validation and Study Sample Analysis",
+   "fa": "Validation روش Bioanalytical و آنالیز نمونه‌های مطالعه",
+   "status": {
+    "en": "Step 4, 24 May 2022.",
+    "fa": "Step 4، 24 May 2022."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Validation of bioanalytical methods and analysis of study samples, including ISR.",
+    "fa": "Validation روش‌های Bioanalytical و آنالیز نمونه‌های مطالعه، شامل ISR."
+   },
+   "ctd": {
+    "en": "Module 5",
+    "fa": "ماژول 5"
+   }
+  },
+  {
+   "code": "M13A",
+   "cat": "M",
+   "en": "Bioequivalence for Immediate-Release Solid Oral Dosage Forms",
+   "fa": "Bioequivalence برای اشکال جامد خوراکی Immediate-release",
+   "status": {
+    "en": "Step 4, 23 July 2024.",
+    "fa": "Step 4، 23 July 2024."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Study design and data analysis for BE of IR solid oral dosage forms.",
+    "fa": "طراحی مطالعه و تحلیل داده برای BE اشکال جامد خوراکی IR."
+   },
+   "ctd": {
+    "en": "Module 5 · 3.2.P.2",
+    "fa": "ماژول 5 · 3.2.P.2"
+   }
+  },
+  {
+   "code": "M13B",
+   "cat": "M",
+   "en": "Bioequivalence for Immediate-Release Solid Oral Dosage Forms: Additional Strengths Biowaiver",
+   "fa": "Bioequivalence برای اشکال جامد خوراکی Immediate-release: Biowaiver قدرت‌های اضافی",
+   "status": {
+    "en": "Step 4 adopted 23 July 2026.",
+    "fa": "پذیرش Step 4 در 23 July 2026."
+   },
+   "url": "https://ich.org/guidelines/m13b/",
+   "summary": {
+    "en": "Criteria for waiving in vivo BE for additional strengths, including high-risk versus non-high-risk products, bracketing and fixed-dose combinations.",
+    "fa": "معیارهای معافیت از BE درون‌تنی برای قدرت‌های اضافی، شامل فرآورده‌های High-risk و Non-high-risk، Bracketing و ترکیب‌های با دوز ثابت."
+   },
+   "ctd": {
+    "en": "Module 5 · 3.2.P.2",
+    "fa": "ماژول 5 · 3.2.P.2"
+   }
+  },
+  {
+   "code": "M13C",
+   "cat": "M",
+   "en": "Bioequivalence: highly variable drugs, NTI drugs and complex designs",
+   "fa": "Bioequivalence: داروهای با تغییرپذیری بالا، NTI و طرح‌های پیچیده",
+   "status": {
+    "en": "In development.",
+    "fa": "در حال توسعه."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Planned third M13 guideline on HVD, NTI and complex BE designs. Regional EMA and FDA approaches still apply.",
+    "fa": "سومین راهنمای برنامه‌ریزی‌شده سری M13 درباره HVD، NTI و طرح‌های پیچیده BE. رویکردهای منطقه‌ای EMA و FDA همچنان ملاک‌اند."
+   },
+   "ctd": {
+    "en": "Module 5",
+    "fa": "ماژول 5"
+   }
+  },
+  {
+   "code": "M16",
+   "cat": "M",
+   "en": "Structured Product Quality Submissions",
+   "fa": "ارسال ساخت‌یافته اطلاعات کیفیت فرآورده",
+   "status": {
+    "en": "In development.",
+    "fa": "در حال توسعه."
+   },
+   "url": "https://www.ich.org/page/multidisciplinary-guidelines",
+   "summary": {
+    "en": "Topic on structured product-quality information for regulatory submissions.",
+    "fa": "موضوع ارسال ساخت‌یافته اطلاعات کیفیت فرآورده برای پرونده‌های رگولاتوری."
+   },
+   "ctd": {
+    "en": "Module 3",
+    "fa": "ماژول 3"
+   }
+  },
+  {
+   "code": "E6(R3)",
+   "cat": "E",
+   "en": "Good Clinical Practice (GCP)",
+   "fa": "اصول GCP",
+   "status": {
+    "en": "Principles and Annex 1: Step 4, 6 January 2025. Annex 2: Step 4, 3 June 2026.",
+    "fa": "اصول و Annex 1: Step 4، 6 January 2025. Annex 2: Step 4، 3 June 2026."
+   },
+   "url": "https://ich.org/guidelines/e6-annex-2/",
+   "summary": {
+    "en": "Current GCP standard for interventional trials. Annex 2 covers decentralised elements, pragmatic elements and real-world data.",
+    "fa": "استاندارد جاری GCP برای کارآزمایی‌های مداخله‌ای. Annex 2 عناصر غیرمتمرکز، عمل‌گرایانه و داده دنیای واقعی را پوشش می‌دهد."
+   },
+   "ctd": {
+    "en": "Module 5",
+    "fa": "ماژول 5"
+   }
   }
  ]
 }

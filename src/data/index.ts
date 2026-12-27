@@ -74,9 +74,20 @@ export const formulation = formulationJson as {
 
 export const handbooks = handbooksJson as Handbook[];
 
+export type IchGuideline = {
+  code: string;
+  cat: "Q" | "S" | "E" | "M";
+  en: string;
+  fa: string;
+  status: Bi;
+  url: string;
+  summary: Bi;
+  ctd: Bi;
+};
+
 export const regulatory = regulatoryJson as {
   ctd: CtdModule[];
-  ich: { code: string; en: string; fa: string }[];
+  ich: IchGuideline[];
 };
 
 export const sops = sopsJson as { departments: Record<string, Bi>; items: Sop[] };

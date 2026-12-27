@@ -12,6 +12,7 @@ import { qaMore, qcMore } from "@/content/quality-more";
 import { referenceSections, referencesOrangeBook, referencesPage } from "@/content/references";
 import { saltForms } from "@/content/salt-forms";
 import { solubilityCopy, solubilityTerms } from "@/content/solubility";
+import { foundations, pillars, regulatoryHub } from "@/content/regulatory";
 import { regulatory } from "@/data";
 import { classNames, drugs, rules as interactionRules } from "@/data/interactions";
 import saltFormsJson from "@/data/salt-forms.json";
@@ -276,7 +277,7 @@ export function knowledgeCenterDrafts(): Draft[] {
 
   const ichBody = [
     flatten(pages.regulatory),
-    "ICH Q1A(R2) stability storage, general case, as stated on this site:",
+    "ICH Q1 (2026) stability storage, as stated on this site:",
     ...pages.regulatory.stabilityRows.map((row) => `${bi(row.study)}: ${row.condition}; minimum data ${bi(row.data)}`),
     "ICH Q2 validation characteristics by procedure, as stated on the QC page:",
     flatten({ validation: qc.validation, validationNote: qc.validationNote, procedures: qc.procedures }),
@@ -298,10 +299,11 @@ export function knowledgeCenterDrafts(): Draft[] {
     }),
   ].join("\n");
   push(drafts, draft("ich", "ICH guidelines — body text on this site", "regulatory#ich", ichBody, { href: "regulatory", maxWindows: 10 }));
+  push(drafts, draft("ich", regulatoryHub.title.fa, "regulatory", flatten({ hub: regulatoryHub, foundations, pillars }), { href: "regulatory", maxWindows: 12 }));
   for (const item of regulatory.ich) {
     push(
       drafts,
-      draft("ich", `${item.code} ${item.fa}`, `regulatory#${item.code}`, `${item.code}\n${item.en}\n${item.fa}\nICH guideline ${item.code}: ${item.en}. ${item.fa}`, {
+      draft("ich", `${item.code} ${item.fa}`, `regulatory#ich`, `${item.code}\n${item.en}\n${item.fa}\n${item.status.en}\n${item.status.fa}\n${item.summary.en}\n${item.summary.fa}\nICH guideline ${item.code}: ${item.en}. ${item.fa}`, {
         href: "regulatory",
         maxWindows: 1,
       }),

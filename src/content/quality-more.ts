@@ -316,16 +316,17 @@ export const qcMore = {
   ),
 
   // ---------- Stability storage conditions ----------
-  condTitle: bi("Stability storage conditions (ICH Q1A(R2))", `شرایط نگهداری مطالعات پایداری ${ltr("(ICH Q1A(R2))")}`),
+  condTitle: bi("Stability storage conditions (ICH Q1, 2026)", `شرایط نگهداری مطالعات پایداری ${ltr("(ICH Q1, 2026)")}`),
   condCols: [bi("Study", "مطالعه"), bi("Storage condition", "شرایط نگهداری"), bi("Minimum period at submission", "حداقل مدت هنگام ارسال پرونده")],
   cond: [
-    [bi("Long-term (general case)", "بلندمدت (حالت عمومی)"), "25 °C ± 2 °C / 60% RH ± 5% RH  or  30 °C ± 2 °C / 65% RH ± 5% RH", "12 months"],
-    [bi("Intermediate", "میانی"), "30 °C ± 2 °C / 65% RH ± 5% RH", "6 months"],
-    [bi("Accelerated", "تسریع‌شده"), "40 °C ± 2 °C / 75% RH ± 5% RH", "6 months"],
-    [bi("Refrigerated: long-term", "یخچالی: بلندمدت"), "5 °C ± 3 °C", "12 months"],
-    [bi("Refrigerated: accelerated", "یخچالی: تسریع‌شده"), "25 °C ± 2 °C / 60% RH ± 5% RH", "6 months"],
-    [bi("Frozen: long-term", "منجمد: بلندمدت"), "−20 °C ± 5 °C", "12 months"],
-  ] as [Bi, string, string][],
+    [bi("Long-term, Zones I and II", "بلندمدت، مناطق I و II"), bi("25 °C ± 2 °C / 60% RH ± 5% RH", ltr("25 °C ± 2 °C / 60% RH ± 5% RH")), bi("New products: 12 months; generics: 6 months", "فرآورده جدید: 12 ماه؛ ژنریک: 6 ماه")],
+    [bi("Long-term, Zones III / IVa / IVb", "بلندمدت، مناطق III / IVa / IVb"), bi("30 °C ± 2 °C / 75% RH ± 5% RH", ltr("30 °C ± 2 °C / 75% RH ± 5% RH")), bi("New products: 12 months; generics: 6 months. Table 4 also allows 30 °C / 65% RH or 30 °C / 35% RH in the zones stated there.", `فرآورده جدید: 12 ماه؛ ژنریک: 6 ماه. جدول 4 در مناطق ذکرشده ${ltr("30 °C / 65% RH")} یا ${ltr("30 °C / 35% RH")} را نیز مجاز می‌داند.`)],
+    [bi("Intermediate", "میانی"), bi("30 °C ± 2 °C / 65% RH ± 5% RH or 30 °C ± 2 °C / 75% RH ± 5% RH", `${ltr("30 °C ± 2 °C / 65% RH ± 5% RH")} یا ${ltr("30 °C ± 2 °C / 75% RH ± 5% RH")}`), bi("When long-term is 25 °C and accelerated testing shows significant change", `وقتی بلندمدت ${ltr("25 °C")} است و آزمون تسریع‌شده تغییر قابل توجه نشان دهد`)],
+    [bi("Accelerated", "تسریع‌شده"), bi("40 °C ± 2 °C / 75% RH ± 5% RH", ltr("40 °C ± 2 °C / 75% RH ± 5% RH")), bi("6 months", "6 ماه")],
+    [bi("Refrigerated: long-term", "یخچالی: بلندمدت"), bi("5 °C ± 3 °C", ltr("5 °C ± 3 °C")), bi("New products: 12 months; biologics: proposed shelf life", "فرآورده جدید: 12 ماه؛ بیولوژیک: عمر قفسه‌ای پیشنهادی")],
+    [bi("Refrigerated: accelerated", "یخچالی: تسریع‌شده"), bi("25 °C ± 2 °C / 60% RH ± 5% RH", ltr("25 °C ± 2 °C / 60% RH ± 5% RH")), bi("6 months", "6 ماه")],
+    [bi("Frozen: long-term", "منجمد: بلندمدت"), bi("Labelled frozen condition, e.g. −20 °C or below", `شرایط منجمد برچسب، برای نمونه ${ltr("−20 °C")} یا پایین‌تر`), bi("Proposed re-test period or shelf life", "دوره Retest یا عمر قفسه‌ای پیشنهادی")],
+  ] as [Bi, Bi, Bi][],
   zonesTitle: bi("Climatic zones (WHO)", "مناطق اقلیمی (WHO)"),
   zonesCols: [bi("Zone", "منطقه"), bi("Climate", "اقلیم"), bi("Long-term condition", "شرایط بلندمدت")],
   zones: [
@@ -336,8 +337,8 @@ export const qcMore = {
     ["IVb", bi("Hot and very humid", "گرم و بسیار مرطوب"), "30 °C / 75% RH"],
   ] as [string, Bi, string][],
   condNote: bi(
-    "Products in semi-permeable containers are tested at low humidity (e.g. 25 °C / 40% RH). ICH is consolidating Q1A–Q1F into a single revised Q1 guideline; check its status.",
-    `فرآورده‌های داخل ظروف نیمه‌تراوا در رطوبت پایین آزمون می‌شوند (مثلاً ${ltr("25 °C / 40% RH")}). ${ltr("ICH")} در حال ادغام ${ltr("Q1A–Q1F")} در یک راهنمای بازنگری‌شده ${ltr("Q1")} است؛ وضعیت آن بررسی شود.`,
+    "Products in semi-permeable containers need a water-loss assessment. ICH Q1 (Step 4, 17 November 2026) supersedes Q1A–Q1F and Q5C. The full filing table is on the regulatory stability page.",
+    `فرآورده‌های داخل ظروف نیمه‌تراوا به ارزیابی از دست رفتن آب نیاز دارند. ${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}، جایگزین ${ltr("Q1A–Q1F")} و ${ltr("Q5C")} شده است. جدول کامل ثبت در صفحه پایداری رگولاتوری آمده است.`,
   ),
 
   // ---------- Techniques ----------
