@@ -145,7 +145,7 @@ export function FreeHandbookFeature({ handbook, locale, details = true }: { hand
   );
 }
 
-/** HPLC and the tablet-defects handbook, two columns on desktop and stacked on a phone. */
+/** Featured free handbooks, two columns on desktop and stacked on a phone. */
 export function FeaturedHandbookGrid({ locale, details = true }: { locale: Locale; details?: boolean }) {
   const archive = handbookArchive(locale);
   return (
