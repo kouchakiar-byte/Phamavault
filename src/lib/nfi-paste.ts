@@ -49,7 +49,7 @@ export function parseNfiPaste(raw: string, now = new Date()) {
 
 /** Accept only complete, unique, unexpired cards. A partial page never proves absence. */
 export function nfiPage(text: string, now = new Date()) {
-  const normalized = clean(text).replace(/نتایج\s*جستجو[^\d]{0,64}[\d,٬]+\s*نتیجه/, "\nنتایج جستجو 1 نتیجه\n");
+  const normalized = clean(text).replace(/نتایج\s*جستجو[^\d]{0,64}[\d,\u066c]+\s*نتیجه/, "\nنتایج جستجو 1 نتیجه\n");
   return parseNfiPaste(normalized, now).flatMap(({ card, issue }) => {
     if (!card || issue || !/^\d+$/.test(card.genericCode) || /^0+$/.test(card.genericCode)) return [];
     // The second half is the trade title. Do not use its words as active ingredients.
