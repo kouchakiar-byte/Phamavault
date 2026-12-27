@@ -173,8 +173,8 @@
    "en": "Balances",
    "fa": "ترازوها",
    "s": {
-    "en": "Specifies repeatability and accuracy requirements and the minimum weight for balances used in compendial weighings.",
-    "fa": "الزامات ترازوهای مورد استفاده در توزین‌های تحلیلی را تعریف می‌کند: Repeatability (انحراف معیار 10 توزین؛ دو برابر انحراف معیار تقسیم بر کمترین وزن خالص ≤ 0.10%) و Accuracy (خطای وزنه آزمون ≤ 0.10%). کمترین وزنی که الزام Repeatability را برآورده می‌کند Minimum weight ترازو است. جزئیات عملی در فصل <1251> آمده است."
+    "en": "Official 1 February 2026. Repeatability uses a single test weight of at least 100 mg and at most 5% of capacity. Minimum weight is m_min = 2000 × s, with a 0.41d floor so m_min ≥ 820d. Calibration certificates report measurement uncertainty. Smallest net weight is the user limit in <1251>.",
+    "fa": "رسمی از 1 February 2026. Repeatability با یک وزنه آزمون یک‌تکه دست‌کم 100 mg و حداکثر 5% ظرفیت انجام می‌شود. Minimum weight برابر m_min = 2000 × s است و با کف 0.41d مقدار m_min دست‌کم 820d می‌شود. گواهی کالیبراسیون عدم قطعیت اندازه‌گیری را گزارش می‌کند. Smallest net weight حد کاربری در فصل <1251> است."
    }
   },
   {
@@ -3660,8 +3660,8 @@
    "en": "Weighing on an Analytical Balance",
    "fa": "توزین با ترازوی تحلیلی",
    "s": {
-    "en": "Gives practical guidance on analytical weighing.",
-    "fa": "راهنمای عملی توزین را بیان می‌کند: نصب و محیط ترازو، کالیبراسیون، Performance check، الکتریسیته ساکن، روش‌های توزین و تعیین Minimum weight."
+    "en": "Official 1 February 2026. Practical weighing guidance: installation, calibration with measurement uncertainty, performance checks, and the smallest net weight set above the <41> minimum weight by a safety factor (typically ≥ 2.0 manual, ≥ 1.5 automated).",
+    "fa": "رسمی از 1 February 2026. راهنمای عملی توزین: نصب، کالیبراسیون همراه با عدم قطعیت اندازه‌گیری، Performance check، و Smallest net weight که با ضریب ایمنی بالاتر از Minimum weight فصل <41> تعیین می‌شود (معمولاً ≥ 2.0 دستی و ≥ 1.5 خودکار)."
    }
   },
   {
