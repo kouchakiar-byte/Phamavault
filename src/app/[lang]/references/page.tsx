@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookMarked, BookOpenText, ExternalLink, Search } from "lucide-react";
 import { LegalPage } from "@/components/legal-page";
+import { SectionGate } from "@/components/section-gate";
 import { sectionPhotos } from "@/components/page-header";
 import { OrangeBookSearch } from "@/components/pharmacy/orange-book-search";
 import { generalChaptersPage } from "@/content/general-chapters";
@@ -25,6 +26,7 @@ export const generateMetadata = () => pageMetadata(referencesPage.title, referen
 export default async function ReferencesPage() {
   const locale = await getLocale();
   return (
+    <SectionGate section="references">
     <LegalPage page={referencesPage} locale={locale} photo={sectionPhotos.references}>
       <p className="rounded-xl border border-line bg-vault-50 px-4 py-3 text-sm text-muted">
         {withReviewedMonth(referencesReviewedOn[locale], "references", locale)} {referencesPaid[locale]}
@@ -107,5 +109,6 @@ export default async function ReferencesPage() {
         ))}
       </ol>
     </LegalPage>
+    </SectionGate>
   );
 }

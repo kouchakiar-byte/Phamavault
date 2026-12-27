@@ -68,6 +68,11 @@ export function CoaReview({ locale }: { locale: Locale }) {
   html, body, main { min-height: 0 !important; height: auto !important; display: block !important; background: #fff !important; }
   body > *:not(main), .no-print { display: none !important; }
 }`}</style>
+      <div className="hidden print:block border-b border-line pb-3">
+        <p className="text-sm font-bold text-vault-900">PharmaVault · pharmavault.ir</p>
+        <p className="text-lg font-extrabold text-vault-900">{t.title[locale]}</p>
+        <p className="text-xs text-muted">{new Date().toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-GB")}</p>
+      </div>
       <div className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
         <label className={label}>
           {t.type[locale]}

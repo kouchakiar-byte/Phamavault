@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { SheetHeader, SheetPage } from "@/components/excipient-sheet";
+import { LockedPreview } from "@/components/locked-preview";
+import { GuestBanner, TrialBanner, hasFullAccess, sectionAccess } from "@/components/section-gate";
 import { SopCopyLock } from "@/components/sop-copy-lock";
 import { BackLink, Container } from "@/components/ui";
 import { generalChaptersPage as page } from "@/content/general-chapters";
@@ -255,6 +257,69 @@ export default async function GeneralChapterSheet({ params }: PageProps<"/[lang]
     );
   };
 
+  const preview = (
+    <LockedPreview
+      locale={locale}
+      sectionHref={`references/general-chapters/${chapterSlug(item.ph, item.code)}`}
+      buyQuery="s=references"
+    >
+      <p className="font-mono text-2xl font-bold text-molecule-700" dir="ltr">
+        {label(item)}
+      </p>
+      <h2 className="mt-1 text-xl font-bold text-vault-900" dir="ltr">
+        {item.en}
+      </h2>
+      {fa && <p className="mt-1 font-semibold text-molecule-700">{isolate(item.fa)}</p>}
+      <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div className="flex gap-1.5">
+          <dt className="font-bold text-vault-900">{t.pharmacopoeia[locale]}:</dt>
+          <dd>{page.ph[item.ph][locale]}</dd>
+        </div>
+        <div className="flex gap-1.5">
+          <dt className="font-bold text-vault-900">{t.subject[locale]}:</dt>
+          <dd>{generalChapters.categories[item.cat][locale]}</dd>
+        </div>
+      </dl>
+      <h3 className="mt-6 text-base font-bold text-vault-900">{t.summary[locale]}</h3>
+      <p className="mt-1 leading-relaxed text-ink">{fa ? isolate(item.s.fa) : item.s.en}</p>
+      {sheet && (
+        <>
+          <h3 className="mt-5 text-base font-bold text-vault-900">{locale === "fa" ? "سرفصل‌های برگه" : "Sheet headings"}</h3>
+          <ol className="mt-2 list-decimal space-y-1 ps-6 leading-relaxed text-ink">
+            {sections(sheet.blocks).map((s) => (
+              <li key={s.title}>{fa ? isolate(s.title) : s.title}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {related.length > 0 && (
+        <>
+          <h3 className="mt-5 text-base font-bold text-vault-900">{t.related[locale]}</h3>
+          <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+            {related.map((c) => (
+              <li key={key(c)}>
+                <Link href={href(locale, `references/general-chapters/${chapterSlug(c.ph, c.code)}`)} className="text-sm text-molecule-700 hover:underline">
+                  <bdi dir="ltr">{label(c)}</bdi> · {fa ? isolate(c.fa) : c.en}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3 className="mt-5 text-base font-bold text-vault-900">{t.official[locale]}</h3>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {links.map((l) => (
+          <li key={l.url}>
+            <a href={l.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-molecule-700 hover:underline">
+              <bdi>{l.label}</bdi>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-xs leading-relaxed text-muted">{t.disclaimer[locale]}</p>
+    </LockedPreview>
+  );
+
   return (
     <Container className="py-8 sm:py-12">
       <script
@@ -273,11 +338,26 @@ export default async function GeneralChapterSheet({ params }: PageProps<"/[lang]
       />
       <BackLink href={href(locale, "references/general-chapters")}>{t.back[locale]}</BackLink>
       <div className="mt-5">
-        {/* Page text is for reading only, subscribers included. */}
-        <SopCopyLock {...lockProps(locale)} button={false}>
-          {body()}
-        </SopCopyLock>
+        <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
+          <ChapterBody locale={locale} preview={preview} full={
+            <SopCopyLock {...lockProps(locale)} button={false}>
+              {body()}
+            </SopCopyLock>
+          } />
+        </Suspense>
       </div>
     </Container>
+  );
+}
+
+async function ChapterBody({ locale, preview, full }: { locale: Locale; preview: ReactNode; full: ReactNode }) {
+  const access = await sectionAccess("references", { botsFull: false });
+  if (!hasFullAccess(access)) return preview;
+  return (
+    <>
+      {access.kind === "trial" && <TrialBanner locale={locale} day={access.day} />}
+      {access.kind === "guest" && <GuestBanner locale={locale} left={access.left} />}
+      {full}
+    </>
   );
 }

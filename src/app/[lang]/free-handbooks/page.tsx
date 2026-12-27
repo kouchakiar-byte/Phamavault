@@ -51,7 +51,7 @@ export default async function FreeHandbooksPage() {
         <p className="mb-5 text-sm font-bold tracking-wide text-molecule-700">{t.thisWeek[locale]}</p>
         <FeaturedHandbookGrid locale={locale} />
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-2">
+        <div className={`mt-14 grid gap-12 ${featuredHandbooks.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {featuredHandbooks.map((handbook) => (
             <section key={handbook.slug}>
               <h2 className="text-2xl font-extrabold text-vault-900">{isolateLatin(handbook.title[locale])}</h2>
@@ -62,7 +62,7 @@ export default async function FreeHandbooksPage() {
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-vault-900 text-sm font-extrabold text-capsule-400">
                       {num(i + 1)}
                     </span>
-                    <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale])}</span>
+                    <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale]).replace(/(USP|ICH|Ph\. Eur\.)\s*<[^>]+>/g, (m) => `\u2066${m}\u2069`)}</span>
                   </li>
                 ))}
               </ol>

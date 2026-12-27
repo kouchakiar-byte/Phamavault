@@ -129,13 +129,34 @@ export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/fr
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-vault-900 text-sm font-extrabold text-capsule-400">
                       {num(i + 1)}
                     </span>
-                    <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale])}</span>
+                    <span className="text-sm font-bold leading-relaxed text-vault-900">{isolateLatin(c[locale]).replace(/(USP|ICH|Ph\. Eur\.)\s*<[^>]+>/g, (m) => `\u2066${m}\u2069`)}</span>
                   </li>
                 ))}
               </ol>
             </section>
           )}
         </div>
+
+        {handbook.slug === "tablet-defects" && (
+          <section className="mt-10 rounded-card border border-line bg-white p-5">
+            <h2 className="text-lg font-bold text-vault-900">{locale === "fa" ? "ابزارها و مراجع مرتبط" : "Related tools and references"}</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {[
+                ["tools/tablet-friability", locale === "fa" ? "فرسایش‌پذیری قرص" : "Tablet friability"],
+                ["tools/tablet-tensile-strength", locale === "fa" ? "استحکام کششی قرص" : "Tablet tensile strength"],
+                ["tools/carr-index-hausner", locale === "fa" ? "جریان‌پذیری پودر" : "Powder flow"],
+                ["excipients", locale === "fa" ? "بانک مواد جانبی" : "Excipient bank"],
+                ["suppliers", locale === "fa" ? "جست‌وجوی تأمین‌کننده" : "Supplier search"],
+              ].map(([path, label]) => (
+                <li key={path}>
+                  <Link href={href(locale, path)} className="inline-flex rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-vault-900 hover:border-molecule-500">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {others.length > 0 && (
           <section className="mt-14">

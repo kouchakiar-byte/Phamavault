@@ -29,7 +29,10 @@ import { LogoMark } from "@/components/logo";
 import { PriceEstimator } from "@/components/price-estimator";
 import { WeeklyCase } from "@/components/weekly-case";
 import { BiTitle, ButtonLink, Container, MoleculePattern, SectionHead } from "@/components/ui";
-import { calculation, calculations, featuredCalculations } from "@/content/calculations";
+import { calculation, calculationPath, calculations, featuredCalculations } from "@/content/calculations";
+import { homeThemes } from "@/content/sections";
+import { RolePicker } from "@/components/role-picker";
+import { leafletsCopy, pedDoseCopy, supplementsCopy } from "@/content/pharmacy-tools";
 import { referenceSections } from "@/content/references";
 import { searchCopy } from "@/content/search";
 import { sections } from "@/content/sections";
@@ -309,8 +312,6 @@ export default async function HomePage() {
           <div className="fade-in [animation-delay:.1s] lg:col-start-2 lg:row-span-4 lg:row-start-1">
             <p className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 whitespace-nowrap px-4 py-1.5 text-xs font-bold tracking-wide text-molecule-400 sm:text-sm">
               {copy.platform[locale]}
-              <span className="text-molecule-400/60" aria-hidden="true">·</span>
-              <span dir={locale === "fa" ? "ltr" : "rtl"}>{copy.platform[locale === "fa" ? "en" : "fa"]}</span>
             </p>
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-black/30 backdrop-blur sm:p-7">
               <div className="relative -mx-5 -mt-5 overflow-hidden rounded-t-3xl border-b border-white/10 bg-[#031e32] sm:-mx-7 sm:-mt-7">
@@ -378,6 +379,8 @@ export default async function HomePage() {
           </Container>
         </div>
       </section>
+
+      <RolePicker locale={locale} />
 
       {/* Sources the content rests on, as plain names (no logos) */}
       <div className="border-b border-line bg-vault-950 text-white">
@@ -511,15 +514,16 @@ export default async function HomePage() {
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
             {featuredCalculations.map(calculation).map((c, i) => (
-              <div
+              <Link
                 key={c.key}
+                href={href(locale, calculationPath(c.key))}
                 className={`${i > 3 ? "hidden sm:block" : ""} rounded-card border border-white/80 bg-white/80 p-6 shadow-lg shadow-vault-900/5 ring-1 ring-vault-900/5 backdrop-blur-md transition hover:-translate-y-0.5 hover:border-molecule-400 hover:shadow-molecule-500/10`}
               >
                 <h3 className="font-bold text-vault-900">{c.title[locale]}</h3>
                 <p className="mt-3 font-mono text-xs leading-relaxed text-molecule-700" dir="ltr" style={{ textAlign: "start" }}>
                   {c.equation}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
         </Container>
@@ -533,37 +537,63 @@ export default async function HomePage() {
               <Image src={pillsYellow} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" placeholder="blur" className="object-cover object-[50%_40%]" />
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" aria-hidden="true" />
             </div>
-            <div className="relative grid grid-cols-2 gap-3 px-4 pb-4 sm:gap-6 sm:px-8 sm:pb-8 lg:grid-cols-3">
-              {platformSections.map(({ slug, href: path, plate, icon: Icon, title, description }) => {
-                const highlight = sectionHighlight(slug, num, counts);
-                return (
-                  <article
-                    key={slug}
-                    className="group relative flex flex-col rounded-card border border-vault-100 bg-vault-50 p-4 shadow-sm sm:p-7 shadow-vault-900/5 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-50 hover:bg-gradient-to-br hover:from-capsule-50 hover:to-capsule-100 hover:shadow-xl hover:shadow-capsule-500/25 focus-within:scale-[0.97] focus-within:border-capsule-400 motion-reduce:transform-none"
-                  >
-                    <div className="flex items-start justify-between">
-                      <span className="flex size-10 items-center justify-center rounded-xl bg-vault-900 text-molecule-400 transition sm:size-12 duration-300 group-hover:bg-gradient-to-br group-hover:bg-capsule-400 group-hover:from-capsule-400 group-hover:to-capsule-600 group-hover:text-vault-950">
-                        <Icon className="size-6" aria-hidden="true" />
-                      </span>
-                      <span className="hidden rounded border border-line bg-white/60 px-2 py-0.5 font-mono text-xs tracking-widest text-muted transition group-hover:border-capsule-400 group-hover:text-capsule-700 sm:inline" dir="ltr">
-                        {plate}
-                      </span>
-                    </div>
-                    <h3 className="mt-4 text-sm font-bold leading-snug text-vault-900 sm:mt-6 sm:text-lg">
-                      <Link href={href(locale, path)} className="after:absolute after:inset-0">
-                        <BiTitle text={title} locale={locale} stacked secondaryClassName="mt-0.5 hidden text-[0.72em] font-medium sm:block" />
-                      </Link>
-                    </h3>
-                    <p className="mt-3 hidden text-sm leading-relaxed text-muted line-clamp-2 lg:block">{description[locale]}</p>
-                    {highlight && (
-                      <p className="mt-3 self-start rounded-md bg-molecule-50 px-2.5 py-1 text-xs font-bold text-molecule-700 transition group-hover:bg-white/70 group-hover:text-capsule-700">
-                        {highlight[locale]}
-                      </p>
-                    )}
-                    <span className="mt-auto hidden pt-6 text-sm font-bold text-molecule-700 transition group-hover:text-capsule-700 sm:block">{sectionsIntro.open[locale]}</span>
-                  </article>
-                );
-              })}
+            <div className="relative space-y-10 px-4 pb-6 sm:px-8 sm:pb-8">
+              {homeThemes.map((theme) => (
+                <section key={theme.key}>
+                  <h3 className="mb-4 text-lg font-extrabold text-vault-900">{theme.title[locale]}</h3>
+                  <div className={`grid gap-3 sm:gap-6 ${theme.key === "pharmacy" ? "lg:grid-cols-1" : "grid-cols-2 lg:grid-cols-3"}`}>
+                    {theme.slugs.map((slug) => {
+                      const section = platformSections.find((s) => s.slug === slug);
+                      if (!section) return null;
+                      const { href: path, plate, icon: Icon, title, description } = section;
+                      const highlight = sectionHighlight(slug, num, counts);
+                      return (
+                        <article
+                          key={slug}
+                          className="group relative flex flex-col rounded-card border border-vault-100 bg-vault-50 p-4 shadow-sm sm:p-7 shadow-vault-900/5 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-50 hover:bg-gradient-to-br hover:from-capsule-50 hover:to-capsule-100 hover:shadow-xl hover:shadow-capsule-500/25 focus-within:scale-[0.97] focus-within:border-capsule-400 motion-reduce:transform-none"
+                        >
+                          <div className="flex items-start justify-between">
+                            <span className="flex size-10 items-center justify-center rounded-xl bg-vault-900 text-molecule-400 transition sm:size-12 duration-300 group-hover:bg-gradient-to-br group-hover:bg-capsule-400 group-hover:from-capsule-400 group-hover:to-capsule-600 group-hover:text-vault-950">
+                              <Icon className="size-6" aria-hidden="true" />
+                            </span>
+                            <span className="hidden rounded border border-line bg-white/60 px-2 py-0.5 font-mono text-xs tracking-widest text-muted transition group-hover:border-capsule-400 group-hover:text-capsule-700 sm:inline" dir="ltr">
+                              {plate}
+                            </span>
+                          </div>
+                          <h3 className="mt-4 text-sm font-bold leading-snug text-vault-900 sm:mt-6 sm:text-lg">
+                            <Link href={href(locale, path)} className="after:absolute after:inset-0">
+                              <BiTitle text={title} locale={locale} stacked />
+                            </Link>
+                          </h3>
+                          <p className="mt-3 hidden text-sm leading-relaxed text-muted line-clamp-2 lg:block">{description[locale]}</p>
+                          {highlight && (
+                            <p className="mt-3 self-start rounded-md bg-molecule-50 px-2.5 py-1 text-xs font-bold text-molecule-700 transition group-hover:bg-white/70 group-hover:text-capsule-700">
+                              {highlight[locale]}
+                            </p>
+                          )}
+                          {slug === "pharmacy" && (
+                            <ul className="relative z-10 mt-4 flex flex-wrap gap-2">
+                              {[
+                                { path: "pharmacy/leaflets", label: leafletsCopy.title },
+                                { path: "pharmacy/pediatric-dose", label: pedDoseCopy.title },
+                                { path: "pharmacy/supplements", label: supplementsCopy.title },
+                                { path: "pharmacy", label: bi("Generic substitution", "جایگزینی ژنریک") },
+                              ].map((tool) => (
+                                <li key={tool.path}>
+                                  <Link href={href(locale, tool.path)} className="inline-flex rounded-full border border-line bg-white px-3 py-1 text-xs font-bold text-vault-900 hover:border-molecule-500">
+                                    {tool.label[locale]}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <span className="mt-auto hidden pt-6 text-sm font-bold text-molecule-700 transition group-hover:text-capsule-700 sm:block">{sectionsIntro.open[locale]}</span>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
           </div>
         </Container>

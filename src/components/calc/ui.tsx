@@ -8,6 +8,7 @@ import { isolateText } from "@/lib/bidi";
 import { copy } from "@/content/site";
 import { refUrl, refsForTitle } from "@/content/calculations";
 import { BiTitle } from "../ui";
+import { calculations } from "@/content/calculations";
 
 /* Shared building blocks for every calculator panel. */
 
@@ -172,22 +173,40 @@ export function Panel({ ctx, title, form, results, message, note, children }: {
   }
   const revealing = beforeEdit !== null && beforeEdit !== signature && !ctx.demo && !message
     && visible.some((r) => r.value !== DASH && /[0-9]/.test(r.value));
+  const calc = calculations.find((c) => c.title === title);
+  const panelId = `calc-panel-${calc?.key ?? "tool"}`;
+  const equation = calc?.equation ?? "";
 
   return (
     <div
-      className="flex flex-col gap-5 rounded-card border border-line bg-white p-6"
+      id={panelId}
+      className="pv-calc-panel flex flex-col gap-5 rounded-card border border-line bg-white p-6"
       onChangeCapture={beginEdit}
       onClickCapture={(event) => {
         // Presets and add/remove row buttons can also change a result.
         if (event.target instanceof Element && event.target.closest("button")) beginEdit();
       }}
     >
+      <div className="pv-print-only hidden border-b border-line pb-3">
+        <p className="text-sm font-bold text-vault-900">PharmaVault · pharmavault.ir</p>
+        <p className="text-lg font-extrabold text-vault-900">{title[ctx.locale]}</p>
+        <p className="text-xs text-muted">
+          {bi("Printed", "زمان چاپ")[ctx.locale]}: <span data-print-stamp />
+        </p>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BiTitle as="h2" text={title} locale={ctx.locale} className="text-xl font-bold text-vault-900" />
-        {ctx.demo && (
-          <span className="rounded-full border border-capsule-400/60 bg-capsule-50 px-3 py-1 text-xs font-semibold text-capsule-700">{exampleBadge[ctx.locale]}</span>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {ctx.demo && (
+            <span className="rounded-full border border-capsule-400/60 bg-capsule-50 px-3 py-1 text-xs font-semibold text-capsule-700">{exampleBadge[ctx.locale]}</span>
+          )}
+        </div>
       </div>
+      {equation && (
+        <p className="rounded-lg bg-vault-50 px-3 py-2 font-mono text-xs text-molecule-700" dir="ltr">
+          {equation}
+        </p>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-3">{form}</div>
         <div className="relative h-fit min-w-0 rounded-xl bg-vault-50 p-5" aria-live="polite" aria-atomic="true" aria-busy={revealing}>
@@ -212,6 +231,9 @@ export function Panel({ ctx, title, form, results, message, note, children }: {
       {children}
       <p className="text-sm text-muted">{note[ctx.locale]}</p>
       <References refs={refsForTitle(title)} locale={ctx.locale} />
+      <p className="pv-print-only hidden border-t border-line pt-3 text-xs text-muted">
+        PharmaVault · {bi("Laboratory calculation report. Confirm every figure against the current pharmacopoeia and your SOP.", "گزارش محاسبه آزمایشگاهی. هر عدد را با فارماکوپه جاری و SOP سازمان تطبیق دهید.")[ctx.locale]}
+      </p>
     </div>
   );
 }

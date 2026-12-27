@@ -19,6 +19,7 @@ import { Ach, Cpk, Lodq, Samp, Yld, gmpDefaults } from "./calc/gmp";
 import { Salt, saltDefaults } from "./calc/salt";
 import { useUrlParam } from "@/lib/use-url-param";
 import { useGuestUse } from "@/lib/use-guest-use";
+import { CalcPrintButton } from "./calc-print";
 import { account } from "@/content/account";
 import { GuestLimit } from "./guest-limit";
 
@@ -769,11 +770,22 @@ export const calcDefaults: Values = {
 };
 
 /** With `demo`, every calculator shows its worked example and nothing can be changed. */
-export function Calculators({ locale, demo = false, guestLeft = 0 }: { locale: Locale; demo?: boolean; guestLeft?: number }) {
+export function Calculators({
+  locale,
+  demo = false,
+  guestLeft = 0,
+  only,
+}: {
+  locale: Locale;
+  demo?: boolean;
+  guestLeft?: number;
+  /** When set, only this calculator is shown (dedicated `/tools/<slug>` page). */
+  only?: CalculationKey;
+}) {
   // ?calc= (from the site search) opens that calculator.
   const urlCalc = useUrlParam("calc");
   const [picked, setActive] = useState<string | null>(null);
-  const active = picked ?? (calculations.some((c) => c.key === urlCalc) ? urlCalc : "pot");
+  const active = only ?? picked ?? (calculations.some((c) => c.key === urlCalc) ? urlCalc : "pot");
   const [values, setValues] = useState(calcDefaults);
   // Guests may unlock a few calculators (one free use each) out of the worked-example mode.
   const [unlocked, setUnlocked] = useState<Set<string>>(() => new Set());
@@ -797,8 +809,9 @@ export function Calculators({ locale, demo = false, guestLeft = 0 }: { locale: L
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-6 ${only ? "" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}>
       {/* Phones and tablets: one grouped drop-down */}
+      {!only && (
       <div className="flex flex-col gap-1.5 lg:hidden">
         <label htmlFor="calc-picker" className="text-sm font-bold text-vault-900">
           {bi("Choose a calculation", "انتخاب محاسبه")[locale]}
@@ -817,8 +830,10 @@ export function Calculators({ locale, demo = false, guestLeft = 0 }: { locale: L
           ))}
         </select>
       </div>
+      )}
 
       {/* Desktop: grouped vertical tabs */}
+      {!only && (
       <div role="tablist" aria-orientation="vertical" className="hidden flex-col gap-1.5 lg:flex">
         {calculationGroups.map((g) => (
           <div key={g.key} className="mb-3 flex flex-col gap-1.5">
@@ -842,9 +857,10 @@ export function Calculators({ locale, demo = false, guestLeft = 0 }: { locale: L
           </div>
         ))}
       </div>
+      )}
 
       <div className="min-w-0">
-        {calculations.map(({ key }) => {
+        {calculations.filter(({ key }) => !only || key === only).map(({ key }) => {
           const Calc = calcComponents[key];
           const locked = demo && !unlocked.has(key);
           return (
@@ -864,6 +880,10 @@ export function Calculators({ locale, demo = false, guestLeft = 0 }: { locale: L
               <fieldset disabled={locked} className="m-0 min-w-0 border-0 p-0">
                 <Calc ctx={ctxFor(key)} />
               </fieldset>
+              {/* Print stays available in worked-example mode; the fieldset would otherwise disable the button. */}
+              <div className="mt-3 flex justify-end">
+                <CalcPrintButton locale={locale} panelId={`calc-panel-${key}`} />
+              </div>
             </div>
           );
         })}

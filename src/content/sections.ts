@@ -50,7 +50,7 @@ export const sections = [
     plate: "EX",
     icon: Layers,
     group: "databases",
-    title: bi("Pharmaceutical Excipients Database", "پایگاه داده مواد جانبی دارویی (Excipients)"),
+    title: bi("Pharmaceutical Excipients Database", "پایگاه داده مواد جانبی دارویی"),
     description: bi(
       "Functional category, typical concentration range, dosage-form applicability and CAS number for each excipient.",
       "طبقه‌بندی عملکردی، محدوده غلظت متداول، کاربرد در اشکال دارویی و شماره CAS هر ماده جانبی.",
@@ -86,7 +86,7 @@ export const sections = [
     plate: "AI",
     icon: Sparkles,
     group: "tools",
-    title: bi("PharmaVault AI", "هوش مصنوعی فارماوالت (PharmaVault AI)"),
+    title: bi("PharmaVault AI", "هوش مصنوعی فارماوالت"),
     description: bi(
       "A pharmaceutical AI assistant that searches every PharmaVault database and handbook, answers with references, reads PDF, Word, Excel and CSV files, analyses data (mean, SD, RSD, trend, specification limits) and returns its answer as a Word or Excel file.",
       "دستیار هوش مصنوعی تخصصی داروسازی که در همه پایگاه‌های داده و هندبوک‌های فارماوالت جستجو می‌کند، با رفرنس پاسخ می‌دهد، فایل‌های PDF، Word، Excel و CSV را می‌خواند، داده‌ها را تحلیل می‌کند (میانگین، انحراف معیار، RSD، روند و حدود مشخصات) و پاسخ را به‌صورت فایل Word یا Excel تحویل می‌دهد.",
@@ -146,7 +146,7 @@ export const sections = [
     plate: "QA",
     icon: ShieldCheck,
     group: "knowledge",
-    title: bi("Quality Assurance & SOPs", "تضمین کیفیت و دستورالعمل‌های استاندارد (SOP)"),
+    title: bi("Quality Assurance & SOPs", "تضمین کیفیت و دستورالعمل‌های استاندارد SOP"),
     description: bi(
       "The pharmaceutical quality system (ICH Q10), deviations, CAPA, change control, validation and PQR, a GMP form generator (Word/PDF) and a full-text SOP library for every department.",
       "سیستم کیفیت دارویی (ICH Q10)، انحراف، CAPA، کنترل تغییر، Validation و PQR، فرم‌ساز GMP با خروجی Word و PDF، و کتابخانه دستورالعمل‌های GMP با متن کامل برای همه واحدها.",
@@ -170,7 +170,7 @@ export const sections = [
     plate: "PH",
     icon: Pill,
     group: "tools",
-    title: bi("Pharmacy", "داروخانه (Pharmacy)"),
+    title: bi("Pharmacy", "داروخانه"),
     description: bi(
       "Drug interaction checker, Iranian licensed medicines and generic substitution, generic and brand products from the FDA Orange Book, and non-sterile compounding with the USP <795> beyond-use date calculator.",
       "بررسی تداخلات دارویی، داروهای دارای مجوز ایران و جایگزینی ژنریک، داروهای ژنریک و برند بر اساس Orange Book، و ساخت فرآورده‌های غیراستریل در داروخانه با محاسبه تاریخ مصرف پس از ساخت طبق USP <795>.",
@@ -219,4 +219,28 @@ export const sectionGroups: { key: SectionGroup; title: Bi }[] = [
   { key: "databases", title: bi("Databases", "پایگاه‌های داده") },
   { key: "tools", title: bi("Tools", "ابزارها") },
   { key: "knowledge", title: bi("Knowledge & compliance", "دانش و انطباق") },
+];
+
+/** Homepage grouping so a first visit is not a flat list of 15 cards. */
+export const homeThemes: { key: string; title: Bi; slugs: SectionSlug[] }[] = [
+  {
+    key: "rnd",
+    title: bi("R&D and formulation", "تحقیق و توسعه و فرمولاسیون"),
+    slugs: ["formulation", "excipients", "materials", "handbooks", "projects", "tools"],
+  },
+  {
+    key: "quality",
+    title: bi("Quality and laboratory", "کیفیت و آزمایشگاه"),
+    slugs: ["qc", "qa", "ai"],
+  },
+  {
+    key: "reg",
+    title: bi("Regulatory and supply", "رگولاتوری و تأمین"),
+    slugs: ["regulatory", "references", "suppliers", "ctd", "enterprise"],
+  },
+  {
+    key: "pharmacy",
+    title: bi("Pharmacy", "داروخانه"),
+    slugs: ["pharmacy"],
+  },
 ];

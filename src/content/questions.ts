@@ -20,6 +20,32 @@ export type Question = {
   refs: string[];
   /** Free handbook or tool that covers the subject in depth. */
   more?: { handbook?: string; path?: string };
+  /** Extra contextual links: calculators, handbooks, excipients, suppliers. */
+  links?: { path: string; label: Bi }[];
+};
+
+/** Shared problem-path links, using pages that already exist on the site. */
+const topicLinks: Record<Topic, { path: string; label: Bi }[]> = {
+  hplc: [
+    { path: "free-handbooks/hplc", label: bi("HPLC handbook", "هندبوک HPLC") },
+    { path: "tools/hplc-assay", label: bi("HPLC assay calculator", "ماشین‌حساب Assay به روش HPLC") },
+    { path: "tools/system-suitability", label: bi("System suitability calculator", "ماشین‌حساب System suitability") },
+  ],
+  dissolution: [
+    { path: "free-handbooks/dissolution", label: bi("Dissolution handbook", "هندبوک آزمون انحلال") },
+    { path: "tools/dissolution-percent", label: bi("Dissolution % released", "ماشین‌حساب درصد انحلال") },
+    { path: "tools/f2-similarity", label: bi("f2 similarity calculator", "ماشین‌حساب f2") },
+  ],
+  validation: [
+    { path: "free-handbooks/validation", label: bi("Validation handbook", "هندبوک Validation") },
+    { path: "tools/linearity-lod-loq", label: bi("Linearity, LOD and LOQ", "خطی بودن، LOD و LOQ") },
+    { path: "tools/lod-loq", label: bi("LOD and LOQ calculator", "ماشین‌حساب LOD و LOQ") },
+  ],
+  coa: [
+    { path: "coa-review", label: bi("CoA review checklist", "چک‌لیست بررسی CoA") },
+    { path: "coa-builder", label: bi("CoA builder", "ساخت برگه آنالیز") },
+    { path: "suppliers", label: bi("Supplier search", "جستجوی تأمین‌کننده") },
+  ],
 };
 
 export const questionsCopy = {
@@ -48,7 +74,7 @@ export const questionsCopy = {
   ),
 };
 
-export const questions: Question[] = [
+const asked: Question[] = [
   {
     slug: "hplc-peak-tailing",
     topic: "hplc",
@@ -250,3 +276,7 @@ export const questions: Question[] = [
     more: { path: "coa-review" },
   },
 ];
+
+export const questions: Question[] = asked.map((q) => ({ ...q, links: q.links ?? topicLinks[q.topic] }));
+
+export const questionsWritten = "2026-11-21";

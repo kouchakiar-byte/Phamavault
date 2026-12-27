@@ -45,7 +45,7 @@ export type FreeHandbook = {
   chapters: Bi[];
 };
 
-/** Featured free handbooks are `featuredHandbookSlugs` (shown side by side). Every other entry is an archive issue for subscribers, listed by issue number. */
+/** The latest issue is this week's free handbook. Earlier issues stay in the archive, ordered by issue number. */
 export const freeHandbooks: FreeHandbook[] = [
   {
     slug: "hplc",
@@ -267,17 +267,18 @@ export const freeHandbooks: FreeHandbook[] = [
 /** Where the PDF is downloaded from. */
 export const handbookUrl = (h: FreeHandbook) => `/api/free-handbooks/${h.slug}${h.edition ? `?v=${h.edition}` : ""}`;
 
-/** Shown side by side and freely downloadable. Order is the on-page order. */
-export const featuredHandbookSlugs = ["validation", "tablet-defects"] as const;
+/** Issues that remain freely downloadable even after a newer issue is published. */
+const stillFreeSlugs = ["validation", "tablet-defects"] as const;
+
+export const latestHandbook: FreeHandbook = freeHandbooks.reduce((latest, item) => (item.issue > latest.issue ? item : latest));
+
+/** This week's featured handbook: only the latest issue. */
+export const featuredHandbookSlugs = [latestHandbook.slug] as const;
 
 export const isFreeHandbook = (handbook: { slug: string }) =>
-  (featuredHandbookSlugs as readonly string[]).includes(handbook.slug);
+  handbook.slug === latestHandbook.slug || (stillFreeSlugs as readonly string[]).includes(handbook.slug);
 
-export const featuredHandbooks: FreeHandbook[] = featuredHandbookSlugs.map((slug) => {
-  const handbook = freeHandbooks.find((item) => item.slug === slug);
-  if (!handbook) throw new Error(`missing featured handbook: ${slug}`);
-  return handbook;
-});
+export const featuredHandbooks: FreeHandbook[] = [latestHandbook];
 
 const ORDINAL_FA = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم"];
 const ORDINAL_EN = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
@@ -332,8 +333,8 @@ export const freeHandbookCopy = {
   archive: bi("Previous issues", "شماره‌های قبلی"),
   archiveTitle: bi("Handbooks of previous weeks", "هندبوک‌های هفته‌های گذشته"),
   archiveLead: bi(
-    "Earlier issues, in order of issue number. This week's handbook is free for everyone; earlier issues are available to PharmaVault subscribers.",
-    "شماره‌های قبلی به ترتیب شماره. هندبوک این هفته برای همه رایگان است؛ شماره‌های قبلی ویژه مشترکان فارماوالت است.",
+    "Earlier issues, in order of issue number. This week's handbook is free for everyone. An earlier issue that is still marked Free can be downloaded without a subscription; the others are for PharmaVault subscribers.",
+    "شماره‌های قبلی به ترتیب شماره. هندبوک این هفته برای همه رایگان است. شماره‌ای که هنوز برچسب رایگان دارد بدون اشتراک قابل دانلود است؛ بقیه ویژه مشترکان فارماوالت هستند.",
   ),
   subscribers: bi("Subscribers", "ویژه مشترکان"),
   downloadPrevious: bi("Download PDF", "دانلود PDF"),

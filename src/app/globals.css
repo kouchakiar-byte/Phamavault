@@ -348,6 +348,26 @@ fieldset:disabled .field-input {
   .pv-sheet-print-note {
     display: block !important;
   }
+  header, footer, nav, .no-print, .pv-print-hide {
+    display: none !important;
+  }
+  .pv-calc-panel fieldset,
+  .pv-calc-panel input,
+  .pv-calc-panel select,
+  .pv-calc-panel textarea,
+  .pv-calc-panel button {
+    print-color-adjust: exact;
+  }
+  .pv-print-only {
+    display: block !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .pv-calc-panel {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
 }
 
 /* DNA helix beside the hero counters: each rung swings out of phase with the next. */

@@ -421,6 +421,77 @@ export type CalculationKey = (typeof calculations)[number]["key"];
 
 export const calculation = (key: CalculationKey) => calculations.find((c) => c.key === key)!;
 
+/** Stable, indexable URL slug for each calculator (`/fa/tools/<slug>`). */
+export const calculationSlug: Record<CalculationKey, string> = {
+  pot: "potency",
+  asy: "assay-correction",
+  salt: "salt-base-conversion",
+  bat: "batch-scale-up",
+  hlb: "hlb",
+  flow: "carr-index-hausner",
+  caps: "capsule-size",
+  tab: "tablet-tensile-strength",
+  coat: "film-coating",
+  sup: "suppository-displacement",
+  wv: "uniformity-of-mass",
+  fri: "tablet-friability",
+  moist: "granulation-moisture",
+  maco: "cleaning-validation-maco",
+  yld: "batch-yield",
+  samp: "sampling-plan",
+  iso: "isotonicity-e-value",
+  fpd: "isotonicity-freezing-point",
+  osm: "osmolarity",
+  buf: "buffer-design",
+  bcap: "buffer-capacity",
+  dil: "dilution-alligation",
+  conc: "concentration-units",
+  meq: "mg-mmol-meq",
+  vit: "vitamin-units",
+  kin: "stability-kinetics",
+  mkt: "mean-kinetic-temperature",
+  q1e: "shelf-life-ich-q1e",
+  hplc: "hplc-assay",
+  imp: "related-substances",
+  uv: "uv-assay",
+  tit: "titrimetric-assay",
+  kf: "karl-fischer-lod",
+  sst: "system-suitability",
+  lin: "linearity-lod-loq",
+  std: "volumetric-standardisation",
+  rot: "optical-rotation",
+  q3c: "residual-solvents-q3c",
+  q3d: "elemental-impurities-q3d",
+  nitro: "nitrosamine-limit",
+  lodq: "lod-loq",
+  cpk: "process-capability",
+  diss: "dissolution-percent",
+  f2: "f2-similarity",
+  udu: "content-uniformity",
+  eli: "endotoxin-limit",
+  lal: "lal-kinetic",
+  gel: "gel-clot",
+  f0: "sterilization-f0",
+  sal: "d-value-sal",
+  ach: "cleanroom-ach",
+  cfu: "microbial-count",
+  bsa: "bsa-bmi",
+  crcl: "creatinine-clearance",
+  inf: "iv-infusion",
+  pk: "pharmacokinetics",
+  hed: "human-equivalent-dose",
+};
+
+export const calculationPath = (key: CalculationKey) => `tools/${calculationSlug[key]}`;
+
+export const calculationBySlug = (slug: string) => calculations.find((c) => calculationSlug[c.key] === slug);
+
+export const calculationByKeyOrSlug = (value: string) =>
+  calculations.find((c) => c.key === value || calculationSlug[c.key] === value);
+
+/** Month the calculator references were last reviewed (Mehr 1405 / October 2026). */
+export const calculationsReviewed = "2026-10-31";
+
 /** Calculators featured on the home page. */
 export const featuredCalculations: CalculationKey[] = ["pot", "hlb", "flow", "iso", "buf", "hplc", "f2", "udu"];
 

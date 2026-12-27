@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import { TableWrap } from "@/components/filters";
+import { SectionGate } from "@/components/section-gate";
 import { PageHeader } from "@/components/page-header";
 import { Bullets, Cards, DataTable, JumpNav, Steps, SubTitle } from "@/components/quality-blocks";
 import { SopTable, type SopRow } from "@/components/sop-table";
@@ -51,7 +52,7 @@ export default async function QaPage() {
     { id: "library", label: page.library },
   ];
   return (
-    <>
+    <SectionGate section="qa">
       <PageHeader locale={locale} section="qa" title={page.title} lead={page.lead} />
       <Container className="py-12">
         <JumpNav items={jump} locale={locale} label={page.title[locale]} />
@@ -206,6 +207,6 @@ export default async function QaPage() {
           ))}
         </ol>
       </Container>
-    </>
+    </SectionGate>
   );
 }
