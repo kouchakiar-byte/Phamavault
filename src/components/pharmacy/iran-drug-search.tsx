@@ -76,7 +76,10 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
   };
 
   const message =
-    result && result.status !== "ok" ? (result.status === "empty" ? t.none : t.unavailable)[locale].replace("{q}", result.term) : null;
+    result && result.status !== "ok" ? (result.status === "empty" ? {
+      fa: "در فهرست ذخیره‌شده برای «{q}» نتیجه‌ای پیدا نشد. ممکن است فهرست ناقص باشد. نام ژنریک را به فارسی یا انگلیسی امتحان کنید.",
+      en: "No saved results for {q}. Coverage may be incomplete. Try the generic name in Persian or English.",
+    } : t.unavailable)[locale].replace("{q}", result.term) : null;
 
   return (
     <div className="space-y-4">
@@ -228,7 +231,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
       {result?.stale && result.status !== "unavailable" && state === "idle" && (
         <p className="rounded-xl bg-capsule-400/10 px-4 py-3 text-xs text-vault-900">{t.stale[locale]}</p>
       )}
-      <p className="text-xs leading-relaxed text-muted">{t.source[locale]}</p>
+      <p className="text-xs leading-relaxed text-muted">{t.source[locale].replace("irc.fda.gov.ir", "IRC / TTAC")}</p>
     </div>
   );
 }
