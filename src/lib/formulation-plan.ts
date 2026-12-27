@@ -16,7 +16,7 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 
 export function buildPlan(input: Input & { soluble?: boolean }, result: Result): Plan {
   const { form, flags } = input;
-  const route = result.route;
+  const route = result.route === "wg" || result.route === "dg" || result.route === "dc" ? result.route : "dc";
   const cap = form === "cap";
   const coreKg = (result.coreWeight * input.units) / 1e6;
   const roles = new Set(result.rows.map((r) => r.role));
@@ -50,7 +50,7 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
     step("sBlend", [n("pBlend"), n("pBu")], [lowDose && n("tBuSampling"), n("tSegregation")]);
   }
   if (route === "wg") {
-    step("sDryMix", [n("pDryMix")], [lowDose && n("tGeometric")]);
+    step(form === "er" ? "sDryMixEr" : "sDryMix", [n("pDryMix")], [lowDose && n("tGeometric")]);
     step(
       "sBinderSol",
       [kg("bin") > 0 && n("pBinderSol", { b: kg("bin"), w: r2(kg("bin") * 9) }), roles.has("wet") && n("pWetInFluid", { w: kg("wet") })],
@@ -64,13 +64,13 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
     step("sWetMill", [n("pWetMill")], []);
     step("sDry", [n(flags.heat ? "pDryCool" : "pDry"), n("pLod")], [flags.heat && n("tVacuum"), sensitive && n("tLodLow"), flags.lowMelting && n("tMeltDry")]);
     step("sDryMill", [n("pDryMill")], [n("tPsdGran")]);
-    step("sExtra", [n("pExtra")], [roles.has("dis") && n("tSplitDis")]);
+    step(form === "er" ? "sExtraEr" : "sExtra", [n("pExtra")], [roles.has("dis") && n("tSplitDis")]);
   }
   if (route === "dg") {
-    step("sDgBlend", [n("pDgBlend")], [lowDose && n("tGeometric"), n("tIntraLub")]);
+    step(form === "er" ? "sDgBlendEr" : "sDgBlend", [n("pDgBlend")], [lowDose && n("tGeometric"), n("tIntraLub")]);
     step("sCompact", [n("pRoll"), n("pRibbon")], [highLoad && n("tWorkHardening"), sensitive && n("tLowRhRoom"), flags.lowMelting && n("tRollCool")]);
     step("sDgMill", [n("pDgMill")], [n("tFines")]);
-    step("sExtra", [n("pExtra")], [roles.has("dis") && n("tSplitDis")]);
+    step(form === "er" ? "sExtraEr" : "sExtra", [n("pExtra")], [roles.has("dis") && n("tSplitDis")]);
   }
   step(
     "sLube",
@@ -92,7 +92,7 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
         t ? n(t.shape === "round" ? "pTool" : "pToolCaplet", { s: t.size, t: t.thickness ?? "–" }) : false,
         t?.force ? n("pForce", { lo: t.force[0], hi: t.force[1] }) : false,
         n("pPrecomp"),
-        n("pIpcCompress"),
+        n(form === "er" ? "pIpcCompressEr" : "pIpcCompress"),
       ],
       [
         highLoad && n("tCapping"),
@@ -110,6 +110,13 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
       [n("pCoatQty", { s: r2(solids), q: r2((solids / 0.15) * 1.15), g: input.coatGain ?? 3 }), n("pCoatParams")],
       [sensitive && n("tPvaCoat"), flags.oxidizable && n("tOpaque"), flags.bitter && n("tTasteCoat"), sensitive && n("tCoatWater")],
     );
+  }
+  if (form === "er") {
+    step("sErMatrix", [n("pErMatrix")], [n("tErAlcohol")]);
+  }
+  if (form === "dr") {
+    step("sSubcoat", [n("pSubcoat", { g: input.subcoatGain ?? 2.5 })], [flags.amine || flags.cationic || flags.hydrolysable ? n("tDrAmine") : false]);
+    step("sEnteric", [n("pEnteric", { g: input.entericGain ?? 10 })], [n("tDrAcid")]);
   }
 
   // Challenges with the strategy for each.
@@ -137,10 +144,10 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
   // Development DoE for the route.
   const doe: Note[] =
     route === "wg"
-      ? [n("dWgFactors"), n("dWgResponses"), n("dLube")]
+      ? [n("dWgFactors"), n(form === "er" ? "dErResponses" : "dWgResponses"), n("dLube")]
       : route === "dg"
-        ? [n("dDgFactors"), n("dDgResponses"), n("dLube")]
-        : [n("dDcFactors"), n("dDcResponses")];
+        ? [n("dDgFactors"), n(form === "er" ? "dErResponses" : "dDgResponses"), n("dLube")]
+        : [n("dDcFactors"), n(form === "er" ? "dErResponses" : "dDcResponses")];
   if (flags.poorlySoluble) doe.push(n("dPsd"));
   doe.push(n("dCompat"), n("dStability"));
 

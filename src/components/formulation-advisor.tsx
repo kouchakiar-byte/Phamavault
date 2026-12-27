@@ -27,11 +27,15 @@ import {
   advisorCatalogue,
   advisorCopy as t,
   capsuleRouteLabels,
+  containerText,
   cqaLabels,
   findingText,
   flagLabels,
+  formGroups,
   formLabels,
   ipcList,
+  ipcListEr,
+  ipcText,
   levelLabels,
   processText,
   riskWhy,
@@ -39,6 +43,7 @@ import {
   routeLabels,
   routeNotes,
   specText,
+  stepText,
 } from "@/content/formulation-advisor";
 import { challengeText, planCopy as pc, planNotes, planParams, planSteps, planTips } from "@/content/formulation-plan";
 import type { Bi } from "@/i18n/bi";
@@ -48,6 +53,11 @@ import {
   advise,
   baseName,
   componentsFromLabel,
+  isOralLiquid,
+  isSemiSolid,
+  isSolidOral,
+  isSolidOralIr,
+  isSterile,
   noFlags,
   parseLabel,
   rankRoutes,
@@ -73,11 +83,17 @@ export type ApiEntry = [string, string, string];
 type Props = { locale: Locale; incompatibilities: Record<string, Bi>; apis: ApiEntry[] };
 
 const fmt = (s: string, values: Record<string, string | number> = {}) => s.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
-const say = (map: Record<string, Bi>, n: Note, locale: Locale) => fmt(map[n.code]?.[locale] ?? n.code, n.values);
+const LATIN_RUN = /[A-Za-z0-9≈±~<>≤≥+−-][A-Za-z0-9≈±~<>≤≥+−\-–.,:/×·°µ%³²⁻¹ ]*[A-Za-z0-9°µ%³²⁻¹>]|[A-Za-z0-9]/g;
+const isolate = (text: string, locale: Locale) => (locale === "fa" ? text.replace(/[\u2066\u2069]/g, "").replace(LATIN_RUN, (m) => `\u2066${m}\u2069`) : text);
+const say = (map: Record<string, Bi>, n: Note, locale: Locale) => isolate(fmt(map[n.code]?.[locale] ?? n.code, n.values), locale);
 const byKey = new Map(advisorCatalogue.map((c) => [c.key, c]));
 const ROLES = Object.keys(roleLabels) as Role[];
-const FORMS = Object.keys(formLabels) as DosageForm[];
 const FLAGS = Object.keys(flagLabels) as (keyof Flags)[];
+const catalogueFor = (form: DosageForm) =>
+  advisorCatalogue.filter((c) => {
+    if (isSolidOralIr(form) || form === "er" || form === "dr") return !c.forms || c.forms.some((f) => f === form || isSolidOral(f));
+    return Boolean(c.roles.veh || c.roles.bas || c.forms?.includes(form) || ["mannitol", "hpmc", "ps80", "cmcna", "talc", "sucralose", "sorbitol", "ps20"].includes(c.key) || Object.keys(c.roles).some((r) => !["dil", "bin", "dis", "lub", "gli"].includes(r)));
+  });
 const RULES = Object.keys(findingText).length + Object.keys(routeNotes).length + Object.keys(riskWhy).length + Object.keys(processText).length;
 type Tab = keyof typeof t.tabs;
 const TABS: { key: Tab; icon: typeof FlaskConical }[] = [
@@ -120,11 +136,11 @@ function Panel({ n, title, icon: Icon, children, className = "" }: { n: number; 
   );
 }
 
-function Kpi({ label, value, sub, dark = false }: { label: string; value: ReactNode; sub?: ReactNode; dark?: boolean }) {
+function Kpi({ label, value, sub, dark = false, ltr = true }: { label: string; value: ReactNode; sub?: ReactNode; dark?: boolean; ltr?: boolean }) {
   return (
     <div className={`rounded-2xl p-4 ${dark ? "bg-vault-900 text-white" : "border border-line bg-white"}`}>
       <dt className={`text-xs font-semibold ${dark ? "text-vault-100/70" : "text-muted"}`}>{label}</dt>
-      <dd className={`mt-1 text-lg font-extrabold leading-snug ${dark ? "text-capsule-400" : "text-vault-900"}`} dir="ltr">
+      <dd className={`mt-1 text-lg font-extrabold leading-snug ${dark ? "text-capsule-400" : "text-vault-900"}`} dir={ltr ? "ltr" : undefined}>
         {value}
       </dd>
       {sub && <dd className={`mt-0.5 text-xs ${dark ? "text-vault-100/70" : "text-muted"}`}>{sub}</dd>}
@@ -136,6 +152,12 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const [api, setApi] = useState("");
   const [strength, setStrength] = useState("");
   const [form, setForm] = useState<DosageForm>("ir");
+  const [fillMl, setFillMl] = useState("2");
+  const [packG, setPackG] = useState("30");
+  const [multiDose, setMultiDose] = useState(false);
+  const [admin, setAdmin] = useState<NonNullable<Input["admin"]>>("iv");
+  const [subcoatGain, setSubcoatGain] = useState("2.5");
+  const [entericGain, setEntericGain] = useState("10");
   const [use, setUse] = useState("");
   const [units, setUnits] = useState("100000");
   const [density, setDensity] = useState("0.6");
@@ -171,15 +193,22 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     density: numIn(density),
     coatGain: numIn(coatGain) ?? 3,
     route: routeSel || null,
+    fillMl: numIn(fillMl),
+    packG: numIn(packG),
+    multiDose,
+    admin,
+    subcoatGain: numIn(subcoatGain) ?? 2.5,
+    entericGain: numIn(entericGain) ?? 10,
   };
   const result = s > 0 ? advise(input, advisorCatalogue) : null;
+  const formCatalogue = catalogueFor(form);
 
   // API from the database: BCS class and a salt factor when the base is listed too.
   const apiEntry = apis.find((a) => a[0].toLowerCase() === api.trim().toLowerCase());
   const base = apiEntry && baseName(apiEntry[0]) !== apiEntry[0].toLowerCase() ? apis.find((a) => a[0].toLowerCase() === baseName(apiEntry[0])) : undefined;
   const saltHint = apiEntry && base && parseFloat(apiEntry[1]) > 0 && parseFloat(base[1]) > 0 ? { base: base[0], f: (parseFloat(apiEntry[1]) / parseFloat(base[1])).toFixed(4), a: apiEntry[1], b: base[1] } : null;
   // BCS I / III: highly soluble (narrow liquid window in Wet Granulation).
-  const plan = result ? buildPlan({ ...input, soluble: apiEntry?.[2] === "1" || apiEntry?.[2] === "3" }, result) : null;
+  const plan = result && isSolidOral(form) ? buildPlan({ ...input, soluble: apiEntry?.[2] === "1" || apiEntry?.[2] === "3" }, result) : null;
 
   function chooseApi(v: string) {
     setApi(v);
@@ -222,7 +251,16 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const chosen = [...new Set(components.map((c) => c.key).filter(Boolean) as string[])];
   const brands = ob ? obBrands(ob, api, brand, form, s) : null;
   const dailymed = `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(brand || api)}`;
-  const routeName = (r: Route) => (form === "cap" ? capsuleRouteLabels : routeLabels)[r][locale];
+  const routeName = (r: Route) => (form === "cap" && (r === "dc" || r === "wg" || r === "dg") ? capsuleRouteLabels[r][locale] : routeLabels[r][locale]);
+  const strengthLabel = isSemiSolid(form) ? t.strengthPct[locale] : form === "lyo" ? t.strengthVial[locale] : form === "inj_sol" || form === "oph_sol" ? t.strengthMgMl[locale] : isOralLiquid(form) ? t.strengthMg5[locale] : t.strength[locale];
+  const changeForm = (next: DosageForm) => {
+    setForm(next);
+    setRouteSel("");
+    setComponents([]);
+    if (next === "oph_sol") setFillMl("5");
+    else if (next === "oral_sol" || next === "oral_susp") setFillMl("100");
+    else if (next === "inj_sol" || next === "lyo") setFillMl("2");
+  };
   const apiName = api || t.apiRow[locale];
 
   function copyTable() {
@@ -276,7 +314,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 ))}
               </datalist>
             </Field>
-            <Field label={t.strength[locale]} htmlFor="fa-str">
+            <Field label={strengthLabel} htmlFor="fa-str">
               <input id="fa-str" type="number" min="0" step="any" className="field-input" value={strength} onChange={(e) => setStrength(e.target.value)} />
             </Field>
             {apiEntry && (
@@ -289,18 +327,22 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
               </p>
             )}
             <Field label={t.form[locale]} htmlFor="fa-form">
-              <select id="fa-form" className="field-input" value={form} onChange={(e) => setForm(e.target.value as DosageForm)}>
-                {FORMS.map((f) => (
-                  <option key={f} value={f}>
-                    {formLabels[f][locale]}
-                  </option>
+              <select id="fa-form" className="field-input" value={form} onChange={(e) => changeForm(e.target.value as DosageForm)}>
+                {formGroups.map((g) => (
+                  <optgroup key={g.id} label={g.label[locale]}>
+                    {g.forms.map((f) => (
+                      <option key={f} value={f}>
+                        {formLabels[f][locale]}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </Field>
             <Field label={t.routeSel[locale]} htmlFor="fa-route">
               <select id="fa-route" className="field-input" value={routeSel} onChange={(e) => setRouteSel(e.target.value as Route | "")}>
                 <option value="">{t.routeAuto[locale]}</option>
-                {(["dc", "wg", "dg"] as Route[]).map((r) => (
+                {(isSolidOral(form) ? (["dc", "wg", "dg"] as Route[]) : rankRoutes({ ...input, form, strength: s || 1 }).map((r) => r.route)).map((r) => (
                   <option key={r} value={r}>
                     {routeName(r)}
                   </option>
@@ -318,9 +360,46 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 <input id="fa-coat" type="number" min="0" step="0.5" className="field-input" value={coatGain} onChange={(e) => setCoatGain(e.target.value)} />
               </Field>
             )}
+            {form === "dr" && (
+              <>
+                <Field label={t.subcoatGain[locale]} htmlFor="fa-sub">
+                  <input id="fa-sub" type="number" min="0" step="0.5" className="field-input" value={subcoatGain} onChange={(e) => setSubcoatGain(e.target.value)} />
+                </Field>
+                <Field label={t.entericGain[locale]} htmlFor="fa-ent">
+                  <input id="fa-ent" type="number" min="0" step="0.5" className="field-input" value={entericGain} onChange={(e) => setEntericGain(e.target.value)} />
+                </Field>
+              </>
+            )}
             {form === "cap" && (
               <Field label={t.density[locale]} htmlFor="fa-den">
                 <input id="fa-den" type="number" min="0" step="0.05" className="field-input" value={density} onChange={(e) => setDensity(e.target.value)} />
+              </Field>
+            )}
+            {(isSterile(form) || isOralLiquid(form)) && (
+              <Field label={t.fillMl[locale]} htmlFor="fa-fill">
+                <input id="fa-fill" type="number" min="0" step="0.1" className="field-input" value={fillMl} onChange={(e) => setFillMl(e.target.value)} />
+              </Field>
+            )}
+            {isSemiSolid(form) && (
+              <Field label={t.packG[locale]} htmlFor="fa-pack">
+                <input id="fa-pack" type="number" min="0" step="1" className="field-input" value={packG} onChange={(e) => setPackG(e.target.value)} />
+              </Field>
+            )}
+            {(form === "inj_sol" || form === "oph_sol") && (
+              <label className="flex items-center gap-2 text-sm font-medium text-vault-900">
+                <input type="checkbox" className="size-4 accent-molecule-600" checked={multiDose} onChange={(e) => setMultiDose(e.target.checked)} />
+                {t.multiDose[locale]}
+              </label>
+            )}
+            {form === "inj_sol" && (
+              <Field label={t.admin[locale]} htmlFor="fa-admin">
+                <select id="fa-admin" className="field-input" value={admin} onChange={(e) => setAdmin(e.target.value as NonNullable<Input["admin"]>)}>
+                  <option value="iv">{t.adminIv[locale]}</option>
+                  <option value="im">{t.adminIm[locale]}</option>
+                  <option value="sc">{t.adminSc[locale]}</option>
+                  <option value="ith">{t.adminIth[locale]}</option>
+                  <option value="epi">{t.adminEpi[locale]}</option>
+                </select>
               </Field>
             )}
           </div>
@@ -485,7 +564,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => setComponents((l) => [...l, withId({ key: "mcc", role: "dil" })])}
+            onClick={() => setComponents((l) => [...l, withId(isSolidOral(form) ? { key: "mcc", role: "dil" } : { key: isSterile(form) ? "wfi" : isSemiSolid(form) && form === "ointment" ? "wsp" : "pw", role: form === "ointment" ? "bas" : "veh" })])}
             className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-vault-900 transition hover:border-molecule-400"
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -516,7 +595,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                         update(c.id, { key, custom: key ? undefined : (c.custom ?? ""), role: roles.includes(c.role) ? c.role : (roles[0] ?? c.role), pct: undefined });
                       }}
                     >
-                      {advisorCatalogue.map((x) => (
+                      {formCatalogue.map((x) => (
                         <option key={x.key} value={x.key}>
                           {x.label}
                         </option>
@@ -569,7 +648,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 {t.result[locale]}
               </h3>
               <p className="mt-1 text-sm text-muted">
-                <span dir="ltr">{[api, `${s} mg`, formLabels[form].en, brand && `(ref. ${brand})`].filter(Boolean).join(" · ")}</span>
+                <span dir="ltr">{[api, isSemiSolid(form) ? `${s}%` : form === "inj_sol" || form === "oph_sol" ? `${s} mg/mL` : isOralLiquid(form) ? `${s} mg/5 mL` : `${s} mg`, formLabels[form].en, brand && `(ref. ${brand})`].filter(Boolean).join(" · ")}</span>
                 {use && ` · ${use}`}
               </p>
             </div>
@@ -588,12 +667,16 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Kpi dark label={t.route[locale]} value={routeName(result.route)} sub={result.auto ? t.routeAuto[locale] : undefined} />
             <Kpi
-              label={t.weight[locale]}
-              value={`${num(result.weight, 1)} mg`}
+              label={isSemiSolid(form) ? t.packWeight[locale] : isSterile(form) || isOralLiquid(form) ? t.fillVolume[locale] : t.weight[locale]}
+              value={isSemiSolid(form) ? `${num(result.packG ?? 0, 1)} g` : isSterile(form) || isOralLiquid(form) ? `${num(result.fillMl ?? 0, 1)} mL` : `${num(result.weight, 1)} mg`}
               sub={
                 result.coatMg > 0 ? (
                   <>
                     {t.core[locale]} <bdi>{num(result.coreWeight, 1)} mg</bdi> + {t.coat[locale]} <bdi>{num(result.coatMg, 1)} mg</bdi>
+                  </>
+                ) : result.batchL ? (
+                  <>
+                    {t.batchVolume[locale]} <bdi>{num(result.batchL, 2)} L</bdi>
                   </>
                 ) : undefined
               }
@@ -607,6 +690,8 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 value={result.tooling.shape === "round" ? `Ø ${result.tooling.size} mm` : `${result.tooling.size} mm`}
                 sub={<bdi>{result.tooling.force ? `Breaking force ${result.tooling.force[0]}–${result.tooling.force[1]} N` : "Caplet"}</bdi>}
               />
+            ) : result.container ? (
+              <Kpi ltr={false} label={t.container[locale]} value={isolate(containerText[result.container.code]?.[locale] ? fmt(containerText[result.container.code][locale], result.container.values) : result.container.code, locale)} />
             ) : null}
             <div className="rounded-2xl bg-vault-900 p-4 text-white">
               <dt className="text-xs font-semibold text-vault-100/70">{t.scoreLabel[locale]}</dt>
@@ -682,6 +767,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                           </td>
                           <td className="num">
                             {r.qs && <span className="me-1 text-xs text-muted">{t.qs[locale]}</span>}
+                            {r.removed && <span className="me-1 text-xs text-muted">{t.removed[locale]}</span>}
                             {num(r.pct)}
                           </td>
                           <td className="num">{num(r.mg)}</td>
@@ -742,7 +828,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                           {b.role === "api" ? apiName : label(b.key, b.name)}
                         </td>
                         <td dir="ltr">{b.role === "api" ? "API" : roleLabels[b.role][locale]}</td>
-                        <td className="num">{num(b.kg, 3)}</td>
+                        <td className="num">
+                          {num(b.kg, 3)}
+                          {result.rows.find((row) => row.id === b.id)?.removed ? <span className="ms-1 text-xs text-muted">{t.removed[locale]}</span> : null}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -754,7 +843,39 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                   </tfoot>
                 </table>
               </TableWrap>
-              <p className="text-sm text-muted">{fmt(t.batchNote[locale], { f: result.batch.apiFactor })}</p>
+              <p className="text-sm text-muted">{isolate(fmt((isSolidOral(form) ? t.batchNote : t.batchNoteQs)[locale], { f: result.batch.apiFactor }), locale)}</p>
+            </div>
+          )}
+
+          {tab === "process" && !plan && result && (
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-line bg-white p-5">
+                <h4 className="mb-3 font-bold text-vault-900">{t.steps[locale]}</h4>
+                <ol className="list-decimal space-y-2 ps-5 text-sm leading-relaxed">
+                  {(result.steps ?? []).map((st) => (
+                    <li key={st.code}>{isolate(stepText[st.code]?.[locale] ?? st.code, locale)}</li>
+                  ))}
+                </ol>
+              </div>
+              <div className="rounded-2xl border border-line bg-white p-5">
+                <h4 className="mb-3 font-bold text-vault-900">{t.params[locale]}</h4>
+                <ul className="space-y-2 text-sm leading-relaxed">
+                  {result.process.map((p, i) => (
+                    <li key={`${p.code}-${i}`} className="flex gap-2">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-molecule-500" aria-hidden="true" />
+                      {say(processText, p, locale)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-line bg-white p-5">
+                <h4 className="mb-3 font-bold text-vault-900">{t.ipc[locale]}</h4>
+                <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed">
+                  {(result.ipc ?? []).map((c) => (
+                    <li key={c.code}>{isolate(ipcText[c.code]?.[locale] ?? c.code, locale)}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
 
@@ -878,8 +999,8 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                   <div className="rounded-2xl border border-line bg-white p-5">
                     <h4 className="mb-3 font-bold text-vault-900">{t.ipc[locale]}</h4>
                     <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed">
-                      {ipcList.map((c) => (
-                        <li key={c.en}>{c[locale]}</li>
+                      {(form === "er" ? ipcListEr : ipcList).map((c) => (
+                        <li key={c.en}>{isolate(c[locale], locale)}</li>
                       ))}
                     </ul>
                   </div>
@@ -956,7 +1077,11 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                       <span className="block h-full rounded-full bg-gradient-to-r from-molecule-500 to-capsule-400" style={{ width: `${r.score}%` }} />
                     </div>
                     <p className="mt-2 text-xs text-muted" dir="ltr">
-                      {num(r.weight, 0)} mg · {t.load[locale]} {num(r.load, 1)}%
+                      {isSolidOral(form)
+                        ? `${num(r.weight, 0)} mg · ${t.load[locale]} ${num(r.load, 1)}%`
+                        : isSemiSolid(form)
+                          ? `${num(result.packG ?? r.weight, 0)} g`
+                          : `${num(result.fillMl ?? r.weight, 1)} mL · ${num(result.apiPct, 1)}%`}
                     </p>
                     <p className="mt-4 text-xs font-bold text-emerald-700">{t.pros[locale]}</p>
                     <ul className="mt-1 space-y-1 text-sm leading-relaxed">
@@ -1030,6 +1155,16 @@ const OB_FORM: Record<DosageForm, { re: RegExp; label: string }> = {
   chew: { re: /CHEWABLE/, label: "TABLET, CHEWABLE" },
   odt: { re: /ORALLY DISINTEGRATING/, label: "TABLET, ORALLY DISINTEGRATING" },
   cap: { re: /^CAPSULE;ORAL$/, label: "CAPSULE;ORAL" },
+  er: { re: /EXTENDED|EXTENDED RELEASE/, label: "TABLET, EXTENDED RELEASE" },
+  dr: { re: /DELAYED|ENTERIC/, label: "TABLET, DELAYED RELEASE" },
+  inj_sol: { re: /INJECT|INJECTION/, label: "INJECTABLE" },
+  lyo: { re: /INJECT|POWDER/, label: "INJECTABLE" },
+  oph_sol: { re: /OPHTHALMIC|SOLUTION/, label: "SOLUTION;OPHTHALMIC" },
+  oral_sol: { re: /SOLUTION|SYRUP/, label: "SOLUTION;ORAL" },
+  oral_susp: { re: /SUSPENSION/, label: "SUSPENSION;ORAL" },
+  cream: { re: /CREAM/, label: "CREAM" },
+  gel: { re: /GEL/, label: "GEL" },
+  ointment: { re: /OINTMENT/, label: "OINTMENT" },
 };
 
 type ObBrand = { trade: string; applicant: string; rld: boolean; rs: boolean; discontinued: boolean; strengths: { label: string; match: boolean }[] };
