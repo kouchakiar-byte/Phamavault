@@ -290,8 +290,8 @@ export const referenceSections: RefSection[] = [
       {
         label: referenceLabels.inForce,
         value: bi(
-          "Q1A(R2)–Q1E (consolidated Q1 still in draft), Q2(R2) and Q14 (2023), Q3C(R9) (2024), Q3D(R2) (2022), M7(R2) (2023), M4 (CTD)",
-          `${ltr("Q1A(R2)–Q1E")} (گایدلاین یکپارچه Q1 هنوز پیش‌نویس است)، ${ltr("Q2(R2)")} و ${ltr("Q14")} (2023)، ${ltr("Q3C(R9)")} (2024)، ${ltr("Q3D(R2)")} (2022)، ${ltr("M7(R2)")} (2023)، ${ltr("M4 (CTD)")}`,
+          "ICH Q1 (Step 4, 17 November 2026; supersedes Q1A–Q1F and Q5C), Q2(R2) and Q14 (2023), Q3C(R9) (2024), Q3D(R2) (2022), M7(R2) (2023), M4 (CTD), M13A (2024), M13B (2026)",
+          `${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}؛ جایگزین ${ltr("Q1A–Q1F")} و ${ltr("Q5C")}، ${ltr("Q2(R2)")} و ${ltr("Q14")} در 2023، ${ltr("Q3C(R9)")} در 2024، ${ltr("Q3D(R2)")} در 2022، ${ltr("M7(R2)")} در 2023، ${ltr("M4")} برای CTD، ${ltr("M13A")} در 2024، ${ltr("M13B")} در 2026`,
         ),
       },
     ],
@@ -300,6 +300,7 @@ export const referenceSections: RefSection[] = [
       "ICH گایدلاین‌های هماهنگ کیفیت، ایمنی و اثربخشی و قالب CTD را تدوین می‌کند؛ PIC/S گایدلاین GMP مورد استفاده بازرسی‌های عضو را منتشر می‌کند.",
     ),
     links: [
+      { label: "ICH Q1 (2026)", url: "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/", note: bi("Stability guideline, Step 4 on 17 November 2026", `راهنمای پایداری، Step 4 در ${ltr("17 November 2026")}`) },
       { label: "ICH Quality guidelines", url: "https://www.ich.org/page/quality-guidelines", note: bi("Q1–Q14 (free)", "گایدلاین‌های Q1 تا Q14 (رایگان)") },
       { label: "ICH", url: "https://www.ich.org/", note: bi("All ICH guidelines", "همه گایدلاین‌های ICH") },
       { label: "PIC/S", url: "https://picscheme.org/", note: bi("GMP guide and publications", "گایدلاین GMP و انتشارات") },

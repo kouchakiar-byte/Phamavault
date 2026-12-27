@@ -198,7 +198,7 @@ function siteDrafts(): Draft[] {
   }
 
   for (const item of regulatory.ich) {
-    drafts.push({ kind: "regulatory", title: `${item.code} ${item.en}`, path: "regulatory", maxWindows: 1, text: `${item.code}\n${item.en}\n${item.fa}` });
+    drafts.push({ kind: "regulatory", title: `${item.code} ${item.en}`, path: "regulatory", maxWindows: 1, text: `${item.code}\n${item.en}\n${item.fa}\n${item.status.en}\n${item.summary.en}` });
   }
   const walk = (items: { code: string; en: string; fa: string; sub?: { code: string; en: string; fa: string }[] }[]) => {
     for (const item of items) {

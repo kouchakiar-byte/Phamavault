@@ -655,7 +655,7 @@
   ]
  },
  "QC-022": {
-  "purpose": "تعیین روش طراحی، اجرا، آزمون، ارزیابی و گزارش مطالعات پایداری محصولات نهایی به منظور تعیین و تأیید عمر قفسه‌ای و شرایط نگهداری، مطابق ICH Q1A(R2) و راهنماهای مرتبط. این دستورالعمل تضمین می‌کند که داده‌های پایداری قابل اعتماد، قابل ردیابی و کافی برای تصمیم‌های ثبت، آزادسازی و تغییرات باشند.",
+  "purpose": "تعیین روش طراحی، اجرا، آزمون، ارزیابی و گزارش مطالعات پایداری محصولات نهایی به منظور تعیین و تأیید عمر قفسه‌ای و شرایط نگهداری، مطابق ICH Q1 (پذیرش Step 4 در 17 November 2026) و راهنماهای مرتبط. این دستورالعمل تضمین می‌کند که داده‌های پایداری قابل اعتماد، قابل ردیابی و کافی برای تصمیم‌های ثبت، آزادسازی و تغییرات باشند.",
   "scope": "مطالعات پایداری ثبت (رسمی)، پایداری مستمر پس از ورود به بازار، مطالعات پس از تغییر، پایداری حین مصرف (In-use) و مطالعات نوری محصولات نهایی تولیدشده در کارخانه یا به سفارش آن. برنامه‌ریزی و حاکمیت برنامه پایداری مستمر در QA-029، پایداری مرحله توسعه در RND-010 و کار با اتاقک‌های پایداری در QC-023 آمده است.",
   "responsibilities": [
    {
@@ -698,7 +698,7 @@
    },
    {
     "term": "تغییر قابل توجه (Significant change)",
-    "def": "طبق ICH Q1A(R2): تغییر 5% مقدار ماده مؤثره نسبت به مقدار اولیه، تجاوز هر محصول تخریب از حد پذیرش، یا عدم انطباق ظاهر، خواص فیزیکی، pH یا انحلال با معیار پذیرش."
+    "def": "طبق ICH Q1: تغییر 5% مقدار ماده مؤثره نسبت به مقدار اولیه، تجاوز هر محصول تخریب از حد پذیرش، یا عدم انطباق ظاهر، خواص فیزیکی، pH یا انحلال با معیار پذیرش."
    },
    {
     "term": "روش نشان‌دهنده پایداری (Stability-indicating method)",
@@ -778,7 +778,7 @@
   ],
   "acceptance": [
    "همه نتایج در طول عمر قفسه‌ای در محدوده مشخصات عمر قفسه‌ای (Shelf-life specification) ثبت‌شده محصول باشد.",
-   "عدم وقوع تغییر قابل توجه طبق ICH Q1A(R2) در شرایط تسریع‌شده برای پشتیبانی از برون‌یابی؛ در غیر این صورت عمر قفسه‌ای فقط بر پایه داده بلندمدت واقعی.",
+   "عدم وقوع تغییر قابل توجه طبق ICH Q1 در شرایط تسریع‌شده برای پشتیبانی از برون‌یابی؛ در غیر این صورت عمر قفسه‌ای فقط بر پایه داده بلندمدت واقعی.",
    "تحمل شرایط اتاقک: دما ±2 °C و رطوبت نسبی ±5% نسبت به مقدار تنظیمی.",
    "برداشت نمونه‌ها 100% در پنجره مجاز و تکمیل آزمون در مهلت 30 روز پس از برداشت (شاخص پایش).",
    "عمر قفسه‌ای پیشنهادی: نقطه‌ای که حد اطمینان یک‌طرفه 95% خط رگرسیون معیار پذیرش را قطع می‌کند، یا کمتر."
@@ -820,10 +820,10 @@
    "صورت‌جلسه امحای نمونه‌های باقی‌مانده"
   ],
   "references": [
-   "ICH Q1A(R2) Stability Testing of New Drug Substances and Products",
-   "ICH Q1B Photostability Testing of New Drug Substances and Products",
-   "ICH Q1D Bracketing and Matrixing Designs for Stability Testing",
-   "ICH Q1E Evaluation for Stability Data",
+   "ICH Q1 Stability Testing of Drug Substances and Drug Products (Step 4, 17 November 2026; supersedes Q1A–Q1F and Q5C)",
+   "ICH Q1 Section 8 Photostability (formerly Q1B)",
+   "ICH Q1 Annex 1 Reduced Stability Protocol Design (formerly Q1D)",
+   "ICH Q1 Section 13 and Annex 2 Evaluation and Stability Modelling (formerly Q1E)",
    "WHO TRS 1010 Annex 10, Stability testing of active pharmaceutical ingredients and finished pharmaceutical products (2018)",
    "EU GMP Part I Chapter 6 (Quality Control), On-going stability programme"
   ]
@@ -918,7 +918,7 @@
     "steps": [
      "هر خروج از شرایط را با زمان شروع و پایان، مقدار حداکثر یا حداقل، مدت و علت احتمالی در فرم ثبت کنید.",
      "خروج‌های کوتاه ناشی از باز کردن در که در زمان بازیابی احرازشده برطرف شوند، به عنوان رخداد اجتناب‌ناپذیر ثبت و در گزارش دوره‌ای بررسی می‌شوند.",
-     "خروج طولانی‌تر از زمان بازیابی، یا هر خروج بیش از 24 ساعت طبق ICH Q1A(R2)، به‌عنوان انحراف طبق QA-006 ثبت و اثر آن بر هر مطالعه ارزیابی شود.",
+     "خروج طولانی‌تر از زمان بازیابی، یا هر خروج بیش از 24 ساعت طبق ICH Q1، به‌عنوان انحراف طبق QA-006 ثبت و اثر آن بر هر مطالعه ارزیابی شود.",
      "در ارزیابی اثر، شدت و مدت خروج، MKT دوره، حساسیت محصول، نزدیکی به نقطه زمانی آزمون و شرایط مطالعه را در نظر بگیرید و تصمیم (ادامه، افزودن آزمون، تکرار یا ابطال نقطه زمانی) را مستند کنید.",
      "نتیجه ارزیابی را در گزارش پایداری مطالعات متأثر ذکر کنید."
     ]
@@ -974,7 +974,7 @@
    "گواهی‌های کالیبراسیون حسگرها و سوابق نگهداری"
   ],
   "references": [
-   "ICH Q1A(R2) Stability Testing of New Drug Substances and Products, section 2.2.7 (Storage conditions)",
+   "ICH Q1 Stability Testing of Drug Substances and Drug Products, Section 7 (Storage conditions)",
    "EU GMP Annex 15 Qualification and Validation",
    "WHO TRS 961 Annex 9 and its Technical Supplement: Temperature mapping of storage areas",
    "USP <1079.4> Temperature Mapping for the Qualification of Storage Areas",

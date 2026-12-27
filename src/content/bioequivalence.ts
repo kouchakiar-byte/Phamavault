@@ -17,8 +17,8 @@ export const be = {
   ),
   back: bi("Regulatory Affairs", "امور رگولاتوری"),
   note: bi(
-    "Summarised from ICH M13A (2024), ICH M9 (2019), the EMA Guideline on the Investigation of Bioequivalence, FDA guidances and WHO TRS 1003. For products registered in Iran, follow the current Iran FDA bioequivalence requirements and its list of reference products.",
-    "خلاصه‌شده از ICH M13A (2024)، ICH M9 (2019)، راهنمای EMA درباره بررسی Bioequivalence، راهنماهای FDA و WHO TRS 1003. برای فرآورده‌هایی که در ایران ثبت می‌شوند، الزامات جاری سازمان غذا و دارو درباره مطالعات BE و فهرست فرآورده‌های مرجع آن ملاک است.",
+    "Summarised from ICH M13A (2024), ICH M13B (2026), ICH M9 (2019), ICH M10 (2022), the EMA Guideline on the Investigation of Bioequivalence, FDA guidances and WHO TRS 1003. For products registered in Iran, follow the current Iran FDA bioequivalence requirements and its list of reference products.",
+    "خلاصه‌شده از ICH M13A (2024)، ICH M13B (2026)، ICH M9 (2019)، ICH M10 (2022)، راهنمای EMA درباره بررسی Bioequivalence، راهنماهای FDA و WHO TRS 1003. برای فرآورده‌هایی که در ایران ثبت می‌شوند، الزامات جاری سازمان غذا و دارو درباره مطالعات BE و فهرست فرآورده‌های مرجع آن ملاک است.",
   ),
 
   // ---------- Concepts ----------
@@ -100,12 +100,16 @@ export const be = {
     bi("Fixed-dose combinations qualify only when every active substance meets the BCS criteria.", "ترکیب‌های ثابت (FDC) فقط وقتی واجد شرایط‌اند که همه مواد مؤثره معیارهای BCS را داشته باشند."),
   ],
 
-  strengthsTitle: bi("Waiver for additional strengths", "Waiver برای قدرت‌های اضافی"),
+  strengthsTitle: bi("Waiver for additional strengths (ICH M13B)", "Waiver برای قدرت‌های اضافی (ICH M13B)"),
   strengths: [
+    bi("ICH M13B, adopted at Step 4 on 23 July 2026, sets the additional-strength biowaiver for immediate-release solid oral dosage forms after in vivo BE has been shown for at least one strength, the biobatch, under M13A.", "راهنمای ICH M13B که در 23 July 2026 در Step 4 پذیرفته شد، Biowaiver قدرت اضافی را برای اشکال جامد خوراکی Immediate-release تعیین می‌کند، پس از آنکه BE درون‌تنی دست‌کم برای یک قدرت، یعنی Biobatch، طبق M13A نشان داده شده باشد."),
     bi("Same manufacturer and manufacturing process for all strengths.", "تولیدکننده و فرایند ساخت یکسان برای همه قدرت‌ها."),
-    bi("Qualitatively the same composition; quantitatively proportional (or justified small differences in coating, capsule shell, colour or flavour).", "ترکیب کیفی یکسان و از نظر کمی متناسب (یا تفاوت‌های جزئی توجیه‌شده در پوشش، پوسته کپسول، رنگ یا طعم)."),
-    bi("Linear pharmacokinetics over the strength range; when not linear, the strength most sensitive to differences is studied.", "فارماکوکینتیک خطی در محدوده قدرت‌ها؛ در غیر این صورت، قدرتی که به تفاوت‌ها حساس‌تر است مطالعه می‌شود."),
-    bi("Comparative dissolution profiles of each additional strength against the biobatch strength are similar (f2 ≥ 50, or ≥ 85% in 15 min).", "پروفایل انحلال مقایسه‌ای هر قدرت اضافی با قدرت Biobatch مشابه است (f2 ≥ 50 یا ≥ 85% در 15 min)."),
+    bi("Qualitatively the same composition; quantitatively proportional, with justified deviations that depend on whether the product is high-risk or non-high-risk as described in M13A and M13B.", "ترکیب کیفی یکسان و از نظر کمی متناسب، با انحراف‌های توجیه‌شده که به High-risk یا Non-high-risk بودن فرآورده طبق M13A و M13B بستگی دارد."),
+    bi("For non-high-risk products, M13B allows justified deviations from direct proportionality within the stated excipient-function levels, provided dissolution similarity is shown. High-risk products, including many low-solubility products with formulation-enhanced PK, need tighter proportionality of the critical solubilising or carrier excipients.", "برای فرآورده‌های Non-high-risk، M13B انحراف توجیه‌شده از تناسب مستقیم را در سطوح کارکرد Excipient مجاز می‌داند، به شرط اثبات شباهت انحلال. فرآورده‌های High-risk، از جمله بسیاری از مواد کم‌محلول با PK تقویت‌شده توسط فرمولاسیون، به تناسب سخت‌گیرانه‌تر Excipientهای بحرانی حل‌کننده یا حامل نیاز دارند."),
+    bi("PK dose proportionality over the strength range; when PK is not proportional, the strengths needed for the BE conclusion are studied as M13A and M13B describe.", "تناسب دوز PK در محدوده قدرت‌ها؛ وقتی PK متناسب نیست، قدرت‌های لازم برای نتیجه‌گیری BE طبق M13A و M13B مطالعه می‌شوند."),
+    bi("Comparative dissolution of each additional strength against the biobatch strength under the conditions in M13B (QC method and standardised multimedia, as applicable).", "انحلال مقایسه‌ای هر قدرت اضافی در برابر قدرت Biobatch در شرایط M13B (روش QC و محیط‌های استاندارد چندگانه، در صورت کاربرد)."),
+    bi("When composition is not proportional, a bracketing approach may allow in vivo BE at the extreme strengths, with the intermediate strength supported by dissolution.", "وقتی ترکیب متناسب نیست، رویکرد Bracketing ممکن است BE درون‌تنی را در قدرت‌های حدی مجاز کند و قدرت میانی با انحلال پشتیبانی شود."),
+    bi("Fixed-dose combinations follow the same principles for each active substance. In a monolithic FDC the other actives may be treated as excipients when assessing proportionality of one component.", "ترکیب‌های با دوز ثابت برای هر ماده مؤثره از همین اصول پیروی می‌کنند. در FDC یکپارچه، هنگام ارزیابی تناسب یک جزء، مواد مؤثره دیگر ممکن است مانند Excipient در نظر گرفته شوند."),
   ],
 
   // ---------- Sample size ----------
@@ -150,7 +154,7 @@ export const be = {
   checklist: [
     bi("Justification of the reference product, its batch, origin and assay (test and reference assay should not differ by more than 5%).", "توجیه فرآورده مرجع، شماره بچ، منبع تهیه و Assay آن (تفاوت Assay آزمون و مرجع بهتر است بیش از 5% نباشد)."),
     bi("Test batch at least 1/10 of production scale or 100,000 units, whichever is greater, made by the commercial process (EMA).", "بچ آزمون دست‌کم 1/10 مقیاس تولید یا 100000 واحد (هر کدام بیشتر)، ساخته‌شده با فرایند تجاری (EMA)."),
-    bi("Ethics committee approval, informed consent, GCP (ICH E6) and inclusion/exclusion criteria.", "تأیید کمیته اخلاق، رضایت آگاهانه، رعایت GCP (ICH E6) و معیارهای ورود و خروج."),
+    bi("Ethics committee approval, informed consent, GCP (ICH E6(R3): Principles and Annex 1 adopted 6 January 2025; Annex 2 adopted 3 June 2026) and inclusion/exclusion criteria.", "تأیید کمیته اخلاق، رضایت آگاهانه، رعایت GCP (ICH E6(R3): اصول و Annex 1 پذیرفته‌شده در 6 January 2025؛ Annex 2 پذیرفته‌شده در 3 June 2026) و معیارهای ورود و خروج."),
     bi("Sample-size calculation, randomisation, washout, sampling schedule and standardised meals, fluid intake and posture.", "محاسبه حجم نمونه، تصادفی‌سازی، Washout، برنامه نمونه‌برداری و استانداردسازی وعده‌ها، مصرف مایعات و وضعیت بدن."),
     bi("Bioanalytical method validation and incurred sample reanalysis (ISR) per ICH M10.", "Validation روش Bioanalytical و Incurred sample reanalysis (ISR) طبق ICH M10."),
     bi("Statistical analysis plan fixed before unblinding: model, handling of outliers and dropouts, and no post-hoc exclusion for PK reasons alone.", "طرح تحلیل آماری پیش از بازگشایی کور تعیین شود: مدل، نحوه برخورد با داده‌های پرت و ریزش، و عدم حذف پسینی داوطلب فقط به دلایل PK."),
@@ -173,13 +177,15 @@ export const be = {
 
   refsTitle: bi("References", "مراجع"),
   refs: [
-    "ICH M13A: Bioequivalence for Immediate-Release Solid Oral Dosage Forms (2024).",
+    "ICH M13A: Bioequivalence for Immediate-Release Solid Oral Dosage Forms (Step 4, 23 July 2024).",
+    "ICH M13B: Bioequivalence for Immediate-Release Solid Oral Dosage Forms: Additional Strengths Biowaiver (Step 4, 23 July 2026). https://ich.org/guidelines/m13b/",
     "ICH M9: Biopharmaceutics Classification System-Based Biowaivers (2019).",
     "ICH M10: Bioanalytical Method Validation and Study Sample Analysis (2022).",
+    "ICH E6(R3): Good Clinical Practice (Principles and Annex 1, 6 January 2025; Annex 2, 3 June 2026).",
     "EMA CPMP/EWP/QWP/1401/98 Rev. 1/Corr**: Guideline on the Investigation of Bioequivalence (2010).",
     "EMA/CPMP/EWP/280/96 Corr1: Guideline on the pharmacokinetic and clinical evaluation of modified release dosage forms (2014).",
-    "FDA Guidance: Statistical Approaches to Establishing Bioequivalence (2001; revised draft 2022).",
-    "FDA Guidance: Bioequivalence Studies With Pharmacokinetic Endpoints for Drugs Submitted Under an ANDA (draft 2021).",
+    "FDA Guidance: Statistical Approaches to Establishing Bioequivalence (final, 29 May 2026).",
+    "FDA Guidance: Bioequivalence Studies With Pharmacokinetic Endpoints for Drugs Submitted Under an ANDA (final, 29 May 2026).",
     "FDA Draft Guidance on Warfarin Sodium (product-specific, NTI approach).",
     "WHO TRS 1003, Annex 6: Multisource (generic) pharmaceutical products: guidelines on registration requirements to establish interchangeability (2017).",
     "Schütz H. et al. PowerTOST: Power and Sample Size for (Bio)Equivalence Studies, R package.",
