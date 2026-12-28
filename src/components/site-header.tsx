@@ -14,7 +14,7 @@ import { AccountLink } from "./account-link";
 import { LanguageSwitcher } from "./language-switcher";
 import { HoverMenu } from "./hover-menu";
 import { Logo } from "./logo";
-import { MobileNav } from "./mobile-nav";
+import { HeaderLink, MobileNav } from "./mobile-nav";
 import { SiteSearch } from "./site-search";
 import { Container } from "./ui";
 
@@ -33,15 +33,15 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur">
       <Container className="relative flex h-18 items-center justify-between gap-3 xl:gap-4">
         <div className="flex items-center gap-2">
-          <Link href={href(locale)} aria-label="PharmaVault">
+          <HeaderLink href={href(locale, "#top")} aria-label="PharmaVault">
             <Logo />
-          </Link>
-          <Link
-            href={href(locale)}
+          </HeaderLink>
+          <HeaderLink
+            href={href(locale, "#top")}
             className="header-home hidden whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-vault-800 transition hover:text-molecule-700 min-[500px]:block lg:hidden 2xl:block"
           >
             {nav.home[locale]}
-          </Link>
+          </HeaderLink>
           <div className="account-link-narrow max-[349px]:hidden lg:hidden">
             <AccountLink locale={locale} variant="header" />
           </div>
@@ -176,7 +176,7 @@ export async function SiteHeader() {
             menuLabel={nav.menu[locale]}
             closeLabel={nav.close[locale]}
             items={[
-              { href: href(locale), label: nav.home[locale] },
+              { href: href(locale, "#top"), label: nav.home[locale] },
               { href: href(locale, "ai"), label: aiCopy.nav[locale] },
               { href: href(locale, "interview"), label: interviewCopy.title[locale], accent: true },
               ...sections.map((s) => ({ href: href(locale, s.href), label: s.title[locale] })),

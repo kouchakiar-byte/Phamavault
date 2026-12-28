@@ -2,8 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
+
+// Next can preserve the current scroll offset when a link repeats the same URL.
+export function HeaderLink({ href, ...props }: ComponentProps<typeof Link> & { href: string }) {
+  return (
+    <Link
+      {...props}
+      href={href}
+      onNavigate={(event) => {
+        if (href === location.pathname + "#top") {
+          if (!location.search && location.hash === "#top") event.preventDefault();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }}
+    />
+  );
+}
 
 /** `accent`: shown as a gold pill so it stands out in the list. */
 type Item = { href: string; label: string; accent?: boolean };
@@ -47,10 +63,10 @@ export function MobileNav({ items, menuLabel, closeLabel, footer, cta, ctaAfter 
                     {cta}
                   </div>
                 )}
-                <Link
+                <HeaderLink
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  aria-current={pathname === item.href ? "page" : undefined}
+                  aria-current={pathname === item.href.replace(/#top$/, "") ? "page" : undefined}
                   className={
                     item.accent
                       ? "my-1 block rounded-xl border border-capsule-400/60 bg-capsule-50 px-3 py-2.5 font-bold text-capsule-700 hover:bg-capsule-100"
@@ -58,7 +74,7 @@ export function MobileNav({ items, menuLabel, closeLabel, footer, cta, ctaAfter 
                   }
                 >
                   {item.label}
-                </Link>
+                </HeaderLink>
               </li>
             ))}
           </ul>
