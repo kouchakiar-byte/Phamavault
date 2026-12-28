@@ -195,7 +195,7 @@ export const freeHandbooks: FreeHandbook[] = [
     slug: "validation",
     issue: 3,
     published: "2026-11-02",
-    title: bi("Validation of analytical procedures — an applied handbook", "راهنمای کاربردی صحه‌گذاری روش‌های آنالیز (Validation)"),
+    title: bi("Analytical method validation (ICH Q2(R2)/Q14) — an applied handbook", "راهنمای کاربردی صحه‌گذاری روش آنالیز (Analytical Method Validation · ICH Q2(R2)/Q14)"),
     subtitle: bi(
       "From ICH Q2(R2) and Q14 to verification and method transfer: specificity and forced degradation, range and response, accuracy and precision, DL and QL, robustness and system suitability, case studies and worked calculations.",
       "از ICH Q2(R2) و Q14 تا Verification و انتقال روش: Specificity و Forced degradation، Range و Response، Accuracy و Precision، DL و QL، Robustness و System suitability، مطالعات موردی و مسائل محاسباتی حل‌شده.",

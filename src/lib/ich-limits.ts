@@ -14,6 +14,9 @@ export const q3cSolvents: [string, string, number][] = [
   ["Formamide", "فرمامید", 2.2], ["2-Methoxyethanol", "2-متوکسی‌اتانول", 0.5], ["2-Ethoxyethanol", "2-اتوکسی‌اتانول", 1.6],
   ["1,2-Dimethoxyethane", "1،2-دی‌متوکسی‌اتان", 1.0], ["1,2-Dichloroethene", "1،2-دی‌کلرواتن", 18.7], ["Trichloroethylene", "تری‌کلرواتیلن", 0.8],
   ["Methylbutyl ketone", "متیل بوتیل کتون", 0.5], ["Nitromethane", "نیترومتان", 0.5], ["Sulfolane", "سولفولان", 1.6], ["Tetralin", "تترالین", 1.0],
+  ["Cyclopentyl methyl ether (CPME)", "سیکلوپنتیل متیل اتر (CPME)", 15.0],
+  ["Tertiary-butyl alcohol (TBA)", "ترشری-بوتیل الکل (TBA)", 35.0],
+  ["Methylisobutylketone (MIBK)", "متیل ایزوبوتیل کتون (MIBK)", 45.0],
   ["Class 3 solvent (e.g. ethanol, acetone, ethyl acetate, 2-propanol)", "حلال کلاس 3 (مانند اتانول، استون، اتیل استات، ایزوپروپانول)", 50],
 ];
 

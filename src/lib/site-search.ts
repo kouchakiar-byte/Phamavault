@@ -1,4 +1,5 @@
 import { calculationPath, calculations } from "@/content/calculations";
+import { qcCategories } from "@/content/qc-hub";
 import { referenceSections } from "@/content/references";
 import { searchCopy } from "@/content/search";
 import { saltForms } from "@/content/salt-forms";
@@ -212,6 +213,19 @@ function buildStatic(): Entry[] {
         sub: c.title,
         path: calculationPath(c.key),
         extra: keys(c.title.en, c.title.fa, "equation" in c ? String(c.equation) : "", calculatorAliases[c.key]),
+      }),
+    );
+  }
+
+  for (const c of qcCategories) {
+    out.push(
+      entry({
+        group: "sections",
+        section: "qc",
+        title: c.title,
+        sub: c.lead,
+        path: `qc/${c.slug}`,
+        extra: keys(c.lead.en, c.lead.fa, c.highlights.map((h) => `${h.en} ${h.fa}`).join(" "), c.sections.map((s) => `${s.label.en} ${s.label.fa}`).join(" ")),
       }),
     );
   }

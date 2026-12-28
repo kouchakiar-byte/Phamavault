@@ -76,7 +76,7 @@ export function knowledgeCenterDrafts(): Draft[] {
   const drafts: Draft[] = [];
 
   push(drafts, draft("qc", qc.title.fa, "qc", flatten(qc), { maxWindows: 8 }));
-  push(drafts, draft("qc", qcMore.specTitle.fa, "qc#spec", flatten(qcMore), { maxWindows: 8 }));
+  push(drafts, draft("qc", qcMore.specTitle.fa, "qc/specifications-physicochemical#spec", flatten(qcMore), { maxWindows: 8 }));
   push(drafts, draft("qa", qaKnowledge.pqsTitle.fa, "qa", flatten(qaKnowledge), { maxWindows: 6 }));
   push(drafts, draft("qa", qaMore.gmpTitle.fa, "qa#gmp", flatten(qaMore), { maxWindows: 8 }));
 

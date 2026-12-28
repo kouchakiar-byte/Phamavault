@@ -284,8 +284,8 @@ export const qc = {
   ],
 
   validationTitle: bi(
-    "Analytical method validation: characteristics by type of procedure (ICH Q2)",
-    `اعتبارسنجی روش آنالیز: ویژگی‌ها بر حسب نوع روش ${ltr("(ICH Q2)")}`,
+    "Analytical method validation: characteristics by type of procedure (ICH Q2(R2))",
+    `اعتبارسنجی روش آنالیز: ویژگی‌ها بر حسب نوع روش ${ltr("(ICH Q2(R2))")}`,
   ),
   characteristic: bi("Characteristic", "ویژگی"),
   procedures: [
@@ -305,17 +305,24 @@ export const qc = {
     { name: bi("Range", "گستره"), cells: [false, true, false, true] },
   ],
   validationNote: bi(
-    "Robustness is evaluated during development. For quantitative impurity tests the detection limit may also be needed.",
-    "استحکام روش (Robustness) در مرحله توسعه ارزیابی می‌شود. برای آزمون کمّی ناخالصی ممکن است حد تشخیص هم لازم باشد.",
+    "ICH Q2(R2) and ICH Q14 (both Step 4, 1 November 2023) place this matrix inside the analytical procedure lifecycle. Robustness is evaluated during development. For quantitative impurity tests the detection limit may also be needed. Compendial procedures are verified under USP <1226>; in-house methods follow USP <1225> together with Q2(R2).",
+    `ICH Q2(R2) و ICH Q14 (هر دو Step 4، ${ltr("1 November 2023")}) این ماتریس را در چرخه عمر روش آنالیز قرار می‌دهند. استحکام روش (Robustness) در مرحله توسعه ارزیابی می‌شود. برای آزمون کمّی ناخالصی ممکن است حد تشخیص هم لازم باشد. روش‌های فارماکوپه‌ای طبق ${ltr("USP <1226>")} تصدیق می‌شوند؛ روش‌های داخلی طبق ${ltr("USP <1225>")} همراه با Q2(R2) اعتبارسنجی می‌شوند.`,
   ),
 
-  oosTitle: bi("Investigating out-of-specification (OOS) results", "بررسی نتایج خارج از Specification (OOS)"),
+  oosTitle: bi("Investigating out-of-specification (OOS) results (FDA, May 2022)", `بررسی نتایج خارج از Specification ${ltr("(OOS · FDA, May 2022)")}`),
   oos: [
     {
-      title: bi("Phase I — laboratory investigation", "مرحله اول — بررسی آزمایشگاهی"),
+      title: bi("Phase Ia — obvious laboratory error", "مرحله Ia — خطای آزمایشگاهی آشکار"),
       text: bi(
-        "Analyst and supervisor check calculations, instrument and system suitability, standards, reagents and sample preparation, keeping the original solutions. A result is invalidated only for a documented, assignable laboratory error.",
-        "آنالیست و سرپرست، محاسبات، دستگاه و System suitability، استانداردها، معرف‌ها و آماده‌سازی نمونه را بررسی می‌کنند و محلول‌های اولیه نگه داشته می‌شود. نتیجه فقط در صورت خطای آزمایشگاهی مشخص و مستند باطل می‌شود.",
+        "FDA Guidance for Industry, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (May 2022): if the error is obvious, such as a spilled solution or an incomplete transfer, the analyst documents it at once. The result is invalidated only for a documented, assignable laboratory error. Testing is not continued merely to see what result a known error would give.",
+        `طبق راهنمای FDA با عنوان Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (${ltr("May 2022")}): اگر خطا آشکار باشد، مانند ریختن محلول یا انتقال ناقص، آنالیست همان موقع آن را ثبت می‌کند. نتیجه فقط برای خطای آزمایشگاهی مستند و قابل انتساب باطل می‌شود. آزمون صرفاً برای دیدن نتیجه حاصل از خطای معلوم ادامه داده نمی‌شود.`,
+      ),
+    },
+    {
+      title: bi("Phase Ib — extended laboratory investigation", "مرحله Ib — بررسی آزمایشگاهی گسترده"),
+      text: bi(
+        "If no obvious error is found, the supervisor reviews the method, raw data, calculations, instrument and system suitability, standards, reagents and sample preparation before test preparations are discarded. Phase II starts only when this laboratory investigation finds no assignable laboratory cause.",
+        "اگر خطای آشکار یافت نشود، سرپرست روش، داده خام، محاسبات، دستگاه و System suitability، استانداردها، معرف‌ها و آماده‌سازی نمونه را پیش از دور ریختن محلول‌های آزمون بررسی می‌کند. مرحله II فقط وقتی آغاز می‌شود که این بررسی آزمایشگاهی علت آزمایشگاهی قابل انتساب پیدا نکند.",
       ),
     },
     {
@@ -334,8 +341,8 @@ export const qc = {
     },
   ],
   oosRef: bi(
-    "FDA Guidance: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production; MHRA OOS guidance.",
-    "FDA Guidance: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production؛ راهنمای OOS سازمان MHRA.",
+    "FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (May 2022). Phase Ia is the immediate check for a clear laboratory error; Phase Ib is the extended laboratory investigation that must finish before Phase II. MHRA OOS guidance remains a supporting reference.",
+    `FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (${ltr("May 2022")}). مرحله Ia بررسی فوری خطای آزمایشگاهی آشکار است؛ مرحله Ib بررسی آزمایشگاهی گسترده است که باید پیش از مرحله II تمام شود. راهنمای OOS سازمان MHRA مرجع کمکی باقی می‌ماند.`,
   ),
 
   // ---------- Impurities ----------
@@ -367,7 +374,7 @@ export const qc = {
   ),
 
   // ---------- Residual solvents ----------
-  solventsTitle: bi("Residual solvents (ICH Q3C · USP <467>)", `حلال‌های باقیمانده ${ltr("(ICH Q3C · USP <467>)")}`),
+  solventsTitle: bi("Residual solvents (ICH Q3C(R9) · USP <467>)", `حلال‌های باقیمانده ${ltr("(ICH Q3C(R9) · USP <467>)")}`),
   solventCols: { cls: bi("Class", "رده"), meaning: bi("Meaning", "مفهوم"), examples: bi("Examples and concentration limits (ppm)", "نمونه‌ها و حد غلظت (ppm)") },
   solvents: [
     {
@@ -378,7 +385,7 @@ export const qc = {
     {
       cls: "2",
       meaning: bi("Limit: non-genotoxic toxicity; each solvent has a PDE.", "محدود شود: سمیت غیرژنوتوکسیک؛ هر حلال PDE مشخص دارد."),
-      examples: "Acetonitrile 410 · Chloroform 60 · Dichloromethane 600 · N,N-Dimethylformamide 880 · Hexane 290 · Methanol 3000 · Tetrahydrofuran 720 · Toluene 890",
+      examples: "Acetonitrile 410 · Chloroform 60 · Dichloromethane 600 · N,N-Dimethylformamide 880 · Hexane 290 · Methanol 3000 · Tetrahydrofuran 720 · Toluene 890 · CPME 1500 · TBA 3500 · MIBK 4500",
     },
     {
       cls: "3",
@@ -387,25 +394,31 @@ export const qc = {
     },
   ],
   solventsNote: bi(
-    "Concentration limits assume a daily intake of 10 g of drug product (Option 1); Option 2 allows the sum over all components, against the PDE.",
-    `حدود غلظت بر پایه مصرف روزانه 10 گرم فرآورده است (گزینه 1)؛ در گزینه 2 مجموع همه اجزا با PDE مقایسه می‌شود.`,
+    "ICH Q3C(R9) (January 2024) is the current guideline. Concentration limits assume a daily intake of 10 g of drug product (Option 1); Option 2 allows the sum over all components, against the PDE. Class 2 also includes cyclopentyl methyl ether (PDE 15.0 mg/day), tertiary-butyl alcohol (35.0 mg/day) and methylisobutylketone (45.0 mg/day). ICH Q3C(R10) reached Step 2b on 16 November 2026 and is under public consultation: the draft proposes a DMF PDE of 1.7 mg/day (from 8.8 mg/day) and an ethylene glycol PDE of 14.2 mg/day for patients aged 1 year and older (from 6.2 mg/day), while dichloromethane stays at 6.0 mg/day. Q3C(R9) remains the active guideline until Step 4.",
+    `راهنمای جاری ${ltr("ICH Q3C(R9)")} (${ltr("January 2024")}) است. حدود غلظت بر پایه مصرف روزانه 10 گرم فرآورده است (گزینه 1)؛ در گزینه 2 مجموع همه اجزا با PDE مقایسه می‌شود. رده 2 شامل سیکلوپنتیل متیل اتر (${ltr("PDE 15.0 mg/day")})، ترشری-بوتیل الکل (${ltr("35.0 mg/day")}) و متیل ایزوبوتیل کتون (${ltr("45.0 mg/day")}) نیز هست. ${ltr("ICH Q3C(R10)")} در ${ltr("16 November 2026")} به ${ltr("Step 2b")} رسید و در مشاوره عمومی است: پیش‌نویس PDE مربوط به DMF را ${ltr("1.7 mg/day")} (از ${ltr("8.8 mg/day")}) و PDE اتیلن گلیکول را برای بیماران یک‌ساله و بالاتر ${ltr("14.2 mg/day")} (از ${ltr("6.2 mg/day")}) پیشنهاد می‌کند و دی‌کلرومتان در ${ltr("6.0 mg/day")} می‌ماند. تا ${ltr("Step 4")}، ${ltr("Q3C(R9)")} راهنمای فعال است.`,
   ),
 
   // ---------- Elemental impurities ----------
-  elementsTitle: bi("Elemental impurities (ICH Q3D · USP <232>)", `ناخالصی‌های عنصری ${ltr("(ICH Q3D · USP <232>)")}`),
-  elementCols: { element: bi("Element", "عنصر"), cls: bi("Class", "رده"), oral: bi("Oral PDE (µg/day)", "PDE خوراکی (میکروگرم در روز)"), parenteral: bi("Parenteral PDE (µg/day)", "PDE تزریقی (میکروگرم در روز)") },
+  elementsTitle: bi("Elemental impurities (ICH Q3D(R2) · USP <232>)", `ناخالصی‌های عنصری ${ltr("(ICH Q3D(R2) · USP <232>)")}`),
+  elementCols: {
+    element: bi("Element", "عنصر"),
+    cls: bi("Class", "رده"),
+    oral: bi("Oral PDE (µg/day)", "PDE خوراکی (میکروگرم در روز)"),
+    parenteral: bi("Parenteral PDE (µg/day)", "PDE تزریقی (میکروگرم در روز)"),
+    cutaneous: bi("Cutaneous PDE (µg/day)", "PDE پوستی (میکروگرم در روز)"),
+  },
   elements: [
-    { element: "Cd", cls: "1", oral: "5", parenteral: "2" },
-    { element: "Pb", cls: "1", oral: "5", parenteral: "5" },
-    { element: "As", cls: "1", oral: "15", parenteral: "15" },
-    { element: "Hg", cls: "1", oral: "30", parenteral: "3" },
-    { element: "Co", cls: "2A", oral: "50", parenteral: "5" },
-    { element: "V", cls: "2A", oral: "100", parenteral: "10" },
-    { element: "Ni", cls: "2A", oral: "200", parenteral: "20" },
+    { element: "Cd", cls: "1", oral: "5", parenteral: "2", cutaneous: "20" },
+    { element: "Pb", cls: "1", oral: "5", parenteral: "5", cutaneous: "50" },
+    { element: "As", cls: "1", oral: "15", parenteral: "15", cutaneous: "30" },
+    { element: "Hg", cls: "1", oral: "30", parenteral: "3", cutaneous: "30" },
+    { element: "Co", cls: "2A", oral: "50", parenteral: "5", cutaneous: "50" },
+    { element: "V", cls: "2A", oral: "100", parenteral: "10", cutaneous: "100" },
+    { element: "Ni", cls: "2A", oral: "200", parenteral: "20", cutaneous: "200" },
   ],
   elementsNote: bi(
-    "Class 1 and 2A elements are assessed in every risk assessment. If the assessed level stays below 30% of the PDE (the control threshold), no additional controls are needed.",
-    "عناصر رده 1 و 2A در هر ارزیابی ریسک بررسی می‌شوند. اگر مقدار برآوردشده کمتر از 30% PDE (آستانه کنترل) باشد، کنترل اضافی لازم نیست.",
+    "ICH Q3D(R2) (April 2022). Class 1 and 2A elements are assessed in every risk assessment. If the assessed level stays below 30% of the PDE (the control threshold), no additional controls are needed. Appendix 5, Table A.5.1 gives cutaneous and transcutaneous PDEs. Nickel and cobalt are also dermal sensitizers: each has a cutaneous and transcutaneous concentration limit (CTCL) of 35 µg/g. Both the PDE and the CTCL must be met; if they conflict, the lower limit applies.",
+    `${ltr("ICH Q3D(R2)")} (${ltr("April 2022")}). عناصر رده 1 و 2A در هر ارزیابی ریسک بررسی می‌شوند. اگر مقدار برآوردشده کمتر از 30% PDE (آستانه کنترل) باشد، کنترل اضافی لازم نیست. پیوست 5، جدول ${ltr("A.5.1")}، PDEهای پوستی و از راه پوست را می‌دهد. نیکل و کبالت حساس‌کننده پوستی نیز هستند: حد غلظت پوستی و از راه پوست (${ltr("CTCL")}) هر کدام ${ltr("35 µg/g")} است. هم PDE و هم CTCL باید رعایت شوند؛ اگر با هم تعارض داشته باشند، حد پایین‌تر اعمال می‌شود.`,
   ),
 
   // ---------- System suitability ----------
@@ -493,11 +506,21 @@ export const qc = {
   ),
 
   // ---------- Bacterial endotoxins ----------
-  betTitle: bi("Bacterial endotoxins: limit and maximum valid dilution (USP <85> · Ph. Eur. 2.6.14)", `اندوتوکسین باکتریایی: حد و حداکثر رقت معتبر ${ltr("(USP <85> · Ph. Eur. 2.6.14)")}`),
+  betTitle: bi(
+    "Bacterial endotoxins: limit and maximum valid dilution (USP <85> · <86> · Ph. Eur. 2.6.14)",
+    `اندوتوکسین باکتریایی: حد و حداکثر رقت معتبر ${ltr("(USP <85> · <86> · Ph. Eur. 2.6.14)")}`,
+  ),
   bet: [
     { title: bi("Endotoxin limit", "حد اندوتوکسین"), formula: "Limit = K / M", text: bi("K = 5 EU/kg for parenteral routes other than intrathecal (0.2 EU/kg intrathecal); M = the maximum dose per kg given in one hour (a 70 kg adult is assumed).", "K = 5 EU/kg برای راه‌های تزریقی غیر از داخل نخاعی (0.2 EU/kg برای Intrathecal)؛ M = حداکثر دوز به ازای هر کیلوگرم در یک ساعت (وزن بزرگسال 70 کیلوگرم فرض می‌شود).") },
     { title: bi("Maximum valid dilution", "حداکثر رقت معتبر (MVD)"), formula: "MVD = (Limit × C) / λ", text: bi("C = concentration of the test solution; λ = the labelled sensitivity of the lysate (gel clot) or the lowest point of the standard curve (photometric).", "C = غلظت محلول آزمون؛ λ = حساسیت برچسب لیزات (روش Gel clot) یا پایین‌ترین نقطه منحنی استاندارد (روش‌های فتومتریک).") },
     { title: bi("Interference", "تداخل (Interference)"), formula: "50–200%", text: bi("Before routine testing show the product does not inhibit or enhance the reaction: recovery of the spike must be 50–200% (photometric) at a dilution not exceeding the MVD.", "پیش از آزمون روتین ثابت شود محصول واکنش را مهار یا تقویت نمی‌کند: بازیابی Spike در روش‌های فتومتریک 50 تا 200% و در رقتی نه بیشتر از MVD.") },
+    {
+      title: bi("Recombinant reagents", "معرف‌های نوترکیب"),
+      text: bi(
+        "USP <86> Bacterial Endotoxins Test Using Recombinant Reagents (official May 2025) adds rFC and rCR methods that do not use animal-derived LAL. Ph. Eur. 2.6.32 described the rFC test; from Ph. Eur. Issue 13.1 (1 January 2027) that text is method G of 2.6.14 and 2.6.32 is suppressed. Recombinant Factor C lacks Factor G, so β-glucan interference is not expected. USP <85> LAL methods remain available.",
+        `${ltr("USP <86> Bacterial Endotoxins Test Using Recombinant Reagents")} (رسمی از ${ltr("May 2025")}) روش‌های rFC و rCR را بدون LAL با منشأ حیوانی اضافه می‌کند. ${ltr("Ph. Eur. 2.6.32")} آزمون rFC را شرح می‌داد؛ از ${ltr("Ph. Eur. Issue 13.1")} (${ltr("1 January 2027")}) آن متن روش G فصل ${ltr("2.6.14")} است و ${ltr("2.6.32")} حذف می‌شود. ${ltr("Recombinant Factor C")} فاقد ${ltr("Factor G")} است، بنابراین تداخل β-glucan انتظار نمی‌رود. روش‌های LAL فصل ${ltr("USP <85>")} همچنان در دسترس‌اند.`,
+      ),
+    },
   ],
 
   // ---------- Microbiology: test strains ----------
@@ -530,15 +553,30 @@ export const qc = {
     settle: bi("Settle plate CFU/4 h", "Settle plate (CFU/4 h)"),
     contact: bi("Contact plate CFU/plate", "Contact plate (CFU/plate)"),
   },
+  emClassTitle: bi("Classification particle limits (Annex 1, Table 1)", `حدود ذرات برای Classification ${ltr("(Annex 1, Table 1)")}`),
+  emClassCols: {
+    grade: bi("Grade", "گرید"),
+    restSmall: bi("At rest ≥ 0.5 µm /m³", "At rest ≥ 0.5 µm در m³"),
+    restLarge: bi("At rest ≥ 5.0 µm /m³", "At rest ≥ 5.0 µm در m³"),
+    opSmall: bi("In operation ≥ 0.5 µm /m³", "In operation ≥ 0.5 µm در m³"),
+    opLarge: bi("In operation ≥ 5.0 µm /m³", "In operation ≥ 5.0 µm در m³"),
+  },
+  emClass: [
+    { grade: "A", restSmall: "3 520", restLarge: "—", opSmall: "3 520", opLarge: "—" },
+    { grade: "B", restSmall: "3 520", restLarge: "—", opSmall: "352 000", opLarge: "2 930" },
+    { grade: "C", restSmall: "352 000", restLarge: "2 930", opSmall: "3 520 000", opLarge: "29 300" },
+    { grade: "D", restSmall: "3 520 000", restLarge: "29 300", opSmall: "—", opLarge: "—" },
+  ],
+  emMonTitle: bi("Monitoring particle and microbiological limits (Annex 1, Tables 5 and 6)", `حدود پایش ذرات و میکروبی ${ltr("(Annex 1, Tables 5 and 6)")}`),
   em: [
-    { grade: "A", restSmall: "3 520", restLarge: "—", opSmall: "3 520", opLarge: "29", air: "No growth", settle: "No growth", contact: "No growth" },
-    { grade: "B", restSmall: "3 520", restLarge: "—", opSmall: "352 000", opLarge: "2 930", air: "10", settle: "5", contact: "5" },
+    { grade: "A", restSmall: "3 520", restLarge: "29", opSmall: "3 520", opLarge: "29", air: "No growth", settle: "No growth", contact: "No growth" },
+    { grade: "B", restSmall: "3 520", restLarge: "29", opSmall: "352 000", opLarge: "2 930", air: "10", settle: "5", contact: "5" },
     { grade: "C", restSmall: "352 000", restLarge: "2 930", opSmall: "3 520 000", opLarge: "29 300", air: "100", settle: "50", contact: "25" },
     { grade: "D", restSmall: "3 520 000", restLarge: "29 300", opSmall: "—", opLarge: "—", air: "200", settle: "100", contact: "50" },
   ],
   emNote: bi(
-    "— : not specified or not predetermined (set by the manufacturer from risk assessment and routine data). Glove prints in grade A: no growth; grade B: 5 CFU/glove. Settle plates 90 mm, contact plates 55 mm.",
-    "— : تعیین نشده یا از پیش تعیین نشده (بر اساس ارزیابی ریسک و داده‌های روتین توسط سازنده تعیین می‌شود). Glove print در گرید A: عدم رشد؛ در گرید B: 5 CFU در هر دستکش. Settle plate با قطر 90 میلی‌متر و Contact plate با قطر 55 میلی‌متر.",
+    "Table 1 (classification): Grade A at rest and in operation, and Grade B at rest, have no specified ≥ 5.0 µm limit (shown as —). Classification including 5 µm particles may still be considered where the CCS or historical trends indicate it. Table 5 (monitoring): the ≥ 5.0 µm limit is 29 particles/m³ for Grade A at rest and in operation and for Grade B at rest. Grade D in-operation limits are not predetermined. Microbiological limits are the recommended maxima in Annex 1. Glove prints in grade A: no growth; grade B: 5 CFU/glove. Settle plates 90 mm, contact plates 55 mm.",
+    `جدول 1 (${ltr("Classification")}): برای گرید A در حالت ${ltr("at rest")} و ${ltr("in operation")} و برای گرید B در حالت ${ltr("at rest")} حد ذرات ${ltr("≥ 5.0 µm")} تعیین نشده است (با — نشان داده شده). اگر CCS یا روندهای قبلی ایجاب کند، Classification شامل ذرات 5 µm همچنان قابل بررسی است. جدول 5 (پایش): حد ${ltr("≥ 5.0 µm")} برای گرید A در هر دو حالت و برای گرید B در حالت ${ltr("at rest")} برابر ${ltr("29 particles/m³")} است. حدود گرید D در حالت ${ltr("in operation")} از پیش تعیین نشده است. حدود میکروبی، حداکثرهای توصیه‌شده Annex 1 هستند. Glove print در گرید A: عدم رشد؛ در گرید B: 5 CFU در هر دستکش. Settle plate با قطر 90 میلی‌متر و Contact plate با قطر 55 میلی‌متر.`,
   ),
 
   // ---------- Sampling ----------
@@ -564,12 +602,13 @@ export const qc = {
     { group: "B", text: bi("Instruments giving measured values or controlling physical parameters, with calibration (balances, pH meters, ovens, thermometers).", "دستگاه‌هایی که مقدار اندازه‌گیری می‌کنند یا پارامتر فیزیکی را کنترل می‌کنند و کالیبراسیون لازم دارند (ترازو، pH متر، آون، دماسنج).") },
     { group: "C", text: bi("Computerised analytical systems with full qualification and software validation (HPLC, GC, dissolution systems, spectrophotometers).", "سیستم‌های آنالیز رایانه‌ای با Qualification کامل و Validation نرم‌افزار (HPLC، GC، دستگاه انحلال، اسپکتروفتومتر).") },
   ],
-  balanceTitle: bi("Analytical balances (USP <41> · <1251>)", `ترازوهای آنالیتیک ${ltr("(USP <41> · <1251>)")}`),
+  balanceTitle: bi("Analytical balances (USP <41> · <1251>, official 1 February 2026)", `ترازوهای آنالیتیک ${ltr("(USP <41> · <1251>)")}، رسمی از ${ltr("1 February 2026")}`),
   balance: [
-    bi("Repeatability: twice the standard deviation of 10 replicate weighings divided by the smallest net weight to be weighed is not more than 0.10%.", "Repeatability: دو برابر انحراف معیار 10 توزین تکراری، تقسیم بر کمترین وزن خالص قابل توزین، حداکثر 0.10% باشد."),
-    bi("Accuracy: a test weight between 5% and 100% of capacity reads within 0.10% of its value.", "Accuracy: وزنه آزمون بین 5% تا 100% ظرفیت ترازو، با خطای حداکثر 0.10% از مقدار خود خوانده شود."),
-    bi("Minimum weight: the smallest net weight that satisfies repeatability; do not weigh below it for quantitative work.", "Minimum weight: کمترین وزن خالصی که الزام Repeatability را برآورده می‌کند؛ توزین کمّی کمتر از آن مجاز نیست."),
-    bi("Daily or before-use check with a test weight; periodic calibration by an accredited body with traceable weights.", "کنترل روزانه یا پیش از استفاده با وزنه آزمون؛ کالیبراسیون دوره‌ای توسط مرجع معتبر با وزنه‌های قابل ردیابی."),
+    bi("Repeatability: at least 10 weighings of one test weight. The test weight is not less than 100 mg and not more than 5% of balance capacity, as a single piece. Repeatability is satisfactory if 2s divided by the smallest net weight is not more than 0.10%. If s is less than 0.41d, replace s with 0.41d.", `Repeatability: دست‌کم 10 توزین یک وزنه آزمون. وزنه آزمون کمتر از ${ltr("100 mg")} و بیشتر از 5% ظرفیت ترازو نباشد و یک‌تکه باشد. Repeatability وقتی قابل قبول است که ${ltr("2s")} تقسیم بر ${ltr("Smallest net weight")} حداکثر 0.10% باشد. اگر ${ltr("s")} کمتر از ${ltr("0.41d")} باشد، به جای ${ltr("s")} مقدار ${ltr("0.41d")} گذاشته می‌شود.`),
+    bi("Minimum weight is the balance performance limit in USP <41>: m_min = 2000 × s. With the 0.41d floor, m_min is at least 820d.", `${ltr("Minimum weight")} حد عملکرد ترازو در ${ltr("USP <41>")} است: ${ltr("m_min = 2000 × s")}. با کف ${ltr("0.41d")}، مقدار ${ltr("m_min")} دست‌کم ${ltr("820d")} است.`),
+    bi("Smallest net weight is the routine user limit in USP <1251>. It is set above the minimum weight by a safety factor, typically at least 2.0 for manual weighing and at least 1.5 for automated weighing.", `${ltr("Smallest net weight")} حد کاربری روتین در ${ltr("USP <1251>")} است. این مقدار با ضریب ایمنی بالاتر از ${ltr("Minimum weight")} تعیین می‌شود؛ معمولاً دست‌کم 2.0 برای توزین دستی و دست‌کم 1.5 برای توزین خودکار.`),
+    bi("Accuracy: a test weight between 5% and 100% of capacity reads within 0.10% of its value. Calibration certificates must report measurement uncertainty.", "Accuracy: وزنه آزمون بین 5% تا 100% ظرفیت ترازو، با خطای حداکثر 0.10% از مقدار خود خوانده شود. گواهی کالیبراسیون باید عدم قطعیت اندازه‌گیری را گزارش کند."),
+    bi("Multi-interval balances: perform the repeatability test in the finest interval used. Multiple-range balances: test each range used in routine work. The 5% capacity limit refers to the maximum of the coarsest range.", `ترازوهای ${ltr("Multi-interval")}: آزمون Repeatability در ظریف‌ترین بازه مورد استفاده انجام شود. ترازوهای ${ltr("Multiple-range")}: هر بازه‌ای که در کار روتین استفاده می‌شود آزمون شود. حد 5% ظرفیت به حداکثر درشت‌ترین بازه مربوط است.`),
   ],
 
   // ---------- Data integrity ----------
@@ -588,12 +627,13 @@ export const qc = {
   ),
 
   // ---------- Reference and retention samples ----------
-  retTitle: bi("Reference and retention samples (EU GMP Annex 19)", `نمونه‌های مرجع و نگهداری ${ltr("(EU GMP Annex 19)")}`),
+  retTitle: bi("Reference and retention samples (EU GMP Annex 19, 2026)", `نمونه‌های مرجع و نگهداری ${ltr("(EU GMP Annex 19, 2026)")}`),
   ret: [
     bi("Finished product: keep reference and retention samples of each batch for at least one year after its expiry date, in the final pack.", "فرآورده نهایی: نمونه مرجع و نگهداری هر بچ دست‌کم تا یک سال پس از تاریخ انقضا، در بسته‌بندی نهایی نگهداری شود."),
     bi("Starting materials (other than solvents, gases and water): at least two years after release of the product, unless their stability is shorter.", "مواد اولیه (به جز حلال‌ها، گازها و آب): دست‌کم دو سال پس از ترخیص فرآورده، مگر آنکه پایداری آن‌ها کوتاه‌تر باشد."),
     bi("Quantity: enough for at least two full analytical controls of the batch.", "مقدار: کافی برای دست‌کم دو بار آزمون کامل بچ."),
     bi("Store under the labelled conditions with controlled access and a sample register.", "نگهداری در شرایط برچسب، با دسترسی کنترل‌شده و دفتر ثبت نمونه‌ها."),
+    bi("The European Commission published the revised Annex 19 on 23 June 2026 (C(2026) 4135). It applies from 24 September 2026. PIC/S PE 009-18, in force from 24 September 2026, carries the same revision. The revision mainly updates Section 9 on parallel imported, distributed and traded products.", `کمیسیون اروپا ویرایش ${ltr("Annex 19")} را در ${ltr("23 June 2026")} منتشر کرد ${ltr("(C(2026) 4135)")}. این ویرایش از ${ltr("24 September 2026")} لازم‌الاجرا است. ${ltr("PIC/S PE 009-18")}، لازم‌الاجرا از ${ltr("24 September 2026")}، همین ویرایش را دارد. بازنگری عمدتاً بخش 9 مربوط به فرآورده‌های ${ltr("Parallel imported")}، ${ltr("Parallel distributed")} و ${ltr("Parallel traded")} را به‌روز می‌کند.`),
   ],
 
   // ---------- Method lifecycle ----------

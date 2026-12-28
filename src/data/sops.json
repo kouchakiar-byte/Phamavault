@@ -1981,7 +1981,7 @@
      "با تغییر در روش، فرمول یا سنتز ماده، نیاز به اعتبارسنجی مجدد ارزیابی می‌گردد."
     ],
     "records": "پروتکل و گزارش اعتبارسنجی، داده خام.",
-    "references": "ICH Q2 (R2)."
+    "references": "ICH Q2(R2) و ICH Q14 (Step 4، 1 November 2023)؛ USP <1220> و <1225>."
    }
   },
   {
@@ -2357,7 +2357,7 @@
      "موجودی اتاقک و محل هر نمونه در دفتر ثبت می‌شود."
     ],
     "records": "نمودارهای دما و رطوبت، دفتر خروج از شرایط، گزارش نقشه‌برداری، دفتر موجودی اتاقک.",
-    "references": "ICH Q1A (R2)."
+    "references": "ICH Q1 Stability Testing of Drug Substances and Drug Products (Step 4، 17 November 2026)؛ در دوره گذار Step 5، ICH Q1A(R2) تا پذیرش منطقه‌ای اعمال می‌شود."
    }
   },
   {
@@ -2559,7 +2559,7 @@
      "اگر تغییر در بسته‌بندی فروش قابل قبول باشد، نیاز به برچسب «دور از نور نگهداری شود» یا بسته‌بندی Opaque ارزیابی و نتیجه در گزارش پایداری ثبت می‌شود."
     ],
     "records": "پروتکل و گزارش Photostability، داده‌های پایش نور و دما، گواهی کالیبراسیون حسگرها.",
-    "references": "ICH Q1B Photostability Testing of New Drug Substances and Products؛ ICH Q1A(R2)."
+    "references": "ICH Q1 Stability Testing of Drug Substances and Drug Products (Step 4، 17 November 2026)، بخش Photostability (پیش‌تر ICH Q1B)؛ در دوره گذار Step 5، ICH Q1A(R2) و ICH Q1B تا پذیرش منطقه‌ای اعمال می‌شوند."
    }
   },
   {

@@ -311,8 +311,8 @@ export const qcMore = {
   ],
   nitroFormula: "Limit (ppm) = AI (ng/day) / MDD (mg/day)",
   nitroNote: bi(
-    "MDD = maximum daily dose of the drug product. The limits change as new data are assessed; check the current EMA Q&A and FDA tables before use.",
-    "MDD حداکثر دوز روزانه فرآورده است. این حدود با ارزیابی داده‌های جدید تغییر می‌کنند؛ پیش از استفاده جدول‌های جاری EMA و FDA بررسی شوند.",
+    "MDD = maximum daily dose of the drug product. The EMA nitrosamine Q&A (EMA/409815/2020) was last updated on 5 November 2026: less-than-lifetime (LTL) factors now apply to eligible treatments shorter than 10 years (Q&A 24), CAPA timelines may extend from 3 to 7 years under the stated conditions (Q&A 22), and excipient and packaging risk factors were updated (Q&A 4 and 10). On 24 September 2026 FDA CDER published Application of Less-Than-Lifetime Adjustment to Nitrosamine Impurities, allowing LTL factors on recommended lifetime AI limits. Check the current EMA Appendix 1 and FDA tables before use.",
+    `MDD حداکثر دوز روزانه فرآورده است. پرسش و پاسخ نیتروزآمین EMA (${ltr("EMA/409815/2020")}) آخرین بار در ${ltr("5 November 2026")} به‌روز شد: ضرایب Less-than-lifetime (${ltr("LTL")}) اکنون برای درمان‌های واجد شرایط کوتاه‌تر از 10 سال اعمال می‌شود (پرسش 24)، مهلت CAPA با شرایط ذکرشده می‌تواند از 3 به 7 سال برسد (پرسش 22)، و عوامل خطر Excipient و بسته‌بندی به‌روز شد (پرسش‌های 4 و 10). در ${ltr("24 September 2026")} مرکز CDER سازمان FDA سند ${ltr("Application of Less-Than-Lifetime Adjustment to Nitrosamine Impurities")} را منتشر کرد و اعمال ضرایب LTL روی حدود AI مادام‌العمر توصیه‌شده را مجاز دانست. پیش از استفاده پیوست 1 جاری EMA و جدول‌های FDA بررسی شوند.`,
   ),
 
   // ---------- Stability storage conditions ----------
@@ -375,5 +375,11 @@ export const qcMore = {
     bi("Define detection methods in advance: regression with prediction intervals for stability, control charts for release data, by-time-point limits.", "روش تشخیص از پیش تعریف شود: رگرسیون با Prediction interval برای پایداری، نمودار کنترل برای داده‌های آزادسازی و حدود به تفکیک نقطه زمانی."),
     bi("Investigate like an OOS (laboratory check first), but the outcome is often a closer watch or an earlier time point, not batch rejection.", "مانند OOS بررسی شود (ابتدا بررسی آزمایشگاهی)، ولی نتیجه اغلب پایش دقیق‌تر یا افزودن نقطه زمانی است نه رد بچ."),
     bi("A confirmed adverse stability trend can shorten the shelf life and must be reported in the PQR and, where required, to the authority.", "روند نامطلوب تأییدشده در پایداری می‌تواند عمر مفید را کوتاه کند و باید در PQR و در صورت لزوم به مرجع رگولاتوری گزارش شود."),
+  ],
+  ootStabTitle: bi("Stability OOT in the QC laboratory", `${ltr("OOT")} پایداری در آزمایشگاه QC`),
+  ootStab: [
+    bi("Trend each stability-indicating result against the protocol time points, not only against the specification. A result inside specification can still be OOT.", `هر نتیجه پایداری‌نما را در برابر نقاط زمانی پروتکل روندیابی کنید، نه فقط در برابر ${ltr("Specification")}. نتیجه‌ای که داخل مشخصات است همچنان می‌تواند ${ltr("OOT")} باشد.`),
+    bi("Investigate a confirmed stability OOT with the same laboratory checks used for OOS, then assess the effect on shelf life, storage conditions and other batches.", `${ltr("OOT")} تأییدشده پایداری را با همان کنترل‌های آزمایشگاهی ${ltr("OOS")} بررسی کنید، سپس اثر آن بر عمر قفسه‌ای، شرایط نگهداری و سایر بچ‌ها را ارزیابی کنید.`),
+    bi("ICH Q1 (Step 4, 17 November 2026) is the consolidated stability guideline. During regional Step 5 implementation, Q1A(R2) still applies where the authority has not yet adopted Q1.", `${ltr("ICH Q1")} (${ltr("Step 4")}، ${ltr("17 November 2026")}) راهنمای تجمیعی پایداری است. در دوره اجرای منطقه‌ای ${ltr("Step 5")}، تا وقتی مرجع رگولاتوری ${ltr("Q1")} را نپذیرفته باشد، ${ltr("Q1A(R2)")} همچنان اعمال می‌شود.`),
   ],
 };

@@ -373,7 +373,7 @@ export const pillars: {
         links: [
           { href: "https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/referral-procedures-human-medicines/nitrosamine-impurities/nitrosamine-impurities-guidance-marketing-authorisation-holders", label: bi("EMA nitrosamine Q&A", "پرسش و پاسخ نیتروزآمین EMA"), external: true },
           { href: "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/control-nitrosamine-impurities-human-drugs", label: bi("FDA nitrosamine guidance", "راهنمای نیتروزآمین FDA"), external: true },
-          { href: "qc#nitro", label: bi("QC: nitrosamine limits used on this site", "QC: حدود نیتروزآمین مورد استفاده در این سایت") },
+          { href: "qc/impurities#nitro", label: bi("QC: nitrosamine limits used on this site", "QC: حدود نیتروزآمین مورد استفاده در این سایت") },
         ],
       },
       {
@@ -390,10 +390,10 @@ export const pillars: {
         id: "qc-links",
         title: bi("Existing impurity tables on the QC page", "جدول‌های ناخالصی موجود در صفحه QC"),
         links: [
-          { href: "qc#imp", label: bi("Q3A / Q3B thresholds", "آستانه‌های Q3A / Q3B") },
-          { href: "qc#solvents", label: bi("Q3C residual solvents", "حلال‌های باقی‌مانده Q3C") },
-          { href: "qc#elements", label: bi("Q3D elemental impurities", "ناخالصی‌های عنصری Q3D") },
-          { href: "qc#m7", label: bi("M7 mutagenic impurities", "ناخالصی‌های جهش‌زای M7") },
+          { href: "qc/impurities#imp", label: bi("Q3A / Q3B thresholds", "آستانه‌های Q3A / Q3B") },
+          { href: "qc/impurities#solvents", label: bi("Q3C residual solvents", "حلال‌های باقی‌مانده Q3C") },
+          { href: "qc/impurities#elements", label: bi("Q3D elemental impurities", "ناخالصی‌های عنصری Q3D") },
+          { href: "qc/impurities#m7", label: bi("M7 mutagenic impurities", "ناخالصی‌های جهش‌زای M7") },
         ],
       },
     ],
@@ -415,7 +415,7 @@ export const pillars: {
           bi("The QC page holds the validation matrix. The free Validation handbook gives the laboratory procedure.", "صفحه QC ماتریس Validation را دارد. هندبوک رایگان Validation روش آزمایشگاهی را ارائه می‌دهد."),
         ],
         links: [
-          { href: "qc#validation", label: bi("QC: validation matrix", "QC: ماتریس Validation") },
+          { href: "qc/analytical-methods#validation", label: bi("QC: validation matrix", "QC: ماتریس Validation") },
           { href: "free-handbooks/validation", label: bi("Validation handbook", "هندبوک Validation") },
         ],
       },
