@@ -385,8 +385,8 @@ export const account = {
     exampleBadge: bi("Worked example", "مثال حل‌شده"),
     exampleTitle: bi("Every calculator, with a worked example", "همه ماشین‌حساب‌ها، با یک مثال حل‌شده"),
     exampleText: bi(
-      "Each of the {n} calculators opens on a worked example: the inputs are sample values and every result comes from the calculator's own formula. Entering your own data is for subscribers.",
-      "هر یک از {n} ماشین‌حساب با یک مثال حل‌شده باز می‌شود؛ ورودی‌ها عددهای نمونه‌اند و هر نتیجه با فرمول همان ماشین‌حساب به دست آمده است. وارد کردن داده‌های خودتان ویژه مشترکین است.",
+      "Each of the {n} calculators opens on a worked example: the inputs are sample values and every result comes from the calculator's own formula. Use your own data with an available free allowance or an active subscription.",
+      "هر یک از {n} ماشین‌حساب با یک مثال حل‌شده باز می‌شود؛ ورودی‌ها عددهای نمونه‌اند و هر نتیجه با فرمول همان ماشین‌حساب به دست آمده است. برای وارد کردن داده‌های خودتان از سهمیه رایگان موجود یا اشتراک فعال استفاده کنید.",
     ),
     exampleSignup: bi("Sign up free: 2 days a month to use every calculator", "ثبت‌نام رایگان؛ هر ماه 2 روز استفاده از همه ماشین‌حساب‌ها"),
   },

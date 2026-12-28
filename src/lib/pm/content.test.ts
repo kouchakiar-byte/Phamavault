@@ -40,3 +40,18 @@ test("catalog maintenance does not imply daily verification of every supplier re
   assert.match(site, /آخرین به‌روزرسانی بانک/);
   assert.match(site, /not verification of every record/);
 });
+
+const accountContent = readFileSync(new URL("../../content/account.ts", import.meta.url), "utf8");
+const homepage = readFileSync(new URL("../../app/[lang]/page.tsx", import.meta.url), "utf8");
+
+test("calculator example notice describes both limited free access and subscription", () => {
+  assert.doesNotMatch(accountContent, /Entering your own data is for subscribers|وارد کردن داده‌های خودتان ویژه مشترکین است/);
+  assert.match(accountContent, /available free allowance or an active subscription/);
+  assert.match(accountContent, /سهمیه رایگان موجود یا اشتراک فعال/);
+});
+
+test("formulation homepage distinguishes base templates from advisor forms", () => {
+  assert.match(homepage, /formGroups\.reduce\(/);
+  assert.match(homepage, /starting templates.*advisor forms/);
+  assert.match(homepage, /الگوی پایه.*گزینه در مشاور/);
+});

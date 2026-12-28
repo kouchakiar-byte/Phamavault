@@ -31,6 +31,7 @@ import { WeeklyCase } from "@/components/weekly-case";
 import { BiTitle, ButtonLink, Container, MoleculePattern, SectionHead } from "@/components/ui";
 import { calculation, calculationPath, calculations, featuredCalculations } from "@/content/calculations";
 import { homeThemes } from "@/content/sections";
+import { formGroups } from "@/content/formulation-advisor";
 import { RolePicker } from "@/components/role-picker";
 import { leafletsCopy, pedDoseCopy, supplementsCopy } from "@/content/pharmacy-tools";
 import { referenceSections } from "@/content/references";
@@ -93,8 +94,13 @@ function sectionHighlight(slug: string, n: (x: number) => string, c: Counts): Bi
       );
     case "tools":
       return bi(`${n(calculations.length)} calculators`, `${n(calculations.length)} ماشین‌حساب`);
-    case "formulation":
-      return bi(`${n(formulation.templates.length)} dosage forms`, `${n(formulation.templates.length)} شکل دارویی`);
+    case "formulation": {
+      const advisorForms = formGroups.reduce((sum, group) => sum + group.forms.length, 0);
+      return bi(
+        `${n(formulation.templates.length)} starting templates · ${n(advisorForms)} advisor forms`,
+        `${n(formulation.templates.length)} الگوی پایه · ${n(advisorForms)} گزینه در مشاور`,
+      );
+    }
     case "projects":
       return bi("Lifecycle, QbD, stability and CTD", "چرخه توسعه، \u2066QbD\u2069، پایداری و \u2066CTD\u2069");
     case "regulatory":
