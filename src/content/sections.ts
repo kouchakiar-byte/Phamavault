@@ -100,8 +100,8 @@ export const sections = [
     group: "tools",
     title: bi("R&D project management", "مدیریت پروژه"),
     description: bi(
-      "Team plan only. A workspace for one pharmaceutical development project: the eight-stage lifecycle, QbD, an FMEA register, the ICH Q1A(R2) stability calendar, a team board, CTD Module 3, formulation trials, f2 and an API–excipient compatibility matrix.",
-      "ویژه اشتراک تیمی. فضای کار یک پروژه توسعه دارویی: چرخه هشت‌مرحله‌ای، \u2066QbD\u2069، ثبت \u2066FMEA\u2069، تقویم پایداری \u2066ICH Q1A(R2)\u2069، تابلوی وظایف، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس سازگاری \u2066API\u2069 و \u2066Excipient\u2069.",
+      "Team plan only. A workspace for one pharmaceutical development project: the eight-stage lifecycle, QbD, an FMEA register, a stability calendar based on a legacy Q1A(R2) template, a team board, CTD Module 3, formulation trials, f2 and an API–excipient compatibility matrix.",
+      "ویژه اشتراک تیمی. فضای کار یک پروژه توسعه دارویی: چرخه هشت‌مرحله‌ای، \u2066QbD\u2069، ثبت \u2066FMEA\u2069، تقویم پایداری با الگوی پیشین \u2066ICH Q1A(R2)\u2069، تابلوی وظایف، \u2066Module 3\u2069 از \u2066CTD\u2069، دفتر آزمایش‌های فرمولاسیون، \u2066f2\u2069 و ماتریس سازگاری \u2066API\u2069 و \u2066Excipient\u2069.",
     ),
   },
   {
@@ -112,8 +112,8 @@ export const sections = [
     group: "tools",
     title: bi("Formulation Design Tools", "ابزارهای طراحی فرمولاسیون"),
     description: bi(
-      "Formulation advisor: from the drug, strength, dosage form and reference brand it proposes the manufacturing route, unit weight and starting % w/w of each excipient, with monograph ranges and manufacturing steps; an API–excipient compatibility checker with literature; plus starting compositions with q.s. balancing and batch quantities.",
-      "مشاور هوشمند فرمولاسیون: بر اساس ماده مؤثره، قدرت دارویی، شکل دارویی و برند مرجع، روش ساخت، وزن هر واحد و درصد وزنی پیشنهادی هر ماده جانبی را همراه با محدوده‌های مونوگراف و مراحل ساخت ارائه می‌دهد؛ بررسی سازگاری API و Excipient همراه با رفرنس؛ و ترکیب‌های پایه با محاسبه جزء q.s. و مقادیر بچ.",
+      "Formulation advisor: from the drug, strength, dosage form and reference brand it proposes the manufacturing route, unit weight and starting % w/w of each excipient, with monograph ranges and manufacturing steps; an API–excipient compatibility checker with literature; plus starting compositions with q.s. balancing and batch quantities. These are starting points for development, not a validated formula or product release specification.",
+      "مشاور هوشمند فرمولاسیون: بر اساس ماده مؤثره، قدرت دارویی، شکل دارویی و برند مرجع، روش ساخت، وزن هر واحد و درصد وزنی پیشنهادی هر ماده جانبی را همراه با محدوده‌های مونوگراف و مراحل ساخت ارائه می‌دهد؛ بررسی سازگاری API و Excipient همراه با رفرنس؛ و ترکیب‌های پایه با محاسبه جزء q.s. و مقادیر بچ. این پیشنهادها نقطه شروع توسعه هستند، نه فرمول اعتبارسنجی‌شده یا مشخصات ترخیص فرآورده.",
     ),
   },
   {
@@ -124,8 +124,8 @@ export const sections = [
     group: "knowledge",
     title: bi("Regulatory Affairs: CTD & ICH", "امور رگولاتوری: CTD و ICH"),
     description: bi(
-      "An eight-pillar regulatory hub: ICH status, CTD and eCTD, API sources, development, ICH Q1 (2026) stability, impurities, analytical methods and bioequivalence, and lifecycle changes.",
-      "هاب هشت‌رکنی رگولاتوری: وضعیت ICH، CTD و eCTD، منبع API، توسعه، پایداری ICH Q1 (2026)، ناخالصی‌ها، روش‌های آنالیز و Bioequivalence، و تغییرات چرخه عمر.",
+      "An eight-pillar regulatory hub: ICH status, CTD and eCTD, API sources, development, ICH Q1 (2026) stability and regional implementation, impurities, analytical methods and bioequivalence, and lifecycle changes.",
+      "هاب هشت‌رکنی رگولاتوری: وضعیت ICH، CTD و eCTD، منبع API، توسعه، پایداری ICH Q1 (2026) و اجرای منطقه‌ای آن، ناخالصی‌ها، روش‌های آنالیز و Bioequivalence، و تغییرات چرخه عمر.",
     ),
   },
   {
@@ -184,8 +184,8 @@ export const sections = [
     group: "company",
     title: bi("CTD Dossier Compilation", "تدوین CTD"),
     description: bi(
-      "Your project's CTD dossier compiled in just 5 working days by the PharmaVault expert team.",
-      "تدوین CTD پروژه شما فقط در 5 روز کاری توسط تیم تخصصی فارماوالت.",
+      "CTD dossier compilation by the PharmaVault expert team; target of 5 working days after receipt of complete information and confirmed scope.",
+      "تدوین CTD پروژه توسط تیم تخصصی فارماوالت؛ زمان هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار.",
     ),
   },
   {
@@ -196,8 +196,8 @@ export const sections = [
     group: "company",
     title: bi("Enterprise Solutions", "راهکارهای سازمانی"),
     description: bi(
-      "Organisation-wide access, role-based permissions, company-specific handbooks and bespoke software.",
-      "دسترسی سازمانی چندکاربره، سطوح دسترسی مبتنی بر نقش، هندبوک‌های اختصاصی و نرم‌افزار سفارشی.",
+      "Multi-user access, subscription member management and project owner/editor permissions, company-specific handbooks and bespoke software.",
+      "دسترسی چندکاربره، مدیریت اعضای اشتراک و مجوزهای مالک و ویرایشگر پروژه، هندبوک‌های اختصاصی و نرم‌افزار سفارشی.",
     ),
   },
 ] as const satisfies readonly Section[];

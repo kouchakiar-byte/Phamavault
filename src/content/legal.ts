@@ -61,8 +61,8 @@ export const about: LegalPage = {
           "مرجع رگولاتوری پرونده CTD و راهنماهای ICH",
         ),
         bi(
-          "CTD dossier compilation for your project in 5 working days by the PharmaVault expert team",
-          "تدوین CTD پروژه شما در 5 روز کاری توسط تیم تخصصی فارماوالت",
+          "CTD dossier compilation by the PharmaVault expert team; target of 5 working days after receipt of complete information and confirmed scope",
+          "تدوین CTD پروژه توسط تیم تخصصی فارماوالت؛ هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار",
         ),
       ],
     },

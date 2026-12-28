@@ -183,7 +183,7 @@ export const aiCopy = {
   ),
   coaTitle: bi("Certificate of Analysis check", "بررسی برگه آنالیز (CoA)"),
   coaOos: bi("OOS", "OOS"),
-  coaNear: bi("Near-Limit (OOT warning)", "نزدیک حد (هشدار OOT)"),
+  coaNear: bi("Near-Limit (heuristic)", "نزدیک حد (هشدار تقریبی، نه OOT)"),
   coaPass: bi("Pass", "قبول"),
   coaOpen: bi("Unparseable", "خوانده‌نشده"),
   you: bi("You", "شما"),

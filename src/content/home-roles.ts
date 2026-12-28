@@ -32,7 +32,7 @@ export const homeRoles: HomeRole[] = [
     links: [
       { href: "regulatory", title: bi("CTD and ICH", "CTD و ICH"), text: bi("Module structure and quality guidelines", "ساختار ماژول‌ها و راهنماهای کیفیت") },
       { href: "references", title: bi("Pharmacopoeias and references", "فارماکوپه‌ها و رفرنس‌ها"), text: bi("Editions in force and general chapters", "ویرایش لازم‌الاجرا و General Chapterها") },
-      { href: "#ctd", title: bi("CTD compilation", "تدوین CTD"), text: bi("Dossier compilation in 5 working days", "تدوین پرونده در 5 روز کاری") },
+      { href: "#ctd", title: bi("CTD compilation", "تدوین CTD"), text: bi("Dossier compilation; target of 5 working days after receipt of complete information and confirmed scope", "تدوین پرونده؛ هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار") },
     ],
   },
   {

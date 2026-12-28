@@ -312,37 +312,37 @@ export const qc = {
   oosTitle: bi("Investigating out-of-specification (OOS) results (FDA, May 2022)", `بررسی نتایج خارج از Specification ${ltr("(OOS · FDA, May 2022)")}`),
   oos: [
     {
-      title: bi("Phase Ia — obvious laboratory error", "مرحله Ia — خطای آزمایشگاهی آشکار"),
+      title: bi("FDA Phase I — analyst: obvious laboratory error", "مرحله I FDA — آنالیست: خطای آزمایشگاهی آشکار"),
       text: bi(
         "FDA Guidance for Industry, Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (May 2022): if the error is obvious, such as a spilled solution or an incomplete transfer, the analyst documents it at once. The result is invalidated only for a documented, assignable laboratory error. Testing is not continued merely to see what result a known error would give.",
         `طبق راهنمای FDA با عنوان Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (${ltr("May 2022")}): اگر خطا آشکار باشد، مانند ریختن محلول یا انتقال ناقص، آنالیست همان موقع آن را ثبت می‌کند. نتیجه فقط برای خطای آزمایشگاهی مستند و قابل انتساب باطل می‌شود. آزمون صرفاً برای دیدن نتیجه حاصل از خطای معلوم ادامه داده نمی‌شود.`,
       ),
     },
     {
-      title: bi("Phase Ib — extended laboratory investigation", "مرحله Ib — بررسی آزمایشگاهی گسترده"),
+      title: bi("FDA Phase I — supervisor: laboratory investigation", "مرحله I FDA — سرپرست: بررسی آزمایشگاهی"),
       text: bi(
         "If no obvious error is found, the supervisor reviews the method, raw data, calculations, instrument and system suitability, standards, reagents and sample preparation before test preparations are discarded. Phase II starts only when this laboratory investigation finds no assignable laboratory cause.",
         "اگر خطای آشکار یافت نشود، سرپرست روش، داده خام، محاسبات، دستگاه و System suitability، استانداردها، معرف‌ها و آماده‌سازی نمونه را پیش از دور ریختن محلول‌های آزمون بررسی می‌کند. مرحله II فقط وقتی آغاز می‌شود که این بررسی آزمایشگاهی علت آزمایشگاهی قابل انتساب پیدا نکند.",
       ),
     },
     {
-      title: bi("Phase II — full-scale investigation", "مرحله دوم — بررسی کامل"),
+      title: bi("FDA Phase II — full-scale investigation", "مرحله II FDA — بررسی کامل"),
       text: bi(
-        "If no laboratory error is found, production records and the process are reviewed and the impact on other batches is assessed. Retesting follows a predefined protocol by a second analyst; resampling needs justification.",
-        "اگر خطای آزمایشگاهی یافت نشود، سوابق تولید و فرایند بررسی و اثر آن بر سایر بچ‌ها ارزیابی می‌شود. آزمون مجدد طبق پروتکل از پیش تعیین‌شده و توسط آنالیست دوم انجام می‌شود و نمونه‌برداری مجدد به توجیه نیاز دارد.",
+        "If no laboratory error is found, production records and the process are reviewed and the impact on other batches is assessed. Retesting uses the original homogeneous sample under a predefined protocol; include a comparably qualified second analyst where appropriate. Resampling requires scientific justification.",
+        "اگر خطای آزمایشگاهی یافت نشود، سوابق تولید و فرایند بررسی و اثر آن بر سایر بچ‌ها ارزیابی می‌شود. آزمون مجدد روی نمونه همگن اصلی طبق پروتکل از پیش تعیین‌شده و در صورت اقتضا با مشارکت آنالیست دوم با صلاحیت مشابه انجام می‌شود. نمونه‌برداری مجدد به توجیه علمی نیاز دارد.",
       ),
     },
     {
       title: bi("Conclusion and batch disposition", "نتیجه‌گیری و تصمیم درباره بچ"),
       text: bi(
-        "QA decides the batch disposition and opens CAPA. Testing into compliance, averaging that hides an OOS result and outlier tests on chemical assays are not acceptable.",
-        "تضمین کیفیت درباره وضعیت بچ تصمیم می‌گیرد و CAPA تعریف می‌کند. آزمون تکراری تا رسیدن به نتیجه مطلوب، میانگین‌گیری که نتیجه OOS را پنهان کند و آزمون داده پرت برای آزمون‌های شیمیایی پذیرفتنی نیست.",
+        "The quality unit decides batch disposition and CAPA as appropriate. Retain all original data and consider unresolved OOS results in the disposition decision. Testing into compliance and averaging that conceals an OOS result are unacceptable; outlier tests alone cannot invalidate chemical assay results.",
+        "واحد کیفیت درباره تعیین تکلیف بچ و اقدامات CAPA در صورت نیاز تصمیم می‌گیرد. تمام داده‌های اصلی را نگه دارید و نتایج OOS حل‌نشده را در تصمیم لحاظ کنید. آزمون تکراری تا رسیدن به نتیجه مطلوب و میانگین‌گیری برای پنهان کردن نتیجه OOS پذیرفتنی نیست؛ آزمون داده پرت به‌تنهایی نمی‌تواند نتایج آزمون کمّی شیمیایی را باطل کند.",
       ),
     },
   ],
   oosRef: bi(
-    "FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (May 2022). Phase Ia is the immediate check for a clear laboratory error; Phase Ib is the extended laboratory investigation that must finish before Phase II. MHRA OOS guidance remains a supporting reference.",
-    `FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (${ltr("May 2022")}). مرحله Ia بررسی فوری خطای آزمایشگاهی آشکار است؛ مرحله Ib بررسی آزمایشگاهی گسترده است که باید پیش از مرحله II تمام شود. راهنمای OOS سازمان MHRA مرجع کمکی باقی می‌ماند.`,
+    "FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (May 2022). FDA uses Phase I for laboratory investigation and Phase II for full-scale investigation. MHRA uses separate labels Phase Ia (obvious error), Phase Ib (laboratory investigation), Phase II and Phase III; the numbering should not be attributed to FDA.",
+    `FDA Guidance for Industry: Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical Production (${ltr("May 2022")}). در راهنمای FDA، مرحله I بررسی آزمایشگاهی و مرحله II بررسی کامل است. راهنمای MHRA از اصطلاحات جداگانه Phase Ia (خطای آشکار)، Phase Ib (بررسی آزمایشگاهی)، Phase II و Phase III استفاده می‌کند؛ این شماره‌گذاری نباید به FDA نسبت داده شود.`,
   ),
 
   // ---------- Impurities ----------
@@ -485,11 +485,14 @@ export const qc = {
   ),
 
   // ---------- Stability testing ----------
-  stabTitle: bi("Stability testing: frequency and significant change (ICH Q1, 2026)", `آزمون پایداری: تناوب آزمون و تغییر قابل توجه ${ltr("(ICH Q1, 2026)")}`),
+  stabTitle: bi("Stability testing (ICH Q1, 2026; EMA Step 5 effective 10 June 2027)", `آزمون پایداری ${ltr("(ICH Q1, 2026)")}؛ تاریخ اجرای نسخه EMA Step 5: 10 ژوئن 2027`),
   stabFreq: [
-    { study: bi("Long-term", "بلندمدت (Long-term)"), when: bi("Every 3 months in the first year, every 6 months in the second year, then annually (e.g. 0, 3, 6, 9, 12, 18, 24, 36 months).", "هر 3 ماه در سال اول، هر 6 ماه در سال دوم و سپس سالانه (برای نمونه 0، 3، 6، 9، 12، 18، 24 و 36 ماه).") },
+    { study: bi("Long-term (re-test period/shelf life at least 12 months)", "بلندمدت (دوره آزمون مجدد/عمر قفسه‌ای حداقل 12 ماه)"), when: bi("Normally every 3 months in year one, every 6 months in year two and annually thereafter through the proposed period.", "معمولاً هر 3 ماه در سال اول، هر 6 ماه در سال دوم و سپس سالانه تا پایان دوره پیشنهادی.") },
+    { study: bi("Long-term (re-test period/shelf life less than 12 months)", "بلندمدت (دوره آزمون مجدد/عمر قفسه‌ای کمتر از 12 ماه)"), when: bi("Monthly for the first 3 months, then at 3-month intervals through the proposed period.", "ماهانه در 3 ماه نخست، سپس هر 3 ماه تا پایان دوره پیشنهادی.") },
+    { study: bi("Sterility testing (sterile products only)", "آزمون استریلیتی (فقط فرآورده‌های استریل)"), when: bi("The ordinary intervals above do not apply to sterility testing: generally test at the beginning, end and appropriate intervals (e.g. annually). CCIT may replace sterility testing during stability, but not at release. Sterility testing or CCIT should continue annually until expiry.", "فواصل معمول بالا برای آزمون استریلیتی کاربرد ندارد: معمولاً در ابتدا، انتها و فواصل مناسب (مثلاً سالانه) انجام می‌شود. در مطالعه پایداری، آزمون یکپارچگی سامانه ظرف-درپوش (CCIT) می‌تواند جایگزین آزمون استریلیتی شود، اما نه هنگام آزادسازی. استریلیتی یا CCIT تا پایان عمر قفسه‌ای سالانه انجام شود.") },
+    { study: bi("Regulatory context", "وضعیت مقرراتی"), when: bi("These are the consolidated ICH Q1 (Step 4, November 2026) recommendations; EMA's Step 5 takes effect on 10 June 2027. Until locally implemented, follow applicable regional guidelines and the approved stability protocol; verify Iranian requirements separately.", "این موارد توصیه‌های نسخه یکپارچه ICH Q1 (مرحله 4، نوامبر 2026) هستند؛ اجرای نسخه EMA Step 5 از 10 ژوئن 2027 است. تا زمان اجرای منطقه‌ای، راهنماهای لازم‌الاجرا و پروتکل مصوب پایداری رعایت و الزامات ایران جداگانه بررسی شوند.") },
     { study: bi("Accelerated", "تسریع‌شده (Accelerated)"), when: bi("At least three points including start and end of a 6-month study (e.g. 0, 3, 6 months).", "حداقل سه نقطه شامل ابتدا و انتهای مطالعه 6 ماهه (برای نمونه 0، 3 و 6 ماه).") },
-    { study: bi("Intermediate", "میانی (Intermediate)"), when: bi("At least four points including start and end of a 12-month study (e.g. 0, 6, 9, 12 months), when accelerated shows significant change.", "حداقل چهار نقطه شامل ابتدا و انتهای مطالعه 12 ماهه (برای نمونه 0، 6، 9 و 12 ماه)، هنگامی که در شرایط تسریع‌شده تغییر قابل توجه رخ دهد.") },
+    { study: bi("Intermediate", "میانی (Intermediate)"), when: bi("At least four points including start and end of a 12-month study (e.g. 0, 6, 9, 12 months), when intermediate storage testing is applicable.", "حداقل چهار نقطه شامل ابتدا و انتهای مطالعه 12 ماهه (برای نمونه 0، 6، 9 و 12 ماه)، در صورت کاربرد شرایط نگهداری میانی.") },
   ],
   stabCols: { study: bi("Study", "مطالعه"), when: bi("Testing frequency", "تناوب آزمون") },
   sigTitle: bi("Significant change for a drug product", "تغییر قابل توجه (Significant change) در فرآورده دارویی"),
@@ -581,13 +584,14 @@ export const qc = {
 
   // ---------- Sampling ----------
   samplingTitle: bi("Sampling plans for starting materials (WHO TRS 929, Annex 4)", `طرح‌های نمونه‌برداری مواد اولیه ${ltr("(WHO TRS 929, Annex 4)")}`),
-  samplingCols: { plan: bi("Plan", "طرح"), formula: bi("Containers sampled", "تعداد ظروف نمونه‌برداری"), use: bi("When", "کاربرد") },
+  samplingCols: { plan: bi("Plan", "طرح"), formula: bi("Calculated quantity", "تعداد محاسبه‌شده"), use: bi("When and how", "کاربرد و روش") },
   sampling: [
-    { plan: "n", formula: "n = 1 + √N", use: bi("Uniform material from a recognised supplier; samples tested individually for identity.", "ماده یکنواخت از تأمین‌کننده شناخته‌شده؛ نمونه‌ها برای شناسایی جداگانه آزمون می‌شوند.") },
-    { plan: "p", formula: "p = 0.4 √N", use: bi("Uniform material from a recognised supplier when only identity of each container is checked (e.g. NIR) and the composite sample is tested in full.", "ماده یکنواخت از تأمین‌کننده شناخته‌شده، وقتی فقط هویت هر ظرف کنترل می‌شود (مانند NIR) و نمونه مرکب آزمون کامل می‌شود.") },
-    { plan: "r", formula: "r = 1.5 √N", use: bi("Material suspected of being non-uniform or from a less well-known source (e.g. herbal materials).", "ماده مشکوک به عدم یکنواختی یا از منبع کمتر شناخته‌شده (مانند مواد گیاهی).") },
+    { plan: "n", formula: "n = 1 + √N", use: bi("Uniform material from a recognised source: randomly sample n containers, inspect appearance and test identity separately. If concordant, combine to make a composite analytical sample.", "ماده یکنواخت از منبع شناخته‌شده: از n ظرف تصادفی نمونه‌برداری کنید و ظاهر و شناسایی را جداگانه بررسی کنید. در صورت انطباق، نمونه مرکب آنالیزی تهیه کنید.") },
+    { plan: "p", formula: "p = 0.4 √N", use: bi("Uniform material from a recognised source; main purpose is identity: sample, visually inspect and identify all N containers separately; if concordant, prepare p pooled samples for retention or full testing if required.", "ماده یکنواخت از منبع شناخته‌شده؛ هدف اصلی شناسایی است: از تمام N ظرف جداگانه نمونه گرفته، ظاهر و شناسایی را بررسی کنید؛ در صورت انطباق p نمونه مرکب برای نگهداری یا در صورت نیاز آزمون کامل تهیه کنید.") },
+    { plan: "r", formula: "r = 1.5 √N", use: bi("Suspected non-uniform material or unfamiliar source, including herbal materials: sample and identify all N containers separately; if concordant, randomly select r individual samples for full testing.", "ماده مشکوک به عدم یکنواختی یا منبع ناشناخته، از جمله مواد گیاهی: از تمام N ظرف جداگانه نمونه گرفته و شناسایی کنید؛ در صورت انطباق، r نمونه مجزا را تصادفی برای آزمون کامل انتخاب کنید.") },
   ],
-  samplingNote: bi("N = number of containers in the consignment; round the result up to the next whole number.", "N = تعداد ظروف محموله؛ عدد حاصل به عدد صحیح بالاتر گرد می‌شود."),
+  samplingNote: bi("N is the total number of containers: n rounds to the nearest integer; sample all if N ≤ 4. p and r round up and cannot exceed N. These are examples primarily intended for regulatory sampling, with some application to procurement; they are not automatic manufacturer release plans. The n plan is non-statistical and not recommended for manufacturers' QC laboratories that release or reject incoming starting materials. Follow applicable GMP and the approved sampling SOP.", "N تعداد کل ظروف است: n به نزدیک‌ترین عدد صحیح گرد می‌شود؛ اگر N ≤ 4 از همه ظروف نمونه بگیرید. p و r رو به بالا گرد می‌شوند و از N بیشتر نمی‌شوند. این مثال‌ها عمدتاً برای نمونه‌برداری نهادهای نظارتی‌اند و برخی کاربردهای تدارکاتی دارند؛ طرح خودکار آزادسازی تولیدکننده نیستند. طرح n غیرآماری است و برای آزمایشگاه کنترل کیفیت تولیدکننده که مواد اولیه ورودی را آزاد یا رد می‌کند توصیه نمی‌شود. GMP قابل‌اجرا و روش مصوب نمونه‌برداری رعایت شود."),
+
 
   // ---------- Instruments ----------
   aiqTitle: bi("Analytical instrument qualification (USP <1058>)", `Qualification دستگاه‌های آنالیز ${ltr("(USP <1058>)")}`),

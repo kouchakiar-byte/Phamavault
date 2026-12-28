@@ -64,7 +64,7 @@ export const pages = {
     } as Record<string, ReturnType<typeof bi>>,
     sort: bi("Sort", "مرتب‌سازی"),
     sorts: {
-      cred: bi("Credibility (most reliable first)", "اعتبار (معتبرترین در ابتدا)"),
+      cred: bi("Record documentation and completeness", "مستندات و کامل بودن اطلاعات"),
       rel: bi("Best match", "بیشترین تطابق"),
       site: bi("Plant / warehouse location (Tehran and Alborz first)", "محل کارخانه / انبار (ابتدا تهران و البرز)"),
       type: bi("Domestic manufacturers first", "ابتدا تولیدکنندگان داخلی"),
@@ -112,18 +112,23 @@ export const pages = {
     viaSearch: bi(" (product page title in web search)", " (عنوان صفحه محصول در جستجوی وب)"),
     orderTitle: bi("Display order", "ترتیب نمایش"),
     orderText: bi(
-      "Results are listed by credibility: first syndicate-member manufacturers with a phone number, then companies whose contacts and catalogue come from their own website, then companies with only a website, and finally marketplaces, adverts and retailers. The order reflects how verifiable the information is, not an assessment of the company's quality.",
-      "نتایج به ترتیب اعتبار نمایش داده می‌شوند: ابتدا تولیدکنندگان عضو سندیکا دارای تلفن، سپس شرکت‌هایی که اطلاعات تماس و کاتالوگ آن‌ها از وب‌سایت خودشان گرفته شده است، سپس شرکت‌هایی که فقط وب‌سایت دارند، و در پایان بازارگاه‌ها، آگهی‌ها و خرده‌فروشان. این ترتیب بر پایه قابل‌راستی‌آزمایی بودن اطلاعات است، نه ارزیابی کیفیت شرکت.",
+      "For this sort, matching results are ordered using documentation tiers, recorded contact details and listed products. Syndicate membership and company catalogue records can help locate evidence; website-only and marketplace entries may have less documentation. This is a directory ranking, not supplier qualification, an audit or a quality assessment.",
+      "در این مرتب‌سازی، نتایج منطبق بر پایه سطح مستندات، اطلاعات تماس ثبت‌شده و فهرست محصولات مرتب می‌شوند. عضویت سندیکا و کاتالوگ شرکت می‌توانند در یافتن مستندات کمک کنند؛ رکوردهای صرفاً وب‌سایتی یا بازارگاهی ممکن است مستندات کمتری داشته باشند. این ترتیب به معنای تأیید صلاحیت تأمین‌کننده، ممیزی یا ارزیابی کیفیت نیست.",
     ),
+    maintenanceDate: bi("Last directory maintenance / link check", "آخرین نگهداری بانک / بررسی پیوندها"),
     aboutTitle: bi("About this data", "درباره این داده‌ها"),
     about: [
       bi(
-        "Rows marked “no phone” were recorded from product-page titles in web search: the company has a sales page for that material on its site. Take the phone number from the company's own site; the “search on this company's site” link goes straight to that material.",
-        "ردیف‌های «بدون تلفن» از روی عنوان صفحه محصول در جستجوی وب ثبت شده‌اند: یعنی آن شرکت در وب‌سایت خود صفحه فروش آن ماده را دارد. شماره تلفن را از وب‌سایت خود شرکت دریافت کنید؛ پیوند «جستجو در سایت این شرکت» مستقیماً به صفحه همان ماده می‌رود.",
+        "A record marked “no phone” lacks a recorded telephone number. Some entries are based on product-page titles in web search; links can help locate information but do not confirm a product is currently sold.",
+        "ردیف «بدون تلفن» یعنی شماره تلفن ثبت نشده است. برخی رکوردها بر پایه عنوان صفحه محصول در جستجوی وب هستند؛ پیوندها به یافتن اطلاعات کمک می‌کنند، اما فروش فعلی محصول را تأیید نمی‌کنند.",
       ),
       bi(
-        "Each company's product list is what the company or the syndicate has declared and may be incomplete or out of date. Ask the company for the grade and licence before ordering.",
-        "فهرست محصولات هر شرکت همان است که خود شرکت یا سندیکا اعلام کرده و ممکن است کامل یا به‌روز نباشد. پیش از سفارش، گرید و پروانه را از خود شرکت استعلام کنید.",
+        "Listed products and contacts may be incomplete or out of date. Directory inclusion does not confirm stock, pharmaceutical grade, current licences or GMP compliance. Verify current documents, specifications and supplier qualification before ordering.",
+        "فهرست محصولات و اطلاعات تماس ممکن است ناقص یا قدیمی باشند. ثبت در این بانک به معنای تأیید موجودی، گرید دارویی، مجوز جاری یا انطباق با GMP نیست. پیش از سفارش، مستندات جاری، مشخصات و صلاحیت تأمین‌کننده را بررسی کنید.",
+      ),
+      bi(
+        "The directory maintenance date reflects a link check and publication of any queued edits, not verification of the information in every supplier record.",
+        "تاریخ نگهداری بانک مربوط به بررسی پیوندها و انتشار اصلاحات در صف (در صورت وجود) است، نه راستی‌آزمایی اطلاعات تک‌تک تأمین‌کنندگان.",
       ),
     ],
   },

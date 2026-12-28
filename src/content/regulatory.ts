@@ -108,17 +108,19 @@ export const pillars: {
             ["3.2.S.4", bi("Specification, analytical procedures, validation, batch analyses and justification of specification.", "Specification، روش‌های آنالیز، Validation، آنالیز بچ‌ها و توجیه Specification."), "Q6A · Q2(R2) · Q14"],
             ["3.2.S.5", bi("Reference standards or materials.", "استانداردها یا مواد مرجع."), "Q6A"],
             ["3.2.S.6", bi("Container closure of the API.", "سیستم بسته‌بندی ماده مؤثره."), "Q1"],
-            ["3.2.S.7", bi("Stability summary, post-approval protocol and data, now under ICH Q1 (2026).", "خلاصه پایداری، پروتکل و داده پس از تأیید، اکنون طبق ICH Q1 (2026)."), "Q1"],
+            ["3.2.S.7", bi("Stability summary, post-approval protocol and data, under the applicable regional stability guideline.", "خلاصه پایداری، پروتکل و داده پس از تأیید، طبق راهنمای پایداری قابل اعمال در منطقه."), "Q1"],
             ["3.2.P.1", bi("Description and composition of the finished product.", "شرح و ترکیب فرآورده نهایی."), "Q8(R2)"],
             ["3.2.P.2", bi("Pharmaceutical development: QTPP, excipient compatibility, comparative dissolution, and the BE or biowaiver justification.", "توسعه دارویی: QTPP، سازگاری Excipient، انحلال مقایسه‌ای، و توجیه BE یا Biowaiver."), "Q8(R2) · M9 · M13A · M13B"],
             ["3.2.P.3", bi("Manufacture, batch formula, process controls and process validation.", "ساخت، فرمول بچ، کنترل‌های فرایند و Validation فرایند."), "Q8 · Q10 · Q13"],
             ["3.2.P.4", bi("Control of excipients, including novel excipients.", "کنترل Excipientها، شامل Excipientهای جدید."), "Q6A"],
             ["3.2.P.5", bi("Finished-product specification, methods, validation, batch analyses, impurities and justification.", "Specification فرآورده نهایی، روش‌ها، Validation، آنالیز بچ‌ها، ناخالصی‌ها و توجیه."), "Q6A · Q3B · Q2(R2)"],
+            ["3.2.P.6", bi("Reference standards or materials used in testing the finished product.", "استانداردها یا مواد مرجع مورد استفاده در آزمون فرآورده نهایی."), "M4Q · Q6A"],
             ["3.2.P.7", bi("Container closure system of the finished product.", "سیستم بسته‌بندی فرآورده نهایی."), "Q1 · Q3E (draft)"],
             ["3.2.P.8", bi("Stability of the finished product, including in-use where relevant.", "پایداری فرآورده نهایی، شامل In-use در صورت کاربرد."), "Q1"],
             ["3.2.A / 3.2.R", bi("Appendices (facilities, adventitious agents) and regional information.", "پیوست‌ها (تأسیسات، عوامل نابجا) و اطلاعات منطقه‌ای."), "Q5A(R2)"],
           ],
         },
+        links: [{ href: "https://ich.org/guidelines/m4q/", label: bi("ICH M4Q official page", "صفحه رسمی ICH M4Q"), external: true }],
       },
       {
         id: "deficiencies",
@@ -128,7 +130,7 @@ export const pillars: {
           bi("The biobatch used for BE is not clearly linked to the commercial process and the stability batches.", "بچ BE (Biobatch) به‌روشنی به فرایند تجاری و بچ‌های پایداری پیوند داده نشده است."),
           bi("Comparative dissolution is missing, or f2 is applied when both products already dissolve at least 85% in 15 min.", "انحلال مقایسه‌ای وجود ندارد، یا f2 وقتی به کار رفته که هر دو فرآورده از قبل دست‌کم 85% در 15 min حل شده‌اند."),
           bi("API source documents (DMF letter of access, ASMF letter of access, or CEP) are incomplete or expired.", "مدارک منبع API (نامه دسترسی DMF، نامه دسترسی ASMF یا CEP) ناقص یا منقضی است."),
-          bi("Stability uses a superseded Q1A package without the climatic-zone condition required for the intended market, or omits commitment batches.", "پایداری از بسته جایگزین‌شده Q1A استفاده می‌کند بدون شرط منطقه اقلیمی بازار هدف، یا بچ‌های Commitment را ندارد."),
+          bi("Stability does not follow the guideline or climatic-zone condition applicable to the intended market, or omits commitment batches.", "مطالعه پایداری با راهنما یا شرط منطقه اقلیمی قابل اعمال در بازار هدف منطبق نیست، یا بچ‌های Commitment را ندارد."),
           bi("Impurity discussion stops at Q3A/Q3B and does not address residual solvents, elemental impurities, mutagenic impurities or nitrosamines.", "بحث ناخالصی در Q3A/Q3B متوقف می‌شود و حلال باقی‌مانده، ناخالصی عنصری، ناخالصی جهش‌زا یا نیتروزآمین را پوشش نمی‌دهد."),
         ],
       },
@@ -246,8 +248,8 @@ export const pillars: {
     slug: "stability",
     title: bi("Stability: comprehensive ICH Q1 (2026) guide", "پایداری: راهنمای جامع ICH Q1 (2026)"),
     lead: bi(
-      "ICH Q1, Stability Testing of Drug Substances and Drug Products, was adopted at Step 4 on 17 November 2026 (26 Aban 1405) and is now in Implementation (Step 5). It supersedes Q1A, Q1B, Q1C, Q1D, Q1E, Q1F and Q5C.",
-      "ICH Q1 با عنوان Stability Testing of Drug Substances and Drug Products در 17 November 2026، برابر با 26 آبان 1405، در Step 4 پذیرفته شد و اکنون در مرحله Implementation یعنی Step 5 است. این راهنما جایگزین Q1A، Q1B، Q1C، Q1D، Q1E، Q1F و Q5C شده است.",
+      "ICH Q1, Stability Testing of Drug Substances and Drug Products, was adopted at Step 4 on 17 November 2026 (26 Aban 1405) and consolidates Q1A–Q1F and Q5C. Regional implementation (Step 5) has its own dates: in the EU, CHMP adopted the final text on 10 December 2026, with effect from 10 June 2027. Until regional implementation takes effect, follow the applicable existing requirements, including in Iran.",
+      "ICH Q1 با عنوان Stability Testing of Drug Substances and Drug Products در 17 November 2026، برابر با 26 آبان 1405، در Step 4 پذیرفته شد و راهنماهای Q1A تا Q1F و Q5C را در یک سند ادغام می‌کند. اجرای منطقه‌ای (Step 5) تاریخ مستقل دارد: در اتحادیه اروپا، CHMP متن نهایی را در 10 December 2026 پذیرفت و تاریخ اجرا 10 June 2027 است. تا لازم‌الاجرا شدن راهنما در هر منطقه، از جمله ایران، الزامات جاری همان منطقه ملاک است.",
     ),
     sections: [
       {
@@ -260,6 +262,7 @@ export const pillars: {
         ],
         links: [
           { href: "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/", label: bi("ICH Q1 official page", "صفحه رسمی ICH Q1"), external: true },
+          { href: "https://www.ema.europa.eu/en/documents/scientific-guideline/ich-q1-guideline-stability-testing-drug-substances-drug-products-step-5_en.pdf", label: bi("EMA Q1 Step 5: EU implementation dates", "راهنمای Step 5 سازمان EMA و تاریخ اجرای اتحادیه اروپا"), external: true },
           { href: "qa/qc-022", label: bi("SOP QC-022: conduct of stability studies", "SOP QC-022: انجام مطالعات پایداری") },
         ],
       },
@@ -426,7 +429,7 @@ export const pillars: {
           cols: [bi("Code", "کد"), bi("Role", "نقش"), bi("Status", "وضعیت")],
           rows: [
             ["M13A", bi("BE study design and analysis for IR solid oral dosage forms", "طراحی و تحلیل مطالعه BE برای اشکال جامد خوراکی IR"), "Step 4, 23 July 2024"],
-            ["M13B", bi("Additional-strength biowaivers, including high-risk and non-high-risk products, bracketing and FDCs", "Biowaiver قدرت‌های اضافی، شامل فرآورده‌های High-risk و Non-high-risk، Bracketing و FDC"), "Step 4, 23 July 2026"],
+            ["M13B", bi("Additional-strength biowaivers, including high-risk and non-high-risk products, bracketing and FDCs", "Biowaiver قدرت‌های اضافی، شامل فرآورده‌های High-risk و Non-high-risk، Bracketing و FDC"), bi("Step 4: final PDF dated 4 August 2026; ICH overview lists 23 July 2026", "Step 4: تاریخ PDF نهایی 4 August 2026؛ تاریخ درج‌شده در صفحه ICH برابر با 23 July 2026 است")],
             ["M13C", bi("Highly variable drugs, NTI drugs and complex designs", "داروهای با تغییرپذیری بالا، NTI و طرح‌های پیچیده"), bi("In development", "در حال توسعه")],
             ["M9", bi("BCS-based biowaivers", "Biowaiver بر پایه BCS"), "Step 4, 20 November 2019"],
             ["M10", bi("Bioanalytical method validation and study sample analysis", "Validation روش Bioanalytical و آنالیز نمونه‌های مطالعه"), "Step 4, 24 May 2022"],
@@ -435,6 +438,7 @@ export const pillars: {
         links: [
           { href: "regulatory/bioequivalence", label: bi("Bioequivalence page and calculators", "صفحه Bioequivalence و ماشین‌حساب‌ها") },
           { href: "https://ich.org/guidelines/m13b/", label: bi("ICH M13B official page", "صفحه رسمی ICH M13B"), external: true },
+          { href: "https://ich.org/wp-content/uploads/2026/10/ICH_M13B-Final-Guideline_2026_0717.pdf", label: bi("ICH M13B final guideline (PDF)", "متن نهایی راهنمای ICH M13B (PDF)"), external: true },
         ],
       },
     ],
@@ -485,9 +489,12 @@ export const pillars: {
 
 export const officialSources: { label: string; url: string; note: Bi }[] = [
   { label: "ICH Q1 (2026)", url: "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/", note: bi("Consolidated stability guideline, Step 4 on 17 November 2026", "راهنمای یکپارچه پایداری، Step 4 در 17 November 2026") },
+  { label: "EMA Q1 Step 5", url: "https://www.ema.europa.eu/en/documents/scientific-guideline/ich-q1-guideline-stability-testing-drug-substances-drug-products-step-5_en.pdf", note: bi("EU adoption 10 December 2026; effective 10 June 2027", "پذیرش در اتحادیه اروپا 10 December 2026؛ اجرا از 10 June 2027") },
   { label: "ICH quality guidelines", url: "https://www.ich.org/page/quality-guidelines", note: bi("Q1–Q14", "Q1 تا Q14") },
   { label: "ICH multidisciplinary guidelines", url: "https://www.ich.org/page/multidisciplinary-guidelines", note: bi("M4, M8, M9, M10, M13", "M4، M8، M9، M10، M13") },
-  { label: "ICH M13B", url: "https://ich.org/guidelines/m13b/", note: bi("Additional strengths biowaiver, Step 4 on 23 July 2026", "Biowaiver قدرت‌های اضافی، Step 4 در 23 July 2026") },
+  { label: "ICH M13B overview", url: "https://ich.org/guidelines/m13b/", note: bi("Overview lists 23 July 2026, different from the final PDF", "در صفحه معرفی تاریخ 23 July 2026 درج شده که با PDF نهایی متفاوت است") },
+  { label: "ICH M13B final guideline", url: "https://ich.org/wp-content/uploads/2026/10/ICH_M13B-Final-Guideline_2026_0717.pdf", note: bi("Document reference: final PDF records Step 4 on 4 August 2026", "مرجع سند: تاریخ Step 4 در PDF نهایی 4 August 2026 است") },
+  { label: "ICH M13B Q&A", url: "https://ich.org/wp-content/uploads/2026/10/ICH_M13B-QAs_August-04-2026_0805.pdf", note: bi("Q&A document also records adoption on 4 August 2026", "در سند پرسش و پاسخ نیز تاریخ پذیرش 4 August 2026 ثبت شده است") },
   { label: "ICH M4Q(R2)", url: "https://ich.org/guidelines-under-development/m4q-r2/", note: bi("Draft revision of CTD quality, Step 2b on 14 May 2025", "پیش‌نویس بازنگری کیفیت CTD، Step 2b در 14 May 2025") },
   { label: "ICH Q3E", url: "https://ich.org/guidelines-under-development/q3e/", note: bi("Extractables and leachables draft, Step 2b on 1 August 2025", "پیش‌نویس Extractables و Leachables، Step 2b در 1 August 2025") },
   { label: "EMA nitrosamines", url: "https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/referral-procedures-human-medicines/nitrosamine-impurities/nitrosamine-impurities-guidance-marketing-authorisation-holders", note: bi("Q&A updated 5 November 2026; Appendix 1 updated 13 October 2026", "پرسش و پاسخ به‌روزشده در 5 November 2026؛ پیوست 1 به‌روزشده در 13 October 2026") },
