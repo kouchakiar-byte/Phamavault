@@ -21,7 +21,8 @@ export type ClassId =
   | "nitrate" | "pde5" | "alpha" | "betaBlocker" | "ndhp"
   | "fluoroquinolone" | "tetracycline" | "cation" | "corticosteroid"
   | "sulfonylurea" | "insulin" | "oc" | "ppi" | "cyp2d6Inh" | "cyp1a2Inh"
-  | "triptan" | "sympathomimetic" | "contrast" | "carbapenem" | "calcineurin";
+  | "triptan" | "sympathomimetic" | "contrast" | "carbapenem" | "calcineurin"
+  | "glp1" | "sglt2";
 
 export type Drug = { id: string; en: string; fa: string; aliases?: string[]; classes: ClassId[] };
 
@@ -91,6 +92,8 @@ export const classNames: Record<ClassId, Bi> = {
   contrast: bi("Iodinated contrast media", "مواد حاجب یددار"),
   carbapenem: bi("Carbapenems", "کارباپنم‌ها"),
   calcineurin: bi("Calcineurin inhibitors", "مهارکننده‌های کلسی‌نورین"),
+  glp1: bi("GLP-1 receptor agonists", "آگونیست‌های گیرنده GLP-1"),
+  sglt2: bi("SGLT2 inhibitors", "مهارکننده‌های SGLT2"),
 };
 
 const d = (id: string, en: string, fa: string, classes: ClassId[], aliases: string[] = []): Drug => ({ id, en, fa, classes, aliases });
@@ -269,6 +272,13 @@ export const drugs: Drug[] = [
   d("magnesium", "Magnesium supplements", "مکمل منیزیم", ["cation"], ["magnesium", "منیزیم"]),
   // Endocrine
   d("metformin", "Metformin", "متفورمین", []),
+  d("semaglutide", "Semaglutide (Ozempic, Rybelsus)", "سماگلوتاید (اوزمپیک، ریبلسوس)", ["glp1"], ["ozempic", "rybelsus", "wegovy", "اوزمپیک"]),
+  d("liraglutide", "Liraglutide (Victoza, Saxenda)", "لیراگلوتاید", ["glp1"], ["victoza", "saxenda"]),
+  d("dulaglutide", "Dulaglutide (Trulicity)", "دولاگلوتاید", ["glp1"], ["trulicity"]),
+  d("tirzepatide", "Tirzepatide (Mounjaro)", "تیرزپاتاید (مونجارو)", ["glp1"], ["mounjaro", "zepbound", "مونجارو"]),
+  d("empagliflozin", "Empagliflozin (Jardiance)", "امپاگلیفلوزین", ["sglt2"], ["jardiance", "جاردیانس"]),
+  d("dapagliflozin", "Dapagliflozin (Forxiga)", "داپاگلیفلوزین", ["sglt2"], ["forxiga", "farxiga"]),
+  d("canagliflozin", "Canagliflozin (Invokana)", "کاناگلیفلوزین", ["sglt2"], ["invokana"]),
   d("glibenclamide", "Glibenclamide (glyburide)", "گلی‌بنکلامید", ["sulfonylurea"], ["glyburide", "گلیبنکلامید"]),
   d("gliclazide", "Gliclazide", "گلی‌کلازید", ["sulfonylurea"]),
   d("glimepiride", "Glimepiride", "گلی‌مپیراید", ["sulfonylurea"]),
@@ -295,6 +305,8 @@ export const drugs: Drug[] = [
   d("tacrolimus", "Tacrolimus", "تاکرولیموس", ["calcineurin"]),
   d("contrast", "Iodinated contrast medium", "ماده حاجب یددار", ["contrast"], ["contrast", "ماده حاجب", "کنتراست"]),
   d("grapefruit", "Grapefruit juice", "آب گریپ‌فروت", ["mod3a4"], ["grapefruit", "گریپ فروت"]),
+  d("curcumin", "Curcumin (turmeric supplement)", "کورکومین (مکمل زردچوبه)", [], ["turmeric", "curcumin", "زردچوبه", "کورکومین"]),
+  d("melatonin", "Melatonin", "ملاتونین", ["cnsDep"], ["melatonin", "ملاتونین"]),
   d("dextromethorphan", "Dextromethorphan", "دکسترومتورفان", ["sero"]),
   d("pseudoephedrine", "Pseudoephedrine", "سودوافدرین", ["sympathomimetic"]),
 ];
@@ -1016,6 +1028,60 @@ export const rules: Rule[] = [
     ["Higher risk of extrapyramidal reactions and neuroleptic malignant syndrome.", "افزایش خطر عوارض خارج هرمی و سندرم نورولپتیک بدخیم."],
     ["Additive dopamine D2 blockade.", "مهار افزایشی گیرنده دوپامین D2."],
     ["Avoid the combination; choose another antiemetic.", "از این ترکیب پرهیز شود؛ ضدتهوع دیگری انتخاب شود."]),
+
+  // ---------- GLP-1 receptor agonists (FDA labels) ----------
+  r("glp1-oc", "d:tirzepatide", "c:oc", "major", "contraception",
+    ["Tirzepatide may reduce the efficacy of oral hormonal contraceptives.", "تیرزپاتاید ممکن است اثر ضدبارداری هورمونی خوراکی را کم کند."],
+    ["Delayed gastric emptying reduces absorption of oral contraceptives (Mounjaro FDA label).", "تأخیر تخلیه معده جذب ضدبارداری خوراکی را کاهش می‌دهد (برچسب FDA مونجارو)."],
+    ["Switch to a non-oral contraceptive or add a barrier method for 4 weeks after initiation and for 4 weeks after each dose escalation.", "روش غیرخوراکی جایگزین شود یا تا 4 هفته پس از شروع و پس از هر افزایش دوز، روش سدی اضافه شود."]),
+  r("glp1-warfarin", "c:glp1", "d:warfarin", "moderate", "gastric-emptying",
+    ["Delayed gastric emptying may alter absorption of oral warfarin; monitor INR.", "تأخیر تخلیه معده ممکن است جذب وارفارین خوراکی را تغییر دهد؛ INR پایش شود."],
+    ["GLP-1 receptor agonists delay gastric emptying (Ozempic and Mounjaro FDA labels). Mounjaro advises monitoring oral drugs with a narrow therapeutic index, including warfarin.", "آگونیست‌های GLP-1 تخلیه معده را به تأخیر می‌اندازند (برچسب FDA اوزمپیک و مونجارو). مونجارو پایش داروهای خوراکی با شاخص درمانی باریک از جمله وارفارین را توصیه می‌کند."],
+    ["Use with caution; check INR after starting the GLP-1 agonist and after dose increases.", "با احتیاط مصرف شود؛ پس از شروع آگونیست GLP-1 و پس از افزایش دوز، INR کنترل شود."]),
+  r("glp1-levo", "c:glp1", "d:levothyroxine", "moderate", "gastric-emptying",
+    ["Oral semaglutide increased levothyroxine exposure (AUC +33%) in a labelled interaction study.", "سماگلوتاید خوراکی در مطالعه تداخل برچسب‌شده، مواجهه لووتیروکسین را افزایش داد (افزایش 33% سطح زیر منحنی)."],
+    ["Delayed gastric emptying (Ozempic tablets / Rybelsus FDA label).", "تأخیر تخلیه معده (برچسب FDA قرص اوزمپیک / ریبلسوس)."],
+    ["Monitor thyroid function when oral semaglutide is started or the dose is changed.", "با شروع سماگلوتاید خوراکی یا تغییر دوز، عملکرد تیروئید پایش شود."]),
+  r("glp1-su", "c:glp1", "c:sulfonylurea", "moderate", "glucose",
+    ["Higher risk of hypoglycaemia.", "افزایش خطر افت قند خون."],
+    ["GLP-1 agonists stimulate insulin release when glucose is elevated; the effect adds to sulfonylureas (Ozempic and Mounjaro FDA labels).", "آگونیست‌های GLP-1 در حضور گلوکز بالا ترشح انسولین را تحریک می‌کنند و این اثر با سولفونیل‌اوره افزایشی است (برچسب FDA اوزمپیک و مونجارو)."],
+    ["Consider reducing the sulfonylurea dose when starting the GLP-1 agonist.", "با شروع آگونیست GLP-1 کاهش دوز سولفونیل‌اوره در نظر گرفته شود."]),
+  r("glp1-insulin", "c:glp1", "c:insulin", "moderate", "glucose",
+    ["Higher risk of hypoglycaemia.", "افزایش خطر افت قند خون."],
+    ["Additive glucose-lowering effect (Ozempic and Mounjaro FDA labels).", "اثر کاهنده قند افزایشی (برچسب FDA اوزمپیک و مونجارو)."],
+    ["Consider reducing the insulin dose when starting the GLP-1 agonist.", "با شروع آگونیست GLP-1 کاهش دوز انسولین در نظر گرفته شود."]),
+
+  // ---------- SGLT2 inhibitors (FDA labels) ----------
+  r("sglt2-loop", "c:sglt2", "c:loop", "moderate", "volume",
+    ["Higher risk of volume depletion, hypotension and acute kidney injury.", "افزایش خطر کاهش حجم، افت فشار و آسیب حاد کلیه."],
+    ["SGLT2 inhibitors cause osmotic diuresis; loop diuretics add to urine volume (Jardiance FDA label).", "مهارکننده‌های SGLT2 دیورز اسمزی ایجاد می‌کنند؛ دیورتیک لوپ حجم ادرار را بیشتر می‌کند (برچسب FDA جاردیانس)."],
+    ["Assess volume status before starting; correct depletion; monitor blood pressure and renal function.", "پیش از شروع، وضعیت حجم بررسی شود؛ کم‌حجمی اصلاح شود؛ فشار خون و عملکرد کلیه پایش شود."]),
+  r("sglt2-thiazide", "c:sglt2", "c:thiazide", "moderate", "volume",
+    ["Higher risk of volume depletion and hypotension.", "افزایش خطر کاهش حجم و افت فشار."],
+    ["Additive diuretic effect (Jardiance FDA label: coadministration with diuretics).", "اثر دیورتیک افزایشی (برچسب FDA جاردیانس: مصرف همزمان با دیورتیک‌ها)."],
+    ["Assess volume status and monitor for hypotension.", "وضعیت حجم بررسی و افت فشار پایش شود."]),
+  r("sglt2-su", "c:sglt2", "c:sulfonylurea", "moderate", "glucose",
+    ["Higher risk of hypoglycaemia.", "افزایش خطر افت قند خون."],
+    ["SGLT2 inhibitors increase hypoglycaemia risk with insulin secretagogues (Jardiance FDA label).", "مهارکننده‌های SGLT2 خطر افت قند را با داروهای محرک ترشح انسولین افزایش می‌دهند (برچسب FDA جاردیانس)."],
+    ["Consider lowering the sulfonylurea dose when starting the SGLT2 inhibitor.", "با شروع مهارکننده SGLT2 کاهش دوز سولفونیل‌اوره در نظر گرفته شود."]),
+  r("sglt2-insulin", "c:sglt2", "c:insulin", "moderate", "glucose",
+    ["Higher risk of hypoglycaemia.", "افزایش خطر افت قند خون."],
+    ["Additive glucose-lowering effect (Jardiance FDA label).", "اثر کاهنده قند افزایشی (برچسب FDA جاردیانس)."],
+    ["Consider lowering the insulin dose when starting the SGLT2 inhibitor.", "با شروع مهارکننده SGLT2 کاهش دوز انسولین در نظر گرفته شود."]),
+
+  // ---------- Selected supplements also searchable as drugs ----------
+  r("melatonin-warfarin", "d:melatonin", "d:warfarin", "moderate", "bleeding",
+    ["Melatonin may affect the anticoagulant activity of warfarin.", "ملاتونین ممکن است اثر ضدانعقادی وارفارین را تغییر دهد."],
+    ["Pharmacodynamic interaction reported in the melatonin SmPC (EMC) and by NCCIH: people taking blood thinners need medical supervision.", "تداخل فارماکودینامیک در SmPC ملاتونین (EMC) و NCCIH: مصرف‌کنندگان داروهای ضدانعقاد باید تحت نظارت پزشک باشند."],
+    ["Do not start melatonin with warfarin without medical advice; monitor INR and bleeding.", "ملاتونین همراه وارفارین بدون نظر پزشک شروع نشود؛ INR و خونریزی پایش شود."]),
+  r("melatonin-benzo", "d:melatonin", "c:benzo", "moderate", "sedation",
+    ["Added sedation.", "تشدید خواب‌آلودگی."],
+    ["Melatonin may enhance the sedative effect of benzodiazepines (melatonin SmPC, EMC).", "ملاتونین ممکن است اثر خواب‌آور بنزودیازپین‌ها را تقویت کند (SmPC ملاتونین، EMC)."],
+    ["Avoid driving if drowsy; use the lowest effective doses.", "در صورت خواب‌آلودگی رانندگی نشود؛ کمترین دوز مؤثر به کار رود."]),
+  r("curcumin-warfarin", "d:curcumin", "d:warfarin", "moderate", "bleeding",
+    ["Possible higher bleeding risk; a raised INR has been reported with turmeric products.", "احتمال افزایش خطر خونریزی؛ افزایش INR با فرآورده‌های زردچوبه گزارش شده است."],
+    ["NCCIH advises talking to a clinician before using turmeric with any medicine. NHS specialist advice notes possible reduced platelet aggregation and a case of raised INR with warfarin.", "NCCIH توصیه می‌کند پیش از مصرف زردچوبه همراه هر دارو با پزشک مشورت شود. توصیه تخصصی NHS به احتمال کاهش تجمع پلاکتی و یک مورد افزایش INR با وارفارین اشاره دارد."],
+    ["Avoid medicinal-dose curcumin with warfarin unless the clinician agrees; monitor INR.", "کورکومین با دوز دارویی همراه وارفارین مصرف نشود مگر با موافقت پزشک؛ INR پایش شود."]),
 ];
 
 export const severityOrder: Severity[] = ["contraindicated", "major", "moderate", "minor"];

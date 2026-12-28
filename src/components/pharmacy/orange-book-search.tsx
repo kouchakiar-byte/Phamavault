@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { GuestLimit } from "@/components/guest-limit";
+import { ContextLinks } from "@/components/pharmacy/context-links";
 import { orangeBook as t } from "@/content/pharmacy";
 import type { Locale } from "@/i18n/config";
 import type { ObResult } from "@/lib/orange-book";
@@ -89,6 +90,7 @@ export function OrangeBookSearch({ locale, iran = true }: { locale: Locale; iran
           <h3 className="font-mono text-base font-bold text-vault-900" dir="ltr" style={{ textAlign: "start" }}>
             {g.ingredient}
           </h3>
+          <ContextLinks term={g.ingredient} locale={locale} />
           <div className="mt-3 overflow-x-auto rounded-xl border border-line">
             <table className="db">
               <thead>

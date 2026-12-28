@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { pedDoseCopy as t, pedDrugs } from "@/content/pharmacy-tools";
 import type { Locale } from "@/i18n/config";
+import { computePediatricDose } from "@/lib/pediatric-dose";
 
 const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("en-US");
-const downHalf = (ml: number) => Math.floor(ml * 2) / 2;
 
 export function PediatricDose({ locale }: { locale: Locale }) {
   const [key, setKey] = useState<(typeof pedDrugs)[number]["key"]>("paracetamol");
@@ -19,13 +19,8 @@ export function PediatricDose({ locale }: { locale: Locale }) {
   const w = Number(kg);
   const m = Number(months);
   const ready = kg !== "" && months !== "" && w > 0 && m >= 0;
-  const tooYoung = ready && (m < drug.minMonths || w < drug.minKg);
   const form = formIdx < drug.forms.length ? drug.forms[formIdx] : { mg: Number(customMg), ml: Number(customMl) };
-  const conc = form.mg > 0 && form.ml > 0 ? form.mg / form.ml : 0;
-
-  const lo = Math.min(drug.perDose[0] * w, drug.maxPerDoseMg);
-  const hi = Math.min(drug.perDose[1] * w, drug.maxPerDoseMg);
-  const day = Math.min(drug.maxPerKgDay * w, drug.maxPerDoseMg * drug.maxDoses);
+  const dose = ready ? computePediatricDose({ drug, weightKg: w, months: m, form }) : null;
   const label = "block text-xs font-medium text-muted";
 
   return (
@@ -78,57 +73,77 @@ export function PediatricDose({ locale }: { locale: Locale }) {
       </div>
 
       <div className="rounded-card border border-molecule-500/40 bg-molecule-50/60 p-5">
-        {!ready ? (
+        {!ready || !dose ? (
           <p className="text-muted">{t.enter[locale]}</p>
-        ) : tooYoung ? (
+        ) : dose.tooYoung ? (
           <p className="font-semibold text-red-700">
             {t.tooYoung[locale].replace("{m}", String(drug.minMonths)).replace("{kg}", String(drug.minKg))}
           </p>
         ) : (
-          <dl className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-muted">{t.dose[locale]}</dt>
-              <dd className="text-2xl font-bold text-vault-900">
-                {conc ? (
-                  <>
-                    <span dir="ltr">{fmt(downHalf(hi / conc))} mL</span>
-                  </>
-                ) : (
-                  "—"
+          <>
+            {dose.ibuprofenAgeWarning && (
+              <p className="mb-4 rounded-xl border border-capsule-400/40 bg-capsule-400/10 px-4 py-3 text-sm leading-relaxed text-ink">{t.ibuAgeWarn[locale]}</p>
+            )}
+            <dl className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-muted">{t.dose[locale]}</dt>
+                <dd className="text-2xl font-bold text-vault-900">
+                  {dose.conc ? (
+                    <span dir="ltr">
+                      {fmt(dose.loMl)}–{fmt(dose.hiMl)} mL
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </dd>
+                <dd className="text-sm text-ink">
+                  <span dir="ltr">
+                    {fmt(dose.loMg)}–{fmt(dose.hiMg)} mg
+                  </span>
+                </dd>
+                <dd className="text-xs text-muted">
+                  {t.range[locale]}:{" "}
+                  <span dir="ltr">
+                    {fmt(dose.loMg)}–{fmt(dose.hiMg)} mg
+                  </span>
+                  {dose.conc ? (
+                    <>
+                      {" "}
+                      (
+                      <span dir="ltr">
+                        {fmt(dose.loMl)}–{fmt(dose.hiMl)} mL
+                      </span>
+                      )
+                    </>
+                  ) : null}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">{t.every[locale]}</dt>
+                <dd className="text-lg font-bold text-vault-900">{drug.interval[locale]}</dd>
+                <dd className="text-sm text-ink">
+                  {t.max24[locale]} {drug.maxDoses} {t.doses[locale]}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">{t.dayMax[locale]}</dt>
+                <dd className="text-lg font-bold text-vault-900" dir="ltr">
+                  {fmt(dose.dayMg)} mg
+                </dd>
+                <dd className="text-xs text-muted" dir="ltr">
+                  ({drug.maxPerKgDay} mg/kg/24 h)
+                </dd>
+                {dose.adolescentCapMg != null && (
+                  <dd className="mt-1 text-xs font-semibold text-vault-900">
+                    {t.adolescentCap[locale]}: <span dir="ltr">{fmt(dose.adolescentCapMg)} mg/24 h</span>
+                  </dd>
                 )}
-              </dd>
-              <dd className="text-sm text-ink" dir="ltr">
-                ≈ {fmt(conc ? downHalf(hi / conc) * conc : hi)} mg
-              </dd>
-              <dd className="text-xs text-muted">
-                {t.range[locale]}: <span dir="ltr">{fmt(lo)}–{fmt(hi)} mg</span>
-                {conc ? (
-                  <>
-                    {" "}
-                    (<span dir="ltr">{fmt(downHalf(lo / conc))}–{fmt(downHalf(hi / conc))} mL</span>)
-                  </>
-                ) : null}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">{t.every[locale]}</dt>
-              <dd className="text-lg font-bold text-vault-900">{drug.interval[locale]}</dd>
-              <dd className="text-sm text-ink">
-                {t.max24[locale]} {drug.maxDoses} {t.doses[locale]}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">{t.dayMax[locale]}</dt>
-              <dd className="text-lg font-bold text-vault-900" dir="ltr">
-                {fmt(day)} mg
-              </dd>
-              <dd className="text-xs text-muted" dir="ltr">
-                ({drug.maxPerKgDay} mg/kg/24 h)
-              </dd>
-            </div>
-          </dl>
+              </div>
+            </dl>
+          </>
         )}
-        <p className="mt-4 text-xs text-muted">{t.rounding[locale]}</p>
+        <p className="mt-4 text-xs text-muted">{dose?.drops ? t.roundingDrops[locale] : t.rounding[locale]}</p>
+        {dose?.drops && ready && !dose.tooYoung && <p className="mt-2 text-xs font-semibold text-vault-900">{t.dropSyringe[locale]}</p>}
       </div>
 
       <ul className="list-disc space-y-1 ps-5 text-sm leading-7 text-ink">

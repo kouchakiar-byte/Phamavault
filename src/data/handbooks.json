@@ -1514,8 +1514,8 @@
    "fa": "روش‌های آنالیز و مطالعات پایداری"
   },
   "intro": {
-   "en": "Analytical methods and stability studies provide the evidence that every batch meets its specification at release and throughout its shelf life. Quality here is governed by fit-for-purpose procedures managed across their lifecycle (ICH Q2(R2)/Q14), a discriminating dissolution test, stability programmes designed per ICH Q1A(R2) for the target climatic zones, and specifications and impurity limits justified per ICH Q6A, Q3A/Q3B and M7.",
-   "fa": "روش‌های آنالیز و مطالعات پایداری شواهدی فراهم می‌کنند که هر بچ هنگام آزادسازی و در تمام طول عمر قفسه‌ای با مشخصات خود مطابقت دارد. کیفیت در این حوزه به روش‌های متناسب با هدف که در طول چرخه عمر مدیریت می‌شوند (⁦ICH Q2(R2)/Q14⁩)، آزمون انحلال با قدرت تمایز، برنامه‌های پایداری طراحی‌شده طبق ⁦ICH Q1A(R2)⁩ برای مناطق اقلیمی هدف، و مشخصات و حدود ناخالصی توجیه‌شده طبق ⁦ICH Q6A⁩، ⁦Q3A/Q3B⁩ و ⁦M7⁩ وابسته است."
+   "en": "Analytical methods and stability studies provide the evidence that every batch meets its specification at release and throughout its shelf life. Quality here is governed by fit-for-purpose procedures managed across their lifecycle (ICH Q2(R2)/Q14), a discriminating dissolution test, stability programmes designed per ICH Q1 (Step 4, 17 November 2026) for the target climatic zones, with ICH Q1A(R2) still applying during regional Step 5 transition, and specifications and impurity limits justified per ICH Q6A, Q3A/Q3B and M7.",
+   "fa": "روش‌های آنالیز و مطالعات پایداری شواهدی فراهم می‌کنند که هر بچ هنگام آزادسازی و در تمام طول عمر قفسه‌ای با مشخصات خود مطابقت دارد. کیفیت در این حوزه به روش‌های متناسب با هدف که در طول چرخه عمر مدیریت می‌شوند (⁦ICH Q2(R2)/Q14⁩)، آزمون انحلال با قدرت تمایز، برنامه‌های پایداری طراحی‌شده طبق ⁦ICH Q1⁩ (⁦Step 4⁩، ⁦17 November 2026⁩) برای مناطق اقلیمی هدف — با اعمال ⁦ICH Q1A(R2)⁩ در دوره گذار منطقه‌ای ⁦Step 5⁩ — و مشخصات و حدود ناخالصی توجیه‌شده طبق ⁦ICH Q6A⁩، ⁦Q3A/Q3B⁩ و ⁦M7⁩ وابسته است."
   },
   "topics": [
    {
@@ -1616,8 +1616,8 @@
      "fa": "طراحی مطالعه پایداری"
     },
     "summary": {
-     "en": "ICH Q1A(R2) requires stability data on at least three primary batches of the drug product, at least two of them at least pilot scale, made by a process simulating the commercial one and packed in the proposed container closure system. Storage conditions follow the climatic zone: long-term 25 °C/60 % RH or 30 °C/65 % RH, with 30 °C/75 % RH required by WHO for zone IVb countries; accelerated 40 °C/75 % RH for 6 months; and intermediate 30 °C/65 % RH when significant change occurs at accelerated and the long-term condition is 25 °C/60 % RH. Shelf life is assigned from long-term data evaluated statistically per ICH Q1E, with extrapolation only within the limits that guideline allows.",
-     "fa": "⁦ICH Q1A(R2)⁩ برای فرآورده دارویی داده‌های پایداری دست‌کم سه بچ اولیه را می‌خواهد که دست‌کم دو بچ آن در مقیاس پایلوت یا بزرگ‌تر، با فرایندی شبیه به فرایند تجاری ساخته و در سیستم بسته‌بندی پیشنهادی بسته‌بندی شده باشند. شرایط نگهداری تابع منطقه اقلیمی است: بلندمدت ⁦25 °C/60 % RH⁩ یا ⁦30 °C/65 % RH⁩ و برای کشورهای منطقه IVb شرایط ⁦30 °C/75 % RH⁩ مطابق الزام WHO؛ تسریع‌شده ⁦40 °C/75 % RH⁩ به مدت 6 ماه؛ و حدواسط ⁦30 °C/65 % RH⁩ زمانی که در شرایط تسریع‌شده تغییر معنادار رخ دهد و شرایط بلندمدت ⁦25 °C/60 % RH⁩ باشد. عمر قفسه‌ای از داده‌های بلندمدت تعیین و طبق ⁦ICH Q1E⁩ به صورت آماری ارزیابی می‌شود و برون‌یابی تنها در حدودی که این راهنما مجاز می‌داند انجام می‌گیرد."
+     "en": "ICH Q1 (Step 4, 17 November 2026) supersedes Q1A–Q1F and Q5C. During regional Step 5 transition, Q1A(R2) still applies where the authority has not yet adopted Q1. The established package remains stability data on at least three primary batches of the drug product, at least two of them at least pilot scale, made by a process simulating the commercial one and packed in the proposed container closure system. Storage conditions follow the climatic zone: long-term 25 °C/60% RH or 30 °C/65% RH, with 30 °C/75% RH required by WHO for zone IVb countries; accelerated 40 °C/75% RH for 6 months; and intermediate 30 °C/65% RH when significant change occurs at accelerated and the long-term condition is 25 °C/60% RH. Shelf life is assigned from long-term data evaluated statistically, with extrapolation only within the limits the guideline allows.",
+     "fa": "⁦ICH Q1⁩ (⁦Step 4⁩، ⁦17 November 2026⁩) جایگزین ⁦Q1A–Q1F⁩ و ⁦Q5C⁩ شده است. در دوره گذار منطقه‌ای ⁦Step 5⁩، تا وقتی مرجع رگولاتوری ⁦Q1⁩ را نپذیرفته باشد، ⁦Q1A(R2)⁩ همچنان اعمال می‌شود. بسته داده‌ای تثبیت‌شده همچنان داده‌های پایداری دست‌کم سه بچ اولیه فرآورده دارویی را می‌خواهد که دست‌کم دو بچ آن در مقیاس پایلوت یا بزرگ‌تر، با فرایندی شبیه به فرایند تجاری ساخته و در سیستم بسته‌بندی پیشنهادی بسته‌بندی شده باشند. شرایط نگهداری تابع منطقه اقلیمی است: بلندمدت ⁦25 °C/60% RH⁩ یا ⁦30 °C/65% RH⁩ و برای کشورهای منطقه IVb شرایط ⁦30 °C/75% RH⁩ مطابق الزام WHO؛ تسریع‌شده ⁦40 °C/75% RH⁩ به مدت 6 ماه؛ و حدواسط ⁦30 °C/65% RH⁩ زمانی که در شرایط تسریع‌شده تغییر معنادار رخ دهد و شرایط بلندمدت ⁦25 °C/60% RH⁩ باشد. عمر قفسه‌ای از داده‌های بلندمدت تعیین و به‌صورت آماری ارزیابی می‌شود و برون‌یابی تنها در حدودی که راهنما مجاز می‌داند انجام می‌گیرد."
     },
     "points": [
      {
@@ -1650,7 +1650,8 @@
      }
     ],
     "refs": [
-     "ICH Q1A(R2)",
+     "ICH Q1 (Step 4, 17 November 2026)",
+     "ICH Q1A(R2) during regional Step 5 transition",
      "ICH Q1B",
      "ICH Q1D",
      "ICH Q1E"

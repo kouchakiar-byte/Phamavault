@@ -18,7 +18,13 @@ export const interactionsCopy = {
     "Type two or more medicines, or a question such as “warfarin with ibuprofen”, to see each interaction with its severity, effect, mechanism and what to do.",
     "دو یا چند دارو را وارد کنید، یا بپرسید «تداخل وارفارین با ایبوپروفن»، تا هر تداخل با شدت، اثر، سازوکار و اقدام لازم نمایش داده شود.",
   ),
-  placeholder: bi("e.g. interaction of warfarin with ibuprofen", "مثلاً: تداخل وارفارین با ایبوپروفن"),
+  placeholder: bi("e.g. warfarin with ibuprofen, or curcumin with warfarin", "مثلاً: تداخل وارفارین با ایبوپروفن، یا کورکومین با وارفارین"),
+  unifiedLead: bi(
+    "Check drug–drug pairs and supplement or herbal interactions in one counter search. Official labels (FDA DailyMed, EMA/EMC SmPC) and NCCIH pages are cited on each rule.",
+    "تداخل دارو–دارو و تداخل مکمل یا گیاه با دارو را در یک جست‌وجوی پیشخوان بررسی کنید. برای هر قاعده، برچسب رسمی (FDA DailyMed، SmPC در EMA/EMC) یا صفحه NCCIH ذکر شده است.",
+  ),
+  supplementsHeading: bi("Supplement and herbal matches", "موارد مکمل و گیاهی"),
+  openSupplements: bi("Open the supplement list", "باز کردن فهرست مکمل‌ها"),
   label: bi("Medicines to check", "داروهای موردنظر"),
   check: bi("Check interactions", "بررسی تداخل"),
   add: bi("Add", "افزودن"),
@@ -124,7 +130,19 @@ export const pharmacyPage = {
     "ویژه استفاده حرفه‌ای. جایگزینی یک فرآورده با فرآورده دیگر تابع ضوابط سازمان غذا و دارو و نظر پزشک است؛ همیشه اطلاعات فرآورده (SmPC یا بروشور) همان فرآورده‌ای را که تحویل می‌دهید بررسی کنید.",
   ),
   reviewed: bi("Content reviewed {month}.", "آخرین بازبینی محتوا: {month}."),
+  freshness: bi("Last content review · official source", "آخرین بازبینی محتوا + مرجع رسمی"),
+  officialRef: bi("Official sources", "مراجع رسمی"),
+  officialRefList: "FDA DailyMed · EMA/EMC SmPC · BNFC · GINA · NHS/NICE · USP <795> · Iran FDA IRC",
   refsLabel: bi("References", "رفرنس‌ها"),
+  workspace: {
+    title: bi("Pharmacy counter workspace", "میزکار سریع پیشخوان داروخانه"),
+    tabs: {
+      search: bi("Drug search and generic substitution", "جست‌وجوی دارو و جایگزینی ژنریک"),
+      interactions: bi("Unified interactions", "تداخلات یکپارچه"),
+      dose: bi("Paediatric dose, renal CrCl and leaflets", "دوز کودکان، کلیوی و بروشور قابل چاپ"),
+      compounding: bi("Compounding and beyond-use date", "ساخت داروخانه و تاریخ مصرف"),
+    },
+  },
   toc: bi("In this section", "در این بخش"),
   quick: {
     title: bi("Quick access", "دسترسی سریع"),
@@ -198,8 +216,8 @@ export const orangeBook = {
   iranCount: bi("{n} licensed products", "{n} فرآورده دارای مجوز"),
   iranCodes: bi("IRC {p} · generic code {g}", "کد \u2066IRC\u2069 {p} · کد ژنریک {g}"),
   iranSource: bi(
-    "Source: Iran Food and Drug Administration, register of licensed finished products (irc.fda.gov.ir). Prices are the approved consumer prices in PharmaVault’s snapshot.",
-    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(irc.fda.gov.ir)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت است.",
+    "Source: Iran Food and Drug Administration, register of licensed finished products (https://irc.fda.gov.ir/nfi). Prices are the approved consumer prices in PharmaVault’s snapshot.",
+    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(https://irc.fda.gov.ir/nfi)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت است.",
   ),
   toman: bi("Toman", "تومان"),
   iranCols: {
@@ -216,7 +234,8 @@ export const orangeBook = {
     { label: "FDA – Orange Book data files", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files" },
   ] as Ref[],
   links: [
-    { label: "Iran FDA", url: "https://www.fda.gov.ir/", note: bi("National drug list and licences", "فهرست رسمی داروهای کشور و پروانه‌ها") },
+    { label: "Iran FDA IRC / NFI", url: "https://irc.fda.gov.ir/nfi", note: bi("Licensed finished products and approved prices", "فرآورده‌های نهایی دارای مجوز و قیمت مصوب") },
+    { label: "Iran FDA IRC home (IDL)", url: "https://irc.fda.gov.ir/Home/HomePage", note: bi("Iran Drug List (IDL) is published through the IRC system; it is not the same as a finished-product IRC licence", "فهرست رسمی دارویی کشور (IDL) از طریق سامانه IRC منتشر می‌شود و با پروانه IRC فرآورده نهایی یکی نیست") },
     { label: "Orange Book", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/approved-drug-products-therapeutic-equivalence-evaluations-orange-book", note: bi("FDA search, patents and exclusivity", "جستجوی FDA، پتنت‌ها و انحصارها") },
     { label: "BNF", url: "https://bnf.nice.org.uk/", note: bi("British National Formulary", "فرمولاری ملی بریتانیا") },
     { label: "emc", url: "https://www.medicines.org.uk/emc", note: bi("SmPCs by brand or active ingredient", "SmPC بر اساس نام تجاری یا ماده مؤثره") },
@@ -473,8 +492,8 @@ export const iranDrugs = {
   key: "iran-drugs",
   title: bi("Iranian licensed medicines and generic substitution", "داروهای دارای مجوز ایران و جایگزینی ژنریک"),
   lead: bi(
-    "Search by INN or brand name. Products are grouped by generic code — identical active pharmaceutical ingredient (API), dosage form and strength — so every licensed equivalent of a product appears together, ordered by approved price, with the brand owner, marketing authorisation holder and pack presentation: the basis for generic substitution when a brand is unavailable.",
-    "با نام ژنریک \u2066(INN)\u2069 یا نام تجاری جستجو کنید. فرآورده‌ها بر اساس کد ژنریک، یعنی ماده مؤثره \u2066(API)\u2069، شکل دارویی \u2066(Dosage form)\u2069 و قدرت \u2066(Strength)\u2069 یکسان، گروه‌بندی و به ترتیب قیمت مصوب مرتب می‌شوند؛ همراه با صاحب برند، دارنده پروانه \u2066(MAH)\u2069 و نوع بسته‌بندی. به این ترتیب همه معادل‌های دارای مجوز یک فرآورده یکجا دیده می‌شوند و مبنای جایگزینی ژنریک \u2066(Generic substitution)\u2069 هنگام کمبود یک برند است.",
+    "Search by INN or brand name. Products are grouped by generic code — identical active pharmaceutical ingredient (API), dosage form and strength — so every licensed equivalent of a product appears together, ordered by approved price, with the brand owner, marketing authorisation holder and pack presentation: the basis for generic substitution when a brand is unavailable. This search uses PharmaVault’s snapshot of Iran FDA IRC licensed finished products (irc.fda.gov.ir/nfi). The Iran Drug List (IDL) is the national list of registered medicines published through the IRC system; an IDL entry is not itself a finished-product IRC licence, pack or price.",
+    "با نام ژنریک \u2066(INN)\u2069 یا نام تجاری جستجو کنید. فرآورده‌ها بر اساس کد ژنریک، یعنی ماده مؤثره \u2066(API)\u2069، شکل دارویی \u2066(Dosage form)\u2069 و قدرت \u2066(Strength)\u2069 یکسان، گروه‌بندی و به ترتیب قیمت مصوب مرتب می‌شوند؛ همراه با صاحب برند، دارنده پروانه \u2066(MAH)\u2069 و نوع بسته‌بندی. به این ترتیب همه معادل‌های دارای مجوز یک فرآورده یکجا دیده می‌شوند و مبنای جایگزینی ژنریک \u2066(Generic substitution)\u2069 هنگام کمبود یک برند است. این جستجو از نسخه ذخیره‌شده فارماوالت از فرآورده‌های نهایی دارای مجوز IRC سازمان غذا و دارو \u2066(irc.fda.gov.ir/nfi)\u2069 استفاده می‌کند. فهرست رسمی دارویی کشور \u2066(IDL)\u2069 فهرست ملی داروهای ثبت‌شده است که از طریق سامانه IRC منتشر می‌شود؛ درج در IDL به‌خودی‌خود به‌معنای پروانه IRC، بسته‌بندی یا قیمت یک فرآورده نهایی نیست.",
   ),
   placeholder: bi("e.g. Metformin, Amoxicillin, Atorvastatin", "مثلاً Metformin، Amoxicillin، Atorvastatin"),
   search: bi("Search", "جستجو"),
@@ -517,7 +536,7 @@ export const iranDrugs = {
   rial: bi("Rial", "ریال"),
   toman: bi("Toman", "تومان"),
   source: bi(
-    "Source: Iran Food and Drug Administration — register of licensed finished products (irc.fda.gov.ir). Prices are the approved consumer prices in PharmaVault’s snapshot of that register. Substitution remains subject to the prescriber and current Iran FDA regulations.",
-    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(irc.fda.gov.ir)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت از همین سامانه است. جایگزینی دارو تابع نظر پزشک معالج و ضوابط جاری سازمان غذا و دارو است.",
+    "Source: Iran Food and Drug Administration — register of licensed finished products (https://irc.fda.gov.ir/nfi). Prices are the approved consumer prices in PharmaVault’s snapshot of that register. Substitution remains subject to the prescriber and current Iran FDA regulations. IDL (Iran Drug List) is the national registered-medicine list; IRC identifies a licensed finished product.",
+    "منبع: سازمان غذا و دارو، سامانه فرآورده‌های نهایی دارای مجوز \u2066(https://irc.fda.gov.ir/nfi)\u2069. قیمت‌ها قیمت مصوب مصرف‌کننده در نسخه ذخیره‌شده فارماوالت از همین سامانه است. جایگزینی دارو تابع نظر پزشک معالج و ضوابط جاری سازمان غذا و دارو است. فهرست رسمی دارویی کشور \u2066(IDL)\u2069 فهرست ملی داروهای ثبت‌شده است؛ کد \u2066IRC\u2069 شناسه یک فرآورده نهایی دارای مجوز است.",
   ),
 };
