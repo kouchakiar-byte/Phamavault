@@ -792,8 +792,8 @@
    "en": "Stability Testing of Drug Substances and Drug Products",
    "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های دارویی",
    "status": {
-    "en": "Step 4 adopted 17 November 2026; Implementation (Step 5). Supersedes Q1A–Q1F and Q5C.",
-    "fa": "پذیرش Step 4 در 17 November 2026، برابر با 26 آبان 1405؛ در مرحله Implementation یعنی Step 5. جایگزین Q1A تا Q1F و Q5C."
+    "en": "Step 4: 17 November 2026; consolidates Q1A–Q1F and Q5C. Regional Step 5 dates vary. EU CHMP adoption: 10 December 2026; effective 10 June 2027.",
+    "fa": "پذیرش Step 4 در 17 November 2026؛ ادغام Q1A تا Q1F و Q5C. تاریخ اجرای منطقه‌ای Step 5 متفاوت است. پذیرش CHMP در اتحادیه اروپا: 10 December 2026؛ اجرا از 10 June 2027."
    },
    "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
    "summary": {
@@ -808,16 +808,16 @@
   {
    "code": "Q1A(R2)",
    "cat": "Q",
-   "en": "Stability Testing of New Drug Substances and Products (superseded)",
-   "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های جدید (جایگزین شده)",
+   "en": "Stability Testing of New Drug Substances and Products (regional transition)",
+   "fa": "آزمون پایداری مواد مؤثره و فرآورده‌های جدید (گذار منطقه‌ای)",
    "status": {
-    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
-    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+    "en": "Consolidated into ICH Q1 (Step 4, 17 November 2026); remains applicable where regional implementation has not taken effect.",
+    "fa": "در ICH Q1 ادغام شده است (Step 4 در 17 November 2026)؛ تا لازم‌الاجرا شدن راهنمای جدید در هر منطقه، همچنان قابل اعمال است."
    },
    "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
    "summary": {
-    "en": "Legacy chemical stability guideline. Use ICH Q1 (2026) for new work; historical dossiers may still cite Q1A(R2).",
-    "fa": "راهنمای پیشین پایداری مواد شیمیایی. برای کار جدید از ICH Q1 سال 2026 استفاده شود؛ پرونده‌های قبلی ممکن است هنوز به Q1A(R2) ارجاع دهند."
+    "en": "Previous chemical stability guideline. For new submissions, follow the applicable regional requirements and transition rules.",
+    "fa": "راهنمای پیشین پایداری مواد شیمیایی. برای پرونده‌های جدید، الزامات قابل اعمال منطقه و قواعد گذار رعایت شوند."
    },
    "ctd": {
     "en": "3.2.S.7 · 3.2.P.8",
@@ -827,11 +827,11 @@
   {
    "code": "Q1B",
    "cat": "Q",
-   "en": "Photostability Testing (superseded)",
-   "fa": "آزمون پایداری نوری (جایگزین شده)",
+   "en": "Photostability Testing (regional transition)",
+   "fa": "آزمون پایداری نوری (گذار منطقه‌ای)",
    "status": {
-    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
-    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+    "en": "Consolidated into ICH Q1 (Step 4, 17 November 2026); remains applicable where regional implementation has not taken effect.",
+    "fa": "در ICH Q1 ادغام شده است (Step 4 در 17 November 2026)؛ تا لازم‌الاجرا شدن راهنمای جدید در هر منطقه، همچنان قابل اعمال است."
    },
    "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
    "summary": {
@@ -979,11 +979,11 @@
   {
    "code": "Q5C",
    "cat": "Q",
-   "en": "Stability of Biotechnological/Biological Products (superseded)",
-   "fa": "پایداری فرآورده‌های بیوتکنولوژیک/بیولوژیک (جایگزین شده)",
+   "en": "Stability of Biotechnological/Biological Products (regional transition)",
+   "fa": "پایداری فرآورده‌های بیوتکنولوژیک/بیولوژیک (گذار منطقه‌ای)",
    "status": {
-    "en": "Superseded by ICH Q1 (Step 4, 17 November 2026).",
-    "fa": "جایگزین شده با ICH Q1، پذیرش Step 4 در 17 November 2026."
+    "en": "Consolidated into ICH Q1 (Step 4, 17 November 2026); remains applicable where regional implementation has not taken effect.",
+    "fa": "در ICH Q1 ادغام شده است (Step 4 در 17 November 2026)؛ تا لازم‌الاجرا شدن راهنمای جدید در هر منطقه، همچنان قابل اعمال است."
    },
    "url": "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/",
    "summary": {
@@ -1362,10 +1362,10 @@
    "en": "Bioequivalence for Immediate-Release Solid Oral Dosage Forms: Additional Strengths Biowaiver",
    "fa": "Bioequivalence برای اشکال جامد خوراکی Immediate-release: Biowaiver قدرت‌های اضافی",
    "status": {
-    "en": "Step 4 adopted 23 July 2026.",
-    "fa": "پذیرش Step 4 در 23 July 2026."
+    "en": "Step 4: final PDF records 4 August 2026; ICH overview lists 23 July 2026.",
+    "fa": "Step 4: تاریخ PDF نهایی 4 August 2026؛ تاریخ درج‌شده در صفحه ICH برابر با 23 July 2026 است."
    },
-   "url": "https://ich.org/guidelines/m13b/",
+   "url": "https://ich.org/wp-content/uploads/2026/10/ICH_M13B-Final-Guideline_2026_0717.pdf",
    "summary": {
     "en": "Criteria for waiving in vivo BE for additional strengths, including high-risk versus non-high-risk products, bracketing and fixed-dose combinations.",
     "fa": "معیارهای معافیت از BE درون‌تنی برای قدرت‌های اضافی، شامل فرآورده‌های High-risk و Non-high-risk، Bracketing و ترکیب‌های با دوز ثابت."
