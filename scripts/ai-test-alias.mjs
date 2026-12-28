@@ -15,6 +15,14 @@ function resolveSrc(specifier) {
 
 export async function resolve(specifier, context, nextResolve) {
   if (specifier.startsWith("@/")) return { url: resolveSrc(specifier.slice(2)), shortCircuit: true };
+  // Node's native TypeScript runner needs explicit extensions for the
+  // extensionless relative imports used by Next's source modules.
+  if (specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(src + "/").href)) {
+    const base = fileURLToPath(new URL(specifier, context.parentURL));
+    for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, "index.ts")]) {
+      if (existsSync(candidate) && statSync(candidate).isFile()) return { url: pathToFileURL(candidate).href, shortCircuit: true };
+    }
+  }
   return nextResolve(specifier, context);
 }
 
