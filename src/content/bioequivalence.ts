@@ -102,7 +102,7 @@ export const be = {
 
   strengthsTitle: bi("Waiver for additional strengths (ICH M13B)", "Waiver برای قدرت‌های اضافی (ICH M13B)"),
   strengths: [
-    bi("ICH M13B, adopted at Step 4 on 23 July 2026, sets the additional-strength biowaiver for immediate-release solid oral dosage forms after in vivo BE has been shown for at least one strength, the biobatch, under M13A.", "راهنمای ICH M13B که در 23 July 2026 در Step 4 پذیرفته شد، Biowaiver قدرت اضافی را برای اشکال جامد خوراکی Immediate-release تعیین می‌کند، پس از آنکه BE درون‌تنی دست‌کم برای یک قدرت، یعنی Biobatch، طبق M13A نشان داده شده باشد."),
+    bi("ICH M13B (Step 4: final PDF records 4 August 2026, whereas the ICH overview lists 23 July 2026) sets the additional-strength biowaiver for immediate-release solid oral dosage forms after in vivo BE has been shown for at least one strength, the biobatch, under M13A.", "راهنمای ICH M13B (تاریخ Step 4 در PDF نهایی 4 August 2026 است؛ صفحه معرفی ICH تاریخ 23 July 2026 را درج کرده است)، Biowaiver قدرت اضافی را برای اشکال جامد خوراکی Immediate-release تعیین می‌کند، پس از آنکه BE درون‌تنی دست‌کم برای یک قدرت، یعنی Biobatch، طبق M13A نشان داده شده باشد."),
     bi("Same manufacturer and manufacturing process for all strengths.", "تولیدکننده و فرایند ساخت یکسان برای همه قدرت‌ها."),
     bi("Qualitatively the same composition; quantitatively proportional, with justified deviations that depend on whether the product is high-risk or non-high-risk as described in M13A and M13B.", "ترکیب کیفی یکسان و از نظر کمی متناسب، با انحراف‌های توجیه‌شده که به High-risk یا Non-high-risk بودن فرآورده طبق M13A و M13B بستگی دارد."),
     bi("For non-high-risk products, M13B allows justified deviations from direct proportionality within the stated excipient-function levels, provided dissolution similarity is shown. High-risk products, including many low-solubility products with formulation-enhanced PK, need tighter proportionality of the critical solubilising or carrier excipients.", "برای فرآورده‌های Non-high-risk، M13B انحراف توجیه‌شده از تناسب مستقیم را در سطوح کارکرد Excipient مجاز می‌داند، به شرط اثبات شباهت انحلال. فرآورده‌های High-risk، از جمله بسیاری از مواد کم‌محلول با PK تقویت‌شده توسط فرمولاسیون، به تناسب سخت‌گیرانه‌تر Excipientهای بحرانی حل‌کننده یا حامل نیاز دارند."),
@@ -178,7 +178,7 @@ export const be = {
   refsTitle: bi("References", "مراجع"),
   refs: [
     "ICH M13A: Bioequivalence for Immediate-Release Solid Oral Dosage Forms (Step 4, 23 July 2024).",
-    "ICH M13B: Bioequivalence for Immediate-Release Solid Oral Dosage Forms: Additional Strengths Biowaiver (Step 4, 23 July 2026). https://ich.org/guidelines/m13b/",
+    "ICH M13B: Bioequivalence for Immediate-Release Solid Oral Dosage Forms: Additional Strengths Biowaiver (final PDF, Step 4, 4 August 2026). https://ich.org/wp-content/uploads/2026/10/ICH_M13B-Final-Guideline_2026_0717.pdf",
     "ICH M9: Biopharmaceutics Classification System-Based Biowaivers (2019).",
     "ICH M10: Bioanalytical Method Validation and Study Sample Analysis (2022).",
     "ICH E6(R3): Good Clinical Practice (Principles and Annex 1, 6 January 2025; Annex 2, 3 June 2026).",

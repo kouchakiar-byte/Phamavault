@@ -655,7 +655,7 @@
   ]
  },
  "QC-022": {
-  "purpose": "تعیین روش طراحی، اجرا، آزمون، ارزیابی و گزارش مطالعات پایداری محصولات نهایی به منظور تعیین و تأیید عمر قفسه‌ای و شرایط نگهداری، مطابق ICH Q1 (پذیرش Step 4 در 17 November 2026) و راهنماهای مرتبط. این دستورالعمل تضمین می‌کند که داده‌های پایداری قابل اعتماد، قابل ردیابی و کافی برای تصمیم‌های ثبت، آزادسازی و تغییرات باشند.",
+  "purpose": "تعیین روش طراحی، اجرا، آزمون، ارزیابی و گزارش مطالعات پایداری محصولات نهایی به منظور تعیین و تأیید عمر قفسه‌ای و شرایط نگهداری، طبق پروتکل مصوب و الزامات منطقه‌ای قابل اعمال؛ ICH Q1 (پذیرش Step 4 در 17 November 2026) در چارچوب تاریخ لازم‌الاجرا شدن منطقه‌ای و راهنماهای مرتبط. این دستورالعمل تضمین می‌کند که داده‌های پایداری قابل اعتماد، قابل ردیابی و کافی برای تصمیم‌های ثبت، آزادسازی و تغییرات باشند.",
   "scope": "مطالعات پایداری ثبت (رسمی)، پایداری مستمر پس از ورود به بازار، مطالعات پس از تغییر، پایداری حین مصرف (In-use) و مطالعات نوری محصولات نهایی تولیدشده در کارخانه یا به سفارش آن. برنامه‌ریزی و حاکمیت برنامه پایداری مستمر در QA-029، پایداری مرحله توسعه در RND-010 و کار با اتاقک‌های پایداری در QC-023 آمده است.",
   "responsibilities": [
    {
@@ -820,7 +820,7 @@
    "صورت‌جلسه امحای نمونه‌های باقی‌مانده"
   ],
   "references": [
-   "ICH Q1 Stability Testing of Drug Substances and Drug Products (Step 4, 17 November 2026; supersedes Q1A–Q1F and Q5C)",
+   "ICH Q1 Stability Testing of Drug Substances and Drug Products (Step 4, 17 November 2026; consolidates Q1A–Q1F and Q5C; regional implementation dates apply)",
    "ICH Q1 Section 8 Photostability (formerly Q1B)",
    "ICH Q1 Annex 1 Reduced Stability Protocol Design (formerly Q1D)",
    "ICH Q1 Section 13 and Annex 2 Evaluation and Stability Modelling (formerly Q1E)",

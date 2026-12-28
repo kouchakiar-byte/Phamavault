@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Lock, Search, X } from "lucide-react";
 import { pages } from "@/content/pages";
-import { copy } from "@/content/site";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/lib/paths";
 import type { SupplierPage, SupplierView } from "@/lib/supplier-api";
@@ -19,7 +18,7 @@ const t = pages.suppliers;
 export type SupplierData = {
   /** The first page for the default filters, rendered on the server so the page has content before any search. */
   first: SupplierPage;
-  /** The last daily update, already written out on the server ("27 Mehr 1405, 18:00"). */
+  /** The last directory maintenance run, already written out on the server ("27 Mehr 1405"). */
   updated?: string | null;
 };
 
@@ -232,7 +231,7 @@ export function SupplierBank({ locale, data, initial }: { locale: Locale; data: 
         <ul className="list-disc space-y-1 ps-5">
           {data.updated && (
             <li>
-              {copy.lastUpdate.label[locale]}: {data.updated} · {copy.lastUpdate.daily[locale]}
+              {t.maintenanceDate[locale]}: {data.updated}
             </li>
           )}
           {t.about.map((item) => (

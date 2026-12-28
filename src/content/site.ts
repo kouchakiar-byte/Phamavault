@@ -79,7 +79,7 @@ export const copy = {
       sections: bi("specialised sections", "بخش تخصصی"),
     },
     popular: bi("Popular searches:", "جستجوهای پرتکرار:"),
-    trustLine: bi("{s} companies · {p} listed items · updated every day", "{s} شرکت · {p} قلم ثبت‌شده · به‌روزرسانی روزانه"),
+    trustLine: bi("{s} companies · {p} listed items · scheduled daily bank maintenance", "{s} شرکت · {p} قلم ثبت‌شده · برنامه به‌روزرسانی روزانه بانک"),
     popularQueries: ["لاکتوز", "منیزیم استئارات", "آویسل", "متفورمین", "ویتامین C", "کولین کلراید"],
     headline: bi(
       "Integrated knowledge, sharper decisions, smarter drug development",
@@ -152,10 +152,10 @@ export const copy = {
         key: "rnd",
         title: bi("Research & Development (R&D)", "تحقیق و توسعه (R&D)"),
         points: [
-          bi("Smart formulation design: route, unit weight and % w/w of every excipient within monograph ranges", "طراحی هوشمند فرمولاسیون: روش ساخت، وزن واحد و درصد هر ماده جانبی داخل محدوده مونوگراف"),
+          bi("Smart formulation design: starting formulation guidance for route, unit weight and excipient % w/w; confirm with development data", "طراحی هوشمند فرمولاسیون: پیشنهاد اولیه روش ساخت، وزن واحد و درصد وزنی مواد جانبی؛ نیازمند تأیید با داده‌های توسعه"),
           bi("API–excipient compatibility checker: Maillard reaction, peroxides, nitrite and nitrosamines, with mitigation and literature", "بررسی سازگاری API و Excipient: واکنش Maillard، Peroxideها، Nitrite و نیتروزآمین، همراه با راه‌حل و رفرنس"),
           bi("Manufacturing plan, DoE and ICH Q9 risk assessment for each product", "Manufacturing plan، DoE و Risk assessment طبق ICH Q9 برای هر فرآورده"),
-          bi("Reference brand (RLD) by molecule from the Orange Book; a Q1 formula from the brand label", "یافتن برند مرجع (RLD) با نام مولکول از Orange Book و ساخت فرمول Q1 از برچسب برند"),
+          bi("Reference brand (RLD) by molecule from the Orange Book; disclosed ingredients from the brand label for initial Q1 assessment", "یافتن برند مرجع (RLD) با نام مولکول از Orange Book و بررسی مواد اعلام‌شده در برچسب برند برای ارزیابی اولیه Q1"),
           bi("Data sheets of 272 excipients and 857 APIs with MW and BCS class", "برگه اطلاعات 272 ماده جانبی و 857 ماده مؤثره همراه با MW و کلاس BCS"),
         ],
       },
@@ -205,7 +205,7 @@ export const copy = {
         points: [
           bi("Domestic manufacturers and importers of pharmaceutical, supplement and cosmetic raw materials", "تولیدکنندگان و واردکنندگان داخلی مواد اولیه دارویی، مکمل و آرایشی‌بهداشتی"),
           bi("Synonym-aware search by Persian or English name, salt form or trade name", "جستجوی هوشمند با نام فارسی یا انگلیسی، فرم نمکی یا نام تجاری"),
-          bi("Credibility-ranked results with the source of every record, updated daily", "نتایج رتبه‌بندی‌شده بر اساس اعتبار، همراه با منبع هر رکورد و به‌روزرسانی روزانه"),
+          bi("Ranked by record documentation and completeness, with record sources and scheduled daily bank maintenance; not verification of every record", "نتایج رتبه‌بندی‌شده بر اساس مستندات و کامل بودن اطلاعات، همراه با منبع رکوردها و برنامه به‌روزرسانی روزانه بانک؛ نه تأیید روزانه تمام رکوردها"),
           bi("Phone, email and website of each supplier, filtered by province and material category", "تلفن، ایمیل و وب‌سایت هر تأمین‌کننده، با فیلتر استان و دسته ماده"),
         ],
       },
@@ -372,7 +372,7 @@ export const copy = {
           bi("One user on one IP", "یک کاربر روی یک IP"),
           bi("12 sections, the pharmacy section included", "12 بخش، همراه با بخش داروخانه"),
           bi("PharmaVault AI", "هوش مصنوعی فارماوالت"),
-          bi("Orange Book generics and brands with the Iranian manufacturers", "داروهای ژنریک و برند Orange Book همراه با تولیدکنندگان داخلی"),
+          bi("Orange Book generics and brands with related saved Iranian product-register records", "داروهای ژنریک و برند Orange Book همراه با رکوردهای مرتبط ذخیره‌شده از فهرست فرآورده‌های ایران"),
           bi("Non-sterile compounding and beyond-use dates (USP <795>)", "ساخت فرآورده‌های غیراستریل و تاریخ مصرف پس از ساخت \u2066(USP <795>)\u2069"),
           bi("Clinical and compounding calculators", "ماشین‌حساب‌های بالینی و ساخت داروهای ترکیبی"),
         ],
@@ -450,10 +450,10 @@ export const copy = {
 
   ctdService: {
     eyebrow: bi("CTD dossier compilation", "تدوین CTD"),
-    title: bi("Your project's CTD in just 5 working days", "تدوین CTD پروژه شما فقط در 5 روز کاری"),
+    title: bi("CTD compilation: target of 5 working days after receipt of complete information and confirmed scope", "تدوین CTD: هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار"),
     lead: bi(
-      "The PharmaVault expert team compiles your registration dossier in the Common Technical Document format (ICH M4), ready for submission to the Iran Food and Drug Administration.",
-      "تیم تخصصی فارماوالت پرونده ثبت فرآورده شما را در قالب سند فنی مشترک (CTD) بر اساس ICH M4 و آماده ارائه به سازمان غذا و دارو تدوین می‌کند.",
+      "The PharmaVault expert team compiles the agreed registration dossier sections in the Common Technical Document format (ICH M4) using the supplied data. The 5-working-day target starts when complete information is received and the scope is confirmed. Final suitability for submission depends on the applicant’s review and applicable Iran Food and Drug Administration requirements; registration approval is not guaranteed.",
+      "تیم تخصصی فارماوالت بخش‌های مورد توافق پرونده ثبت را بر اساس اطلاعات ارائه‌شده در قالب سند فنی مشترک (CTD) طبق ICH M4 تدوین می‌کند. مهلت هدف 5 روز کاری از زمان دریافت اطلاعات کامل و تأیید دامنه کار آغاز می‌شود. قابلیت ارائه نهایی به بازبینی متقاضی و الزامات جاری سازمان غذا و دارو بستگی دارد؛ تأیید ثبت تضمین نمی‌شود.",
     ),
     points: [
       bi("Module 1: regional administrative documents for the IFDA", "ماژول 1: مدارک اداری و منطقه‌ای مطابق الزامات سازمان غذا و دارو"),
@@ -461,7 +461,7 @@ export const copy = {
       bi("Module 3: drug substance (3.2.S) and drug product (3.2.P), stability included", "ماژول 3: ماده مؤثره (⁦3.2.S⁩) و فرآورده (⁦3.2.P⁩) همراه با پایداری"),
       bi("Review against ICH Q-series guidelines and the current pharmacopoeias", "بازبینی بر اساس راهنماهای سری ICH Q و آخرین ویرایش فارماکوپه‌ها"),
     ],
-    days: bi("working days", "روز کاری"),
+    days: bi("working days (target)", "روز کاری (هدف)"),
     cta: bi("Request CTD compilation", "درخواست تدوین CTD"),
     form: {
       name: bi("Full name", "نام و نام خانوادگی"),
@@ -505,8 +505,8 @@ export const copy = {
       {
         q: bi("What sources is the content based on?", "محتوای پلتفرم بر چه منابعی استوار است؟"),
         a: bi(
-          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and ICH Q1 (2026) for stability), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
-          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066ICH Q1 (2026)\u2069 برای پایداری) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
+          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and ICH Q1 (2026 Step 4) for stability, subject to regional Step 5 implementation), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
+          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066ICH Q1 (2026 Step 4)\u2069 برای پایداری، با توجه به اجرای منطقه‌ای Step 5) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
         ),
       },
       {
@@ -533,8 +533,8 @@ export const copy = {
       {
         q: bi("Can we order company-specific handbooks, SOPs or software?", "آیا امکان سفارش هندبوک، SOP یا نرم‌افزار اختصاصی شرکت وجود دارد؟"),
         a: bi(
-          "Yes. The PharmaVault expert team prepares custom handbooks, company-specific software, database licences and CTD dossiers (compiled in 5 working days), ordered separately from a subscription or together with the Team / Organisation plan.",
-          "بله. تیم تخصصی فارماوالت هندبوک اختصاصی، نرم‌افزار ویژه شرکت، مجوز استفاده از پایگاه داده و تدوین CTD (در 5 روز کاری) را جدا از اشتراک یا همراه با طرح تیمی / سازمانی آماده می‌کند.",
+          "Yes. The PharmaVault expert team prepares custom handbooks, company-specific software, database licences and CTD dossier compilation (target of 5 working days after receipt of complete information and confirmed scope), ordered separately from a subscription or together with the Team / Organisation plan.",
+          "بله. تیم تخصصی فارماوالت هندبوک اختصاصی، نرم‌افزار ویژه شرکت، مجوز استفاده از پایگاه داده و تدوین CTD (هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار) را جدا از اشتراک یا همراه با طرح تیمی / سازمانی آماده می‌کند.",
         ),
       },
       {
@@ -559,9 +559,9 @@ export const copy = {
   },
 
   lastUpdate: {
-    label: bi("Last updated", "آخرین به‌روزرسانی"),
+    label: bi("Last bank update", "آخرین به‌روزرسانی بانک"),
     at: bi("{date}, {time}", "{date}، ساعت {time}"),
-    daily: bi("Updated every day at 18:00 Tehran time", "به‌روزرسانی روزانه، هر روز ساعت 18:00 به وقت تهران"),
+    daily: bi("Daily bank maintenance scheduled at 18:00 Tehran time; not verification of every record", "برنامه به‌روزرسانی روزانه بانک، ساعت 18:00 به وقت تهران؛ نه تأیید همه رکوردها"),
   },
 
   /** Pre-filled email used by every request button. */

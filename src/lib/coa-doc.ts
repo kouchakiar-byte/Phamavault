@@ -1,3 +1,4 @@
+import { fold, isExplicitFailure, judgeNumericResult, judgeQualitativeResult } from "@/lib/coa-numeric";
 import { coaTests, optionTests, pharmacopoeias, profiles, publicSpecs, type CoaMaterialType, type CoaTest, type Pharmacopoeia } from "@/content/coa-builder";
 import type { DocBlock, DocModel } from "./docx";
 import { q3cOption1Ppm, q3cSolvents, q3dClass, q3dElements, q3dOption1 } from "./ich-limits";
@@ -149,35 +150,15 @@ export function parseSpec(spec: string): { min?: number; max?: number } | null {
 }
 
 /** The conformity of a row: set by hand, or worked out from a numeric result and specification. */
-const PASS = /^\s*(conforms?|complies|meets the requirements?|passes|positive|sterile|clear|absent|not detected|منطبق)\b/i;
-const FAIL = /^\s*(does not (conform|comply)|fails?|not complies|نامنطبق)\b/i;
-
 export function conformity(row: CoaRow): "ok" | "fail" | null {
   if (row.conf !== "auto") return row.conf;
-  // Descriptive tests (identification, appearance, sterility): a stated verdict, or the result worded as the specification.
-  if (row.result.trim() && !/\d/.test(row.spec)) {
-    if (FAIL.test(row.result)) return "fail";
-    // Specified micro-organisms: "Absent" is required, so "Present" / "Detected" fails (but "present" passes an identification).
-    if (/\b(absent|not detected)\b/i.test(row.spec) && /^\s*(present|detected)\b/i.test(row.result)) return "fail";
-    if (PASS.test(row.result) || row.result.trim().toLowerCase() === row.spec.trim().toLowerCase()) return "ok";
-    return null;
-  }
-  const lim = parseSpec(row.spec);
-  // Several limits in one specification (elemental impurities): the analyst states the verdict.
-  if (!lim) return FAIL.test(row.result) ? "fail" : PASS.test(row.result) ? "ok" : null;
-  const r = toNum(row.result);
-  if (!lim || r.length !== 1 || /[<>≤≥]/.test(row.result)) {
-    // "< 0.05%" or "Not detected" against a maximum complies.
-    if (lim?.max !== undefined && /^\s*(<|≤|ND|not detected|BQL|BDL|کمتر از)/i.test(row.result)) {
-      const v = r[0];
-      return v === undefined || v <= lim.max ? "ok" : null;
-    }
-    return null;
-  }
-  const v = r[0];
-  if (lim.min !== undefined && v < lim.min) return "fail";
-  if (lim.max !== undefined && v > lim.max) return "fail";
-  return "ok";
+  if (!row.spec.trim() || !row.result.trim()) return null;
+  if (isExplicitFailure(row.result)) return "fail";
+  // Numeric and descriptive checks intentionally decline ambiguous inputs.
+  const verdict = /\d/.test(fold(row.spec))
+    ? judgeNumericResult(row.spec, row.result)
+    : judgeQualitativeResult(row.spec, row.result);
+  return verdict === "oos" ? "fail" : verdict === "pass" || verdict === "near" ? "ok" : null;
 }
 
 const phLabel = (ph: Pharmacopoeia) => pharmacopoeias.find((p) => p.value === ph)?.label.en ?? ph;
@@ -187,10 +168,11 @@ const phName: Record<Pharmacopoeia, string> = { usp: "USP–NF", eur: "Ph. Eur."
 export function conclusion(state: CoaState): string {
   const ph = phName[state.ph];
   const fails = state.rows.filter((r) => conformity(r) === "fail").map((r) => r.name);
-  const open = state.rows.filter((r) => !r.result.trim()).map((r) => r.name);
-  if (fails.length) return `The batch DOES NOT COMPLY with the specification (current ${ph} monograph): ${fails.join("; ")}.`;
-  if (open.length) return `Results pending for: ${open.join("; ")}.`;
-  return `The batch COMPLIES with the specification of the current ${ph} monograph.`;
+  const open = state.rows.filter((r) => !r.result.trim() || conformity(r) === null).map((r) => r.name);
+  if (fails.length) return `Recorded results do not meet the entered criteria (${ph} grade): ${fails.join("; ")}. Quality review is required.`;
+  if (open.length) return `Results or manual review pending for: ${open.join("; ")}.`;
+  if (!state.rows.length) return "Results and review pending: no analytical rows are present.";
+  return `Recorded results meet the entered criteria (${ph} grade). Confirm the complete approved specification and obtain quality review before any release decision.`;
 }
 
 /** The certificate as a document (English, left to right), shared by the preview, the print view and the Word file. */

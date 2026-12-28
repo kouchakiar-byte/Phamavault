@@ -1,6 +1,7 @@
 "use client";
 
 import { bi } from "@/i18n/bi";
+import { samplingPlan } from "@/lib/gmp-scientific";
 import { calculation } from "@/content/calculations";
 import { fixed, sig } from "../calc-format";
 import { Choice, DASH, ListInput, NumberInput, Panel, bad, listNote, ltr, mean, num, parseList, sd, type Ctx, type Values } from "./ui";
@@ -26,7 +27,7 @@ function erf(x: number) {
 }
 const phi = (z: number) => 0.5 * (1 + erf(z / Math.SQRT2));
 
-// ---------- Process capability ----------
+// ---------- Process performance (overall sample SD) ----------
 
 export function Cpk({ ctx }: { ctx: Ctx }) {
   const { v, locale } = ctx;
@@ -40,7 +41,7 @@ export function Cpk({ ctx }: { ctx: Ctx }) {
     const x = mean(xs), sdv = sd(xs);
     m = sig(x);
     s = sig(sdv);
-    if (!(sdv > 0)) msg = bi("All values are equal, so capability cannot be calculated.", "همه مقادیر برابرند و شاخص توانایی محاسبه‌پذیر نیست.")[locale];
+    if (!(sdv > 0)) msg = bi("All values are equal, so process performance indices cannot be calculated.", "همه مقادیر برابرند و شاخص عملکرد فرایند محاسبه‌پذیر نیست.")[locale];
     else {
       const u = hasU ? (usl - x) / (3 * sdv) : Infinity;
       const l = hasL ? (x - lsl) / (3 * sdv) : Infinity;
@@ -52,14 +53,14 @@ export function Cpk({ ctx }: { ctx: Ctx }) {
       const out = (hasU ? 1 - phi((usl - x) / sdv) : 0) + (hasL ? phi((lsl - x) / sdv) : 0);
       ppm = out * 1e6 < 0.01 ? "< 0.01 ppm" : `${sig(out * 1e6)} ppm`;
       verdict = (k >= 1.33
-        ? bi("Capable (Cpk ≥ 1.33)", "توانا (Cpk ≥ 1.33)")
+        ? bi("Ppk ≥ 1.33 (above common reference)", "Ppk ≥ 1.33 (بالاتر از مرجع متداول)")
         : k >= 1
-          ? bi("Marginal (1.00 ≤ Cpk < 1.33): tighten control", "مرزی (1.00 ≤ Cpk < 1.33): کنترل فرایند را دقیق‌تر کنید")
-          : bi("Not capable (Cpk < 1.00): investigate", "ناتوان (Cpk < 1.00): بررسی و اقدام اصلاحی لازم است"))[locale];
+          ? bi("1.00 ≤ Ppk < 1.33 (review performance)", "1.00 ≤ Ppk < 1.33 (عملکرد بررسی شود)")
+          : bi("Ppk < 1.00 (investigate performance)", "Ppk < 1.00 (عملکرد بررسی شود)"))[locale];
       if (xs.length < 25)
         msg = bi(
-          "Fewer than 25 results give a wide confidence interval on Cpk; treat the value as an estimate.",
-          "با کمتر از 25 نتیجه، بازه اطمینان Cpk پهن است و عدد به‌دست‌آمده فقط تخمین است.",
+          "Fewer than 25 results give a wide confidence interval on Ppk; treat the value as an estimate.",
+          "با کمتر از 25 نتیجه، بازه اطمینان Ppk پهن است و عدد به‌دست‌آمده فقط تخمین است.",
         )[locale];
     }
   }
@@ -76,18 +77,18 @@ export function Cpk({ ctx }: { ctx: Ctx }) {
       }
       results={[
         { label: bi("Mean", "میانگین"), value: m },
-        { label: bi("Standard deviation (n − 1)", "انحراف معیار (n − 1)"), value: s },
-        { label: bi("Cp (spread only)", "Cp (فقط پراکندگی)"), value: cp },
-        { label: bi("Cpu (upper)", "Cpu (سمت بالا)"), value: cpu },
-        { label: bi("Cpl (lower)", "Cpl (سمت پایین)"), value: cpl },
-        { label: bi("Cpk", "Cpk"), value: cpk },
-        { label: bi("Expected out of specification", "پیش‌بینی خارج از Specification (OOS)"), value: ppm },
-        { label: bi("Conclusion", "نتیجه"), value: verdict },
+        { label: bi("Overall sample SD (n − 1)", "انحراف معیار کل نمونه (n − 1)"), value: s },
+        { label: bi("Pp (spread only)", "Pp (فقط پراکندگی)"), value: cp },
+        { label: bi("Ppu (upper)", "Ppu (سمت بالا)"), value: cpu },
+        { label: bi("Ppl (lower)", "Ppl (سمت پایین)"), value: cpl },
+        { label: bi("Ppk", "Ppk"), value: cpk },
+        { label: bi("Normal-assumption OOS estimate", "تخمین OOS با فرض توزیع نرمال"), value: ppm },
+        { label: bi("Reference comparison (unrounded Ppk; not capability)", "مقایسه با مرجع (Ppk گردنشده؛ نه اثبات توانایی)"), value: verdict },
       ]}
       message={msg}
       note={bi(
-        "Cp = (USL − LSL) ÷ 6s; Cpu = (USL − x̄) ÷ 3s; Cpl = (x̄ − LSL) ÷ 3s; Cpk = min(Cpu, Cpl). The overall sample SD is used, so strictly this is Ppk (process performance); it equals Cpk only for a stable process. Expected out-of-specification assumes a normal distribution. Common targets: Cpk ≥ 1.33 for continued process verification (CPV) and APQR trending. " + listNote.en,
-        `${ltr("Cp = (USL − LSL) ÷ 6s")}؛ ${ltr("Cpu = (USL − x̄) ÷ 3s")}؛ ${ltr("Cpl = (x̄ − LSL) ÷ 3s")}؛ Cpk کمینه Cpu و Cpl است. انحراف معیار کل نمونه به کار رفته است، بنابراین شاخص به‌دست‌آمده به‌طور دقیق Ppk (عملکرد فرایند) است و فقط برای فرایند پایدار با Cpk برابر است. پیش‌بینی خارج از Specification بر پایه توزیع نرمال است. هدف متداول در پایش مستمر فرایند (CPV) و بازنگری سالانه (APQR): ${ltr("Cpk ≥ 1.33")}. ${listNote.fa}`,
+        "Pp = (USL − LSL) ÷ 6s; Ppu = (USL − x̄) ÷ 3s; Ppl = (x̄ − LSL) ÷ 3s; Ppk = min(Ppu, Ppl). This uses overall sample SD, not within-subgroup variation, and does not compute Cpk. Establish statistical stability and assess the distribution before making a capability judgment. The OOS estimate assumes a normal distribution; it is not an observed defect rate. A Ppk of 1.33 is a common reference, not a universal release criterion. " + listNote.en,
+        `${ltr("Pp = (USL − LSL) ÷ 6s")}؛ ${ltr("Ppu = (USL − x̄) ÷ 3s")}؛ ${ltr("Ppl = (x̄ − LSL) ÷ 3s")}؛ Ppk کمینه Ppu و Ppl است. در این محاسبه انحراف معیار کل نمونه به کار می‌رود، نه پراکندگی درون زیرگروه؛ بنابراین Cpk محاسبه نمی‌شود. پیش از قضاوت درباره توانایی فرایند، پایداری آماری و توزیع داده‌ها را بررسی کنید. تخمین OOS بر پایه توزیع نرمال است و نرخ واقعی مشاهده‌شده نیست. Ppk برابر 1.33 یک مرجع متداول است، نه معیار عمومی آزادسازی. ${listNote.fa}`,
       )}
     />
   );
@@ -97,24 +98,24 @@ export function Cpk({ ctx }: { ctx: Ctx }) {
 
 export function Samp({ ctx }: { ctx: Ctx }) {
   const { v } = ctx;
-  const n = Math.floor(num(v["sp-n"]));
-  const ok = n >= 1;
-  const cap = (x: number) => Math.min(n, Math.ceil(x));
-  const r = Math.sqrt(n);
+  const plan = samplingPlan(Number(v["sp-n"]));
+  const display = (value: number | undefined) => value === undefined ? DASH : String(value);
   return (
     <Panel
       ctx={ctx}
       title={calculation("samp").title}
       form={<NumberInput ctx={ctx} id="sp-n" label={bi("Number of containers in the consignment (N)", "تعداد ظروف محموله (N)")} />}
       results={[
-        { label: bi("n plan: n = 1 + √N (the “√N + 1” rule)", "طرح n: n = 1 + √N (قاعده «√N + 1»)"), value: ok ? String(cap(1 + r)) : DASH },
-        { label: bi("p plan: p = 0.4·√N (composite samples)", "طرح p: p = 0.4·√N (نمونه‌های مرکب)"), value: ok ? String(cap(0.4 * r)) : DASH },
-        { label: bi("r plan: r = 1.5·√N (herbal and crude materials)", "طرح r: r = 1.5·√N (مواد گیاهی و خام)"), value: ok ? String(cap(1.5 * r)) : DASH },
+        { label: bi("n plan: containers sampled and identified (n)", "طرح n: تعداد ظروف نمونه‌برداری و آزمون شناسایی (n)"), value: display(plan?.nIdentity) },
+        { label: bi("p plan: containers sampled and identified (all N containers)", "طرح p: نمونه‌برداری و آزمون شناسایی (تمام N ظرف)"), value: display(plan?.pIdentity) },
+        { label: bi("p plan: final pooled samples (p)", "طرح p: نمونه‌های مرکب نهایی (p)"), value: display(plan?.pComposite) },
+        { label: bi("r plan: containers sampled and identified (all N containers)", "طرح r: نمونه‌برداری و آزمون شناسایی (تمام N ظرف)"), value: display(plan?.rIdentity) },
+        { label: bi("r plan: individual samples for full testing (r)", "طرح r: نمونه‌های مجزا برای آزمون کامل (r)"), value: display(plan?.rIndividual) },
       ]}
-      message={ok ? "" : bad(ctx)}
+      message={plan ? "" : bad(ctx)}
       note={bi(
-        "Values are rounded up to the next whole container. n plan: for uniform material from a recognised, qualified supplier — samples from n containers are tested for identity. p plan: when the material is uniform and the aim is full testing — the containers are pooled into p composite samples. r plan: for non-uniform material or material from an unqualified source (e.g. crude herbal drugs) — samples from r containers are tested separately. Under EU GMP Annex 8, identity is normally tested on a sample from every container of a starting material; sampling only some containers needs a validated procedure.",
-        "اعداد به عدد صحیح بالاتر گرد شده‌اند. طرح n: برای ماده یکنواخت از تأمین‌کننده شناخته‌شده و تأییدشده؛ نمونه n ظرف برای شناسایی آزمون می‌شود. طرح p: برای ماده یکنواخت وقتی آزمون کامل لازم است؛ ظروف در p نمونه مرکب ترکیب می‌شوند. طرح r: برای ماده غیریکنواخت یا از منبع تأییدنشده (مثلاً داروهای گیاهی خام)؛ نمونه r ظرف جداگانه آزمون می‌شود. طبق ضمیمه 8 GMP اروپا، شناسایی معمولاً روی نمونه همه ظروف ماده اولیه انجام می‌شود و نمونه‌برداری از بخشی از ظروف به روش صحه‌گذاری‌شده نیاز دارد.",
+        "WHO TRS 929 Annex 4 §5.1: n = 1 + √N (nearest integer; sample all if N ≤ 4); p = 0.4·√N and r = 1.5·√N (round up, capped at N). These are examples intended primarily for regulatory sampling, with some application to procurement; they are not automatic manufacturer release plans. The n plan is only a non-statistical guide for uniform material from a known source and is not recommended for manufacturers' QC laboratories releasing or rejecting incoming consignments. For p (uniform material, recognised supplier; main purpose is identity) and r (suspected non-uniform or unfamiliar source, including herbal materials), sample and identify all N containers separately. Only when the identity results agree, pool into p samples for retention or full testing if required; for r, randomly select r individual samples for full testing. Follow the approved sampling SOP and applicable GMP; EU GMP Annex 8 normally requires identity testing of each container, with any reduced sampling requiring a validated procedure.",
+        "طبق بند 5.1 ضمیمه 4 گزارش WHO TRS 929: n = 1 + √N (گرد کردن به نزدیک‌ترین عدد صحیح؛ اگر N ≤ 4 همه ظروف نمونه‌برداری شوند)؛ p = 0.4·√N و r = 1.5·√N (گرد کردن به بالا، حداکثر N). این طرح‌های نمونه عمدتاً برای نمونه‌برداری نهادهای نظارتی‌اند و برخی کاربردهای تدارکاتی دارند؛ طرح خودکار آزادسازی برای تولیدکننده نیستند. طرح n صرفاً راهنمای غیرآماری برای ماده یکنواخت از منبع شناخته‌شده است و برای آزمایشگاه کنترل کیفیت تولیدکننده که محموله‌های ورودی را آزاد یا رد می‌کند توصیه نمی‌شود. در طرح‌های p (ماده یکنواخت از تأمین‌کننده شناخته‌شده؛ هدف اصلی شناسایی) و r (ماده مشکوک به عدم یکنواختی یا منبع ناشناخته، از جمله مواد گیاهی) از تمام N ظرف جداگانه نمونه گرفته و شناسایی کنید. فقط در صورت انطباق نتایج شناسایی، در طرح p تعداد p نمونه مرکب برای نگهداری یا در صورت نیاز آزمون کامل تهیه کنید؛ در طرح r تعداد r نمونه مجزا را تصادفی برای آزمون کامل انتخاب کنید. از روش مصوب و الزامات GMP قابل اجرا پیروی کنید؛ ضمیمه 8 GMP اروپا معمولاً شناسایی هر ظرف را لازم می‌داند و نمونه‌برداری کمتر نیازمند روش اعتبارسنجی‌شده است.",
       )}
     />
   );

@@ -124,7 +124,7 @@ export const calculations = [
   {
     key: "samp",
     group: "formulation",
-    label: bi("Sampling plan (√N + 1)", "طرح نمونه‌برداری (√N + 1)"),
+    label: bi("WHO sampling plans (n, p, r)", "طرح‌های نمونه‌برداری WHO (n، p، r)"),
     title: bi("Sampling of incoming materials: WHO n, p and r plans", "نمونه‌برداری از مواد ورودی: طرح‌های n، p و r سازمان جهانی بهداشت"),
     equation: "n = 1 + √N ;  p = 0.4·√N ;  r = 1.5·√N",
   },
@@ -306,9 +306,9 @@ export const calculations = [
   {
     key: "cpk",
     group: "analysis",
-    label: bi("Process capability (Cp, Cpk)", "توانایی فرایند (Cp و Cpk)"),
-    title: bi("Process capability: Cp, Cpk and expected out-of-specification rate", "توانایی فرایند: Cp، Cpk و درصد پیش‌بینی خارج از Specification"),
-    equation: "Cp = (USL − LSL) ÷ 6s ;  Cpk = min(USL − x̄, x̄ − LSL) ÷ 3s",
+    label: bi("Process performance (Pp, Ppk)", "عملکرد فرایند (Pp و Ppk)"),
+    title: bi("Process performance: Pp, Ppk and normal-assumption OOS estimate", "عملکرد فرایند: Pp، Ppk و تخمین OOS با فرض توزیع نرمال"),
+    equation: "Pp = (USL − LSL) ÷ 6s ;  Ppk = min(USL − x̄, x̄ − LSL) ÷ 3s",
   },
   {
     key: "diss",

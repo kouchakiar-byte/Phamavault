@@ -91,7 +91,10 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
                 {g.products.map((p) => (
                   <tr key={p.productCode || p.brandOwner + p.pack}>
                     <td className="font-medium text-vault-900">
-                      {p.brandOwner}
+                      {p.brandOwner || "—"}
+                      {p.licenseHolder && (
+                        <span className="block text-xs font-normal text-muted">{t.iranCols.licence[locale]}: {p.licenseHolder}</span>
+                      )}
                       {(p.brandFa || p.brandEn) && (
                         <span className="block text-xs font-normal text-molecule-700">{locale === "fa" ? p.brandFa || p.brandEn : p.brandEn || p.brandFa}</span>
                       )}

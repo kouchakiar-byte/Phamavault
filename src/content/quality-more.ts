@@ -218,7 +218,7 @@ export const qaMore = {
     { k: "Lot acceptance rate", f: "LAR = accepted lots / lots started", v: bi("Share of the lots started that are accepted; falls with rejections and reprocessing.", "سهم بچ‌های شروع‌شده که پذیرفته می‌شوند؛ با رد شدن یا بازفراوری بچ کاهش می‌یابد.") },
     { k: "Complaint rate", f: "PQCR = quality complaints / released lots", v: bi("Product quality complaints per lot released; trended by product and type.", "شکایات کیفی به ازای هر بچ آزادشده؛ به تفکیک محصول و نوع شکایت روندیابی می‌شود.") },
     { k: "Invalidated OOS rate", f: "IOOSR = invalidated OOS / total OOS", v: bi("A high rate suggests weak laboratory control or results being invalidated without a proven assignable cause.", "نرخ بالا نشانه کنترل ضعیف آزمایشگاه یا ابطال نتایج بدون علت قابل انتساب اثبات‌شده است.") },
-    { k: "Cp · Cpk", f: "Cpk = min(USL − μ, μ − LSL) / 3σ", v: bi("Process capability against the specification. Cpk ≥ 1.33 is generally regarded as capable; below 1.0 the process cannot meet specification reliably.", "توانایی فرایند نسبت به مشخصات. Cpk ≥ 1.33 به‌طور معمول توانمند شمرده می‌شود؛ زیر 1.0 فرایند نمی‌تواند به‌طور قابل اعتماد مشخصات را برآورده کند.") },
+    { k: "Cp · Cpk", f: "Cpk = min(USL − μ, μ − LSL) / (3σwithin)", v: bi("Assess capability against specifications for a statistically stable process, using within-subgroup variation and checking the distribution. Overall sample SD instead gives Ppk (process performance). Cpk ≥ 1.33 is a common reference, not a universal requirement or release criterion; investigate low values rather than drawing a definitive conclusion from the index alone.", "توانایی فرایند نسبت به مشخصات را برای فرایند پایدار از نظر آماری، با پراکندگی درون زیرگروه و بررسی توزیع داده‌ها ارزیابی کنید. با انحراف معیار کل نمونه به‌جای آن Ppk (عملکرد فرایند) به دست می‌آید. Cpk ≥ 1.33 یک مرجع متداول است، نه الزام عمومی یا معیار آزادسازی؛ مقادیر پایین را بررسی کنید و تنها از روی شاخص نتیجه‌گیری قطعی نکنید.") },
     { k: "Control limits", f: "UCL / LCL = mean ± 3σ", v: bi("Shewhart chart limits come from the process itself, not from the specification; points beyond them signal a special cause.", "حدود نمودار Shewhart از خود فرایند به‌دست می‌آید نه از مشخصات؛ نقطه خارج از آن‌ها نشانه علت ویژه است.") },
     { k: "Run rules", v: bi("Western Electric: 1 point beyond 3σ; 2 of 3 beyond 2σ on one side; 4 of 5 beyond 1σ on one side; 8 in a row on one side of the centre line. Nelson adds 6 in a row rising or falling.", "قواعد Western Electric: یک نقطه خارج از 3σ؛ 2 از 3 نقطه فراتر از 2σ در یک سمت؛ 4 از 5 نقطه فراتر از 1σ در یک سمت؛ 8 نقطه پیاپی در یک سمت خط مرکزی. Nelson قاعده 6 نقطه پیاپی صعودی یا نزولی را اضافه می‌کند.") },
   ] as Card[],
@@ -337,8 +337,8 @@ export const qcMore = {
     ["IVb", bi("Hot and very humid", "گرم و بسیار مرطوب"), "30 °C / 75% RH"],
   ] as [string, Bi, string][],
   condNote: bi(
-    "Products in semi-permeable containers need a water-loss assessment. ICH Q1 (Step 4, 17 November 2026) supersedes Q1A–Q1F and Q5C. The full filing table is on the regulatory stability page.",
-    `فرآورده‌های داخل ظروف نیمه‌تراوا به ارزیابی از دست رفتن آب نیاز دارند. ${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}، جایگزین ${ltr("Q1A–Q1F")} و ${ltr("Q5C")} شده است. جدول کامل ثبت در صفحه پایداری رگولاتوری آمده است.`,
+    "Products in semi-permeable containers need a water-loss assessment. ICH Q1 (Step 4, 17 November 2026) consolidates Q1A–Q1F and Q5C; follow the applicable regional requirements until implementation takes effect. The full filing table is on the regulatory stability page.",
+    `فرآورده‌های داخل ظروف نیمه‌تراوا به ارزیابی از دست رفتن آب نیاز دارند. ${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}، راهنماهای ${ltr("Q1A–Q1F")} و ${ltr("Q5C")} را ادغام می‌کند؛ تا زمان لازم‌الاجرا شدن راهنما، الزامات جاری منطقه ملاک هستند. جدول کامل ثبت در صفحه پایداری رگولاتوری آمده است.`,
   ),
 
   // ---------- Techniques ----------
@@ -380,6 +380,6 @@ export const qcMore = {
   ootStab: [
     bi("Trend each stability-indicating result against the protocol time points, not only against the specification. A result inside specification can still be OOT.", `هر نتیجه پایداری‌نما را در برابر نقاط زمانی پروتکل روندیابی کنید، نه فقط در برابر ${ltr("Specification")}. نتیجه‌ای که داخل مشخصات است همچنان می‌تواند ${ltr("OOT")} باشد.`),
     bi("Investigate a confirmed stability OOT with the same laboratory checks used for OOS, then assess the effect on shelf life, storage conditions and other batches.", `${ltr("OOT")} تأییدشده پایداری را با همان کنترل‌های آزمایشگاهی ${ltr("OOS")} بررسی کنید، سپس اثر آن بر عمر قفسه‌ای، شرایط نگهداری و سایر بچ‌ها را ارزیابی کنید.`),
-    bi("ICH Q1 (Step 4, 17 November 2026) is the consolidated stability guideline. During regional Step 5 implementation, Q1A(R2) still applies where the authority has not yet adopted Q1.", `${ltr("ICH Q1")} (${ltr("Step 4")}، ${ltr("17 November 2026")}) راهنمای تجمیعی پایداری است. در دوره اجرای منطقه‌ای ${ltr("Step 5")}، تا وقتی مرجع رگولاتوری ${ltr("Q1")} را نپذیرفته باشد، ${ltr("Q1A(R2)")} همچنان اعمال می‌شود.`),
+    bi("ICH Q1 (Step 4, 17 November 2026) is the consolidated stability guideline. During regional Step 5 implementation, Q1A(R2) still applies where Q1 implementation has not yet taken effect.", `${ltr("ICH Q1")} (${ltr("Step 4")}، ${ltr("17 November 2026")}) راهنمای تجمیعی پایداری است. در دوره اجرای منطقه‌ای ${ltr("Step 5")}، تا وقتی اجرای ${ltr("Q1")} در منطقه لازم‌الاجرا نشده باشد، ${ltr("Q1A(R2)")} همچنان اعمال می‌شود.`),
   ],
 };

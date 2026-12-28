@@ -506,7 +506,7 @@ export function Workspace({
         <footer className="mt-8 border-t border-[#1d3550] pt-4 text-xs leading-7 text-[#9fb3c8]">
           <div className="font-bold text-[#e6eef7]">{tx("مبانی", "Basis")}</div>
           <p dir="ltr">
-            ICH Q8(R2) Pharmaceutical Development · ICH Q9(R1) Quality Risk Management · ICH Q10 Pharmaceutical Quality System · ICH Q1A(R2) Stability Testing of New Drug Substances and Products · ICH M4Q · FDA Guidance for Industry: Dissolution Testing of Immediate Release Solid Oral Dosage Forms (1997) · EMA CPMP/EWP/QWP/1401/98 Rev. 1 Guideline on the Investigation of Bioequivalence
+            ICH Q8(R2) Pharmaceutical Development · ICH Q9(R1) Quality Risk Management · ICH Q10 Pharmaceutical Quality System · ICH Q1A(R2) Stability Testing of New Drug Substances and Products (legacy calendar template) · ICH Q1 (2026, Step 4; regional implementation applies) · ICH M4Q · FDA Guidance for Industry: Dissolution Testing of Immediate Release Solid Oral Dosage Forms (1997) · EMA CPMP/EWP/QWP/1401/98 Rev. 1 Guideline on the Investigation of Bioequivalence
           </p>
           <p>{tx("آستانه‌های رنگی RPN، قرارداد همین فضای کار هستند و حد رگولاتوری نیستند. وضعیت خانه‌های ماتریس سازگاری فقط داده ثبت‌شده توسط کاربر است.", "RPN colour thresholds belong to this workspace and are not regulatory limits. Compatibility-matrix cells show only what the user recorded.")}</p>
         </footer>
@@ -1027,7 +1027,7 @@ function Stability({ doc, tx, locale, jalaliLong, weekday, patch }: { doc: Proje
   return (
     <div>
       <h2 className="mb-1 text-lg font-bold">{tx("تقویم پایداری", "Stability calendar")}</h2>
-      <p className="mb-3 text-sm leading-7 text-[#9fb3c8]">{tx("تاریخ شروع مطالعه را وارد کنید. نقاط برداشت بر اساس ICH Q1A(R2) ساخته می‌شوند.", "Enter the study start. Pull points follow ICH Q1A(R2).")}</p>
+      <p className="mb-3 text-sm leading-7 text-[#9fb3c8]">{tx("تاریخ شروع مطالعه را وارد کنید. نقاط برداشت نمونه بر اساس الگوی برنامه‌ریزی پیشین ICH Q1A(R2) ساخته می‌شوند. ICH Q1 جدید در سال 2026 در Step 4 پذیرفته شده است؛ اجرای منطقه‌ای Step 5 و الزامات مرجع ثبت باید جداگانه بررسی شوند. برنامه ثابت این تقویم جایگزین پروتکل مصوب مطالعه نیست و نباید موجب تغییر خودکار مطالعات جاری شود.", "Enter the study start. Example pull points use the ICH Q1A(R2) legacy planning template. The consolidated ICH Q1 reached Step 4 in 2026; regional Step 5 implementation and the filing authority’s requirements must be checked separately. This fixed calendar is not a substitute for the approved study protocol and must not automatically change ongoing studies.")}</p>
       <div className="pm-2">
         <Card>
           <div className="mb-3 flex gap-2">
@@ -1055,7 +1055,7 @@ function Stability({ doc, tx, locale, jalaliLong, weekday, patch }: { doc: Proje
             <CheckRow on={doc.stabLong} label={tx("Long-term: 25 °C / 60% RH", "Long-term: 25 °C / 60% RH")} meta="0, 3, 6, 9, 12, 18, 24, 36" onClick={() => patch((d) => ({ ...d, stabLong: !d.stabLong }))} />
             <CheckRow on={doc.stabAcc} label={tx("Accelerated: 40 °C / 75% RH", "Accelerated: 40 °C / 75% RH")} meta="0, 3, 6" onClick={() => patch((d) => ({ ...d, stabAcc: !d.stabAcc }))} />
           </div>
-          <p className="mt-3 text-xs leading-6 text-[#6f87a0]">{tx("برای Long-term با Shelf life حداقل 12 ماه، تناوب معمول آزمون هر 3 ماه در سال اول، هر 6 ماه در سال دوم و سپس سالانه است. ICH Q1A(R2) برای Long-term گزینه 30 °C / 65% RH را نیز می‌پذیرد.", "For a long-term shelf life of at least 12 months, the usual test frequency is every 3 months in the first year, every 6 months in the second year, and annually after that. ICH Q1A(R2) also accepts 30 °C / 65% RH as a long-term option.")}</p>
+          <p className="mt-3 text-xs leading-6 text-[#6f87a0]">{tx("در الگوی پیشین Q1A(R2)، برای Long-term با Shelf life حداقل 12 ماه، تناوب معمول آزمون هر 3 ماه در سال اول، هر 6 ماه در سال دوم و سپس سالانه بود؛ گزینه 30 °C / 65% RH نیز برای شرایط عمومی Long-term مطرح بود. این ابزار فقط نقاط و دو شرط ثابت بالا را نمایش می‌دهد؛ شرایط دیگر، آزمون‌های اضافی و مدت مطالعه باید طبق پروتکل مصوب و الزامات جاری تعیین شوند.", "Under the legacy Q1A(R2) template, for a long-term shelf life of at least 12 months, the usual test frequency was every 3 months in the first year, every 6 months in the second year, and annually after that; 30 °C / 65% RH was also a general long-term option. This tool displays only the fixed points and two conditions above; other conditions, extra tests and study duration must follow the approved protocol and applicable requirements.")}</p>
         </Card>
         <Card>
           <div className="mb-2 flex items-center justify-between">

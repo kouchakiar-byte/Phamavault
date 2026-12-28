@@ -77,10 +77,7 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
   };
 
   const message =
-    result && result.status !== "ok" ? (result.status === "empty" ? {
-      fa: "در فهرست ذخیره‌شده برای «{q}» نتیجه‌ای پیدا نشد. ممکن است فهرست ناقص باشد. نام ژنریک را به فارسی یا انگلیسی امتحان کنید.",
-      en: "No saved results for {q}. Coverage may be incomplete. Try the generic name in Persian or English.",
-    } : t.unavailable)[locale].replace("{q}", result.term) : null;
+    result && result.status !== "ok" ? (result.status === "empty" ? t.none : t.unavailable)[locale].replace("{q}", result.term) : null;
 
   return (
     <div className="space-y-4">
@@ -164,8 +161,8 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
                     className="grid gap-x-4 gap-y-1 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]"
                   >
                     <div className="min-w-0">
-                      <p className="font-bold text-vault-900">{p.brandOwner}</p>
-                      {p.licenseHolder && p.licenseHolder !== p.brandOwner && (
+                      <p className="font-bold text-vault-900">{t.cols.brand[locale]}: {p.brandOwner || "—"}</p>
+                      {p.licenseHolder && (
                         <p className="text-xs text-muted">
                           {t.cols.licence[locale]}: {p.licenseHolder}
                         </p>
