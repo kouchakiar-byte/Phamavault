@@ -39,7 +39,7 @@ import { searchCopy } from "@/content/search";
 import { sections } from "@/content/sections";
 import { DnaHelix } from "@/components/dna-helix";
 import { HeroStats } from "@/components/hero-stats";
-import { LabCollage } from "@/components/lab-collage";
+import homeResearchPhoto from "@/assets/photos/home-research-team.webp";
 import ctdPhoto from "@/assets/photos/ctd-dossier.webp";
 import flaskPhoto from "@/assets/photos/flask.webp";
 import pillsYellow from "@/assets/photos/pills-yellow.webp";
@@ -403,11 +403,11 @@ export default async function HomePage() {
       {/* Sections */}
       <section id="intro" className="scroll-mt-20 bg-paper py-14 lg:py-24">
         <Container>
-          {/* Intro and who it is for, beside the researchers collage with floating capsules and tablets */}
+          {/* Intro and who it is for, beside the selected research-team photograph */}
           <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
             <div>
           <SectionHead eyebrow={sectionsIntro.eyebrow[locale]} title={sectionsIntro.title} locale={locale} lead={sectionsIntro.lead[locale]} />
-          {/* Who it is for: an even grid, 2 columns on phones, 4 from sm and 2 beside the collage on desktop (abbreviations only until lg) */}
+          {/* Who it is for: an even grid, 2 columns on phones, 4 from sm and 2 beside the photo on desktop (abbreviations only until lg) */}
           <p className="mt-6 text-sm font-semibold text-muted">{departments.eyebrow[locale]}:</p>
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2" aria-label={departments.eyebrow[locale]}>
             {departments.items.map((d) => {
@@ -425,8 +425,8 @@ export default async function HomePage() {
             })}
           </ul>
             </div>
-            <div className="mx-auto w-full max-w-[17rem] sm:max-w-xs lg:max-w-sm">
-              <LabCollage alt={copy.statement.photoAlt[locale]} />
+            <div className="mx-auto w-full max-w-md lg:max-w-none">
+              <Image src={homeResearchPhoto} alt={copy.statement.photoAlt[locale]} sizes="(min-width: 1024px) 480px, (min-width: 640px) 448px, 90vw" placeholder="blur" className="h-auto w-full rounded-3xl shadow-xl shadow-vault-900/15" />
             </div>
           </div>
         </Container>

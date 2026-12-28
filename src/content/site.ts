@@ -118,7 +118,7 @@ export const copy = {
   },
 
   statement: {
-    photoAlt: bi("Two pharmaceutical researchers examining a sample through a magnifying glass", "دو پژوهشگر دارویی در حال بررسی نمونه با ذره‌بین"),
+    photoAlt: bi("Three pharmaceutical researchers discussing a sample vial (illustrative image)", "تصویر مفهومی سه پژوهشگر دارویی در حال بررسی ویال نمونه"),
     title: bi(
       "The specialist reference for pharmaceutical knowledge, information and tools",
       "مرجع تخصصی دانش، اطلاعات و ابزارهای داروسازی",
