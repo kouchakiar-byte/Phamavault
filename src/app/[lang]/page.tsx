@@ -605,6 +605,21 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <section className="bg-[#fffaf6] py-10">
+        <Container>
+          <Link href="/fa/beauty" className="flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#f5e6de] text-[#712135]">
+            <div className="px-4 sm:px-10">
+              <h2 dir="ltr" className="w-fit font-serif text-xl tracking-tight sm:text-4xl">PharmaVault <em>Beauty</em></h2>
+              <p className="mt-2 text-sm sm:text-lg">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</p>
+              <span className="mt-3 inline-block text-sm font-bold underline underline-offset-4">{locale === "fa" ? "خواندن مجله" : "Read in Persian"}</span>
+            </div>
+            <div className="flex">
+              {[0, 1, 2].map(i => <Image key={i} alt="" unoptimized width={200} height={200} className={i ? "hidden lg:block" : "h-40 w-32 object-cover sm:size-52"} src={`/beauty/${i}.webp`} />)}
+            </div>
+          </Link>
+        </Container>
+      </section>
+
       {/* Plans */}
       <section id="plans" className="scroll-mt-20 border-t border-line bg-white py-20 lg:py-28">
         <Container>
