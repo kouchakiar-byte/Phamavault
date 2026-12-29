@@ -117,6 +117,9 @@ export async function SiteHeader() {
                     </div>
                   ))}
                 </div>
+                <Link data-menu-item href="/fa/beauty" className="mt-3 flex items-center gap-2 rounded-xl bg-[#f8ede7] px-4 py-3 font-bold text-[#84203b]">
+                  <Sparkles className="size-4" aria-hidden />{locale === "fa" ? "مجله فارماوالت بیوتی" : "PharmaVault Beauty · فارسی"}
+                </Link>
                 {/* This week's free handbook, under the sections */}
                 <Link
                   data-menu-item
@@ -180,6 +183,7 @@ export async function SiteHeader() {
               { href: href(locale, "ai"), label: aiCopy.nav[locale] },
               { href: href(locale, "interview"), label: interviewCopy.title[locale], accent: true },
               ...sections.map((s) => ({ href: href(locale, s.href), label: s.title[locale] })),
+              { href: "/fa/beauty", label: locale === "fa" ? "مجله فارماوالت بیوتی" : "PharmaVault Beauty · فارسی" },
               { href: href(locale, "coa-builder"), label: coaBuilderCopy.title[locale] },
               { href: href(locale, "free-handbooks"), label: freeHandbookCopy.pageTitle[locale] },
               { href: href(locale, "#plans"), label: nav.plans[locale] },
