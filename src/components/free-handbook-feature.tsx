@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpenCheck, Download, Sparkles } from "lucide-react";
-import { featuredHandbooks, freeHandbookCopy as t, freeHandbooks, handbookUrl, isFreeHandbook, issueWeek, type FreeHandbook } from "@/content/free-handbooks";
+import { featuredHandbooks, freeHandbookCopy as t, archivedHandbooks, handbookUrl, isFreeHandbook, issueWeek, type FreeHandbook } from "@/content/free-handbooks";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/lib/paths";
 import { HandbookArchive, type ArchiveItem, type ArchiveLabels } from "./handbook-archive";
@@ -32,13 +32,10 @@ export function handbookArchiveItem(h: FreeHandbook, locale: Locale): ArchiveIte
   };
 }
 
-/** Archive issues (everything except this week's latest issue), in order of issue number. */
+/** Archive issues (all non-featured issues), in order of issue number. */
 export function handbookArchive(locale: Locale) {
   const num = numFor(locale);
-  const items: ArchiveItem[] = freeHandbooks
-    .filter((h) => h.slug !== featuredHandbooks[0].slug)
-    .sort((a, b) => a.issue - b.issue)
-    .map((h) => handbookArchiveItem(h, locale));
+  const items: ArchiveItem[] = archivedHandbooks.map((h) => handbookArchiveItem(h, locale));
   const labels: ArchiveLabels = {
     button: t.archive[locale],
     title: t.archiveTitle[locale],
