@@ -1,4 +1,5 @@
 import { bi } from "@/i18n/bi";
+import { subscriptionDiscount } from "./subscription-prices";
 
 /** Copy for sign-in, checkout, the account dashboard, the paywall and the admin page. */
 export const account = {
@@ -267,8 +268,8 @@ export const account = {
     lead: bi("Choose a plan and period; access opens as soon as the payment is confirmed.", "طرح و مدت را انتخاب کنید؛ دسترسی بلافاصله پس از تأیید پرداخت باز می‌شود."),
     plan: bi("Plan", "طرح"),
     sections: bi("Sections", "بخش‌ها"),
-    all: bi("All 11 sections, AI included (10% off)", "هر 11 بخش، همراه با هوش مصنوعی (10% تخفیف)"),
-    allPharmacy: bi("All 12 sections, pharmacy included (15% off)", "هر 12 بخش، همراه با داروخانه (15% تخفیف)"),
+    all: bi(`All 11 sections, AI included (${subscriptionDiscount}% off)`, `هر 11 بخش، همراه با هوش مصنوعی (${subscriptionDiscount}% تخفیف)`),
+    allPharmacy: bi(`All 12 sections, pharmacy included (${subscriptionDiscount}% off)`, `هر 12 بخش، همراه با داروخانه (${subscriptionDiscount}% تخفیف)`),
     seats: bi("Number of users (at least 6)", "تعداد کاربران (حداقل 6)"),
     months: bi("Subscription period", "مدت اشتراک"),
     method: bi("Payment", "روش پرداخت"),
