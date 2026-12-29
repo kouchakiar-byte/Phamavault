@@ -45,7 +45,7 @@ export type FreeHandbook = {
   chapters: Bi[];
 };
 
-/** The latest issue is this week's free handbook. Earlier issues stay in the archive, ordered by issue number. */
+/** Issue numbers and publication dates stay unchanged when a handbook is featured again. */
 export const freeHandbooks: FreeHandbook[] = [
   {
     slug: "hplc",
@@ -267,18 +267,21 @@ export const freeHandbooks: FreeHandbook[] = [
 /** Where the PDF is downloaded from. */
 export const handbookUrl = (h: FreeHandbook) => `/api/free-handbooks/${h.slug}${h.edition ? `?v=${h.edition}` : ""}`;
 
-/** Issues that remain freely downloadable even after a newer issue is published. */
-const stillFreeSlugs = ["validation", "tablet-defects"] as const;
+/** Editorial order for the home page, navigation and weekly downloads. */
+export const featuredHandbookSlugs: readonly string[] = ["validation", "dissolution"];
+export const featuredHandbooks = featuredHandbookSlugs.map((slug) => {
+  const handbook = freeHandbooks.find((item) => item.slug === slug);
+  if (!handbook) throw new Error(`Missing featured handbook: ${slug}`);
+  return handbook;
+});
 
-export const latestHandbook: FreeHandbook = freeHandbooks.reduce((latest, item) => (item.issue > latest.issue ? item : latest));
+export const archivedHandbooks = freeHandbooks
+  .filter((item) => !featuredHandbookSlugs.includes(item.slug))
+  .sort((a, b) => a.issue - b.issue);
 
-/** This week's featured handbook: only the latest issue. */
-export const featuredHandbookSlugs = [latestHandbook.slug] as const;
-
+// Preserve the existing free download for the tablet defects issue in the archive.
 export const isFreeHandbook = (handbook: { slug: string }) =>
-  handbook.slug === latestHandbook.slug || (stillFreeSlugs as readonly string[]).includes(handbook.slug);
-
-export const featuredHandbooks: FreeHandbook[] = [latestHandbook];
+  featuredHandbookSlugs.includes(handbook.slug) || handbook.slug === "tablet-defects";
 
 const ORDINAL_FA = ["اول", "دوم", "سوم", "چهارم", "پنجم", "ششم"];
 const ORDINAL_EN = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
@@ -306,11 +309,11 @@ export function issueWeek(published: string): Bi {
 }
 
 export const freeHandbookCopy = {
-  eyebrow: bi("Free weekly handbook", "هندبوک رایگان هفته"),
+  eyebrow: bi("Free weekly handbooks", "هندبوک‌های رایگان هفته"),
   pageTitle: bi("Free weekly handbooks", "هندبوک‌های رایگان هفته"),
   lead: bi(
-    "Every week a new, in-depth handbook for pharmaceutical professionals, written in Persian with expert terminology, figures and references. Free to download.",
-    "هر هفته یک هندبوک تخصصی و جامع برای متخصصان صنعت داروسازی؛ با اصطلاحات تخصصی، شکل‌ها و رفرنس‌های معتبر. دانلود رایگان.",
+    "A selection of in-depth handbooks for pharmaceutical professionals, written in Persian with expert terminology, figures and references. Free to download.",
+    "منتخبی از هندبوک‌های تخصصی و جامع برای متخصصان صنعت داروسازی؛ با اصطلاحات تخصصی، شکل‌ها و رفرنس‌های معتبر. دانلود رایگان.",
   ),
   thisWeek: bi("This week", "هندبوک این هفته"),
   issue: bi("Issue {n}", "شماره {n}"),
@@ -333,16 +336,16 @@ export const freeHandbookCopy = {
   archive: bi("Previous issues", "شماره‌های قبلی"),
   archiveTitle: bi("Handbooks of previous weeks", "هندبوک‌های هفته‌های گذشته"),
   archiveLead: bi(
-    "Earlier issues, in order of issue number. This week's handbook is free for everyone. An earlier issue that is still marked Free can be downloaded without a subscription; the others are for PharmaVault subscribers.",
-    "شماره‌های قبلی به ترتیب شماره. هندبوک این هفته برای همه رایگان است. شماره‌ای که هنوز برچسب رایگان دارد بدون اشتراک قابل دانلود است؛ بقیه ویژه مشترکان فارماوالت هستند.",
+    "Earlier issues, in order of issue number. This week's handbooks are free for everyone. An earlier issue that is still marked Free can be downloaded without a subscription; the others are for PharmaVault subscribers.",
+    "شماره‌های قبلی به ترتیب شماره. هندبوک‌های این هفته برای همه رایگان‌اند. شماره‌ای که هنوز برچسب رایگان دارد بدون اشتراک قابل دانلود است؛ بقیه ویژه مشترکان فارماوالت هستند.",
   ),
   subscribers: bi("Subscribers", "ویژه مشترکان"),
   downloadPrevious: bi("Download PDF", "دانلود PDF"),
   checking: bi("Checking…", "در حال بررسی…"),
   lockedTitle: bi("For subscribers only", "ویژه مشترکان"),
   lockedText: bi(
-    "Handbooks of previous weeks are available only to users with a subscription. This week's handbook is free for everyone.",
-    "هندبوک‌های هفته‌های گذشته فقط برای کاربرانی که اشتراک تهیه کرده‌اند در دسترس است. هندبوک این هفته برای همه رایگان است.",
+    "This issue requires a subscription. This week's handbooks are free for everyone.",
+    "دانلود این شماره به اشتراک نیاز دارد. هندبوک‌های این هفته برای همه رایگان‌اند.",
   ),
   buy: bi("Get a subscription", "تهیه اشتراک"),
   login: bi("Sign in", "ورود به حساب"),
