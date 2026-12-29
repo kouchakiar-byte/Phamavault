@@ -64,7 +64,7 @@ export function monthlyPrice({ plan, seats }: Pick<Purchase, "plan" | "seats">):
 
 export const totalPrice = (purchase: Purchase): number => monthlyPrice(purchase) * purchase.months;
 
-/** Monthly price before the plan discount (10% individual, 20% team, 15% pharmacy); extra users are not discounted. */
+/** Monthly price before the plan discount; extra users are not discounted. */
 export function listPrice({ plan, seats }: Pick<Purchase, "plan" | "seats">): number {
   if (plan === "team") return p.teamList + extraUsers(seats);
   return plan === "pharmacy" ? p.pharmacyList : p.fullList;
