@@ -1,4 +1,7 @@
 import { bi } from "@/i18n/bi";
+import { subscriptionDiscount, subscriptionPrices } from "./subscription-prices";
+
+const planSaving = bi(`${subscriptionDiscount}% off`, `${subscriptionDiscount}% تخفیف`);
 
 export const siteConfig = {
   name: "PharmaVault",
@@ -303,20 +306,7 @@ export const copy = {
       "Three ways to subscribe: an individual licence for one user on one IP, a team licence for six or more users, or the pharmacy licence. Prices are in Toman per month.",
       "سه روش اشتراک: فردی برای یک کاربر روی یک IP، تیمی و سازمانی برای شش کاربر و بیشتر، و اشتراک ویژه داروخانه. قیمت‌ها به تومان و ماهانه است.",
     ),
-    /** Prices in Toman per month; each `…List` is the price before that plan's discount. */
-    pricing: {
-      /** Individual: the eleven core sections (AI included, project management not) for one user, 10% off. */
-      full: 2_210_000,
-      fullList: 2_455_000,
-      /** Team: the twelve team sections (the core sections plus project management) for six users, 20% off. */
-      team: 11_934_000,
-      teamList: 14_917_500,
-      teamUsers: 6,
-      extraUser: 1_000_000,
-      /** Pharmacy: twelve sections (the core sections plus pharmacy, which only opens with this plan) for one user, 15% off. */
-      pharmacy: 8_700_000,
-      pharmacyList: 10_235_000,
-    },
+    pricing: subscriptionPrices,
     currency: bi("Toman", "تومان"),
     perMonth: bi("per month", "در ماه"),
     items: [
@@ -325,7 +315,7 @@ export const copy = {
         name: bi("Individual", "فردی"),
         who: bi("For specialists, formulators and students", "برای کارشناسان، فرمولاتورها و دانشجویان"),
         priceFor: bi("Full access to 11 sections, AI included · 1 user on 1 IP", "دسترسی کامل به 11 بخش همراه با هوش مصنوعی · یک کاربر روی یک IP"),
-        saving: bi("10% off", "10% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("Monthly, or 3, 6 or 12 months at once", "ماهانه، یا 3، 6 و 12 ماهه"),
         features: [
@@ -344,7 +334,7 @@ export const copy = {
         name: bi("Team / Organisation", "تیمی / سازمانی"),
         who: bi("For R&D, QC, QA, regulatory and supply teams of pharmaceutical companies", "برای واحدهای R&D، QC، QA، رگولاتوری و تأمین شرکت‌های دارویی"),
         priceFor: bi("6 users on different IPs · 12 sections", "6 کاربر با IPهای مختلف · 12 بخش"),
-        saving: bi("20% off", "20% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price for six users", "نسبت به قیمت پایه ماهانه شش کاربر"),
         extra: bi("Each additional user from the 7th: {extraUser} Toman per month", "هر کاربر اضافه از کاربر هفتم: {extraUser} تومان در ماه"),
         features: [
@@ -365,7 +355,7 @@ export const copy = {
         name: bi("Pharmacy", "داروخانه"),
         who: bi("For community and hospital pharmacies", "ویژه داروخانه‌های شهری و بیمارستانی"),
         priceFor: bi("Full access to 12 sections · 1 user on 1 IP", "دسترسی کامل به 12 بخش · یک کاربر روی یک IP"),
-        saving: bi("15% off", "15% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("The pharmacy section opens only with this plan", "بخش داروخانه فقط با این اشتراک باز می‌شود"),
         features: [
