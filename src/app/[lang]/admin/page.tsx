@@ -21,7 +21,7 @@ import { namesForMobiles, paywallEnabled, recentSubscriptions, subscriptionStatu
 import { mailConfigured } from "@/lib/mail";
 import { recentMailLog } from "@/lib/mail-log";
 import { downloadStats } from "@/lib/handbook-downloads";
-import { freeHandbooks, isFreeHandbook } from "@/content/free-handbooks";
+import { freeHandbooks, featuredHandbookSlugs } from "@/content/free-handbooks";
 import { onlinePaymentEnabled } from "@/lib/zarinpal";
 import { recentTestPayments } from "@/lib/test-payments";
 import { FREE_DAYS, SOP_COPIES, meteringThisMonth } from "@/lib/metering";
@@ -185,7 +185,7 @@ async function Admin({ locale, searchParams }: { locale: Locale; searchParams: P
                   <tr key={h.slug}>
                     <td className="num">
                       {h.issue}
-                      {isFreeHandbook(h) && <span className="ms-2 rounded-full bg-capsule-400/20 px-2 text-xs text-capsule-700">{t.downloads.free[locale]}</span>}
+                      {featuredHandbookSlugs.includes(h.slug) && <span className="ms-2 rounded-full bg-capsule-400/20 px-2 text-xs text-capsule-700">{t.downloads.free[locale]}</span>}
                     </td>
                     <td>{h.title[locale]}</td>
                     <td className="num font-bold text-vault-900">{formatNumber(d?.total ?? 0, locale)}</td>
