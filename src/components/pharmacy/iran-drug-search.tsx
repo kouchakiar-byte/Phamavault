@@ -195,6 +195,12 @@ export function IranDrugSearch({ locale }: { locale: Locale }) {
                           {t.cols.genericCode[locale]}: <span dir="ltr" className="font-mono text-vault-800">{p.genericCode}</span>
                         </p>
                       )}
+                      <ContextLinks
+                        term={g.titleEn || g.titleFa}
+                        formEvidence={[p.titleEn, p.titleFa]}
+                        locale={locale}
+                        includeInteractions={false}
+                      />
                     </div>
                     <p className="whitespace-nowrap font-bold text-vault-900 sm:text-end">
                       {p.priceRial !== null ? (

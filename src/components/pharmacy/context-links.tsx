@@ -10,12 +10,20 @@ const copy = {
 };
 
 /** Direct links from a search hit to the interaction checker and matching leaflets. */
-export function ContextLinks({ term, locale }: { term: string; locale: Locale }) {
-  const { drugId, leaflets: keys } = contextualPharmacyLinks(term);
-  if (!drugId && keys.length === 0) return null;
+export function ContextLinks({
+  term, locale, formEvidence = [], includeInteractions = true,
+}: {
+  term: string;
+  locale: Locale;
+  formEvidence?: readonly string[];
+  includeInteractions?: boolean;
+}) {
+  const { drugId, leaflets: keys } = contextualPharmacyLinks(term, formEvidence);
+  const interaction = includeInteractions && drugId;
+  if (!interaction && keys.length === 0) return null;
   return (
     <p className="mt-2 flex flex-wrap gap-2 text-xs">
-      {drugId && (
+      {interaction && (
         <Link
           href={`${href(locale, "pharmacy/interactions")}?d=${drugId}`}
           className="rounded-full border border-line bg-white px-2.5 py-1 font-semibold text-molecule-700 hover:border-molecule-500"
