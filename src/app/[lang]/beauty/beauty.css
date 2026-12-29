@@ -1,0 +1,100 @@
+.bv{--wine:#8c2642;--edge:#e6dcd6;background:#fffdf9;color:#2a1c20;padding:0 5% 80px;line-height:1.8}
+.bv-inner{max-width:1120px;margin:auto}
+.bv button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:0}
+.bv h1,.bv h2,.bv h3,.bv p{margin:0}
+.bv-head,.bv nav,.bv-title,.bv-tools,.bv-read,.bv-kicker,.bv-slider,.bv small{display:flex;align-items:center}
+.bv-head,.bv-tools{justify-content:space-between}
+.bv-head{padding:26px 0 20px}
+.bv-head h1{font:normal clamp(25px,5vw,58px)/1.12 Georgia,'Times New Roman',serif;letter-spacing:-.055em}
+.bv-head em{color:var(--wine);font-weight:normal}
+.bv-head button,.bv-tools button,.bv button.bv-save{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.bv button[aria-pressed=true],.bv button:hover,.bv small,.bv-kicker,.bv-title button,.bv a{color:var(--wine)}
+.bv sup{position:absolute;left:0;top:0;font-size:11px}
+.bv nav{justify-content:center;gap:clamp(12px,5vw,54px);border-block:1px solid var(--edge);margin-bottom:26px}
+.bv nav button{padding:11px 2px;font-size:15px;position:relative;white-space:nowrap}
+.bv nav button[aria-pressed=true]{font-weight:800}
+.bv nav button[aria-pressed=true]:after{content:"";position:absolute;height:2px;inset:auto 0 -1px;background:currentColor}
+.bv input{background:white;padding:10px 16px;border:1px solid var(--edge);border-radius:10px;width:100%;margin-bottom:14px;font:inherit}
+.bv-cover{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;position:relative;background:#f6e8df}
+.bv-photo{overflow:hidden;position:relative}
+.bv-photo img,.bv dialog img{width:100%;height:100%;display:block;object-fit:cover}
+.bv-cover .bv-photo{grid-column:2;grid-row:1;min-height:410px}
+.bv-cover img{position:absolute;inset:0;object-position:50% 43%}
+.bv-copy{align-self:center;padding:40px 10% 64px}
+.bv-kicker{gap:10px;font-size:14px;font-weight:700}
+.bv-kicker:before{content:"";width:32px;height:1px;background:currentColor}
+.bv-copy h2{font-size:clamp(28px,3.25vw,43px);line-height:1.5;margin:14px 0 4px;font-weight:800;letter-spacing:-.04em}
+.bv-copy strong{font-size:clamp(17px,1.7vw,24px)}
+.bv-copy p,.bv-card p{font-size:15px;color:#655457;margin-top:12px;line-height:2}
+.bv button.bv-read{gap:20px;margin-top:24px;background:var(--wine);color:white;font-weight:700;padding:10px 22px;border-radius:30px;font-size:14px}
+.bv-slider{position:absolute;bottom:14px;right:5%}
+.bv-slider button{padding:13px 5px}
+.bv-slider button:after{content:"";display:block;width:7px;height:7px;background:#c7a99e;border-radius:8px}
+.bv-slider button[aria-pressed=true]:after{width:26px;background:var(--wine)}
+.bv-title{gap:16px;margin:40px 0 20px}
+.bv-title h2{font-size:26px;font-weight:800}
+.bv-title span{flex:1;height:1px;background:var(--edge)}
+.bv-title span:before{content:"";display:block;width:42px;height:2px;background:var(--wine)}
+.bv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:38px 26px}
+.bv-grid article{position:relative}
+.bv button.bv-card{width:100%;display:block;text-align:right}
+.bv-card .bv-photo{aspect-ratio:1.32;border-radius:14px}
+.bv small{margin:14px 0 6px;gap:9px;font-size:13px}
+.bv small i{width:3px;height:3px;background:currentColor;border-radius:50%}
+.bv h3{font-size:21px;font-weight:800;line-height:1.7}
+.bv-card p{margin-top:6px;font-size:14px}
+.bv-grid button.bv-save{position:absolute;top:10px;left:10px;background:#fffdf9eb}
+.bv-empty{text-align:center;padding:35px 0}
+.bv dialog{padding:0;inset:0;margin:auto;border:0;border-radius:18px;color:inherit;background:#fffdf9;max-width:92vw;width:640px;max-height:88dvh;overscroll-behavior:contain}
+.bv dialog::backdrop{background:#231116ab}
+.bv dialog img{height:clamp(170px,32vh,300px);object-position:50% 40%}
+.bv-tools{position:sticky;top:0;padding:6px 12px;background:#fffdf9;color:var(--wine)}
+.bv-body{padding:24px 7% 34px}
+.bv-body h2{font-size:25px;font-weight:800}
+.bv-body h3{margin-top:20px;font-size:18px}
+.bv-body p{margin:8px 0;line-height:2.12}
+.bv-body a{display:block;text-decoration:underline;margin-top:25px;font-size:14px}
+html:has(.bv dialog[open]){overflow:hidden}
+@media(max-width:760px){
+.bv{padding-inline:4.5%}
+.bv-head{padding:18px 0 14px}
+.bv-head h1{font-size:clamp(23px,7.7vw,40px)}
+.bv nav{gap:0;justify-content:space-between;margin-bottom:16px}
+.bv nav button{font-size:13px;padding-block:10px}
+.bv-cover{display:block;border-radius:15px;color:#fff;height:clamp(350px,96vw,460px);background:#492019}
+.bv-cover .bv-photo{position:absolute;inset:0;min-height:0}
+.bv-cover img{object-position:center 36%}
+.bv-copy{position:absolute;inset:auto 0 0;padding:80px 20px 22px;background:linear-gradient(transparent,rgba(32,9,9,.7) 49%,#230d10ef)}
+.bv-kicker{font-size:12px;color:#ffe4cc}
+.bv-copy h2{font-size:clamp(22px,6.3vw,32px);margin:6px 0 0;line-height:1.55}
+.bv-copy strong{font-weight:400;font-size:15px}
+.bv-copy p,.bv-card p{display:none}
+.bv button.bv-read{background:#fffbf6;color:#632139;padding:7px 16px;font-size:13px;gap:12px;margin-top:12px}
+.bv-slider{right:auto;left:14px;bottom:24px}
+.bv-slider button:after{background:#ffffff66}
+.bv-slider button[aria-pressed=true]:after{background:white}
+.bv-title{margin:23px 0 12px}
+.bv-title h2{font-size:20px}
+.bv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px}
+.bv-card .bv-photo{aspect-ratio:1.06;border-radius:12px}
+.bv-grid button.bv-save{top:7px;left:7px;width:32px;height:32px}
+.bv-save svg{width:17px}
+.bv small{font-size:11px;margin:9px 0 3px;gap:6px}
+.bv-card h3{font-size:15px}
+}
+@media(max-width:760px){
+.bv-grid article:last-child:nth-child(odd){grid-column:1/-1}
+.bv-grid article:last-child:nth-child(odd) .bv-photo{aspect-ratio:2.18}
+.bv-grid article:last-child:nth-child(odd) p{display:block}
+}
+@media(min-width:761px){
+.bv-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bv-grid article{grid-column:span 2}
+.bv-grid article:nth-last-child(2):nth-child(3n+1),.bv-grid article:last-child:nth-child(3n+2){grid-column:span 3}
+.bv-grid article:nth-last-child(2):nth-child(3n+1) .bv-photo,.bv-grid article:last-child:nth-child(3n+2) .bv-photo{aspect-ratio:1.85}
+}
+.bv-news{margin-bottom:24px}
+.bv-news article{display:flex;align-items:center;border-bottom:1px solid var(--edge);gap:10px;padding:12px 0}
+.bv-news button.bv-headline{flex:1;text-align:right}
+.bv-news small,.bv-body small{display:block;margin:0 0 4px;line-height:1.9;font-size:12px}
+.bv-news h3{font-size:clamp(15px,2vw,19px)}
