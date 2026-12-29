@@ -55,3 +55,9 @@ test("formulation homepage distinguishes base templates from advisor forms", () 
   assert.match(homepage, /starting templates.*advisor forms/);
   assert.match(homepage, /الگوی پایه.*گزینه در مشاور/);
 });
+
+test("the homepage intro uses the selected researcher photo as a full uncropped image", () => {
+  assert.match(homepage, /import homeResearchPhoto from "@\/assets\/photos\/home-research-team\.webp"/);
+  assert.match(homepage, /<Image\s+src=\{homeResearchPhoto\}[\s\S]*?className="h-auto w-full rounded-3xl/);
+  assert.match(site, /Three pharmaceutical researchers discussing a sample vial/);
+});
