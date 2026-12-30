@@ -2,22 +2,24 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Baby, FlaskConical, Pill, ArrowLeftRight } from "lucide-react";
+import { Baby, FlaskConical, Leaf, Pill, ArrowLeftRight } from "lucide-react";
 import { BudCalculator } from "@/components/pharmacy/bud-calculator";
 import { CompoundingBasics, CompoundingTables } from "@/components/pharmacy/compounding-guide";
 import { IranDrugSearch } from "@/components/pharmacy/iran-drug-search";
 import { LeafletBoard } from "@/components/pharmacy/leaflet";
 import { OrangeBookSearch } from "@/components/pharmacy/orange-book-search";
 import { PediatricDose } from "@/components/pharmacy/pediatric-dose";
+import { SupplementBrandChecker } from "@/components/pharmacy/supplement-brand-checker";
 import { UnifiedInteractions } from "@/components/pharmacy/unified-interactions";
 import { compounding, compoundingGuide, iranDrugs, orangeBook, pharmacyPage } from "@/content/pharmacy";
 import { leaflets, leafletsCopy, pedDoseCopy, pedDrugs } from "@/content/pharmacy-tools";
+import { brandCheckCopy } from "@/content/supplement-brands";
 import { calculation, calculationPath } from "@/content/calculations";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/lib/paths";
 import { RefList } from "@/components/pharmacy/refs";
 
-const TABS = ["search", "interactions", "dose", "compounding"] as const;
+const TABS = ["search", "interactions", "supplements", "dose", "compounding"] as const;
 type Tab = (typeof TABS)[number];
 
 const HASH_TAB: Record<string, Tab> = {
@@ -25,13 +27,15 @@ const HASH_TAB: Record<string, Tab> = {
   "iran-drugs": "search",
   "orange-book": "search",
   interactions: "interactions",
+  supplements: "supplements",
+  "supplement-brands": "supplements",
   dose: "dose",
   "pediatric-dose": "dose",
   leaflets: "dose",
   compounding: "compounding",
 };
 
-const icons = { search: Pill, interactions: ArrowLeftRight, dose: Baby, compounding: FlaskConical };
+const icons = { search: Pill, interactions: ArrowLeftRight, supplements: Leaf, dose: Baby, compounding: FlaskConical };
 
 function readTab(): Tab {
   const params = new URLSearchParams(window.location.search);
@@ -70,7 +74,7 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-vault-900">{w.title[locale]}</h2>
-        <div role="tablist" aria-label={w.title[locale]} className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div role="tablist" aria-label={w.title[locale]} className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {TABS.map((id) => {
             const Icon = icons[id];
             const on = tab === id;
@@ -116,6 +120,14 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
         <section role="tabpanel" id="panel-interactions" aria-labelledby="tab-interactions" className="space-y-4 rounded-3xl border border-capsule-400/40 bg-capsule-50 p-6">
           <h3 className="text-2xl font-bold text-vault-900">{w.tabs.interactions[locale]}</h3>
           <UnifiedInteractions locale={locale} />
+        </section>
+      )}
+
+      {tab === "supplements" && (
+        <section role="tabpanel" id="panel-supplements" aria-labelledby="tab-supplements" className="space-y-4">
+          <h3 className="text-2xl font-bold text-vault-900">{brandCheckCopy.title[locale]}</h3>
+          <p className="text-muted">{brandCheckCopy.lead[locale]}</p>
+          <SupplementBrandChecker locale={locale} />
         </section>
       )}
 

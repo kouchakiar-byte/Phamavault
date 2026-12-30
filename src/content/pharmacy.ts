@@ -139,6 +139,7 @@ export const pharmacyPage = {
     tabs: {
       search: bi("Drug search and generic substitution", "جست‌وجوی دارو و جایگزینی ژنریک"),
       interactions: bi("Unified interactions", "تداخلات یکپارچه"),
+      supplements: bi("Supplements by brand name", "تداخل مکمل با نام برند"),
       dose: bi("Paediatric dose, renal CrCl and leaflets", "دوز کودکان، کلیوی و بروشور قابل چاپ"),
       compounding: bi("Compounding and beyond-use date", "ساخت داروخانه و تاریخ مصرف"),
     },
