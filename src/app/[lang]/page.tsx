@@ -341,6 +341,19 @@ export default async function HomePage() {
                 </div>
               </div>
               <ul className="mt-4 grid gap-1.5">
+                <li>
+                  <Link
+                    href="/fa/beauty"
+                    className="group mb-1 flex items-center gap-3 rounded-xl border border-[#f5c6b7] bg-gradient-to-l from-[#fff8f1] to-[#f8d9cb] p-2 text-[#702339] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    <Image src="/beauty/4.webp" unoptimized alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg object-cover" />
+                    <span className="flex min-w-0 flex-1 flex-col items-start">
+                      <span className="text-sm font-extrabold sm:text-base">{locale === "fa" ? "فارماوالت بیوتی" : "PharmaVault Beauty"}</span>
+                      <span className="text-xs leading-5">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="me-1 size-5 shrink-0 rtl:-scale-x-100" />
+                  </Link>
+                </li>
                 {platformSections.map(({ slug, href: path, icon: Icon, title }) => (
                   <li key={slug}>
                     <Link
@@ -369,7 +382,7 @@ export default async function HomePage() {
                 { value: counts.suppliers, label: hero.stats.suppliers },
                 { value: counts.supplierMaterials, label: hero.stats.products },
                 { value: counts.materials, label: hero.stats.materials },
-                { value: platformSections.length, label: hero.stats.sections },
+                { value: platformSections.length + 1, label: hero.stats.sections },
               ]}
             />
           </div>
@@ -545,6 +558,41 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" aria-hidden="true" />
             </div>
             <div className="relative space-y-10 px-4 pb-6 sm:px-8 sm:pb-8">
+              <Link
+                href="/fa/beauty"
+                className="group relative isolate flex min-h-52 items-center overflow-hidden rounded-2xl border border-[#edd2c8] bg-[#fff3eb] text-[#662035] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#882644] sm:min-h-60"
+              >
+                <div aria-hidden="true" className="absolute inset-y-0 end-0 -z-10 flex w-[40%] sm:w-1/2">
+                  {[0, 1, 2].map((image) => (
+                    <Image
+                      key={image}
+                      src={`/beauty/${image}.webp`}
+                      alt=""
+                      width={320}
+                      height={320}
+                      unoptimized
+                      className={`h-full min-w-0 flex-1 object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105 ${image === 1 ? "hidden sm:block" : image === 2 ? "hidden lg:block" : ""}`}
+                    />
+                  ))}
+                  <div className="absolute inset-y-0 start-0 w-1/4 bg-gradient-to-r from-[#fff3eb] to-transparent rtl:bg-gradient-to-l" />
+                </div>
+                <div className="w-[63%] px-3 py-5 sm:w-1/2 sm:px-7 lg:px-10">
+                  <p className="flex items-center gap-1.5 text-xs font-bold sm:text-base">
+                    <BookOpenText className="size-4 shrink-0" aria-hidden="true" />
+                    {locale === "fa" ? "مجلهٔ فارماوالت بیوتی" : "Magazine in Persian"}
+                  </p>
+                  <h2 dir="ltr" className="mt-3 w-fit max-w-full font-serif text-[clamp(1.25rem,4.5vw,3rem)] leading-none tracking-tight">
+                    PharmaVault <em className="text-[#a13755]">Beauty</em>
+                  </h2>
+                  <p className="mt-3 text-xs leading-6 sm:text-base">
+                    {locale === "fa" ? "مراقبت از پوست و مو، ترکیبات آرایشی و اخبار زیبایی" : "Skin, hair, cosmetic ingredients and beauty news"}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#762441] px-3 py-2 text-xs font-bold text-white group-hover:bg-[#55162e] sm:px-5 sm:text-sm">
+                    {locale === "fa" ? "خواندن مجله" : "Read in Persian"}
+                    <ArrowUpRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
               {homeThemes.map((theme) => (
                 <section key={theme.key} data-home-group={theme.key} className={homeStyle.sectionGroup}>
                   <h3 className={`mb-4 text-lg font-extrabold ${homeStyle.groupHeading}`}>{theme.title[locale]}</h3>
@@ -603,21 +651,6 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-        </Container>
-      </section>
-
-      <section className="bg-[#fffaf6] py-10">
-        <Container>
-          <Link href="/fa/beauty" className="flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-[#f5e6de] text-[#712135]">
-            <div className="px-4 sm:px-10">
-              <h2 dir="ltr" className="w-fit font-serif text-xl tracking-tight sm:text-4xl">PharmaVault <em>Beauty</em></h2>
-              <p className="mt-2 text-sm sm:text-lg">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</p>
-              <span className="mt-3 inline-block text-sm font-bold underline underline-offset-4">{locale === "fa" ? "خواندن مجله" : "Read in Persian"}</span>
-            </div>
-            <div className="flex">
-              {[0, 1, 2].map(i => <Image key={i} alt="" unoptimized width={200} height={200} className={i ? "hidden lg:block" : "h-40 w-32 object-cover sm:size-52"} src={`/beauty/${i}.webp`} />)}
-            </div>
-          </Link>
         </Container>
       </section>
 
