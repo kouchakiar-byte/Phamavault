@@ -61,3 +61,30 @@ test("the homepage intro uses the selected researcher photo as a full uncropped 
   assert.match(homepage, /<Image\s+src=\{homeResearchPhoto\}[\s\S]*?className="h-auto w-full rounded-3xl/);
   assert.match(site, /Three pharmaceutical researchers discussing a sample vial/);
 });
+
+test("homepage scientific variant has four distinct readable palettes and retains its approved structure", () => {
+  const css = readFileSync(new URL("../../app/[lang]/home-scientific.module.css", import.meta.url), "utf8");
+  const palettes = [...css.matchAll(/--home-group:\s*(#[0-9a-f]{6})\s*;/gi)].map((entry) => entry[1]);
+  assert.equal(palettes.length, 4);
+  assert.equal(new Set(palettes).size, 4);
+  const tints = [...css.matchAll(/--home-soft:\s*(#[0-9a-f]{6})\s*;/gi)].map((entry) => entry[1]);
+  assert.equal(tints.length, 4);
+  const luminance = (hex: string) => {
+    const rgb = hex.slice(1).match(/.{2}/g)!.map((v) => {
+      const s = parseInt(v, 16) / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  };
+  for (const [index, color] of palettes.entries()) {
+    assert.ok(1.05 / (luminance(color) + 0.05) >= 4.5, color + " on white");
+    assert.ok((luminance(tints[index]) + 0.05) / (luminance(color) + 0.05) >= 4.5, color + " on tint");
+  }
+  assert.match(homepage, /import homeStyle from "\.\/home-scientific\.module\.css"/);
+  assert.match(homepage, /data-home-group=\{theme\.key\}/);
+  assert.match(homepage, /<DnaHelix\s+orientation="horizontal"/);
+  assert.match(homepage, /src="\/pv-sections-team\.webp"/);
+  assert.match(homepage, /href="\/fa\/beauty"/);
+  assert.match(homepage, /homeStyle\.cardAction/);
+  assert.doesNotMatch(css, /@import|https?:\/\/(?!www\.w3\.org)/i);
+});
