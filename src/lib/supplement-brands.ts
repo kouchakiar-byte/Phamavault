@@ -52,8 +52,23 @@ function table() {
   return built;
 }
 
-function product({ row, id }: Entry, companies: string[]): BrandProduct {
+function product({ row, id, en, fa }: Entry, companies: string[], matchedIrc?: string): BrandProduct {
   const codes = row[11].split(" ").filter(Boolean);
+  const basis = BASIS[row[7]];
+  const ingredients = row[8] ? row[8].split(";") : [];
+  const possible = row[9] ? row[9].split(";") : [];
+  // Inferred rows can mistake the end of اکسیر or بواسیر for سیر (garlic).
+  // Keep a possible alert pending label verification, without changing listed formulas.
+  if (
+    (basis === "name" || basis === "group") &&
+    ingredients.includes("garlic") &&
+    fa.includes("سیر") &&
+    !/(?:^|[^\p{L}])سیر(?!\p{L})/u.test(fa) &&
+    !/garlic|allium sativum/.test(en)
+  ) {
+    ingredients.splice(ingredients.indexOf("garlic"), 1);
+    if (!possible.includes("garlic")) possible.push("garlic");
+  }
   return {
     id,
     en: row[0],
@@ -62,11 +77,11 @@ function product({ row, id }: Entry, companies: string[]): BrandProduct {
     kind: KIND[row[4]],
     licence: LICENCE[row[5]],
     active: row[6] === 1,
-    basis: BASIS[row[7]],
-    ingredients: row[8] ? row[8].split(";") : [],
-    possible: row[9] ? row[9].split(";") : [],
+    basis,
+    ingredients,
+    possible,
     topical: row[10] === 1,
-    irc: codes[0] ?? "",
+    irc: matchedIrc ?? codes[0] ?? "",
     packs: codes.length,
   };
 }
@@ -90,7 +105,7 @@ export function searchBrands(raw: string, limit = 40): BrandSearch {
   const code = squeeze(q);
   if (/^\d{16}$/.test(code)) {
     const at = irc.get(code);
-    return { term, total: at === undefined ? 0 : 1, approximate: false, products: at === undefined ? [] : [product(entries[at], companies)] };
+    return { term, total: at === undefined ? 0 : 1, approximate: false, products: at === undefined ? [] : [product(entries[at], companies, code)] };
   }
   if (code.length < 2) return { term, total: 0, approximate: false, products: [] };
 
