@@ -1,0 +1,129 @@
+/* Approved home preview B. These classes are only applied by the home page,
+   not shared layouts, internal tools, or the Beauty magazine. */
+.hero {
+  background-color: #0b3241;
+  background-image: radial-gradient(ellipse at 78% 20%, #16625e 0%, transparent 55%),
+    linear-gradient(145deg, #0b1f3a 0%, #103d4b 48%, #0c514a 100%);
+}
+.heroAudience {
+  color: #d6efeb;
+}
+/* The lighter scientific gradient needs brighter small accent text. */
+.hero :global(.text-molecule-400) {
+  color: #87e7dd;
+}
+.hero :global(.text-capsule-400) {
+  color: #f1d58c;
+}
+.hero :global(.text-vault-100\/60) {
+  color: #d6efeb;
+}
+.surface {
+  --home-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 155'%3E%3Cg fill='none' stroke='%230a7a76' stroke-width='1' opacity='.075'%3E%3Cpath d='M45 12 70 27 70 56 45 71 20 56 20 27Z M95 56 120 71 120 100 95 115 70 100 70 71Z M120 71 145 56 170 71 M20 56 0 68 M45 71 45 99 M95 115 95 144'/%3E%3Ccircle cx='45' cy='12' r='3'/%3E%3Ccircle cx='95' cy='144' r='3'/%3E%3Ccircle cx='145' cy='56' r='3'/%3E%3Ccircle cx='45' cy='99' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-color: #dceee9;
+  background-image: radial-gradient(ellipse at 100% 8%, #c5e2db 0%, transparent 58%),
+    var(--home-pattern), radial-gradient(ellipse at 12% 85%, #cfe7e0 0%, #e9f5f0 72%);
+  background-size: 100% 100%, 180px 155px, 100% 100%;
+  background-repeat: no-repeat, repeat, no-repeat;
+}
+.introCard {
+  padding: clamp(12px, 2vw, 24px);
+  background: #f7fffcda;
+  border: 1px solid #b7dbd0;
+  border-radius: 22px;
+  box-shadow: 0 12px 32px #18584c10;
+}
+.introCard > div {
+  min-width: 0;
+}
+.sectionsPanel {
+  border-color: #b2d7cc;
+  background: #effaf5e8;
+  box-shadow: 0 16px 46px #155a4d14;
+}
+.sectionGroup {
+  --home-group: #0a7a76;
+  --home-soft: #e8f5f2;
+  --home-line: #c1dfd8;
+}
+.sectionGroup[data-home-group="quality"] {
+  --home-group: #294e77;
+  --home-soft: #edf2f9;
+  --home-line: #ccdceb;
+}
+.sectionGroup[data-home-group="reg"] {
+  --home-group: #83611d;
+  --home-soft: #fbf4e4;
+  --home-line: #e9dcb2;
+}
+.sectionGroup[data-home-group="pharmacy"] {
+  --home-group: #2d6d4f;
+  --home-soft: #eaf4ed;
+  --home-line: #c6dfce;
+}
+.groupHeading {
+  background: var(--home-group);
+  color: #fff;
+  border-inline-start: 5px solid #d9ae54;
+  border-radius: 10px;
+  padding: .8rem 1rem;
+  font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+  box-shadow: 0 4px 13px #0b1f3a18;
+}
+.sectionCard {
+  background: #fff;
+  border-color: var(--home-line);
+  border-inline-start: 3px solid var(--home-line);
+  box-shadow: 0 5px 18px #174f450c;
+  transition: box-shadow .18s, border-color .18s;
+}
+.sectionCard:hover, .sectionCard:focus-within {
+  border-color: var(--home-group);
+  box-shadow: 0 6px 18px #0b1f3a13;
+}
+.cardIcon {
+  width: 48px;
+  height: 48px;
+  background: var(--home-group);
+  color: #fff;
+  border: 1px solid var(--home-group);
+}
+.cardIcon svg {
+  width: 28px;
+  height: 28px;
+}
+.cardTitle {
+  font-size: clamp(1rem, 1.5vw, 1.19rem);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.cardLink:focus-visible::after {
+  outline: 3px solid var(--home-group);
+  outline-offset: 2px;
+  border-radius: 1rem;
+}
+.cardHighlight {
+  background: var(--home-soft);
+  color: var(--home-group);
+  font-size: .79rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cardAction {
+  color: var(--home-group);
+  font-size: .85rem;
+  padding-top: 1rem;
+}
+@media (max-width: 640px) {
+  .surface { background-size: 100% 100%, 140px 120px, 100% 100%; }
+  .introCard { padding: 13px; gap: 1.15rem; border-radius: 17px; }
+  .introCard li span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; overflow-wrap: anywhere; }
+  .introCard li { min-height: 38px; }
+  .groupHeading { padding: .65rem .75rem; border-inline-start-width: 4px; }
+  .cardIcon { width: 42px; height: 42px; }
+  .cardIcon svg { width: 24px; height: 24px; }
+  .sectionCard { padding: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sectionCard { transition: none; }
+}
