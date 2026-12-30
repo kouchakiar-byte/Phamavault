@@ -6,11 +6,11 @@ import { homeRoleCopy, homeRoles } from "@/content/home-roles";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/lib/paths";
 
-export function RolePicker({ locale }: { locale: Locale }) {
+export function RolePicker({ locale, className = "" }: { locale: Locale; className?: string }) {
   const [role, setRole] = useState(homeRoles[0].key);
   const current = homeRoles.find((r) => r.key === role) ?? homeRoles[0];
   return (
-    <section id="role" className="scroll-mt-20 border-b border-line bg-white py-12 lg:py-16">
+    <section id="role" className={`scroll-mt-20 border-b border-line bg-white py-12 lg:py-16 ${className}`}>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl font-bold text-vault-900 sm:text-3xl">{homeRoleCopy.title[locale]}</h2>
         <p className="mt-2 max-w-2xl text-muted">{homeRoleCopy.lead[locale]}</p>
