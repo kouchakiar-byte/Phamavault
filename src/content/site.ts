@@ -32,7 +32,7 @@ export const copy = {
   meta: {
     title: bi(
       "PharmaVault — The Pharmaceutical Information Vault",
-      "PharmaVault — گنجینه اطلاعات داروسازی",
+      "فارماوالت (PharmaVault) | مرجع داروسازی و تداخلات دارویی",
     ),
     description: bi(
       "A specialised pharmaceutical knowledge platform for R&D, production, quality control, quality assurance, regulatory affairs and supply chain, and for students and pharmacies: excipient and API databases, a supplier bank, pharmaceutical calculations, GMP SOPs and CTD/ICH references.",

@@ -1,3 +1,4 @@
+import { bi } from "@/i18n/bi";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Microscope } from "lucide-react";
@@ -15,7 +16,7 @@ import { filtersFrom, querySuppliers } from "@/lib/supplier-api";
 
 const page = pages.suppliers;
 
-export const generateMetadata = () => pageMetadata(page.title, page.lead, "suppliers");
+export const generateMetadata = () => pageMetadata(bi("Pharmaceutical raw material suppliers in Iran", "بانک تأمین‌کنندگان مواد اولیه دارویی ایران"), page.lead, "suppliers");
 
 export default async function SuppliersPage() {
   const locale = await getLocale();

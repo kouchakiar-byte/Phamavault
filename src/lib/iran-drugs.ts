@@ -1,14 +1,15 @@
 /*
- * Licensed products from the Iran FDA register (irc.fda.gov.ir/nfi), stored
- * in Postgres and searched there. Local misses can import verified TTAC cards.
+ * Licensed products from the national medicine register (nfi.ttac.ir, formerly
+ * irc.fda.gov.ir/nfi), stored in Postgres and searched there. A local miss
+ * reads the first pages for that name from the register.
  * The full register is refreshed by src/lib/iran-drug-sync.ts. Server only.
  */
 
 import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db } from "./db";
 import { expandQuery, foldName, likeContains, seedTerms, spellings } from "./drug-names";
-import { nfiPage, nfiTerm, tehranJalali } from "./nfi-paste";
-import { ircGet } from "./irc-http";
+import { NFI_ORIGIN, NFI_PAGE_SIZE, nfiSearchUrl, parseNfiAnswer } from "./nfi-api";
+import { nfiTerm, tehranJalali } from "./nfi-paste";
 import { isStaleSnapshot, STALE_AFTER_MS } from "./iran-drug-sync-logic";
 
 type Sql = Pick<Pool | PoolClient, "query">;
@@ -63,7 +64,7 @@ export const searchText = (d: IranDrug) =>
 export const IRC_PAGE_SIZE = 100;
 /** How many matching products one search returns. A common INN can have several hundred IRCs. */
 const SEARCH_LIMIT = 2000;
-export const IRC_SOURCE = `${IRC_ORIGIN}/nfi`;
+export const IRC_SOURCE = NFI_ORIGIN;
 
 const latinDigits = (s: string) =>
   s
@@ -218,17 +219,32 @@ export function groupByGeneric(drugs: IranDrug[]): IranGeneric[] {
     g.products.push(d);
     groups.set(key, g);
   }
+  // A group is named after a product without a brand of its own, when it has one.
+  for (const g of groups.values()) {
+    const plain = g.products.find((p) => !p.brandFa && !p.brandEn && p.titleFa);
+    if (plain) g.titleFa = genericTitle(plain.titleFa);
+  }
   for (const g of groups.values()) g.products.sort((a, b) => (a.priceRial ?? Infinity) - (b.priceRial ?? Infinity));
   return [...groups.values()];
 }
 
-/** One register page. Throws, with `status` when the register answered, when it cannot be read. */
-export async function fetchIrcDrugs(term: string, page = 1): Promise<{ drugs: IranDrug[]; unreadable: boolean }> {
-  const res = await ircGet(ircSearchUrl(term, page, IRC_PAGE_SIZE));
-  if (res.status < 200 || res.status >= 300) throw Object.assign(new Error(`IRC ${res.status}`), { status: res.status });
-  const drugs = parseIrc(res.body);
-  const unreadable = drugs.length === 0 && /صاحب\s*برند|کد\s*ژنریک/.test(textLines(res.body).join(" "));
-  return { drugs, unreadable };
+/** One page of the register for a name. Throws, with `status` when the register answered, when it cannot be read. */
+export async function fetchRegister(name: string, page = 1, timeoutMs = 12_000): Promise<{ drugs: IranDrug[]; last: boolean; total: number }> {
+  // The register has no list of everything: asking without a name is a query it cannot answer.
+  if (!name) throw Object.assign(new Error("register needs a name"), { status: 404 });
+  const res = await fetch(nfiSearchUrl(name, page), {
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; PharmaVault/1.0; +https://pharmavault.ir)" },
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw Object.assign(new Error(`register ${res.status}`), { status: res.status });
+  }
+  const answer = parseNfiAnswer(await res.text());
+  if (!answer) throw new Error("register answer could not be read");
+  return { drugs: answer.drugs, last: answer.rows < NFI_PAGE_SIZE, total: answer.total };
 }
 
 /**
@@ -315,38 +331,38 @@ function backfillCache(): Promise<void> {
   return backfilled;
 }
 
-const NFI = "https://nfi.ttac.ir/search";
 const pendingNfi = new Map<string, Promise<number>>();
 let nextNfi = 0;
+let filling = false;
+/** Pages read while the visitor waits; the rest follow in the background. */
+const WAIT_PAGES = 2;
+const FILL_PAGES = 40;
 
-// Supplement the snapshot only. Never revive a withdrawn code or overwrite an
-// existing IRC record with a partial result from another source.
+// Adds to the snapshot only. Never revive a withdrawn code or overwrite an existing record of another source.
 async function importNfi(name: string): Promise<number> {
-  const url = new URL(NFI);
-  url.searchParams.set("q", name);
-  const response = await fetch(url, {
-    cache: "no-store", redirect: "error", signal: AbortSignal.timeout(5500),
-    headers: { Accept: "text/html" },
-  });
-  if (!response.ok || !response.body) throw new Error("TTAC HTTP " + response.status);
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let html = "", bytes = 0;
-  while (true) {
-    const chunk = await reader.read();
-    if (chunk.done) break;
-    bytes += chunk.value.length;
-    if (bytes > 2_000_000) {
-      await reader.cancel();
-      throw new Error("TTAC page too large");
-    }
-    html += decoder.decode(chunk.value, { stream: true });
+  const pool = await db();
+  let saved = 0;
+  for (let page = 1; page <= WAIT_PAGES; page++) {
+    const { drugs, last } = await fetchRegister(name, page, 6_000);
+    if (drugs.length) saved += await saveIranProducts(pool, drugs, { syncId: null, seenAt: null, supplement: true });
+    if (last) return saved;
   }
-  const terms = spellings(name).filter(w => w.length >= 3);
-  const cards = nfiPage(textLines(html + decoder.decode()).join("\n"))
-    .filter(card => terms.some(word => searchText(card).includes(word)));
-  if (!cards.length) return 0;
-  return saveIranProducts(await db(), cards, { syncId: null, seenAt: null, supplement: true });
+  if (!filling) {
+    filling = true;
+    void fillName(name).catch(() => console.warn("register background read stopped")).finally(() => (filling = false));
+  }
+  return saved;
+}
+
+/** The remaining pages of a name, one at a time with a pause between them. */
+async function fillName(name: string): Promise<void> {
+  const pool = await db();
+  for (let page = WAIT_PAGES + 1; page <= FILL_PAGES; page++) {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    const { drugs, last } = await fetchRegister(name, page);
+    if (drugs.length) await saveIranProducts(pool, drugs, { syncId: null, seenAt: null, supplement: true });
+    if (last) return;
+  }
 }
 
 export function supplementIranName(term: string): Promise<number> {
