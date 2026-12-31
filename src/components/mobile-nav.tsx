@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 
 // Next can preserve the current scroll offset when a link repeats the same URL.
 export function HeaderLink({ href, ...props }: ComponentProps<typeof Link> & { href: string }) {
@@ -21,21 +21,37 @@ export function HeaderLink({ href, ...props }: ComponentProps<typeof Link> & { h
   );
 }
 
-/** `accent`: shown as a gold pill so it stands out in the list. */
-type Item = { href: string; label: string; accent?: boolean };
+type NavLink = { href: string; label: string };
+type MobileItem = {
+  key: string;
+  href: string | null;
+  label: string;
+  comingSoon?: boolean;
+  comingSoonLabel?: string;
+};
+type MobileGroup = {
+  key: string;
+  title: string;
+  href: string | null;
+  items: MobileItem[];
+};
 type Props = {
-  items: Item[];
+  home: NavLink;
+  groups: MobileGroup[];
+  beauty: NavLink;
+  services: NavLink[];
   menuLabel: string;
   closeLabel: string;
   footer?: ReactNode;
-  /** A prominent link (sign in / sign up) placed after the first `ctaAfter` items. */
   cta?: ReactNode;
-  ctaAfter?: number;
 };
 
-export function MobileNav({ items, menuLabel, closeLabel, footer, cta, ctaAfter = items.length }: Props) {
+export function MobileNav({ home, groups, beauty, services, menuLabel, closeLabel, footer, cta }: Props) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(groups[0]?.key ?? null);
   const pathname = usePathname();
+
+  const close = () => setOpen(false);
 
   return (
     <div className="lg:hidden">
@@ -55,29 +71,99 @@ export function MobileNav({ items, menuLabel, closeLabel, footer, cta, ctaAfter 
           aria-label={menuLabel}
           className="absolute inset-x-0 top-full max-h-[calc(100vh_-_100%)] overflow-y-auto overscroll-y-contain border-b border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-lg supports-[height:100dvh]:max-h-[calc(100dvh_-_100%)]"
         >
-          <ul className="mx-auto max-w-7xl px-4 py-3">
-            {items.map((item, i) => (
-              <li key={item.href}>
-                {cta && i === ctaAfter && (
-                  <div className="my-3 px-3" onClick={() => setOpen(false)}>
-                    {cta}
-                  </div>
-                )}
-                <HeaderLink
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={pathname === item.href.replace(/#top$/, "") ? "page" : undefined}
-                  className={
-                    item.accent
-                      ? "my-1 block rounded-xl border border-capsule-400/60 bg-capsule-50 px-3 py-2.5 font-bold text-capsule-700 hover:bg-capsule-100"
-                      : "block rounded-lg px-3 py-2.5 font-medium text-vault-900 hover:bg-vault-50 aria-[current=page]:text-molecule-700"
-                  }
-                >
-                  {item.label}
-                </HeaderLink>
-              </li>
-            ))}
-          </ul>
+          <div className="mx-auto max-w-7xl px-4 py-3">
+            <HeaderLink
+              href={home.href}
+              onClick={close}
+              aria-current={pathname === home.href.replace(/#top$/, "") ? "page" : undefined}
+              className="block rounded-lg px-3 py-2.5 font-medium text-vault-900 hover:bg-vault-50 aria-[current=page]:text-molecule-700"
+            >
+              {home.label}
+            </HeaderLink>
+            {cta && (
+              <div className="my-3 px-3" onClick={close}>
+                {cta}
+              </div>
+            )}
+            <ul className="mt-1 space-y-1">
+              {groups.map((group) => {
+                const panelId = `mobile-group-${group.key}`;
+                const isOpen = expanded === group.key;
+                return (
+                  <li key={group.key} className="rounded-xl border border-line/80">
+                    <div className="flex items-stretch">
+                      {group.href ? (
+                        <HeaderLink
+                          href={group.href}
+                          onClick={close}
+                          className="min-w-0 flex-1 rounded-s-xl px-3 py-2.5 text-sm font-bold text-vault-900 hover:bg-vault-50"
+                        >
+                          {group.title}
+                        </HeaderLink>
+                      ) : (
+                        <p className="min-w-0 flex-1 px-3 py-2.5 text-sm font-bold text-vault-900">{group.title}</p>
+                      )}
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() => setExpanded((current) => (current === group.key ? null : group.key))}
+                        className="inline-flex w-11 shrink-0 items-center justify-center rounded-e-xl text-vault-800 hover:bg-vault-50"
+                      >
+                        <span className="sr-only">{group.title}</span>
+                        <ChevronDown className={`size-4 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                      </button>
+                    </div>
+                    {isOpen && (
+                      <ul id={panelId} className="border-t border-line/70 px-2 py-1">
+                        {group.items.map((item) => (
+                          <li key={item.key}>
+                            {item.comingSoon || !item.href ? (
+                              <span aria-disabled="true" className="block rounded-lg px-3 py-2 text-sm font-medium text-muted">
+                                {item.label}
+                                {item.comingSoonLabel && (
+                                  <span className="ms-2 text-xs font-semibold">{item.comingSoonLabel}</span>
+                                )}
+                              </span>
+                            ) : (
+                              <HeaderLink
+                                href={item.href}
+                                onClick={close}
+                                aria-current={pathname === item.href ? "page" : undefined}
+                                className="block rounded-lg px-3 py-2 text-sm font-medium text-vault-900 hover:bg-vault-50 aria-[current=page]:text-molecule-700"
+                              >
+                                {item.label}
+                              </HeaderLink>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <HeaderLink
+              href={beauty.href}
+              onClick={close}
+              className="mt-3 block rounded-xl bg-[#f8ede7] px-3 py-2.5 font-bold text-[#84203b]"
+            >
+              {beauty.label}
+            </HeaderLink>
+            <ul className="mt-2">
+              {services.map((item) => (
+                <li key={item.href}>
+                  <HeaderLink
+                    href={item.href}
+                    onClick={close}
+                    className="block rounded-lg px-3 py-2.5 font-medium text-vault-900 hover:bg-vault-50"
+                  >
+                    {item.label}
+                  </HeaderLink>
+                </li>
+              ))}
+            </ul>
+          </div>
           {footer && <div className="mx-auto max-w-7xl px-7 pb-5">{footer}</div>}
         </nav>
       )}
