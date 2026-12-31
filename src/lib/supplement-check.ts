@@ -2,6 +2,7 @@ import { drugs, type Drug } from "@/data/interactions";
 import names from "@/data/supplement-ingredients.json";
 import { extraDrugs, ingredientRules, type IngredientRule, type SupplementSeverity } from "@/data/supplement-rules";
 import { normalize } from "./interactions";
+import { bi } from "@/i18n/bi";
 
 /*
  * Turns the ingredients of the chosen products into interactions. An ingredient is
@@ -67,19 +68,44 @@ export const hasDrugRules = (drug: Drug) => ingredientRules.some((rule) => conce
 /** What is on the box, after the pharmacist's corrections. */
 export type Contents = { confirmed: string[]; possible: string[] };
 
+export type MedicineRoute = "unknown" | "oral" | "ophthalmic" | "other";
+export type SelectedMedicine = Drug & { route?: MedicineRoute };
+export type RouteStatus = "applies" | "unconfirmed" | "not-applicable";
+
+/** Also guard against cached/legacy API payloads that supplied same-name ingredients as recorded. */
+export function initialContents(product: BrandProduct): Contents {
+  return product.basis === "samename"
+    ? { confirmed: [], possible: [...new Set([...product.ingredients, ...product.possible])] }
+    : { confirmed: [...product.ingredients], possible: [...product.possible] };
+}
+
+/** Promote one ingredient only after the user explicitly checks it on the actual package. */
+export function confirmIngredient(contents: Contents, id: string): Contents {
+  return { confirmed: [...new Set([...contents.confirmed, id])], possible: contents.possible.filter((i) => i !== id) };
+}
+
+function routeStatus(rule: IngredientRule, medicine?: SelectedMedicine): RouteStatus {
+  if (!rule.oralOnly || medicine?.route === "oral") return "applies";
+  if (medicine?.route === "ophthalmic" || medicine?.route === "other") return "not-applicable";
+  return "unconfirmed";
+}
+
 export type Finding = {
   rule: IngredientRule;
   /** The ingredients that trigger the rule. */
   via: string[];
+  /** Confirmed ingredient AND applicable route, not clinical proof. */
   confirmed: boolean;
+  ingredientConfirmed: boolean;
+  routeStatus: RouteStatus;
   /** Dose is unknown or the rule applies only above a cited threshold. */
   doseConditional: boolean;
   /** The patient's medicines it applies to (empty when none were entered). */
-  drugs: Drug[];
+  drugs: SelectedMedicine[];
 };
 
 /** Interactions of these contents; with medicines entered, only the ones that concern them. */
-export function findInteractions(list: Contents[], patient: Drug[] = []): Finding[] {
+export function findInteractions(list: Contents[], patient: SelectedMedicine[] = []): Finding[] {
   const sure = new Set(list.flatMap((c) => c.confirmed));
   const maybe = new Set(list.flatMap((c) => c.possible).filter((id) => !sure.has(id)));
   const out: Finding[] = [];
@@ -90,20 +116,44 @@ export function findInteractions(list: Contents[], patient: Drug[] = []): Findin
     const hit = patient.filter((d) => concerns(rule, d));
     // Lab interference persists even when the selected medicines are unrelated.
     if (patient.length && !hit.length && rule.id !== "biotin-tests") continue;
-    out.push({
+    // Do not bundle a confirmed oral formulation with unknown or non-oral
+    // formulations of other medicines targeted by a class-wide rule.
+    const groups: { status: RouteStatus; medicines: SelectedMedicine[] }[] = hit.length
+      ? (["applies", "unconfirmed", "not-applicable"] as const)
+        .map((status) => ({ status, medicines: hit.filter((d) => routeStatus(rule, d) === status) }))
+        .filter((g) => g.medicines.length > 0)
+      : [{ status: routeStatus(rule), medicines: [] }];
+    for (const { status, medicines } of groups) out.push({
       rule,
       via: certain.length ? certain : guessed,
-      confirmed: certain.length > 0,
+      confirmed: certain.length > 0 && status === "applies",
+      ingredientConfirmed: certain.length > 0,
+      routeStatus: status,
       doseConditional: Boolean(rule.dose),
-      drugs: hit,
+      drugs: medicines,
     });
   }
   return out.sort(
     (a, b) =>
+      Number(a.routeStatus === "not-applicable") - Number(b.routeStatus === "not-applicable") ||
       severityRank[a.rule.severity] - severityRank[b.rule.severity] ||
       Number(b.confirmed) - Number(a.confirmed) ||
       evidenceRank[a.rule.evidence] - evidenceRank[b.rule.evidence],
   );
+}
+
+/** For uncertain/other routes, do not present an oral timing as patient-specific advice. */
+export function findingAction(finding: Finding) {
+  if (finding.routeStatus === "applies") return finding.rule.action;
+  return finding.routeStatus === "unconfirmed"
+    ? bi(
+      "Check whether the medicine is oral and verify its label with a pharmacist before applying any interval. Do not change treatment on this warning alone.",
+      "پیش از رعایت هر فاصله زمانی، خوراکی بودن دارو و برچسب آن را با داروساز بررسی کنید. صرفاً بر اساس این هشدار درمان را تغییر ندهید.",
+    )
+    : bi(
+      "Do not apply this oral-form timing rule to the selected non-oral route. This is not proof that the combination is safe; check the actual formulation and other risks with a pharmacist.",
+      "این فاصله زمانی مربوط به شکل خوراکی را برای راه مصرف غیرخوراکی انتخاب‌شده به کار نبرید. این به معنی ایمن بودن مصرف هم‌زمان نیست؛ شکل دارو و سایر خطرات را با داروساز بررسی کنید.",
+    );
 }
 
 /** Entered medicines for which nothing was found: not proof that they are safe together. */

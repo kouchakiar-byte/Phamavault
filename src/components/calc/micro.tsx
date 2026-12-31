@@ -2,6 +2,8 @@
 
 import { bi } from "@/i18n/bi";
 import { calculation } from "@/content/calculations";
+import { evaluateKineticLal } from "@/lib/lal-scientific";
+import { parseMeasurementList } from "@/lib/measurement-list";
 import { fixed, sig } from "../calc-format";
 import { Choice, DASH, ListInput, NumberInput, Panel, bad, listNote, ltr, mean, num, parseList, type Ctx, type Values } from "./ui";
 
@@ -22,7 +24,7 @@ function sci(x: number) {
 
 export const microDefaults: Values = {
   "el-route": "par", "el-k": "5", "el-unit": "mg", "el-dose": "700", "el-mass": "70", "el-v": "10", "el-c": "50", "el-lam": "0.125",
-  "la-c": "5 0.5 0.05 0.005", "la-t": "671 1185 2120 3755", "la-ts": "2480", "la-tp": "1220", "la-sp": "0.5", "la-d": "20", "la-lim": "0",
+  "la-c": "", "la-t": "", "la-ts": "", "la-tp": "", "la-sp": "", "la-d": "", "la-lim": "", "la-control": "unknown",
   "ge-lam": "0.125", "ge-w": "0.125 0.25 0.125 0.125", "ge-p": "0.125 0.06 0.125 0.125", "ge-d": "40",
   "f0-t": "100 110 115 118 120 121 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 115 105 95",
   "f0-dt": "1", "f0-z": "10", "f0-ref": "121.1",
@@ -116,78 +118,86 @@ export function Eli({ ctx }: { ctx: Ctx }) {
 
 // ---------- Kinetic (photometric) LAL ----------
 
-export function Lal({ ctx }: { ctx: Ctx }) {
-  const { v, locale } = ctx;
-  const cs = parseList(v["la-c"]), ts = parseList(v["la-t"]);
-  const tSample = num(v["la-ts"]), tSpiked = num(v["la-tp"]), spike = num(v["la-sp"]), d = num(v["la-d"]), lim = num(v["la-lim"]);
-  const ok = valid(cs) && valid(ts) && cs.length === ts.length && cs.length >= 3 && cs.every((x) => x > 0) && ts.every((x) => x > 0);
+const lalExample: Values = {
+  "la-c": "5 0.5 0.05 0.005", "la-t": "671 1185 2120 3755", "la-ts": "2480",
+  "la-tp": "1220", "la-sp": "0.5", "la-d": "20", "la-lim": "0", "la-control": "pass",
+};
+const negativeControls = [
+  { value: "unknown", label: bi("Not entered / not established", "وارد نشده / تأیید نشده") },
+  { value: "pass", label: bi("Documented; meets applicable blank / detection criterion", "مستند؛ منطبق با معیار بلانک / حد تشخیص") },
+  { value: "fail", label: bi("Does not meet the criterion", "نامنطبق با معیار") },
+];
 
-  let slope = DASH, r = DASH, sample = DASH, product = DASH, rec = DASH, verdict = DASH;
-  let msg = ok ? "" : bi("Enter at least three standard concentrations and the same number of reaction times.", "دست‌کم سه غلظت استاندارد و به همان تعداد زمان واکنش وارد کنید.")[locale];
-  if (ok) {
-    const xs = cs.map(Math.log10), ys = ts.map(Math.log10);
-    const mx = mean(xs), my = mean(ys);
-    const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
-    const syy = ys.reduce((a, y) => a + (y - my) ** 2, 0);
-    const sxy = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0);
-    if (!(sxx > 0 && syy > 0)) msg = bad(ctx);
-    else {
-      const b = sxy / sxx, a = my - b * mx, rr = sxy / Math.sqrt(sxx * syy);
-      const conc = (t: number) => 10 ** ((Math.log10(t) - a) / b);
-      slope = `${fixed(b, 4)}  ·  a = ${fixed(a, 4)}`;
-      r = `${fixed(Math.abs(rr), 4)}  ${Math.abs(rr) >= 0.98 ? "✓" : "✗"}`;
-      const low = Math.min(...cs);
-      if (tSample > 0 && d > 0) {
-        const c = conc(tSample);
-        const below = c < low;
-        sample = below ? `< ${sig(low)} EU/mL` : `${sig(c)} EU/mL`;
-        product = below ? `< ${sig(low * d)} EU/mL` : `${sig(c * d)} EU/mL`;
-        if (tSpiked > 0 && spike > 0) {
-          // A sample below the curve counts as zero endotoxin in the recovery.
-          const recovery = ((conc(tSpiked) - (below ? 0 : c)) / spike) * 100;
-          rec = `${fixed(recovery, 0)}%  ${recovery >= 50 && recovery <= 200 ? "✓" : "✗"}`;
-          const curveOk = Math.abs(rr) >= 0.98, recOk = recovery >= 50 && recovery <= 200;
-          if (!curveOk || !recOk)
-            verdict = bi("Test invalid: check the standard curve or interference", "آزمون نامعتبر: منحنی استاندارد یا تداخل را بررسی کنید")[locale];
-          else if (lim > 0)
-            verdict = (below || c * d <= lim
-              ? bi("Complies with the limit", "منطبق با حد")
-              : bi("Exceeds the limit", "بیش از حد مجاز"))[locale];
-          else verdict = bi("Valid test", "آزمون معتبر")[locale];
-        }
-      } else msg = bad(ctx);
-    }
-  }
+export function Lal({ ctx }: { ctx: Ctx }) {
+  // A locked worked example is distinct from real inputs, including after guest unlock.
+  const actual = ctx.demo ? { ...ctx, v: { ...ctx.v, ...lalExample } } : ctx;
+  const { v, locale } = actual;
+  const evaluation = evaluateKineticLal({
+    standardConcentrations: parseMeasurementList(v["la-c"]),
+    standardTimes: parseMeasurementList(v["la-t"]),
+    sampleTime: num(v["la-ts"]),
+    spikedTime: num(v["la-tp"]),
+    spike: num(v["la-sp"]),
+    dilution: num(v["la-d"]),
+    limit: num(v["la-lim"]),
+    negativeControl: v["la-control"],
+  });
+  const { slope, intercept, correlation, sample, product, recovery, recoveryLowerBound, mvd, status } = evaluation;
+  const showConcentration = (c: typeof sample) =>
+    c ? `${c.range === "below" ? "< " : c.range === "above" ? "> " : ""}${sig(c.value)} EU/mL` : DASH;
+  const conclusions = {
+    invalidCurve: bi("Not established: check the standards, negative slope and correlation", "تأیید نشده: استانداردها، شیب منفی و همبستگی را بررسی کنید"),
+    invalidInputs: bi("Incomplete or invalid inputs; enter all test values", "ورودی ناقص یا نامعتبر؛ همه مقادیر آزمون را وارد کنید"),
+    numericalError: bi("Numerical result unavailable; check inputs", "نتیجه عددی قابل محاسبه نیست؛ ورودی‌ها را بررسی کنید"),
+    sampleAboveRange: bi("Inconclusive: sample above the calibration range", "نتیجه نامشخص: نمونه بالاتر از دامنه کالیبراسیون"),
+    beyondMvd: bi("Inconclusive: dilution exceeds MVD; conformance not established", "نتیجه نامشخص: رقت بیش از MVD؛ انطباق تأیید نشده"),
+    ppcOutOfRange: bi("Inconclusive: PPC outside the calibration range", "نتیجه نامشخص: PPC خارج از دامنه کالیبراسیون"),
+    invalidRecovery: bi("Test invalid: check spike recovery / interference", "آزمون نامعتبر: بازیافت اسپایک / تداخل را بررسی کنید"),
+    recoveryUncertain: bi("Inconclusive: below-range background makes PPC recovery uncertain", "نتیجه نامشخص: زمینه کم‌مقدار نمونه، بازیافت PPC را نامطمئن می‌کند"),
+    controlPending: bi("Pending: document the negative control result", "در انتظار: نتیجه کنترل منفی را مستند کنید"),
+    controlFailed: bi("Test invalid: negative control does not meet the criterion", "آزمون نامعتبر: کنترل منفی با معیار منطبق نیست"),
+    noLimit: bi("Entered controls meet criteria; product limit / MVD not checked", "کنترل‌های واردشده منطبق؛ حد فرآورده / MVD بررسی نشده"),
+    belowLimit: bi("Below the entered product limit; confirm approved method and specification", "کمتر از حد واردشده فرآورده؛ روش و مشخصات مصوب را تأیید کنید"),
+    atLimit: bi("At the entered limit; check the approved acceptance criterion", "روی حد واردشده؛ معیار پذیرش مصوب را بررسی کنید"),
+    aboveLimit: bi("Exceeds the entered product limit", "بیش از حد واردشده فرآورده"),
+  };
+
   return (
     <Panel
-      ctx={ctx}
+      ctx={actual}
       title={calculation("lal").title}
       form={
         <>
-          <ListInput ctx={ctx} id="la-c" label={bi("Standard concentrations (EU/mL)", "غلظت‌های استاندارد (EU/mL)")} />
-          <ListInput ctx={ctx} id="la-t" label={bi("Mean reaction (onset) times of the standards (s)", "میانگین زمان واکنش (شروع) استانداردها (ثانیه)")} />
-          <NumberInput ctx={ctx} id="la-ts" label={bi("Sample: mean reaction time (s)", "نمونه: میانگین زمان واکنش (ثانیه)")} />
-          <NumberInput ctx={ctx} id="la-tp" label={bi("Spiked sample (PPC): mean reaction time (s)", "نمونه اسپایک‌شده (PPC): میانگین زمان واکنش (ثانیه)")} />
-          <NumberInput ctx={ctx} id="la-sp" label={bi("Endotoxin spike added (EU/mL)", "اندوتوکسین اسپایک‌شده (EU/mL)")} />
-          <NumberInput ctx={ctx} id="la-d" label={bi("Dilution factor of the sample", "ضریب رقت نمونه")} />
-          <NumberInput ctx={ctx} id="la-lim" label={bi("Endotoxin limit (EU/mL; 0 = not checked)", "حد اندوتوکسین (EU/mL؛ صفر = بدون مقایسه)")} />
+          <ListInput ctx={actual} id="la-c" label={bi("Standard concentrations (EU/mL)", "غلظت‌های استاندارد (EU/mL)")} />
+          <ListInput ctx={actual} id="la-t" label={bi("Mean reaction (onset) times of the standards (s)", "میانگین زمان واکنش (شروع) استانداردها (ثانیه)")} />
+          <NumberInput ctx={actual} id="la-ts" label={bi("Sample: mean reaction time (s)", "نمونه: میانگین زمان واکنش (ثانیه)")} />
+          <NumberInput ctx={actual} id="la-tp" label={bi("Spiked sample (PPC): mean reaction time (s)", "نمونه اسپایک‌شده (PPC): میانگین زمان واکنش (ثانیه)")} />
+          <NumberInput ctx={actual} id="la-sp" label={bi("Endotoxin spike added (EU/mL)", "اندوتوکسین اسپایک‌شده (EU/mL)")} />
+          <NumberInput ctx={actual} id="la-d" label={bi("Dilution factor of the sample (at least 1)", "ضریب رقت نمونه (حداقل 1)")} />
+          <NumberInput ctx={actual} id="la-lim" label={bi("Endotoxin limit (EU/mL; 0 = not checked)", "حد اندوتوکسین (EU/mL؛ صفر = بدون مقایسه)")} />
+          <Choice ctx={actual} id="la-control" label={bi("Negative control (water BET, documented outcome)", "کنترل منفی (آب BET، نتیجه مستند)")} options={negativeControls} />
         </>
       }
       results={[
-        { label: bi("Slope b (log T vs log C)", "شیب b (log T در برابر log C)"), value: slope },
-        { label: bi("|r| (≥ 0.980)", "ضریب همبستگی ⁦|r| ≥ 0.980⁩"), value: r },
-        { label: bi("Endotoxin in the diluted sample", "اندوتوکسین در نمونه رقیق‌شده"), value: sample },
-        { label: bi("Endotoxin in the product", "اندوتوکسین در فرآورده"), value: product },
-        { label: bi("Spike recovery (50–200%)", "بازیافت اسپایک (50 تا 200%)"), value: rec },
-        { label: bi("Conclusion", "نتیجه"), value: verdict },
+        { label: bi("Slope b (log T vs log C)", "شیب b (log T در برابر log C)"), value: slope !== undefined && intercept !== undefined ? `${fixed(slope, 4)}  ·  a = ${fixed(intercept, 4)}` : DASH },
+        { label: bi("|r| (≥ 0.980)", "ضریب همبستگی ⁦|r| ≥ 0.980⁩"), value: correlation !== undefined ? `${fixed(Math.abs(correlation), 4)}  ${Math.abs(correlation) >= 0.98 ? "✓" : "✗"}` : DASH },
+        { label: bi("Maximum valid dilution (MVD)", "حداکثر رقت معتبر (MVD)"), value: mvd !== undefined ? `1 : ${sig(mvd)}` : DASH },
+        { label: bi("Endotoxin in the diluted sample", "اندوتوکسین در نمونه رقیق‌شده"), value: showConcentration(sample) },
+        { label: bi("Endotoxin in the product", "اندوتوکسین در فرآورده"), value: showConcentration(product) },
+        { label: bi("Spike recovery (50–200%)", "بازیافت اسپایک (50 تا 200%)"), value: recovery === undefined ? DASH :
+          recoveryLowerBound === undefined ? `${sig(recovery)}%` : `${sig(recoveryLowerBound)}–${sig(recovery)}%` },
+        { label: bi("Conclusion", "نتیجه"), value: conclusions[status][locale] },
       ]}
-      message={msg}
       note={bi(
-        "USP <85> / Ph. Eur. 2.6.14, photometric methods (kinetic turbidimetric or chromogenic): the log–log regression of reaction time on endotoxin concentration must have |r| ≥ 0.980 over at least three standards; the endotoxin found in the positive product control (PPC), less that in the sample, must be 50–200% of the spike. Results below the lowest standard are reported as less than it. The limit is compared with the result corrected for dilution. " +
-          listNote.en,
-        `${ltr("USP <85>")} و ${ltr("Ph. Eur. 2.6.14")}، روش‌های فوتومتریک (کینتیک توربیدیمتریک یا کروموژنیک): رگرسیون لگاریتمی زمان واکنش بر غلظت اندوتوکسین با دست‌کم سه استاندارد باید ${ltr("|r| ≥ 0.980")} داشته باشد؛ اندوتوکسین کنترل مثبت فرآورده (PPC) منهای اندوتوکسین نمونه باید 50 تا 200% مقدار اسپایک باشد. نتیجه کمتر از پایین‌ترین استاندارد به‌صورت «کمتر از» گزارش می‌شود. حد با نتیجه اصلاح‌شده برای رقت مقایسه می‌شود. ${listNote.fa}`,
+        "USP <85> / Ph. Eur. 2.6.14 / International Pharmacopoeia 3.4: kinetic time–concentration regression must have a negative slope, |r| ≥ 0.980, and at least three distinct standards. The same-dilution PPC must recover 50–200% of the spike and the documented negative control must meet the lysate's blank or detection criterion. A below-range sample is reported as a bound, not zero; recovery is shown as a conservative range when its background is not quantifiable. Do not extrapolate outside the standard range. For a limit in EU/mL, MVD = limit ÷ lowest standard; report a below-limit result only at a dilution within MVD. Enter real documented test values, including replicate results reviewed under the approved laboratory method. Displayed figures are rounded; decisions use unrounded data. This tool uses summary data and is not method validation or a release decision. " + listNote.en,
+        `${ltr("USP <85>")} / ${ltr("Ph. Eur. 2.6.14")} / فارماکوپه بین‌المللی 3.4: رگرسیون کینتیک زمان-غلظت باید شیب منفی، ${ltr("|r| ≥ 0.980")} و حداقل سه استاندارد متمایز داشته باشد. بازیافت PPC در همان رقت باید 50 تا 200% اسپایک باشد و کنترل منفی مستند باید معیار بلانک یا حد تشخیص لیزات را برآورده کند. نمونه پایین‌تر از دامنه به شکل یک کران گزارش می‌شود، نه صفر؛ برای زمینه غیرقابل اندازه‌گیری، بازیافت به شکل دامنه محافظه‌کارانه نمایش داده می‌شود. خارج از دامنه استاندارد برون‌یابی نکنید. برای حد بر حسب EU/mL، MVD برابر حد تقسیم بر کمترین استاندارد است؛ فقط در رقت معتبر نتیجه کمتر از حد اعلام می‌شود. مقادیر واقعی و مستند آزمون را وارد کنید و نتایج تکرارها را طبق روش مصوب بررسی کنید. اعداد نمایشی گرد شده‌اند؛ نتیجه بر اساس داده گردنشده است. این ابزار بر مبنای داده خلاصه است و جایگزین اعتبارسنجی روش یا تصمیم آزادسازی بچ نیست. ${listNote.fa}`,
       )}
-    />
+    >
+      <p className="flex flex-wrap gap-3 text-sm text-molecule-700">
+        <a href="https://digicollections.net/phint/en/d/Jb/7.3.4.html" target="_blank" rel="noopener noreferrer" className="underline">International Pharmacopoeia 3.4 ↗</a>
+        <a href="https://www.fda.gov/media/83477/download" target="_blank" rel="noopener noreferrer" className="underline">FDA BET Q&amp;A (2026) ↗</a>
+      </p>
+    </Panel>
   );
 }
 

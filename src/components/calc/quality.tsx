@@ -1,6 +1,8 @@
 "use client";
 
 import { q3cSolvents, q3dClass, q3dElements } from "@/lib/ich-limits";
+import { assessResidualSolvents } from "@/lib/residual-solvents";
+import { parseMeasurementList } from "@/lib/measurement-list";
 import { bi } from "@/i18n/bi";
 import { calculation } from "@/content/calculations";
 import { fixed, sig } from "../calc-format";
@@ -13,7 +15,7 @@ const valid = (xs: number[]) => xs.length > 0 && xs.every(Number.isFinite);
 export const qualityDefaults: Values = {
   "sd-sys": "0", "sd-e": "204.22", "sd-nom": "0.1", "sd-w": "510.6", "sd-p": "99.95", "sd-v": "24.95", "sd-b": "0.02", "sd-rep": "",
   "ro-mode": "sol", "ro-a": "6.68", "ro-ab": "0.02", "ro-l": "1", "ro-w": "2.5", "ro-vol": "25", "ro-lod": "0", "ro-rho": "0.85", "ro-min": "66.3", "ro-max": "67.0",
-  "rs-sol": "0", "rs-pde": "30", "rs-dose": "2", "rs-m": "", "rs-ppm": "",
+  "rs-sol": "0", "rs-pde": "30", "rs-dose": "", "rs-m": "", "rs-ppm": "",
   "q3-el": "Pb", "q3-route": "oral", "q3-dose": "10", "q3-c": "0.12",
   "ni-sub": "0", "ni-ai": "96", "ni-mdd": "320", "ni-c": "0.05",
 };
@@ -135,13 +137,29 @@ export function Rot({ ctx }: { ctx: Ctx }) {
 /** ICH Q3C(R9) Table 2 (class 2) and the class 3 default (src/lib/ich-limits.ts). */
 const solvents: Preset[] = q3cSolvents.map(([en, fa, pde]) => ({ label: bi(en, fa), values: [pde >= 50 ? String(pde) : pde.toFixed(1)] }));
 
-export function Q3c({ ctx }: { ctx: Ctx }) {
+export function Q3c({ ctx: originalCtx }: { ctx: Ctx }) {
+  // Keep the documented ICH worked example distinct from the editable calculation.
+  const ctx = originalCtx.demo ? {
+    ...originalCtx,
+    v: { ...originalCtx.v, "rs-sol": "1", "rs-pde": "4.1", "rs-dose": "5", "rs-m": "0.3 0.9 3.8", "rs-ppm": "800 400 800" },
+  } : originalCtx;
   const { v, locale } = ctx;
-  const pde = num(v["rs-pde"]), dose = num(v["rs-dose"]);
-  const masses = parseList(v["rs-m"]), ppms = parseList(v["rs-ppm"]);
-  const ok = pde > 0;
-  const okC = valid(masses) && valid(ppms) && masses.length === ppms.length;
-  const total = okC ? masses.reduce((a, m, i) => a + (m * ppms[i]) / 1000, 0) : NaN;
+  const pde = Number(v["rs-pde"]), dose = Number(v["rs-dose"]);
+  const masses = parseMeasurementList(v["rs-m"]), ppms = parseMeasurementList(v["rs-ppm"]);
+  const ok = Number.isFinite(pde) && pde > 0;
+  const doseOk = Number.isFinite(dose) && dose > 0;
+  const assessment = assessResidualSolvents({ pde, dose, masses, ppms });
+  const complete = assessment.status === "within" || assessment.status === "exceeds";
+  const conclusions = {
+    invalid: bi("Invalid input: enter a positive daily dose, PDE and masses, and nonnegative concentrations.", "ورودی نامعتبر: دوز روزانه، PDE و جرم‌های مثبت و غلظت‌های نامنفی وارد کنید."),
+    "not-entered": bi("Not assessed: enter data for all components.", "ارزیابی نشده: داده‌های همه اجزا را وارد کنید."),
+    unpaired: bi("Incomplete: provide one concentration for every component mass.", "ناقص: برای جرم هر جزء یک غلظت وارد کنید."),
+    "mass-exceeds-dose": bi("Invalid: total component mass exceeds the daily dose.", "نامعتبر: مجموع جرم اجزا از دوز روزانه بیشتر است."),
+    incomplete: bi("Incomplete: component mass is below the daily dose; cannot establish compliance.", "ناقص: مجموع جرم اجزا کمتر از دوز روزانه است؛ انطباق قابل اثبات نیست."),
+    "incomplete-exceeds": bi("Incomplete: entered subtotal already exceeds the PDE.", "ناقص: دریافت محاسبه‌شده از اجزای واردشده به تنهایی بیش از PDE است."),
+    within: bi("Calculated total within PDE for the entered data", "مجموع محاسبه‌شده برای داده‌های واردشده در محدوده PDE است"),
+    exceeds: bi("Calculated total exceeds PDE", "مجموع محاسبه‌شده بیش از PDE است"),
+  };
   return (
     <Panel
       ctx={ctx}
@@ -150,26 +168,39 @@ export function Q3c({ ctx }: { ctx: Ctx }) {
         <>
           <PresetSelect ctx={ctx} id="rs-sol" label={bi("Solvent", "حلال")} presets={solvents} targets={["rs-pde"]} />
           <NumberInput ctx={ctx} id="rs-pde" label={bi("PDE (mg/day)", "PDE (میلی‌گرم در روز)")} readOnly={isLocked(ctx, "rs-sol")} />
-          <NumberInput ctx={ctx} id="rs-dose" label={bi("Daily dose of the drug product (g/day)", "دوز روزانه فرآورده (گرم در روز)")} />
-          <ListInput ctx={ctx} id="rs-m" label={bi("Option 2: daily mass of each component (g/day; optional)", "روش 2: مقدار روزانه هر جزء (گرم در روز؛ اختیاری)")} />
-          <ListInput ctx={ctx} id="rs-ppm" label={bi("Option 2: solvent found in each component (ppm)", "روش 2: حلال اندازه‌گیری‌شده در هر جزء (ppm)")} />
+          <NumberInput ctx={ctx} id="rs-dose" label={bi("Maximum daily dose of the whole drug product (g/day)", "حداکثر دوز روزانه کل فرآورده (گرم در روز)")} />
+          <ListInput ctx={ctx} id="rs-m" label={bi("Option 2: daily mass of every component (g/day; optional)", "روش 2: مقدار روزانه همه اجزا (گرم در روز؛ اختیاری)")} />
+          <ListInput ctx={ctx} id="rs-ppm" label={bi("Option 2: concentration of the same solvent in each component (ppm; same order)", "روش 2: غلظت همان حلال در هر جزء (ppm؛ به همان ترتیب)")} />
         </>
       }
       results={[
-        { label: bi("Option 1 limit (10 g/day)", "حد روش 1 (10 گرم در روز)"), value: ok ? `${sig(pde * 100)} ppm` : DASH },
-        { label: bi("Limit for this daily dose", "حد برای این دوز روزانه"), value: ok && dose > 0 ? `${sig((1000 * pde) / dose)} ppm` : DASH },
-        { label: bi("Option 2: total daily intake", "روش 2: دریافت روزانه کل"), value: okC ? `${sig(total)} mg/day` : DASH, hidden: !okC },
+        { label: bi("Option 1 reference limit (10 g/day)", "حد مرجع روش 1 (10 گرم در روز)"), value: ok ? `${sig(pde * 100)} ppm` : DASH },
         {
-          label: bi("Option 2: conclusion", "روش 2: نتیجه"),
-          value: okC && ok ? (total <= pde ? bi("Within the PDE", "در محدوده PDE") : bi("Exceeds the PDE", "بیش از PDE"))[locale] : DASH,
-          hidden: !okC,
+          label: bi("Option 1 applicability", "کاربرد روش 1"),
+          value: !ok || !doseOk ? bi("Enter a valid PDE and daily dose", "PDE و دوز روزانه معتبر وارد کنید")[locale]
+            : assessment.option1Applicable
+              ? bi("Dose is at most 10 g/day; each component must meet the limit", "دوز حداکثر 10 گرم در روز است؛ هر جزء باید در محدوده حد باشد")[locale]
+              : bi("Dose exceeds 10 g/day; Option 1 alone is insufficient", "دوز بیشتر از 10 گرم در روز است؛ روش 1 به تنهایی کافی نیست")[locale],
         },
+        { label: bi("Limit for this daily dose", "حد برای این دوز روزانه"), value: ok && doseOk ? `${sig((1000 * pde) / dose)} ppm` : DASH },
+        {
+          label: bi("Option 2: sum of entered component masses", "روش 2: مجموع جرم اجزای واردشده"),
+          value: assessment.componentMass === null ? DASH : `${sig(assessment.componentMass)} / ${sig(dose)} g/day`,
+          hidden: assessment.componentMass === null,
+        },
+        {
+          label: complete ? bi("Option 2: calculated total daily intake", "روش 2: دریافت روزانه کل محاسبه‌شده")
+            : bi("Option 2: subtotal from entered components", "روش 2: دریافت روزانه از اجزای واردشده"),
+          value: assessment.intake === null ? DASH : `${sig(assessment.intake)} mg/day`,
+          hidden: assessment.intake === null,
+        },
+        { label: bi("Option 2: conclusion", "روش 2: نتیجه"), value: conclusions[assessment.status][locale] },
       ]}
-      message={ok ? "" : bad(ctx)}
+      message={ok && doseOk ? "" : bad(ctx)}
       note={bi(
-        "ICH Q3C(R9): concentration limit (ppm) = 1000 × PDE (mg/day) ÷ daily dose (g/day). Option 1 assumes 10 g/day, so the limit is PDE × 100 and applies to every component without further calculation. Option 2 sums the solvent from all components of the daily dose and compares it with the PDE. Class 3 solvents: 50 mg/day (0.5%) without justification. " +
+        "ICH Q3C(R9), section 3.3: concentration limit (ppm) = 1000 × PDE (mg/day) ÷ maximum daily product dose (g/day). Option 1 (PDE × 100 ppm) alone is appropriate only for a daily dose up to 10 g and when every component meets its applicable limit. Option 2 sums the same solvent across all components of the maximum daily dose; component masses must reconcile with that dose, and every concentration must be documented. Do not enter zero for missing or nondetected results: use a justified documented value or keep the assessment incomplete. Conclusions compare unrounded values and do not establish batch release; verify data in the approved specification and method. For Class 3, 50 mg/day (0.5% at 10 g/day) is the usual threshold without further justification. " +
           listNote.en,
-        `${ltr("ICH Q3C(R9)")}: حد غلظت ${ltr("(ppm) = 1000 × PDE (mg/day) ÷ dose (g/day)")}. روش 1 دوز روزانه را 10 گرم فرض می‌کند، بنابراین حد ${ltr("PDE × 100")} است و برای همه اجزا بدون محاسبه دیگر معتبر است. روش 2 حلال همه اجزای دوز روزانه را جمع و با PDE مقایسه می‌کند. حلال‌های کلاس 3: 50 میلی‌گرم در روز (0.5%) بدون نیاز به توجیه. ${listNote.fa}`,
+        `${ltr("ICH Q3C(R9)")}, بخش 3.3: حد غلظت ${ltr("(ppm) = 1000 × PDE (mg/day) ÷ dose (g/day)")}. روش 1 با حد ${ltr("PDE × 100 ppm")} فقط برای دوز روزانه حداکثر 10 گرم و به شرط رعایت حد مربوطه در همه اجزا به تنهایی قابل اتکا است. روش 2 مجموع همان حلال در همه اجزای حداکثر دوز روزانه را محاسبه می‌کند؛ مجموع جرم اجزا باید با دوز روزانه برابر باشد و همه غلظت‌ها باید مستند باشند. برای داده ناموجود یا نتیجه کمتر از حد تشخیص صفر وارد نکنید؛ از مقدار مستند و موجه استفاده کنید یا ارزیابی را ناقص نگه دارید. نتیجه بر اساس مقادیر قبل از گرد کردن است و مجوز آزادسازی بچ نیست؛ داده‌ها را با مشخصات و روش مصوب تطبیق دهید. برای حلال‌های کلاس 3، دریافت 50 میلی‌گرم در روز (0.5% در دوز روزانه 10 گرم) آستانه معمول بدون توجیه بیشتر است. ${listNote.fa}`,
       )}
     />
   );

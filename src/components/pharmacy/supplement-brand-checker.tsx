@@ -11,8 +11,11 @@ import type { Locale } from "@/i18n/config";
 import { isolateText } from "@/lib/bidi";
 import type { BrandSearch } from "@/lib/supplement-brands";
 import {
+  confirmIngredient,
   duplicates,
   findInteractions,
+  findingAction,
+  initialContents,
   hasDrugRules,
   hasRules,
   ingredient,
@@ -22,6 +25,8 @@ import {
   type BrandProduct,
   type Contents,
   type Finding,
+  type MedicineRoute,
+  type SelectedMedicine,
 } from "@/lib/supplement-check";
 
 const tone: Record<SupplementSeverity, { pill: string; edge: string }> = {
@@ -48,7 +53,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   const [state, setState] = useState<"idle" | "loading" | "locked" | "guest" | "failed">("idle");
   const [wait, setWait] = useState(0);
   const [chosen, setChosen] = useState<Chosen[]>([]);
-  const [patient, setPatient] = useState<Drug[]>([]);
+  const [patient, setPatient] = useState<SelectedMedicine[]>([]);
 
   const [drugText, setDrugText] = useState("");
   const request = useRef<AbortController | null>(null);
@@ -99,7 +104,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
 
   const choose = (product: BrandProduct) => {
     changeQuery("");
-    setChosen((list) => (list.length >= MAX || list.some((c) => c.product.id === product.id) ? list : [...list, { product, confirmed: product.ingredients, possible: product.possible }]));
+    setChosen((list) => (list.length >= MAX || list.some((c) => c.product.id === product.id) ? list : [...list, { product, ...initialContents(product) }]));
   };
   const update = (id: number, change: (c: Chosen) => Chosen) => setChosen((list) => list.map((c) => (c.product.id === id ? change(c) : c)));
 
@@ -108,7 +113,8 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   const found = useMemo(() => findInteractions(contents, patient), [contents, patient]);
   const sure = found.filter((f) => f.confirmed && !f.doseConditional);
   const doseHeld = found.filter((f) => f.doseConditional);
-  const guessed = found.filter((f) => !f.confirmed);
+  const guessed = found.filter((f) => !f.ingredientConfirmed && f.routeStatus !== "not-applicable");
+  const routeHeld = found.filter((f) => f.routeStatus === "unconfirmed");
   const missing = chosen.filter((c) => !c.product.topical && !c.confirmed.length && !c.possible.length);
   const pending = Boolean(drugText.trim() || query.trim());
   const twice = duplicates(contents);
@@ -280,7 +286,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
                         <button
                           key={id}
                           type="button"
-                          onClick={() => update(c.product.id, (x) => ({ ...x, confirmed: [...x.confirmed, id], possible: x.possible.filter((i) => i !== id) }))}
+                          onClick={() => update(c.product.id, (x) => ({ ...x, ...confirmIngredient(x, id) }))}
                           className="inline-flex items-center gap-1 rounded-full border border-dashed border-capsule-700 px-2.5 py-0.5 text-xs text-ink hover:bg-capsule-400/10"
                         >
                           <Check className="size-3" aria-hidden="true" />
@@ -299,7 +305,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
                     value=""
                     onChange={(e) => {
                       const id = e.target.value;
-                      if (id) update(c.product.id, (x) => ({ ...x, confirmed: [...new Set([...x.confirmed, id])], possible: x.possible.filter((i) => i !== id) }));
+                      if (id) update(c.product.id, (x) => ({ ...x, ...confirmIngredient(x, id) }));
                     }}
                   >
                     <option value="">—</option>
@@ -368,6 +374,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
           {pendingVerification.some((item) => patient.some((d) => (item.drugs as readonly string[]).includes(d.id)) && contents.some((c) => c.confirmed.includes(item.ingredient) || c.possible.includes(item.ingredient))) && (
             <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{pendingVerification[0].note[locale]}</p>
           )}
+          {routeHeld.length > 0 && <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{t.routeUnknown[locale]}</p>}
           {doseHeld.length > 0 && (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t.doseNote[locale]}</p>
           )}
@@ -383,14 +390,14 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
 
 function PatientDrugs({ locale, patient, setPatient, text, setText }: {
   locale: Locale;
-  patient: Drug[];
-  setPatient: (d: Drug[]) => void;
+  patient: SelectedMedicine[];
+  setPatient: (d: SelectedMedicine[]) => void;
   text: string;
   setText: (value: string) => void;
 }) {
   const list = suggestDrugs(text).filter((d) => !patient.some((p) => p.id === d.id));
   const add = (d: Drug) => {
-    setPatient([...patient, d]);
+    setPatient([...patient, { ...d, route: "unknown" }]);
     setText("");
   };
   const show = (s: string) => (locale === "fa" ? isolateText(s) : s);
@@ -402,12 +409,26 @@ function PatientDrugs({ locale, patient, setPatient, text, setText }: {
       <p className="text-xs text-muted">{t.drugsHint[locale]}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {patient.map((d) => (
-          <span key={d.id} className="inline-flex items-center gap-1 rounded-full bg-vault-900 px-3 py-1 text-xs font-semibold text-white">
-            {show(d[locale])}
-            <button type="button" aria-label={`${t.remove[locale]}: ${d[locale]}`} onClick={() => setPatient(patient.filter((p) => p.id !== d.id))}>
-              <X className="size-3" aria-hidden="true" />
-            </button>
-          </span>
+          <div key={d.id} className="min-w-0 rounded-xl border border-line px-3 py-2 text-xs">
+            <div className="flex items-center justify-between gap-2 font-semibold text-vault-900">
+              <span>{show(d[locale])}</span>
+              <button type="button" aria-label={`${t.remove[locale]}: ${d[locale]}`} onClick={() => setPatient(patient.filter((p) => p.id !== d.id))}>
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            </div>
+            <label className="mt-1 block text-muted" htmlFor={`supplement-route-${d.id}`}>{t.route[locale]}</label>
+            <select
+              id={`supplement-route-${d.id}`}
+              aria-label={`${t.route[locale]}: ${d[locale]}`}
+              className="field-input mt-1"
+              value={d.route ?? "unknown"}
+              onChange={(e) => setPatient(patient.map((p) => p.id === d.id ? { ...p, route: e.target.value as MedicineRoute } : p))}
+            >
+              {(Object.keys(t.routeOptions) as MedicineRoute[]).map((route) => (
+                <option key={route} value={route}>{t.routeOptions[route][locale]}</option>
+              ))}
+            </select>
+          </div>
         ))}
       </div>
       <input
@@ -451,37 +472,41 @@ function FindingList({ list, locale, show, label }: { list: Finding[]; locale: L
   const comma = locale === "fa" ? "، " : ", ";
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      {list.map(({ rule, via, drugs, confirmed }) => (
-        <article key={rule.id} className={`rounded-card border border-s-4 border-line bg-white p-4 text-sm leading-7 ${tone[rule.severity].edge}`}>
-          {!confirmed && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{t.possibleTitle[locale]}</p>}
-          {rule.dose && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{rule.dose.note[locale]}</p>}
-          <div className="flex items-start justify-between gap-3">
-            <h4 className="font-bold text-vault-900">{show(rule.drugs[locale])}</h4>
-            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[rule.severity].pill}`}>{t.severity[rule.severity][locale]}</span>
-          </div>
-          <p className="mt-1"><EvidenceGradeBadge grade={rule.grade} locale={locale} /></p>
-          {rule.primarySource !== "verified" && <p className="text-xs font-semibold text-amber-900">{rule.primarySource}</p>}
-          {drugs.length > 0 && (
-            <p className="font-semibold text-red-800">
-              {t.concerns[locale]}: {drugs.map((d) => show(d[locale])).join(comma)}
+      {list.map((finding) => {
+        const { rule, via, drugs, ingredientConfirmed, routeStatus } = finding;
+        return (
+          <article key={`${rule.id}-${routeStatus}`} className={`rounded-card border border-s-4 border-line bg-white p-4 text-sm leading-7 ${routeStatus === "not-applicable" ? "border-s-line" : tone[rule.severity].edge}`}>
+            {!ingredientConfirmed && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{t.possibleTitle[locale]}</p>}
+            {routeStatus !== "applies" && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{routeStatus === "unconfirmed" ? t.routeUnknown[locale] : t.routeNotApplicable[locale]}</p>}
+            {rule.dose && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{rule.dose.note[locale]}</p>}
+            <div className="flex items-start justify-between gap-3">
+              <h4 className="font-bold text-vault-900">{show(rule.drugs[locale])}</h4>
+              {routeStatus !== "not-applicable" && <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[rule.severity].pill}`}>{routeStatus === "unconfirmed" ? `${t.potentialSeverity[locale]}: ` : ""}{t.severity[rule.severity][locale]}</span>}
+            </div>
+            <p className="mt-1"><EvidenceGradeBadge grade={rule.grade} locale={locale} /></p>
+            {rule.primarySource !== "verified" && <p className="text-xs font-semibold text-amber-900">{rule.primarySource}</p>}
+            {drugs.length > 0 && (
+              <p className="font-semibold text-red-800">
+                {t.concerns[locale]}: {drugs.map((d) => show(`${d[locale]} (${t.routeOptions[d.route ?? "unknown"][locale]})`)).join(comma)}
+              </p>
+            )}
+            <p>
+              <span className="font-semibold text-muted">{t.via[locale]}: </span>
+              {via.map(label).join(comma)}
             </p>
-          )}
-          <p>
-            <span className="font-semibold text-muted">{t.via[locale]}: </span>
-            {via.map(label).join(comma)}
-          </p>
-          <p>
-            <span className="font-semibold text-muted">{t.effect[locale]}: </span>
-            {show(rule.effect[locale])}
-          </p>
-          <p>
-            <span className="font-semibold text-muted">{t.action[locale]}: </span>
-            {show(rule.action[locale])}
-          </p>
-          <p className="mt-1 text-xs text-muted">{t.evidence[rule.evidence][locale]}</p>
-          <SupplementRefs refs={rule.refs} locale={locale} />
-        </article>
-      ))}
+            {routeStatus !== "not-applicable" && <p>
+              <span className="font-semibold text-muted">{t.effect[locale]}: </span>
+              {show(rule.effect[locale])}
+            </p>}
+            <p>
+              <span className="font-semibold text-muted">{t.action[locale]}: </span>
+              {show(findingAction(finding)[locale])}
+            </p>
+            <p className="mt-1 text-xs text-muted">{t.evidence[rule.evidence][locale]}</p>
+            <SupplementRefs refs={rule.refs} locale={locale} />
+          </article>
+        );
+      })}
     </div>
   );
 }

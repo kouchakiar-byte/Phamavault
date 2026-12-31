@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Baby, FlaskConical, Leaf, Pill, ArrowLeftRight } from "lucide-react";
 import { BudCalculator } from "@/components/pharmacy/bud-calculator";
@@ -18,9 +18,7 @@ import { calculation, calculationPath } from "@/content/calculations";
 import type { Locale } from "@/i18n/config";
 import { href } from "@/lib/paths";
 import { RefList } from "@/components/pharmacy/refs";
-
-const TABS = ["search", "interactions", "supplements", "dose", "compounding"] as const;
-type Tab = (typeof TABS)[number];
+import { PHARMACY_TABS as TABS, type PharmacyTab as Tab, createPharmacySession, mountPharmacyTab, resetPharmacySession } from "@/lib/pharmacy-session";
 
 const HASH_TAB: Record<string, Tab> = {
   search: "search",
@@ -65,6 +63,25 @@ const subscribeTab = (onChange: () => void) => {
 export function PharmacyWorkspace({ locale }: { locale: Locale }) {
   const tab = useSyncExternalStore(subscribeTab, readTab, () => "search" as Tab);
 
+  const [session, setSession] = useState(() => createPharmacySession(tab));
+  // A deep link, Back or a tab click can select a panel. Adjust while
+  // rendering so the newly visited panel is mounted on its first display.
+  const current = mountPharmacyTab(session, tab);
+  if (current !== session) setSession(current);
+
+  const reset = () => {
+    const confirmed = window.confirm(locale === "fa"
+      ? "جست‌وجوها، انتخاب‌ها و اطلاعات بیمار در میزکار پاک شوند؟ مشخصات چاپی داروخانه حفظ می‌شود."
+      : "Clear searches, selections and patient inputs? The saved pharmacy print details are kept.");
+    if (!confirmed) return;
+    // Remove the existing optional Orange Book deep-link seed; otherwise
+    // resetting search might refill and automatically fetch the old query.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("ob");
+    window.history.replaceState(null, "", url);
+    setSession((previous) => resetPharmacySession(previous, tab));
+  };
+
   const select = (next: Tab) => {
     writeTab(next);
   };
@@ -73,7 +90,19 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-vault-900">{w.title[locale]}</h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-vault-900">{w.title[locale]}</h2>
+            <p className="mt-1 text-xs text-muted">
+              {locale === "fa"
+                ? "ورودی‌ها هنگام تغییر زبانه در این میزکار می‌مانند. پیش از بیمار بعدی، اطلاعات را پاک کنید."
+                : "Entries stay in this workspace when you switch tabs. Clear them before the next patient."}
+            </p>
+          </div>
+          <button type="button" onClick={reset} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-vault-900 hover:border-molecule-400">
+            {locale === "fa" ? "بیمار جدید / پاک کردن ورودی‌ها" : "New patient / clear entries"}
+          </button>
+        </div>
         <div role="tablist" aria-label={w.title[locale]} className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {TABS.map((id) => {
             const Icon = icons[id];
@@ -99,8 +128,9 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {tab === "search" && (
-        <section role="tabpanel" id="panel-search" aria-labelledby="tab-search" className="space-y-10">
+      <Fragment key={current.revision}>
+      {current.mounted.includes("search") && (
+        <section role="tabpanel" id="panel-search" aria-labelledby="tab-search" hidden={tab !== "search"} inert={tab !== "search"} className="space-y-10">
           <div id={iranDrugs.key} className="space-y-4">
             <h3 className="text-2xl font-bold text-vault-900">{iranDrugs.title[locale]}</h3>
             <p className="text-muted">{iranDrugs.lead[locale]}</p>
@@ -109,30 +139,30 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
           <div id={orangeBook.key} className="space-y-4">
             <h3 className="text-2xl font-bold text-vault-900">{orangeBook.title[locale]}</h3>
             <p className="text-muted">{orangeBook.lead[locale]}</p>
-            <OrangeBookSearch locale={locale} />
+            <OrangeBookSearch locale={locale} active={tab === "search"} />
             <p className="text-sm leading-relaxed text-ink">{orangeBook.note[locale]}</p>
             <RefList refs={orangeBook.refs} locale={locale} />
           </div>
         </section>
       )}
 
-      {tab === "interactions" && (
-        <section role="tabpanel" id="panel-interactions" aria-labelledby="tab-interactions" className="space-y-4 rounded-3xl border border-capsule-400/40 bg-capsule-50 p-6">
+      {current.mounted.includes("interactions") && (
+        <section role="tabpanel" id="panel-interactions" aria-labelledby="tab-interactions" hidden={tab !== "interactions"} inert={tab !== "interactions"} className="space-y-4 rounded-3xl border border-capsule-400/40 bg-capsule-50 p-6">
           <h3 className="text-2xl font-bold text-vault-900">{w.tabs.interactions[locale]}</h3>
           <UnifiedInteractions locale={locale} />
         </section>
       )}
 
-      {tab === "supplements" && (
-        <section role="tabpanel" id="panel-supplements" aria-labelledby="tab-supplements" className="space-y-4">
+      {current.mounted.includes("supplements") && (
+        <section role="tabpanel" id="panel-supplements" aria-labelledby="tab-supplements" hidden={tab !== "supplements"} inert={tab !== "supplements"} className="space-y-4">
           <h3 className="text-2xl font-bold text-vault-900">{brandCheckCopy.title[locale]}</h3>
           <p className="text-muted">{brandCheckCopy.lead[locale]}</p>
           <SupplementBrandChecker locale={locale} />
         </section>
       )}
 
-      {tab === "dose" && (
-        <section role="tabpanel" id="panel-dose" aria-labelledby="tab-dose" className="space-y-10">
+      {current.mounted.includes("dose") && (
+        <section role="tabpanel" id="panel-dose" aria-labelledby="tab-dose" hidden={tab !== "dose"} inert={tab !== "dose"} className="space-y-10">
           <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h3 className="text-2xl font-bold text-vault-900">{pedDoseCopy.title[locale]}</h3>
@@ -164,13 +194,13 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
                 {leafletsCopy.title[locale]}
               </Link>
             </div>
-            <LeafletBoard leaflets={leaflets} locale={locale} refsLabel={pharmacyPage.refsLabel[locale]} />
+            <LeafletBoard leaflets={leaflets} locale={locale} refsLabel={pharmacyPage.refsLabel[locale]} active={tab === "dose"} />
           </div>
         </section>
       )}
 
-      {tab === "compounding" && (
-        <section role="tabpanel" id="panel-compounding" aria-labelledby="tab-compounding" className="space-y-6">
+      {current.mounted.includes("compounding") && (
+        <section role="tabpanel" id="panel-compounding" aria-labelledby="tab-compounding" hidden={tab !== "compounding"} inert={tab !== "compounding"} className="space-y-6">
           <h3 className="text-2xl font-bold text-vault-900">{compounding.title[locale]}</h3>
           <p className="text-muted">{compounding.lead[locale]}</p>
           <CompoundingBasics locale={locale} />
@@ -208,6 +238,7 @@ export function PharmacyWorkspace({ locale }: { locale: Locale }) {
           <p className="text-xs text-muted">{compoundingGuide.factsTitle[locale]}</p>
         </section>
       )}
+      </Fragment>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { drugs } from "../data/interactions.ts";
 import { extraDrugs, ingredientRules } from "../data/supplement-rules.ts";
 import { brandCount, foldBrand, searchBrands } from "./supplement-brands.ts";
-import { checkDrugs, duplicates, findInteractions, hasDrugRules, ingredients, suggestDrugs, withoutFinding } from "./supplement-check.ts";
+import { checkDrugs, confirmIngredient, duplicates, findInteractions, findingAction, hasDrugRules, ingredients, initialContents, suggestDrugs, withoutFinding } from "./supplement-check.ts";
 
 const drug = (id: string) => checkDrugs.find((d) => d.id === id)!;
 const first = (q: string) => searchBrands(q).products[0];
@@ -30,13 +30,16 @@ describe("brand search", () => {
   it("holds the licensed products", () => assert.ok(brandCount() > 16_000));
 
   it("finds a brand in Persian and in English", () => {
-    for (const q of ["لیورگل", "Livergol", "livergol"]) assert.ok(first(q).ingredients.includes("milkthistle"), q);
+    for (const q of ["لیورگل", "Livergol", "livergol"]) {
+      const product = first(q);
+      assert.ok([...product.ingredients, ...product.possible].includes("milkthistle"), q);
+    }
     assert.ok(first("Osteocare").ingredients.includes("calcium"));
   });
 
   it("finds a name typed joined or with Arabic letters", () => {
     assert.equal(foldBrand("كلسيم"), foldBrand("کلسیم"));
-    assert.ok(searchBrands("لیور گل").products.some((p) => p.ingredients.includes("milkthistle")));
+    assert.ok(searchBrands("لیور گل").products.some((p) => [...p.ingredients, ...p.possible].includes("milkthistle")));
   });
 
   it("finds a product by its IRC", () => {
@@ -126,7 +129,7 @@ describe("supplement safety regressions", () => {
     const found = findInteractions([{ confirmed: ["zinc"], possible: ["vitk"] }], [drug("levothyroxine"), drug("warfarin")]);
     assert.equal(found[0].rule.id, "vitk-warfarin");
     assert.equal(found[0].confirmed, false);
-    assert.ok(found.some(f => f.confirmed));
+    assert.ok(found.some(f => f.routeStatus === "unconfirmed" && f.ingredientConfirmed));
     assert.ok(check("Wellwoman", "warfarin").some(f => !f.confirmed && f.rule.severity === "major"));
   });
 
@@ -143,7 +146,7 @@ describe("supplement safety regressions", () => {
   it("uses drug-specific oral quinolone timings with zinc", () => {
     for (const [id, before, after] of [["moxifloxacin","4","8"], ["ofloxacin","2","2"], ["ciprofloxacin","2","6"], ["levofloxacin","2","2"]]) {
       const intervals = new RegExp(before + ".*" + after);
-      assert.ok(check("5074616860683061", id).some(f => intervals.test(f.rule.action.en)), id);
+      assert.ok(findInteractions([{ confirmed: ["zinc"], possible: [] }], [{ ...drug(id), route: "oral" }]).some(f => intervals.test(findingAction(f).en)), id);
       assert.ok(checkPair(drug("zinc"), drug(id)).some(r => intervals.test(r.management.en)), id);
     }
   });
@@ -198,5 +201,60 @@ describe("supplement safety regressions", () => {
     for (const id of ["sjw", "iron", "calcium", "magnesium"]) {
       assert.ok(findInteractions([{ confirmed: [id], possible: [] }], [drug("biktarvy")]).length > 0);
     }
+  });
+});
+
+describe("route and exact-product confirmation", () => {
+  it("does not present an oral quinolone mineral interval as confirmed for ophthalmic or unknown routes", () => {
+    for (const id of ["moxifloxacin", "ofloxacin", "ciprofloxacin", "levofloxacin"]) {
+      const contents = [{ confirmed: ["zinc"], possible: [] }];
+      const checkRoute = (route: "oral" | "ophthalmic" | "unknown") =>
+        findInteractions(contents, [{ ...drug(id), route }]).find((f) => f.rule.id === `cation-${id}`)!;
+      assert.equal(checkRoute("oral").confirmed, true, id);
+      assert.equal(checkRoute("oral").routeStatus, "applies", id);
+      assert.equal(checkRoute("ophthalmic").confirmed, false, id);
+      assert.equal(checkRoute("ophthalmic").routeStatus, "not-applicable", id);
+      assert.equal(checkRoute("unknown").confirmed, false, id);
+      assert.equal(checkRoute("unknown").routeStatus, "unconfirmed", id);
+      assert.doesNotMatch(findingAction(checkRoute("unknown")).en, /\d+ hours/);
+      assert.doesNotMatch(findingAction(checkRoute("ophthalmic")).en, /\d+ hours/);
+      assert.equal(findInteractions(contents, [drug(id)])[0].routeStatus, "unconfirmed", id);
+      assert.equal(findInteractions(contents, []).find((f) => f.rule.id === `cation-${id}`)?.routeStatus, "unconfirmed", id);
+    }
+  });
+
+  it("keeps same-name copied ingredients provisional even for an exact IRC", () => {
+    const product = first("7879199047765934");
+    assert.equal(product.irc, "7879199047765934");
+    assert.equal(product.basis, "samename");
+    assert.deepEqual(product.ingredients, []);
+    assert.ok(product.possible.includes("ginkgo"));
+    const result = findInteractions([{ confirmed: product.ingredients, possible: product.possible }], [drug("warfarin")]);
+    assert.equal(result.find((f) => f.rule.id === "ginkgo-bleeding")?.confirmed, false);
+    const verified = confirmIngredient(initialContents(product), "ginkgo");
+    assert.deepEqual(verified.confirmed, ["ginkgo"]);
+    assert.ok(!verified.possible.includes("ginkgo") && verified.possible.includes("blackcohosh"));
+    assert.equal(findInteractions([verified], [drug("warfarin")]).find((f) => f.rule.id === "ginkgo-bleeding")?.confirmed, true);
+    // Old API payloads, if cached, cannot re-introduce false confirmation.
+    assert.deepEqual(initialContents({ ...product, ingredients: ["ginkgo"], possible: ["ginkgo"] }), { confirmed: [], possible: ["ginkgo"] });
+  });
+
+  it("keeps systemic and laboratory alerts even when the patient selects a non-oral route", () => {
+    const found = findInteractions([{ confirmed: ["zinc", "licorice", "biotin"], possible: [] }], [{ ...drug("moxifloxacin"), route: "ophthalmic" }]);
+    assert.ok(found.some((f) => f.rule.id === "biotin-tests" && f.routeStatus === "applies" && f.confirmed));
+    assert.ok(found.some((f) => f.rule.id === "cation-moxifloxacin" && f.routeStatus === "not-applicable" && !f.confirmed));
+    const systemic = findInteractions([{ confirmed: ["sjw"], possible: [] }], [{ ...drug("voriconazole"), route: "other" }]);
+    assert.ok(systemic.some((f) => f.rule.id === "sjw-voriconazole" && f.confirmed));
+  });
+
+  it("separates oral, unknown and non-oral matches to one class-wide rule", () => {
+    const matches = findInteractions([{ confirmed: ["zinc"], possible: [] }], [
+      { ...drug("doxycycline"), route: "oral" },
+      { ...drug("tetracycline"), route: "unknown" },
+      { ...drug("tetracycline"), id: "minocycline", en: "Minocycline", fa: "مینوسایکلین", route: "other" },
+    ]).filter((f) => f.rule.id === "cation-tetracycline");
+    assert.deepEqual(matches.map((f) => [f.routeStatus, f.drugs.map((d) => d.id)]), [
+      ["applies", ["doxycycline"]], ["unconfirmed", ["tetracycline"]], ["not-applicable", ["minocycline"]],
+    ]);
   });
 });

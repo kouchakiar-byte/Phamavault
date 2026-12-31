@@ -5,9 +5,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { account } from "@/content/account";
 import { hasLocale, type Locale } from "@/i18n/config";
-import { checkLogin, changeOwnPassword, createPasswordReset, endSession, getUser, hashPassword, normalizeMobile, startSession, applyPasswordReset } from "@/lib/auth";
-import { newPasswordError, PASSWORD_MIN_LENGTH } from "@/lib/password";
-import { databaseConfigured, db } from "@/lib/db";
+import { checkLogin, changeOwnPassword, endSession, getUser, hashPassword, normalizeMobile, startSession, applyPasswordReset } from "@/lib/auth";
+import { newPasswordError } from "@/lib/password";
+import { databaseConfigured, db, transaction } from "@/lib/db";
+import { normalizeEmail, insertUniqueEmailUser, issueRegistrationCode, issueRecoveryLink, resetEmailAccount, recoveryOrigin } from "@/lib/account-email";
 import { mailConfigured, sendMail } from "@/lib/mail";
 import { logMail } from "@/lib/mail-log";
 import { siteOrigin } from "@/lib/site-origin";
@@ -36,18 +37,44 @@ function nextPath(locale: Locale, value: string): string {
 const ACCOUNT_KINDS = ["individual", "company", "pharmacy"] as const;
 type AccountKind = (typeof ACCOUNT_KINDS)[number];
 
-/** A plausible email address, lower-cased, or null. */
-const email = (value: string) => {
-  const v = value.trim().toLowerCase().slice(0, 160);
-  return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v) ? v : null;
-};
+/** Request one expiring proof-of-ownership code, without requiring a completed registration form. */
+export async function requestRegistrationCode(_: FormState, form: FormData): Promise<FormState> {
+  if (!databaseConfigured()) return { error: "unavailable" };
+  const mail = normalizeEmail(text(form, "email"));
+  if (!mail) return { error: "email" };
+  if (!mailConfigured()) return { error: "emailUnavailable" };
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`signup-code:ip:${ip}`, 5, 15 * 60_000) || !allow(`signup-code:email:${mail}`, 3, 60 * 60_000))
+    return { error: "tooMany" };
+  const pool = await db();
+  const existing = await pool.query("select 1 from users where lower(btrim(email)) = $1 limit 1", [mail]);
+  // Existing addresses do not get another registration code; the visible response is neutral.
+  if (existing.rows.length) return { ok: true };
+  const code = await issueRegistrationCode(pool, mail);
+  if (!code) return { error: "tooMany" };
+  const locale = localeOf(form);
+  const m = account.auth.emailVerification;
+  try {
+    await sendMail({
+      to: mail,
+      subject: m.subject[locale],
+      text: `${m.body[locale]}\n\n${code}\n\n${m.ignore[locale]}`,
+      html: `<div dir="${locale === "fa" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;line-height:2"><p>${m.body[locale]}</p><p dir="ltr" style="font-weight:bold">${code}</p><p>${m.ignore[locale]}</p></div>`,
+    });
+    await logMail({ kind: "verify", recipient: mail, ok: true, detail: "sent" });
+  } catch {
+    await logMail({ kind: "verify", recipient: mail, ok: false, detail: "sendFailed" });
+    return { error: "emailUnavailable" };
+  }
+  return { ok: true };
+}
 
 export async function register(_: FormState, form: FormData): Promise<FormState> {
   const locale = localeOf(form);
   if (!databaseConfigured()) return { error: "unavailable" };
   const name = text(form, "name").slice(0, 120);
   const mobile = normalizeMobile(text(form, "mobile"));
-  const mail = email(text(form, "email"));
+  const mail = normalizeEmail(text(form, "email"));
   const kindValue = text(form, "kind");
   const kind: AccountKind = (ACCOUNT_KINDS as readonly string[]).includes(kindValue) ? (kindValue as AccountKind) : "individual";
   // The company or pharmacy name is required for those accounts; optional for individuals.
@@ -57,65 +84,69 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   if (!mobile) return { error: "mobile" };
   if (!mail) return { error: "email" };
   if (kind !== "individual" && !org) return { error: kind === "company" ? "company" : "pharmacy" };
-  if (password.length < PASSWORD_MIN_LENGTH) return { error: "password" };
+  const passwordProblem = newPasswordError(password);
+  if (passwordProblem) return { error: passwordProblem === "short" ? "password" : "passwordLong" };
   if (password !== String(form.get("passwordRepeat") ?? "")) return { error: "mismatch" };
+
+  if (!mailConfigured()) return { error: "emailUnavailable" };
+  const registrationIp = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`signup:ip:${registrationIp}`, 10, 15 * 60_000) || !allow(`signup:email:${mail}`, 10, 15 * 60_000))
+    return { error: "tooMany" };
 
   // Arrived through a colleague's referral link: remember who invited this account.
   const jar = await cookies();
   const referredBy = await referrerByCode(jar.get(REF_COOKIE)?.value).catch(() => null);
-  const { rows } = await (await db()).query<{ id: string }>(
-    `insert into users (mobile, name, password_hash, email, kind, org, referred_by) values ($1, $2, $3, $4, $5, $6, $7)
-     on conflict (mobile) do nothing returning id`,
-    [mobile, name, await hashPassword(password), mail, kind, org, referredBy],
-  );
-  if (!rows[0]) return { error: "taken" };
+  const passwordHash = await hashPassword(password);
+  const result = await transaction((client) => insertUniqueEmailUser(client, {
+    email: mail, mobile, name, passwordHash, kind, org, referredBy,
+    verificationCode: text(form, "emailCode"),
+  }));
+  if ("error" in result) return result;
   if (referredBy) jar.delete(REF_COOKIE);
-  await startSession(rows[0].id);
+  const session = await startSession(result.id, passwordHash);
+  if (session !== "ok") return { error: session === "invalid" ? "login" : session };
   redirect(nextPath(locale, text(form, "next")));
 }
 
-/**
- * Emails a one-hour reset link to the address on the account found by email.
- * The answer is the same whether or not an account exists, so the form cannot be used to test numbers.
+/** Email-only recovery. A single link proves control of the mailbox; all eligible
+ * accounts sharing it are shown privately only after possession is established.
+ * Unknown/blocked accounts, SMTP-off and rate-limited addresses get the same public response.
  */
 export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {
   const locale = localeOf(form);
   if (!databaseConfigured()) return { error: "unavailable" };
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!allow(`forgot:${ip}`, 5, 15 * 60_000)) return { error: "tooMany" };
   const value = text(form, "email");
-  const mail = email(value);
+  const mail = normalizeEmail(value);
   if (!mail) return { error: "email" };
-  const { rows } = await (await db()).query<{ id: string; name: string; email: string | null }>(
-    "select id, name, email from users where not blocked and lower(email) = $1 order by id limit 3",
-    [mail],
-  );
-  if (!rows.length) await logMail({ kind: "reset", recipient: value, ok: false, detail: "noAccount" });
-  for (const user of rows) {
-    if (!user.email) await logMail({ kind: "reset", recipient: value, userId: user.id, ok: false, detail: "noEmail" });
-    else if (!allow(`forgot:u:${user.id}`, 3, 60 * 60_000)) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "limited" });
-    else if (!mailConfigured()) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "smtpOff" });
-    else {
-      const token = await createPasswordReset(user.id);
-      const link = `${await siteOrigin()}${href(locale, "account/reset")}?token=${token}`;
-      const m = account.reset.mail;
-      try {
-        await sendMail({
-          to: user.email,
-          subject: m.subject[locale],
-          text: `${m.hello[locale].replace("{name}", user.name)}\n\n${m.body[locale]}\n${link}\n\n${m.ignore[locale]}\n\nPharmaVault — https://pharmavault.ir`,
-          html: `<div dir="${locale === "fa" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2;color:#12233b">
-  <p>${m.hello[locale].replace("{name}", escapeHtml(user.name))}</p><p>${m.body[locale]}</p>
-  <p><a href="${link}" style="display:inline-block;background:#0b1f3a;color:#fff;text-decoration:none;padding:10px 24px;border-radius:999px;font-weight:bold">${m.button[locale]}</a></p>
-  <p style="color:#5b6b80;font-size:12px">${m.ignore[locale]}</p><p style="color:#5b6b80;font-size:12px">PharmaVault · <span dir="ltr">https://pharmavault.ir</span></p></div>`,
-        });
-        await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: true, detail: "sent" });
-      } catch (error) {
-        console.error("password reset email failed", error);
-        await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: error instanceof Error ? error.message : String(error) });
-      }
-    }
+  if (!allow(`forgot:mail:${mail}`, 5, 60 * 60_000)) return { ok: true };
+  const { rows } = await (await db()).query("select 1 from users where not blocked and lower(btrim(email)) = $1 limit 1", [mail]);
+  if (!rows.length) {
+    await logMail({ kind: "reset", recipient: mail, ok: false, detail: "noAccount" });
+    return { ok: true };
+  }
+  if (!mailConfigured()) {
+    await logMail({ kind: "reset", recipient: mail, ok: false, detail: "smtpOff" });
+    return { ok: true };
+  }
+  const token = await transaction((client) => issueRecoveryLink(client, mail));
+  if (!token) return { ok: true };
+  const link = `${recoveryOrigin()}${href(locale, "account/reset")}?token=${token}`;
+  const m = account.reset.mail;
+  try {
+    await sendMail({
+      to: mail,
+      subject: m.subject[locale],
+      text: `${m.mailboxBody[locale]}\n\n${link}\n\n${m.ignore[locale]}\n\nPharmaVault — https://pharmavault.ir`,
+      html: `<div dir="${locale === "fa" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2">
+        <p>${m.mailboxBody[locale]}</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#0b1f3a;color:#fff;text-decoration:none;padding:10px 24px;border-radius:10px">${m.button[locale]}</a></p>
+        <p>${m.ignore[locale]}</p></div>`,
+    });
+    await logMail({ kind: "reset", recipient: mail, ok: true, detail: "sent" });
+  } catch {
+    // Never log token/deep link or return recipient-specific errors.
+    await logMail({ kind: "reset", recipient: mail, ok: false, detail: "sendFailed" });
   }
   return { ok: true };
 }
@@ -127,11 +158,22 @@ export async function setNewPassword(_: FormState, form: FormData): Promise<Form
   const locale = localeOf(form);
   if (!databaseConfigured()) return { error: "unavailable" };
   const password = String(form.get("password") ?? "");
-  if (password.length < PASSWORD_MIN_LENGTH) return { error: "password" };
+  const passwordProblem = newPasswordError(password);
+  if (passwordProblem) return { error: passwordProblem === "short" ? "password" : "passwordLong" };
   if (password !== String(form.get("passwordRepeat") ?? "")) return { error: "mismatch" };
-  const userId = await applyPasswordReset(text(form, "token"), password);
+  const token = text(form, "token");
+  const resetIp = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allow(`reset:ip:${resetIp}`, 12, 15 * 60_000)) return { error: "tooMany" };
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return { error: "resetExpired" };
+  const selected = text(form, "accountId");
+  if (selected && !/^\d{1,19}$/.test(selected)) return { error: "resetExpired" };
+  const passwordHash = await hashPassword(password);
+  const userId = selected
+    ? await transaction((client) => resetEmailAccount(client, token, selected, passwordHash))
+    : await applyPasswordReset(token, passwordHash);
   if (!userId) return { error: "resetExpired" };
-  await startSession(userId);
+  const session = await startSession(userId, passwordHash);
+  if (session !== "ok") return { error: session === "invalid" ? "resetExpired" : session };
   redirect(href(locale, "account"));
 }
 
@@ -140,11 +182,12 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!databaseConfigured()) return { error: "unavailable" };
   const mobile = normalizeMobile(text(form, "mobile"));
   if (!mobile) return { error: "mobile" };
-  const { result, userId } = await checkLogin(mobile, String(form.get("password") ?? ""));
-  if (result === "blocked") return { error: "blocked" };
-  if (result === "locked") return { error: "locked" };
-  if (result !== "ok" || !userId) return { error: "login" };
-  await startSession(userId);
+  const checked = await checkLogin(mobile, String(form.get("password") ?? ""));
+  if (checked.result === "blocked") return { error: "blocked" };
+  if (checked.result === "locked") return { error: "locked" };
+  if (checked.result !== "ok") return { error: "login" };
+  const session = await startSession(checked.userId, checked.passwordHash);
+  if (session !== "ok") return { error: session === "invalid" ? "login" : session };
   redirect(nextPath(locale, text(form, "next")));
 }
 

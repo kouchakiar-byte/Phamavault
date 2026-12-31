@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 const KEY = "pv-pharmacy-print";
 
 /** All leaflets: the pharmacy's name and phone once, a picker, and the chosen leaflet; printing shows that leaflet alone. */
-export function LeafletBoard({ leaflets, locale, refsLabel }: { leaflets: Leaflet[]; locale: Locale; refsLabel: string }) {
+export function LeafletBoard({ leaflets, locale, refsLabel, active = true }: { leaflets: Leaflet[]; locale: Locale; refsLabel: string; active?: boolean }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [current, setCurrent] = useState(leaflets[0].key);
@@ -30,14 +30,14 @@ export function LeafletBoard({ leaflets, locale, refsLabel }: { leaflets: Leafle
   };
   return (
     <div className="space-y-5">
-      <style>{`@media print {
+      {active && <style>{`@media print {
   @page { size: A4; margin: 14mm; }
   html, body, main { min-height: 0 !important; height: auto !important; display: block !important; background: #fff !important; }
   body > *:not(main), .no-print { display: none !important; }
   .print-shell, .print-shell *:has(#leaflet) { padding: 0 !important; margin: 0 !important; max-width: none !important; background: none !important; }
   #leaflet { border: 0 !important; box-shadow: none !important; padding: 0 !important; font-size: 11pt; line-height: 1.75 !important; }
   #leaflet * { line-height: inherit; }
-}`}</style>
+}`}</style>}
       <div className="no-print grid gap-3 rounded-card border border-line bg-white p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <label className="block text-xs font-medium text-muted">
           {t.pharmacyName[locale]}

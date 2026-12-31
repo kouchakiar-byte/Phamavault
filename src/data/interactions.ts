@@ -39,6 +39,8 @@ export type Rule = {
   effect: Bi;
   mechanism: Bi;
   management: Bi;
+  /** Oral absorption/timing rule; route must be established before applying management. */
+  oralOnly?: boolean;
 };
 
 export const classNames: Record<ClassId, Bi> = {
@@ -319,10 +321,22 @@ export const drugs: Drug[] = [
   d("deutetrabenazine", "Deutetrabenazine (AUSTEDO)", "دوتترابنازین (آستدو)", ["qt"], ["austedo", "آستدو"]),
 ];
 
+const oralScopedDrugIds = new Set(["tc-cation", "levo-cation", "alend-cation"]);
+const oralAbsorptionScope = bi(
+  "Only for the oral form of the medicine whose absorption is affected. Confirm the route and label before applying this advice; it is not an instruction for eye drops or other non-oral forms.",
+  "فقط برای شکل خوراکی دارویی که جذب آن مختل می‌شود. پیش از به‌کارگیری توصیه، راه مصرف و برچسب را بررسی کنید؛ این توصیه برای قطره چشمی یا سایر اشکال غیرخوراکی نیست.",
+);
+
 const r = (
   id: string, a: Ref, b: Ref, severity: Severity, topic: string,
   effect: [string, string], mechanism: [string, string], management: [string, string],
-): Rule => ({ id, a, b, severity, topic, effect: bi(...effect), mechanism: bi(...mechanism), management: bi(...management) });
+): Rule => ({
+  id, a, b, severity, topic, effect: bi(...effect), mechanism: bi(...mechanism),
+  management: oralScopedDrugIds.has(id)
+    ? bi(`${oralAbsorptionScope.en} ${management[0]}`, `${oralAbsorptionScope.fa} ${management[1]}`)
+    : bi(...management),
+  ...(oralScopedDrugIds.has(id) ? { oralOnly: true } : {}),
+});
 
 // Shared by both checkers. Oral tablet label intervals refer to the antibiotic.
 // Calcium alone is not covered by the moxifloxacin or levofloxacin instruction.
@@ -334,8 +348,8 @@ export const oralQuinolones = [
 ] as const;
 
 export const quinoloneTiming = ({ name, before, after }: typeof oralQuinolones[number]): Bi => bi(
-  `Take oral ${name.en} at least ${before} hours before or ${after} hours after the mineral product.`,
-  `${name.fa} خوراکی دست‌کم ${before} ساعت قبل یا ${after} ساعت بعد از فرآورده حاوی املاح مصرف شود.`,
+  `Only for oral ${name.en}: the oral label specifies at least ${before} hours before or ${after} hours after the mineral product. Do not apply this interval to eye drops or other non-oral forms; confirm the route first.`,
+  `فقط برای ${name.fa} خوراکی: برچسب شکل خوراکی فاصله حداقل ${before} ساعت قبل یا ${after} ساعت بعد از فرآورده حاوی املاح را ذکر می‌کند. این فاصله برای قطره چشمی یا سایر اشکال غیرخوراکی قابل اعمال نیست؛ ابتدا راه مصرف را مشخص کنید.`,
 );
 export const quinoloneEffect = bi("Minerals may reduce oral antibiotic absorption and compromise treatment.", "املاح ممکن است جذب آنتی‌بیوتیک خوراکی را کاهش دهند و اثر درمان را کم کنند.");
 
@@ -804,7 +818,7 @@ export const rules: Rule[] = [
   ...oralQuinolones.map((q): Rule => ({
     id: q.id === "ciprofloxacin" ? "fq-cation" : `fq-${q.id}`,
     a: `d:${q.id}`, b: q.calcium ? "c:cation" : "c:mgAlFeZn", severity: "major", topic: "absorption",
-    effect: quinoloneEffect, management: quinoloneTiming(q),
+    effect: quinoloneEffect, management: quinoloneTiming(q), oralOnly: true,
     mechanism: bi("Chelation with polyvalent cations in the gut.", "تشکیل کمپلکس با کاتیون‌های چندظرفیتی در روده."),
   })),
   r("tc-cation", "c:tetracycline", "c:cation", "moderate", "absorption",

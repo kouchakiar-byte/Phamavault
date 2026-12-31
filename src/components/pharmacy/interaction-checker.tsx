@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeftRight, BookOpen, CheckCircle2, ClipboardCheck, ExternalLink, FlaskConical, Search, ShieldAlert, X } from "lucide-react";
 import { classNames, drugs, rules, type ClassId, type Drug, type Ref, type Severity } from "@/data/interactions";
 import { interactionsCopy as t } from "@/content/pharmacy";
+import { brandCheckCopy } from "@/content/supplement-brands";
 import type { Locale } from "@/i18n/config";
 import { checkAll, drugById, parseQuery, suggest, worst } from "@/lib/interactions";
 import { href } from "@/lib/paths";
@@ -38,11 +39,11 @@ function refLabel(ref: Ref, drug: Drug, locale: Locale) {
   return ref.startsWith("c:") ? classNames[ref.slice(2) as ClassId][locale] : name(drug, locale);
 }
 
-export function SeverityPill({ severity, locale }: { severity: Severity; locale: Locale }) {
+export function SeverityPill({ severity, locale, conditional = false }: { severity: Severity; locale: Locale; conditional?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${tone[severity].pill}`}>
       {severity === "contraindicated" ? <ShieldAlert className="size-3.5" aria-hidden="true" /> : <AlertTriangle className="size-3.5" aria-hidden="true" />}
-      {t.severity[severity][locale]}
+      {conditional ? `${brandCheckCopy.potentialSeverity[locale]}: ` : ""}{t.severity[severity][locale]}
     </span>
   );
 }
@@ -319,6 +320,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
   const gate = useGuestGate("pharmacy", checked.length >= 2 ? `interactions:${checked.map((x) => x.id).sort().join(",")}` : null);
   const top = worst(result.pairs);
   const count = result.pairs.reduce((n, p) => n + p.rules.length, 0);
+  const routeDependent = result.pairs.some((p) => p.rules.some((rule) => rule.oralOnly));
 
   return (
     <div className="space-y-8">
@@ -355,7 +357,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
               <div className="mt-5 flex flex-wrap items-center gap-4">
                 <p className="text-2xl font-bold sm:text-3xl">{fmt(t.summary[locale], { n: count, p: result.pairs.length }, locale)}</p>
                 <span className="flex items-center gap-2 text-sm text-vault-100/80">
-                  {t.highest[locale]}: <SeverityPill severity={top} locale={locale} />
+                  {t.highest[locale]}: <SeverityPill severity={top} locale={locale} conditional={result.pairs[0]?.rules[0]?.oralOnly} />
                 </span>
               </div>
             ) : (
@@ -369,6 +371,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
             )}
           </div>
 
+          {routeDependent && <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{brandCheckCopy.routeUnknown[locale]}</p>}
           {/* One block per interacting pair */}
           {result.pairs.map(({ a, b, rules: found }) => (
             <article key={`${a.id}-${b.id}`} className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm ${tone[found[0].severity].ring}`}>
@@ -379,7 +382,7 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
                   <ArrowLeftRight className="size-4 text-capsule-700" aria-hidden="true" />
                   {name(b, locale)}
                 </h3>
-                <SeverityPill severity={found[0].severity} locale={locale} />
+                <SeverityPill severity={found[0].severity} locale={locale} conditional={found[0].oralOnly} />
               </header>
               <div className="divide-y divide-line">
                 {found.map((rule) => {
@@ -388,8 +391,8 @@ export function InteractionChecker({ locale }: { locale: Locale }) {
                   return (
                     <div key={rule.id} className="space-y-4 px-6 py-5">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                        {found.length > 1 && <SeverityPill severity={rule.severity} locale={locale} />}
-                        <span>{t.severityHint[rule.severity][locale]}</span>
+                        {found.length > 1 && <SeverityPill severity={rule.severity} locale={locale} conditional={rule.oralOnly} />}
+                        <span>{rule.oralOnly ? brandCheckCopy.routeUnknown[locale] : t.severityHint[rule.severity][locale]}</span>
                         <span className="ms-auto rounded-full bg-paper px-2.5 py-1">
                           {t.basis[locale]}: {refLabel(ra, a, locale)} × {refLabel(rb, b, locale)}
                         </span>
