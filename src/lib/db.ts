@@ -33,6 +33,25 @@ create table if not exists blocked_devices (
 );
 -- Sign-up details: email (for password recovery), account kind and the company or pharmacy name.
 alter table users add column if not exists email text;
+-- Existing accounts and shared mailboxes remain intact. New inserts lock and check this canonical address.
+alter table users add column if not exists email_verified_at timestamptz;
+alter table users add column if not exists password_changed_at timestamptz;
+create index if not exists users_email_ci_idx on users(lower(btrim(email)));
+create table if not exists registration_email_codes (
+  email text primary key,
+  code_hash text not null,
+  sent_at timestamptz not null,
+  expires_at timestamptz not null
+);
+create table if not exists email_recovery_links (
+  token_hash text primary key,
+  email text not null,
+  created_at timestamptz not null,
+  expires_at timestamptz not null
+);
+create index if not exists email_recovery_expiry_idx on email_recovery_links(expires_at);
+create index if not exists email_recovery_recent_idx on email_recovery_links(email, created_at);
+
 alter table users add column if not exists kind text not null default 'individual';
 alter table users add column if not exists org text;
 -- An admin can block an account: it can no longer sign in and its sessions end.

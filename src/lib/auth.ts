@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { databaseConfigured, db, transaction } from "./db";
+import { createVerifiedSession, type SessionResult } from "./account-session";
 import { markBlockedDevice } from "./blocked-devices";
 import { GUEST_COOKIE } from "./guest-cookie";
 import { allow } from "./rate-limit";
@@ -30,12 +31,12 @@ const isAdminMobile = (mobile: string): boolean =>
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** Counts a wrong password the same way sign-in does, and locks the account after repeated failures. */
-async function recordFailedPassword(pool: Pool, userId: string): Promise<void> {
+async function recordFailedPassword(pool: Pool, userId: string, checkedHash: string): Promise<void> {
   await pool.query(
     `update users set failed_logins = failed_logins + 1,
        locked_until = case when failed_logins + 1 >= $2 then now() + make_interval(mins => $3) else locked_until end
-     where id = $1`,
-    [userId, MAX_FAILED_LOGINS, LOCK_MINUTES],
+     where id = $1 and password_hash = $4`,
+    [userId, MAX_FAILED_LOGINS, LOCK_MINUTES, checkedHash],
   );
 }
 
@@ -52,17 +53,14 @@ async function clientInfo() {
  * Signs the user in on this device and signs them out everywhere else:
  * a licence is for one user on one device at a time.
  */
-export async function startSession(userId: string): Promise<void> {
+export async function startSession(userId: string, verifiedHash: string): Promise<SessionResult> {
   const token = randomBytes(32).toString("base64url");
   const { ip, userAgent, secure } = await clientInfo();
   const gid = (await cookies()).get(GUEST_COOKIE)?.value ?? null;
-  const pool = await db();
-  await pool.query("delete from sessions where user_id = $1", [userId]);
-  await pool.query(
-    `insert into sessions (token_hash, user_id, ip, user_agent, expires_at, gid)
-     values ($1, $2, $3, $4, now() + make_interval(days => $5), $6)`,
-    [sha256(token), userId, ip, userAgent, SESSION_DAYS, gid],
-  );
+  const result = await transaction((client) => createVerifiedSession(client, {
+    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid, days: SESSION_DAYS,
+  }));
+  if (result !== "ok") return result;
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -70,6 +68,7 @@ export async function startSession(userId: string): Promise<void> {
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
+  return "ok";
 }
 
 export async function endSession(): Promise<void> {
@@ -103,7 +102,9 @@ export const getUser = cache(async (): Promise<User | null> => {
 export type LoginResult = "ok" | "invalid" | "locked" | "blocked";
 
 /** Checks the password, locking the account for a while after repeated failures. */
-export async function checkLogin(mobile: string, password: string): Promise<{ result: LoginResult; userId?: string }> {
+export async function checkLogin(mobile: string, password: string): Promise<
+  { result: "ok"; userId: string; passwordHash: string } | { result: Exclude<LoginResult, "ok"> }
+> {
   const pool = await db();
   const { rows } = await pool.query<{ id: string; password_hash: string; locked: boolean; blocked: boolean }>(
     "select id, password_hash, coalesce(locked_until > now(), false) as locked, blocked from users where mobile = $1",
@@ -121,11 +122,10 @@ export async function checkLogin(mobile: string, password: string): Promise<{ re
   }
   if (user.locked) return { result: "locked" };
   if (!(await verifyPassword(password, user.password_hash))) {
-    await recordFailedPassword(pool, user.id);
+    await recordFailedPassword(pool, user.id, user.password_hash);
     return { result: "invalid" };
   }
-  await pool.query("update users set failed_logins = 0, locked_until = null where id = $1", [user.id]);
-  return { result: "ok", userId: user.id };
+  return { result: "ok", userId: user.id, passwordHash: user.password_hash };
 }
 
 export type PasswordChangeResult = "ok" | "invalid" | "locked" | "same" | "none" | "blocked" | "limited" | "short" | "long";
@@ -159,11 +159,11 @@ export async function changeOwnPassword(userId: string, currentPassword: string,
   }
   const tooLong = currentPassword.length > PASSWORD_VERIFY_MAX;
   if (tooLong || !(await verifyPassword(currentPassword, user.password_hash))) {
-    await recordFailedPassword(pool, userId);
+    await recordFailedPassword(pool, userId, user.password_hash);
     return "invalid";
   }
   if (currentPassword === newPassword) {
-    await pool.query("update users set failed_logins = 0, locked_until = null where id = $1", [userId]);
+    await pool.query("update users set failed_logins = 0, locked_until = null where id = $1 and password_hash = $2", [userId, user.password_hash]);
     return "same";
   }
 
@@ -172,7 +172,7 @@ export async function changeOwnPassword(userId: string, currentPassword: string,
   const keep = token ? sha256(token) : null;
   const changed = await transaction(async (client) => {
     const updated = await client.query(
-      `update users set password_hash = $2, failed_logins = 0, locked_until = null
+      `update users set password_hash = $2, failed_logins = 0, locked_until = null, password_changed_at = clock_timestamp()
        where id = $1 and password_hash = $3 and not blocked
        returning id`,
       [userId, nextHash, user.password_hash],
@@ -211,20 +211,26 @@ export async function createPasswordReset(userId: string): Promise<string> {
 /** Whether a reset link is still usable. */
 export async function resetTokenValid(token: string): Promise<boolean> {
   if (!token || !databaseConfigured()) return false;
-  const { rows } = await (await db()).query("select 1 from password_resets where token_hash = $1 and not used and expires_at > now()", [sha256(token)]);
+  const { rows } = await (await db()).query(
+    `select 1 from password_resets r join users u on u.id = r.user_id
+     where r.token_hash = $1 and not r.used and r.expires_at > now() and not u.blocked
+       and (u.password_changed_at is null or u.password_changed_at < r.created_at)`, [sha256(token)]);
   return rows.length > 0;
 }
 
-/** Sets a new password from a reset link: the link is used up, the lock cleared and every session ended. Returns the user id. */
-export async function applyPasswordReset(token: string, password: string): Promise<string | null> {
-  const pool = await db();
-  const { rows } = await pool.query<{ user_id: string }>(
-    "update password_resets set used = true where token_hash = $1 and not used and expires_at > now() returning user_id",
-    [sha256(token)],
-  );
-  const userId = rows[0]?.user_id;
-  if (!userId) return null;
-  await pool.query("update users set password_hash = $2, failed_logins = 0, locked_until = null where id = $1 and not blocked", [userId, await hashPassword(password)]);
-  await pool.query("delete from sessions where user_id = $1", [userId]);
-  return userId;
+/** Legacy individual link: redemption and user/session changes are one transaction. */
+export async function applyPasswordReset(token: string, passwordHash: string): Promise<string | null> {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  return transaction(async (client) => {
+    const { rows } = await client.query<{ id: string }>(
+      `update users u set password_hash = $2, failed_logins = 0, locked_until = null, password_changed_at = clock_timestamp()
+       from password_resets r where r.token_hash = $1 and not r.used and r.expires_at > now()
+         and u.id = r.user_id and not u.blocked and (u.password_changed_at is null or u.password_changed_at < r.created_at)
+       returning u.id`, [sha256(token), passwordHash]);
+    const userId = rows[0]?.id;
+    if (!userId) return null;
+    await client.query("delete from password_resets where user_id = $1", [userId]);
+    await client.query("delete from sessions where user_id = $1", [userId]);
+    return userId;
+  });
 }

@@ -194,8 +194,10 @@ function product({ row, id }: Entry, companies: string[], matchedIrc?: string): 
     licence: LICENCE[row[5]],
     active: row[6] === 1,
     basis,
-    ingredients: ingredientsOnBox,
-    possible,
+    // An exact IRC identifies a product, not the composition of a different
+    // product of the same name. Preserve all inferred ingredients as possible.
+    ingredients: basis === "samename" ? [] : ingredientsOnBox,
+    possible: basis === "samename" ? [...new Set([...ingredientsOnBox, ...possible])] : possible,
     topical: row[10] === 1,
     irc: matchedIrc ?? codes[0] ?? "",
     packs: codes.length,

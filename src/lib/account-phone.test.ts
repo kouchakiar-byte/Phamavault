@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { normalizeMobile, isInternational, adminMobile } from "./account-phone.ts";
+import { account } from "../content/account.ts";
 import { checkoutAmount, normalizePurchase } from "./pricing.ts";
 
 test("explicit Iranian prefixes retain domestic pricing", () => {
@@ -26,4 +27,11 @@ test("server enforces full team tariff and preserves all domestic prices", () =>
     assert.equal(checkoutAmount(p,"+447700900123"), plan === "team" ? 14900000 * 3 : null);
   }
   assert.equal(checkoutAmount(normalizePurchase({plan:"team", seats:7, months:12})!, "+447700900123"),15900000 * 12);
+});
+
+test("international card displays sections and seats, not organisation branding", () => {
+  assert.equal(account.buy.internationalHint.fa, "دسترسی کامل به 12 بخش تخصصی برای 6 کاربر");
+  assert.equal(account.buy.internationalHint.en, "Full access to 12 specialised sections for 6 users");
+  assert.match(account.buy.internationalCheckoutHint.fa, /شمارهٔ ثبت‌شده/);
+  assert.doesNotMatch(account.buy.internationalCheckoutHint.fa, /سازمانی/);
 });
