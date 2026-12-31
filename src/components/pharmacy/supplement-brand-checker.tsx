@@ -5,7 +5,7 @@ import { AlertTriangle, Check, Plus, Search, X } from "lucide-react";
 import { GuestLimit } from "@/components/guest-limit";
 import { brandCheckCopy as t } from "@/content/supplement-brands";
 import type { Drug } from "@/data/interactions";
-import type { SupplementSeverity } from "@/data/supplement-rules";
+import { pendingVerification, type SupplementSeverity } from "@/data/supplement-rules";
 import type { Locale } from "@/i18n/config";
 import { isolateText } from "@/lib/bidi";
 import type { BrandSearch } from "@/lib/supplement-brands";
@@ -35,7 +35,7 @@ type Chosen = { product: BrandProduct; confirmed: string[]; possible: string[] }
 
 const n = (x: number, locale: Locale) => x.toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-US");
 const manualProduct = (id: number): BrandProduct => ({
-  id, en: "", fa: "", company: "", kind: "supplement", licence: "", active: true, basis: "none", ingredients: [], possible: [], topical: false, irc: "", packs: 0,
+  id, en: "", fa: "", company: "", kind: "supplement", licence: "", active: true, basis: "none", ingredients: [], possible: [], topical: false, irc: "", packs: 0, verify: false,
 });
 
 /** Search a product by the name on its box, correct its ingredients, and see what it interacts with. */
@@ -105,7 +105,8 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   // The oral interactions of a product applied to the skin would mislead.
   const contents: Contents[] = useMemo(() => chosen.filter((c) => !c.product.topical), [chosen]);
   const found = useMemo(() => findInteractions(contents, patient), [contents, patient]);
-  const sure = found.filter((f) => f.confirmed);
+  const sure = found.filter((f) => f.confirmed && !f.doseConditional);
+  const doseHeld = found.filter((f) => f.doseConditional);
   const guessed = found.filter((f) => !f.confirmed);
   const missing = chosen.filter((c) => !c.product.topical && !c.confirmed.length && !c.possible.length);
   const pending = Boolean(drugText.trim() || query.trim());
@@ -313,6 +314,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
                 </label>
 
                 {c.product.company && <p className="rounded-xl bg-vault-50 px-3 py-2 text-xs leading-relaxed text-ink">{t.basis[c.product.basis][locale]}</p>}
+                {c.product.verify && <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold leading-relaxed text-amber-900">{t.verify[locale]}</p>}
                 {c.product.topical && <p className="rounded-xl bg-capsule-400/10 px-3 py-2 text-xs leading-relaxed text-ink">{t.topical[locale]}</p>}
               </article>
             ))}
@@ -362,7 +364,14 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
               {t.nothingFor[locale]} <b>{clear.map((d) => show(d[locale])).join(fa ? "، " : ", ")}</b>
             </p>
           )}
-          <FindingList list={found} locale={locale} show={show} label={label} />
+          {pendingVerification.some((item) => patient.some((d) => (item.drugs as readonly string[]).includes(d.id)) && contents.some((c) => c.confirmed.includes(item.ingredient) || c.possible.includes(item.ingredient))) && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{pendingVerification[0].note[locale]}</p>
+          )}
+          {doseHeld.length > 0 && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t.doseNote[locale]}</p>
+          )}
+          <FindingList list={found.filter((f) => !f.doseConditional)} locale={locale} show={show} label={label} />
+          {doseHeld.length > 0 && <FindingList list={doseHeld} locale={locale} show={show} label={label} />}
         </section>
       )}
 
@@ -444,6 +453,7 @@ function FindingList({ list, locale, show, label }: { list: Finding[]; locale: L
       {list.map(({ rule, via, drugs, confirmed }) => (
         <article key={rule.id} className={`rounded-card border border-s-4 border-line bg-white p-4 text-sm leading-7 ${tone[rule.severity].edge}`}>
           {!confirmed && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{t.possibleTitle[locale]}</p>}
+          {rule.dose && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{rule.dose.note[locale]}</p>}
           <div className="flex items-start justify-between gap-3">
             <h4 className="font-bold text-vault-900">{show(rule.drugs[locale])}</h4>
             <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[rule.severity].pill}`}>{t.severity[rule.severity][locale]}</span>

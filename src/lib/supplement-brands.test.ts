@@ -148,6 +148,51 @@ describe("supplement safety regressions", () => {
     }
   });
 
+  it("does not treat without-iron names as iron products", () => {
+    for (const q of ["BRONSON THERAPEUTIC FORMULA WITHOUT IRON", "BRONSON MULTIVITAMIN WITHOUT IRON", "PERFORMANCE EDGE MULTIVITAMIN WITHOUT IRON", "بدون آهن"]) {
+      const hits = searchBrands(q).products.filter((p) => /without iron|بدون آهن/i.test(`${p.en} ${p.fa}`));
+      assert.ok(hits.length > 0, q);
+      for (const p of hits) {
+        assert.ok(!p.ingredients.includes("iron") && !p.possible.includes("iron"), p.en);
+      }
+    }
+  });
+
+  it("finds St John's wort products from ingredient synonyms and keeps token matching", () => {
+    for (const q of ["گل راعی", "علف چای", "هايپيران"]) {
+      const hit = searchBrands(q);
+      assert.ok(hit.products.some((p) => p.ingredients.includes("sjw") || p.possible.includes("sjw") || /hypericum|هایپیران|hypiran/i.test(`${p.en} ${p.fa}`)), q);
+    }
+    assert.ok(!searchBrands("سیر").products.some((p) => /syraflex|سیرافلکس/i.test(`${p.en} ${p.fa}`)));
+    assert.ok(!searchBrands("روی").products.some((p) => /royal jelly|رویال ژلی/i.test(`${p.en} ${p.fa}`) && !p.ingredients.includes("zinc")));
+    assert.equal(foldBrand("سنبل‌الطیب"), foldBrand("سنبل الطیب"));
+  });
+
+  it("keeps flagged brand compositions and marks them for verification", () => {
+    const p = searchBrands("سانستول امگا3").products[0] ?? searchBrands("SANOSTOL OMEGA3").products[0];
+    assert.ok(p?.verify);
+    assert.deepEqual(p?.ingredients, ["omega3"]);
+  });
+
+  it("shows dose-dependent vitamin E as conditional when the amount is unknown", () => {
+    const [f] = findInteractions([{ confirmed: [], possible: ["vite"] }], [drug("warfarin")]);
+    assert.equal(f.rule.id, "vite-bleeding");
+    assert.equal(f.doseConditional, true);
+  });
+
+  it("checks the 1405 medicines against cited supplement rules", () => {
+    assert.equal(suggestDrugs("abemaciclib")[0]?.id, "abemaciclib");
+    assert.ok(findInteractions([{ confirmed: ["grapefruit"], possible: [] }], [drug("abemaciclib")]).some((f) => f.rule.id === "grapefruit-abemaciclib"));
+    assert.ok(findInteractions([{ confirmed: ["grapefruit"], possible: [] }], [drug("deflazacort")]).some((f) => f.rule.id === "grapefruit-deflazacort"));
+    assert.ok(findInteractions([{ confirmed: ["potassium"], possible: [] }], [drug("finerenone")]).some((f) => f.rule.id === "potassium-finerenone"));
+    assert.ok(findInteractions([{ confirmed: ["sjw"], possible: [] }], [drug("flibanserin")]).some((f) => f.rule.id === "sjw-flibanserin"));
+    assert.ok(findInteractions([{ confirmed: ["licorice"], possible: [] }], [drug("torsemide")]).some((f) => f.rule.id === "licorice-potassium"));
+    assert.ok(findInteractions([{ confirmed: ["sjw"], possible: [] }], [drug("frovatriptan")]).some((f) => f.rule.id === "sjw-sero"));
+    assert.ok(findInteractions([{ confirmed: ["licorice"], possible: [] }], [drug("deflazacort")]).some((f) => f.rule.id === "licorice-potassium"));
+    assert.ok(!findInteractions([{ confirmed: ["sjw"], possible: [] }], [drug("abemaciclib")]).some((f) => f.rule.ing.includes("sjw")));
+    assert.equal(checkPair(drug("phenelzine"), drug("deutetrabenazine"))[0]?.severity, "contraindicated");
+  });
+
   it("checks bictegravir combination therapy against minerals and St John's wort", () => {
     assert.equal(suggestDrugs("Biktarvy")[0]?.id, "biktarvy");
     for (const id of ["sjw", "iron", "calcium", "magnesium"]) {

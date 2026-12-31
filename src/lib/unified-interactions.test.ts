@@ -14,7 +14,7 @@ describe("unified drug and supplement interaction search", () => {
 
   it("returns supplement rules for curcumin with warfarin", () => {
     const hit = searchUnified("warfarin and curcumin");
-    assert.ok(hit.supplements.some((r) => r.id.startsWith("curcumin")));
+    assert.ok(hit.supplements.some((r) => r.id === "turmeric-bleeding" || r.ing.includes("turmeric")));
   });
 
   it("returns magnesium–levothyroxine and zinc cation rules", () => {
@@ -29,6 +29,19 @@ describe("unified drug and supplement interaction search", () => {
     assert.ok(grape.pairs.length >= 1);
     const mel = searchUnified("melatonin warfarin");
     assert.ok(mel.supplements.some((r) => r.id.startsWith("melatonin")));
+  });
+
+  it("uses the ingredient-rule engine for vitamin K and warfarin", () => {
+    const hit = searchUnified("vitamin K warfarin");
+    assert.ok(hit.supplements.some((r) => r.id === "vitk-warfarin" && r.severity === "major"));
+    assert.ok(hit.supplements.every((r) => r.ing.includes("vitk")));
+    assert.ok(!hit.supplements.some((r) => r.id === "vite-bleeding"));
+  });
+
+  it("finds grapefruit with abemaciclib from the new labels", () => {
+    const hit = searchUnified("abemaciclib grapefruit");
+    assert.ok(hit.pairs.some((p) => p.rules.some((r) => r.id === "grapefruit-abemaciclib")));
+    assert.ok(hit.supplements.some((r) => r.id === "grapefruit-abemaciclib"));
   });
 
   it("flags GLP-1 delayed gastric emptying with an oral medicine", () => {

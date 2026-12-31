@@ -28,9 +28,11 @@ export type BrandProduct = {
   topical: boolean;
   irc: string;
   packs: number;
+  /** Composition or a related claim still needs label verification. */
+  verify?: boolean;
 };
 
-export type Ingredient = { id: string; en: string; fa: string };
+export type Ingredient = { id: string; en: string; fa: string; aka?: string[] };
 export const ingredients = names as Ingredient[];
 const byId = new Map(ingredients.map((i) => [i.id, i]));
 export const ingredient = (id: string): Ingredient => byId.get(id) ?? { id, en: id.replace(/^~/, ""), fa: id.replace(/^~/, "") };
@@ -39,7 +41,7 @@ export const severityRank: Record<SupplementSeverity, number> = { contraindicate
 const evidenceRank = { label: 0, clinical: 1, theoretical: 2 } as const;
 
 /** Every medicine this tool can check: the drug–drug list and the ones only supplements need. */
-export const checkDrugs: Drug[] = [...drugs.filter((d) => d.id !== "stjohns" && d.id !== "curcumin"), ...extraDrugs.map((d) => ({ ...d, classes: [] }))];
+export const checkDrugs: Drug[] = [...drugs.filter((d) => d.id !== "stjohns" && d.id !== "curcumin" && d.id !== "grapefruit"), ...extraDrugs.map((d) => ({ ...d, classes: [] }))];
 const drugIndex = checkDrugs.flatMap((drug) => [drug.en, drug.fa, drug.id, ...(drug.aliases ?? [])].map((n) => ({ drug, key: normalize(n) })));
 
 export function suggestDrugs(text: string, limit = 7): Drug[] {
@@ -70,6 +72,8 @@ export type Finding = {
   /** The ingredients that trigger the rule. */
   via: string[];
   confirmed: boolean;
+  /** Dose is unknown or the rule applies only above a cited threshold. */
+  doseConditional: boolean;
   /** The patient's medicines it applies to (empty when none were entered). */
   drugs: Drug[];
 };
@@ -86,7 +90,13 @@ export function findInteractions(list: Contents[], patient: Drug[] = []): Findin
     const hit = patient.filter((d) => concerns(rule, d));
     // Lab interference persists even when the selected medicines are unrelated.
     if (patient.length && !hit.length && rule.id !== "biotin-tests") continue;
-    out.push({ rule, via: certain.length ? certain : guessed, confirmed: certain.length > 0, drugs: hit });
+    out.push({
+      rule,
+      via: certain.length ? certain : guessed,
+      confirmed: certain.length > 0,
+      doseConditional: Boolean(rule.dose),
+      drugs: hit,
+    });
   }
   return out.sort(
     (a, b) =>

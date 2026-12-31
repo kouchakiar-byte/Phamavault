@@ -17,7 +17,7 @@ export const brandCheckCopy = {
     "16,800 مکمل، فرآورده طبیعی و سنتی تولید داخل، تحت لیسانس و وارداتی بر اساس فهرست‌های سازمان غذا و دارو.",
   ),
   loading: bi("Searching…", "در حال جستجو…"),
-  none: bi("No product with this name was found. Check the spelling, or choose the ingredients from the box below.", "فرآورده‌ای با این نام پیدا نشد. املای نام را بررسی کنید یا اجزا را از روی جعبه در کادر زیر انتخاب کنید."),
+  none: bi("No product with this name was found. Check the spelling, or use the ingredient-entry button above.", "فرآورده‌ای با این نام پیدا نشد. املای نام را بررسی کنید یا از دکمه ورود اجزا در بالای همین بخش استفاده کنید."),
   approximate: bi("No exact match. Did you mean one of these?", "نام دقیق پیدا نشد. منظورتان یکی از این‌هاست؟"),
   found: bi("{n} products", "{n} فرآورده"),
   shown: bi("The first {k} are shown; add the company or the strength to narrow the list.", "{k} مورد نخست نمایش داده شده است؛ برای محدودکردن، نام شرکت یا قدرت را هم بنویسید."),
@@ -81,4 +81,6 @@ export const brandCheckCopy = {
     "ویژه داروساز و پزشک. فرمول فرآورده‌ها تغییر می‌کند و اجزای چاپ‌شده روی جعبه ملاک است. داده فرآورده‌ها: فهرست‌های سازمان غذا و دارو، سال 1402 و آبان 1404. تداخل‌ها: برچسب‌های FDA، مونوگراف‌های گیاهی EMA، NCCIH، NIH ODS و Memorial Sloan Kettering؛ گردآوری دی 1405.",
   ),
   general: bi("Interactions by ingredient", "تداخل‌ها بر اساس جزء"),
+  verify: bi("Needs verification (نیازمند راستی‌آزمایی): the recorded composition of this product has not been confirmed against the current label.", "نیازمند راستی‌آزمایی: ترکیب ثبت‌شده این فرآورده با برچسب جاری تأیید نشده است."),
+  doseNote: bi("Dose-dependent caution: the amount is unknown or may be below the cited threshold, so this is not shown as a definite interaction.", "احتیاط وابسته به دوز: مقدار معلوم نیست یا ممکن است زیر آستانه منبع باشد؛ بنابراین به‌صورت تداخل قطعی نمایش داده نمی‌شود."),
 };

@@ -6,7 +6,9 @@ import { coaCopy } from "@/content/coa-review";
 import { apiCatalogue, apiGroups, compat, excipientCatalogue, excipientTraits, rules as compatRules } from "@/content/compatibility";
 import { pages } from "@/content/pages";
 import { compounding, compoundingGuide, interactionsCopy, orangeBook as orangeBookCopy, pharmacyPage } from "@/content/pharmacy";
-import { leaflets, leafletsCopy, pedDoseCopy, pedDrugs, supplementRules, supplementsCopy } from "@/content/pharmacy-tools";
+import { leaflets, leafletsCopy, pedDoseCopy, pedDrugs, supplementsCopy } from "@/content/pharmacy-tools";
+import { ingredientRules } from "@/data/supplement-rules";
+import { ingredient } from "@/lib/supplement-check";
 import { qaKnowledge, qc } from "@/content/quality";
 import { qaMore, qcMore } from "@/content/quality-more";
 import { referenceSections, referencesOrangeBook, referencesPage } from "@/content/references";
@@ -130,14 +132,15 @@ export function knowledgeCenterDrafts(): Draft[] {
   }
 
   push(drafts, draft("supplement", supplementsCopy.title.fa, "pharmacy/supplements", flatten(supplementsCopy), { maxWindows: 1 }));
-  for (const rule of supplementRules) {
+  for (const rule of ingredientRules) {
+    const names = rule.ing.map((id) => ingredient(id).fa).join("، ");
     push(
       drafts,
       draft(
         "supplement",
-        rule.supplement.fa,
+        names,
         `pharmacy/supplements#${rule.id}`,
-        [bi(rule.supplement), bi(rule.drugs), rule.severity, bi(rule.effect), bi(rule.action)].join("\n"),
+        [names, rule.drugs.fa, rule.drugs.en, rule.severity, rule.effect.fa, rule.action.fa].join("\n"),
         { href: "pharmacy/supplements", maxWindows: 1 },
       ),
     );

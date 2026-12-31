@@ -15,9 +15,9 @@
 {"id":"vite","en":"Vitamin E","fa":"ویتامین E"},
 {"id":"vitk","en":"Vitamin K","fa":"ویتامین K"},
 {"id":"calcium","en":"Calcium","fa":"کلسیم"},
-{"id":"iron","en":"Iron","fa":"آهن"},
+{"id":"iron","en":"Iron","fa":"آهن","aka":["iron","آهن","آیرون"]},
 {"id":"magnesium","en":"Magnesium","fa":"منیزیم"},
-{"id":"zinc","en":"Zinc","fa":"روی (زینک)"},
+{"id":"zinc","en":"Zinc","fa":"روی (زینک)","aka":["zinc","زینک","روی"]},
 {"id":"selenium","en":"Selenium","fa":"سلنیوم"},
 {"id":"chromium","en":"Chromium","fa":"کروم"},
 {"id":"potassium","en":"Potassium","fa":"پتاسیم"},
@@ -73,9 +73,9 @@
 {"id":"beepollen","en":"Bee pollen","fa":"گرده گل"},
 {"id":"propolis","en":"Propolis","fa":"بره موم (پروپولیس)"},
 {"id":"honey","en":"Honey","fa":"عسل"},
-{"id":"sjw","en":"St John's wort (Hypericum)","fa":"علف چای (گل راعی، هایپریکوم)"},
+{"id":"sjw","en":"St John's wort (Hypericum)","fa":"علف چای (گل راعی، هایپریکوم)","aka":["گل راعی","علف چای","هایپریکوم","hypericum","St John's wort"]},
 {"id":"ginkgo","en":"Ginkgo","fa":"جینکو"},
-{"id":"garlic","en":"Garlic","fa":"سیر"},
+{"id":"garlic","en":"Garlic","fa":"سیر","aka":["garlic","سیر"]},
 {"id":"ginseng","en":"Asian ginseng (Panax)","fa":"جینسینگ (Panax)"},
 {"id":"eleuthero","en":"Siberian ginseng (Eleuthero)","fa":"جینسینگ سیبری (الوترو)"},
 {"id":"licorice","en":"Licorice","fa":"شیرین‌بیان"},
@@ -210,5 +210,6 @@
 {"id":"lemon","en":"Citrus (lemon, orange, lime)","fa":"مرکبات (لیمو، پرتقال)"},
 {"id":"baikal","en":"Baikal skullcap","fa":"اسکوتلاریا"},
 {"id":"parsley","en":"Parsley","fa":"جعفری"},
-{"id":"burdock","en":"Burdock","fa":"بابا آدم"}
+{"id":"burdock","en":"Burdock","fa":"بابا آدم"},
+{"id":"grapefruit","en":"Grapefruit / grapefruit juice","fa":"گریپ‌فروت / آب گریپ‌فروت","aka":["grapefruit","گریپ فروت","گریپفروت"]}
 ]
