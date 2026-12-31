@@ -1,0 +1,43 @@
+{
+  "version": "1.1",
+  "updated_at": "2026-12-31T09:09:34Z",
+  "available_periods": [
+    "1400",
+    "1401",
+    "1404"
+  ],
+  "latest_period": "1404",
+  "cagr_4y_enabled": false,
+  "primary_keys": {
+    "generic_level": "canonical_generic_code (5-digit zero-padded)",
+    "sku_level": "irc (16-digit)"
+  },
+  "market_supply_status_enum": [
+    "registered_domestic_active",
+    "registered_import_only",
+    "emergency_import_only",
+    "route_unknown",
+    "not_reported_in_latest_period",
+    "needs_verification"
+  ],
+  "market_supply_status_note": "وضعیت عرضه در آمارنامه است، نه عضویت در IDL. برچسب UI: «در آمارنامه ·»",
+  "idl_status_enum": [
+    "needs_verification"
+  ],
+  "idl_status_note": "تا رسیدن فایل رسمی فهرست داروهای ایران همه needs_verification؛ گیت IDL روی سایت غیرفعال.",
+  "registration_route_enum": [
+    "registered",
+    "emergency_only",
+    "mixed",
+    "route_unknown"
+  ],
+  "atc_source_enum": [
+    "report_<latest>",
+    "backfill_<period>",
+    null
+  ],
+  "share_rule": "سهم ثبتی/فوریتی در کارت‌های کلان از reg_type ردیفی محاسبه شده (registered_/emergency_value_share_pct)، نه از فلگ ژنریک.",
+  "changelog": {
+    "1.1": "idl_market_flag → market_supply_status؛ افزودن idl_status، atc_source، route_unknown، not_reported_in_latest_period، last_reported_period، registered/emergency_value_share_pct"
+  }
+}
