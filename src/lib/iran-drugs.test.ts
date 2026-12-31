@@ -1,4 +1,5 @@
 import { nfiPage, nfiTerm, parseNfiPaste, tehranJalali } from "./nfi-paste.ts";
+import { nfiSearchUrl, parseNfiAnswer } from "./nfi-api.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { expandNames, expandWords, foldName, likeContains } from "./iran-drug-match.ts";
@@ -63,6 +64,48 @@ GTIN: 06260782100228
     assert.equal(parseNfiPaste(digits, now)[0].issue, "");
     assert.equal(parseNfiPaste(current.replace("226,200", "22,6"), now)[0].issue, "invalid");
     assert.equal(parseNfiPaste("https://nfi.ttac.ir/", now).length, 0);
+  });
+});
+
+describe("register answer (JSON)", () => {
+  const row = {
+    Irc: "1630641376119198", GTIN: "06260155801646", LicenseOwnerCompanyName: "دارو سازی حکیم", BrandOwnerCompanyName: "دارو سازی حكيم",
+    DrugGenericName: "LOSARTAN POTASSIUM", BrandName: "LOSARTAN-HAKIM   TABLET ORAL 25 mg  ", PersianBrandName: "لوزارتان-حکیم   قرص خوراکی 25 mg  ",
+    GenericCode: "1822", PackageCount: 100, ConsumerPrice: "3500000", ExpirationDate: "2028-12-09T23:59:59",
+  };
+  const answer = (...rows: unknown[]) => JSON.stringify({ Data: { $values: rows }, RecordsTotal: 151, IsSuccess: true });
+
+  it("reads a product with its brand, price, pack and licence date", () => {
+    const got = parseNfiAnswer(answer(row));
+    assert.equal(got?.total, 151);
+    const [d] = got!.drugs;
+    assert.equal(d.titleEn, "LOSARTAN POTASSIUM TABLET ORAL 25 mg");
+    assert.equal(d.brandEn, "Losartan-Hakim");
+    assert.equal(d.brandFa, "لوزارتان-حکیم");
+    assert.equal(d.brandOwner, "دارو سازی حکیم");
+    assert.equal(d.priceRial, 3500000);
+    assert.equal(d.pack, "100 عدد");
+    assert.equal(d.validUntil, "1407/09/19");
+  });
+
+  it("gives no brand to a product sold under its generic name", () => {
+    const [d] = parseNfiAnswer(answer({ ...row, BrandName: "ATORVASTATIN   TABLET ORAL 40 mg", DrugGenericName: "ATORVASTATIN (AS CALCIUM)" }))!.drugs;
+    assert.equal(d.brandEn, "");
+    assert.equal(d.brandFa, "");
+  });
+
+  it("drops an unreadable record but still counts it", () => {
+    const got = parseNfiAnswer(answer(row, { ...row, Irc: "12" }, { ...row, ExpirationDate: null }));
+    assert.equal(got?.drugs.length, 1);
+    assert.equal(got?.rows, 3);
+    assert.equal(parseNfiAnswer(answer({ ...row, ConsumerPrice: "0" }))?.drugs[0].priceRial, null);
+  });
+
+  it("does not take a web page or a failed answer for an empty register", () => {
+    assert.equal(parseNfiAnswer("<!doctype html><div id=q-app></div>"), null);
+    assert.equal(parseNfiAnswer(JSON.stringify({ IsSuccess: false })), null);
+    assert.equal(parseNfiAnswer(answer())?.rows, 0);
+    assert.equal(nfiSearchUrl("a b", 2), "https://nfi.ttac.ir/api/Search/Name?name=a%20b&pageNumber=2");
   });
 });
 

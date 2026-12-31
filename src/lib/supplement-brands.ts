@@ -267,3 +267,17 @@ export function searchBrands(raw: string, limit = 40): BrandSearch {
 }
 
 export const brandCount = () => table().entries.length;
+
+/** Active products recorded with an ingredient: how many, and a few different names, listed compositions first. */
+export function brandsWith(id: string, limit: number): { total: number; names: { en: string; fa: string }[] } {
+  const { entries } = table();
+  const hits = entries.filter((e) => e.row[6] === 1 && e.row[10] !== 1 && BASIS[e.row[7]] !== "samename" && e.ingredients.includes(id) && !negatedIngredients(e.row[0], e.row[1]).includes(id));
+  const names = new Map<string, { en: string; fa: string }>();
+  for (const e of [...hits].sort((a, b) => a.row[7] - b.row[7] || a.en.length - b.en.length)) {
+    if (names.size >= limit) break;
+    // Long registry names are descriptions rather than brands.
+    const readable = /^[\p{L}\p{N} .‌-]{3,24}$/u.test(e.row[1]) && (e.row[1].match(/\p{L}/gu)?.length ?? 0) >= 3;
+    if (readable && e.en.length <= 28 && !names.has(e.fa)) names.set(e.fa, { en: e.row[0], fa: e.row[1] });
+  }
+  return { total: hits.length, names: [...names.values()] };
+}

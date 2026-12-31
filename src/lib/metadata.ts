@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { locales } from "@/i18n/config";
-import { both, type Bi } from "@/i18n/bi";
+import type { Bi } from "@/i18n/bi";
 import { getLocale } from "@/i18n/locale";
 import { href } from "./paths";
 
@@ -10,13 +10,14 @@ export function languageAlternates(path: string): Record<string, string> {
 }
 
 /**
- * Bilingual <title>, description, hreflang alternates and share preview for a page.
+ * <title>, description, hreflang alternates and share preview for a page. The title is in
+ * the page's own language only: search results cut a title after about 60 characters.
  * `persianOnly`: the body is the same Persian text in both languages, so the
  * Persian address is the canonical one and there is no English alternate.
  */
 export async function pageMetadata(title: Bi, description: Bi, path: string, persianOnly = false): Promise<Metadata> {
   const locale = await getLocale();
-  const t = both(title, locale);
+  const t = title[locale];
   return {
     title: t,
     description: description[locale],
