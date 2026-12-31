@@ -29,6 +29,8 @@ export type IngredientRule = {
   effect: Bi;
   action: Bi;
   refs: RuleRef[];
+  /** This intestinal absorption/timing rule is applicable only to the oral medicine. */
+  oralOnly?: boolean;
   /** Present when the cited interaction depends on a daily amount the brand row does not record. */
   dose?: { note: Bi };
 } & EvidenceFields;
@@ -481,7 +483,30 @@ const rawRules: Omit<IngredientRule, keyof EvidenceFields>[] = [
     bi("Concomitant use of ADDYI with CYP3A4 inducers is not recommended.", "مصرف هم‌زمان ADDYI با القاکننده‌های CYP3A4 توصیه نمی‌شود."), L.addyi),
 ];
 
-export const ingredientRules: IngredientRule[] = rawRules.map(attachEvidence);
+// Explicit allow-list: these rules concern gastrointestinal absorption of the
+// medicine or the supplement when the medicine is taken by mouth. Do not infer
+// scope from the entire drug class or suppress unrelated systemic/lab risks.
+const oralQuinoloneIds = new Set<string>(oralQuinolones.map((q) => `cation-${q.id}`));
+const oralOnlyIds = new Set([
+  ...oralQuinoloneIds,
+  "cation-levothyroxine", "mgzn-levothyroxine", "cation-tetracycline",
+  "cation-bisphosphonate", "cation-dolutegravir", "cation-eltrombopag",
+  "iron-levodopa", "iron-cefdinir", "magnesium-mycophenolate",
+  "chromium-levothyroxine", "zinc-penicillamine", "fibre-absorption",
+  "soy-levothyroxine", "ca-fe-biktarvy", "mg-biktarvy", "fatsoluble-orlistat",
+  "vitc-aluminium", "greentea-uptake",
+]);
+
+export const oralRuleScope = bi(
+  "This rule applies only when the medicine is taken by mouth. Confirm the route before using its instructions; do not apply them to eye drops or other non-oral forms.",
+  "این قاعده فقط برای مصرف خوراکی دارو است. پیش از به‌کارگیری توصیه، راه مصرف را مشخص کنید؛ آن را به قطره چشمی یا سایر اشکال غیرخوراکی تعمیم ندهید.",
+);
+
+export const ingredientRules: IngredientRule[] = rawRules.map((rule) => attachEvidence(
+  oralOnlyIds.has(rule.id)
+    ? { ...rule, oralOnly: true, action: oralQuinoloneIds.has(rule.id) ? rule.action : bi(`${oralRuleScope.en} ${rule.action.en}`, `${oralRuleScope.fa} ${rule.action.fa}`) }
+    : rule,
+));
 
 /** Label statements that name a CYP3A inducer class without naming St John's wort. Not active rules. */
 export const pendingVerification = [
