@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { bi } from "@/i18n/bi";
 import type { Locale } from "@/i18n/config";
-import { calculation, calculationGroups, calculations, type CalculationKey } from "@/content/calculations";
+import { calculation, calculationGroups, calculationPath, calculationRefs, calculations, referencesAccess, refUrl, type CalculationKey } from "@/content/calculations";
 import { fixed, sig } from "./calc-format";
 import { Choice, DASH, NumberInput, Panel, PresetSelect, Select, bad, isLocked, num, type Ctx, type Preset, type Values } from "./calc/ui";
 import { Caps, Coat, Flow, Tab } from "./calc/formulation";
@@ -774,18 +775,23 @@ export function Calculators({
   locale,
   demo = false,
   guestLeft = 0,
-  only,
+  initial,
 }: {
   locale: Locale;
   demo?: boolean;
   guestLeft?: number;
-  /** When set, only this calculator is shown (dedicated `/tools/<slug>` page). */
-  only?: CalculationKey;
+  /** Calculator opened by a `/tools/<slug>` deep link. */
+  initial?: CalculationKey;
 }) {
+  const router = useRouter();
   // ?calc= (from the site search) opens that calculator.
   const urlCalc = useUrlParam("calc");
   const [picked, setActive] = useState<string | null>(null);
-  const active = only ?? picked ?? (calculations.some((c) => c.key === urlCalc) ? urlCalc : "pot");
+  const active = picked ?? initial ?? (calculations.some((c) => c.key === urlCalc) ? urlCalc : "pot");
+  const choose = (key: string) => {
+    setActive(key);
+    if (calculations.some((c) => c.key === key)) router.push(`/${locale}/${calculationPath(key as CalculationKey)}`);
+  };
   const [values, setValues] = useState(calcDefaults);
   // Guests may unlock a few calculators (one free use each) out of the worked-example mode.
   const [unlocked, setUnlocked] = useState<Set<string>>(() => new Set());
@@ -809,14 +815,13 @@ export function Calculators({
   };
 
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-6 ${only ? "" : "lg:grid-cols-[260px_minmax(0,1fr)]"}`}>
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Phones and tablets: one grouped drop-down */}
-      {!only && (
       <div className="flex flex-col gap-1.5 lg:hidden">
         <label htmlFor="calc-picker" className="text-sm font-bold text-vault-900">
           {bi("Choose a calculation", "انتخاب محاسبه")[locale]}
         </label>
-        <select id="calc-picker" className="field-input text-base" value={active} onChange={(e) => setActive(e.target.value)}>
+        <select id="calc-picker" className="field-input text-base" value={active ?? "pot"} onChange={(e) => choose(e.target.value)}>
           {calculationGroups.map((g) => (
             <optgroup key={g.key} label={g.title[locale]}>
               {calculations
@@ -830,10 +835,8 @@ export function Calculators({
           ))}
         </select>
       </div>
-      )}
 
-      {/* Desktop: grouped vertical tabs */}
-      {!only && (
+      {/* Desktop: grouped vertical tabs. First column sits on the right in Persian and on the left in English. */}
       <div role="tablist" aria-orientation="vertical" className="hidden flex-col gap-1.5 lg:flex">
         {calculationGroups.map((g) => (
           <div key={g.key} className="mb-3 flex flex-col gap-1.5">
@@ -848,7 +851,7 @@ export function Calculators({
                   id={`tab-${c.key}`}
                   aria-selected={active === c.key}
                   aria-controls={`panel-${c.key}`}
-                  onClick={() => setActive(c.key)}
+                  onClick={() => choose(c.key)}
                   className="rounded-xl border border-line bg-white px-4 py-2 text-start text-sm font-medium text-ink transition hover:border-molecule-500 aria-selected:border-molecule-600 aria-selected:bg-molecule-600 aria-selected:text-white"
                 >
                   {c.label[locale]}
@@ -857,10 +860,9 @@ export function Calculators({
           </div>
         ))}
       </div>
-      )}
 
       <div className="min-w-0">
-        {calculations.filter(({ key }) => !only || key === only).map(({ key }) => {
+        {calculations.map(({ key }) => {
           const Calc = calcComponents[key];
           const locked = demo && !unlocked.has(key);
           return (
@@ -884,10 +886,42 @@ export function Calculators({
               <div className="mt-3 flex justify-end">
                 <CalcPrintButton locale={locale} panelId={`calc-panel-${key}`} />
               </div>
+              <CalculatorNotes locale={locale} calcKey={key} />
             </div>
           );
         })}
       </div>
     </div>
+  );
+}
+
+function CalculatorNotes({ locale, calcKey }: { locale: Locale; calcKey: CalculationKey }) {
+  const calc = calculation(calcKey);
+  return (
+    <section className="mt-6 rounded-card border border-line bg-white p-5">
+      <h2 className="text-sm font-bold text-vault-900">{locale === "fa" ? "معادله و مرجع" : "Equation and references"}</h2>
+      <p className="mt-2 font-mono text-xs text-molecule-700" dir="ltr">
+        {calc.equation}
+      </p>
+      <p className="mt-3 text-sm text-muted">{referencesAccess[locale]}</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {calculationRefs[calcKey].map((ref) => {
+          const url = refUrl(ref);
+          return (
+            <li key={ref}>
+              {url ? (
+                <a href={url} className="inline-flex rounded-lg border border-line bg-vault-50 px-2 py-0.5 text-xs hover:border-molecule-500" dir="ltr" rel="noreferrer" target="_blank">
+                  {ref}
+                </a>
+              ) : (
+                <span className="inline-flex rounded-lg border border-line bg-vault-50 px-2 py-0.5 text-xs" dir="ltr">
+                  {ref}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
