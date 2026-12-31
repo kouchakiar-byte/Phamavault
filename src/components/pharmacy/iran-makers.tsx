@@ -31,8 +31,9 @@ const lookup = (term: string) => {
  * local register snapshot when the card scrolls into view. Products match when they
  * have exactly the same active moieties (salts and dosage words aside).
  */
-export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient: string }) {
+export function IranMakers({ locale, ingredient, active = true }: { locale: Locale; ingredient: string; active?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
+  const started = useRef<string | null>(null);
   const [state, setState] = useState<"waiting" | "loading" | "done" | "failed" | "locked">("waiting");
   const [generics, setGenerics] = useState<IranGeneric[]>([]);
   const [meta, setMeta] = useState<{ at: string; stale: boolean } | null>(null);
@@ -41,13 +42,19 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
 
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    const key = JSON.stringify([ingredient, term]);
+    if (!el || !active || started.current === key) return;
+    let observing = true;
     const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
+      // A queued callback can arrive after a panel was hidden. Never start
+      // a new register lookup for an invisible card or an already-read one.
+      if (!observing || !el.getClientRects().length || !entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      started.current = key;
       setState("loading");
       lookup(term)
         .then((r) => {
+          if (started.current !== key) return;
           if (r === "locked") return setState("locked");
           if (r.status === "unavailable") return setState("failed");
           setMeta({ at: r.fetchedAt, stale: r.stale });
@@ -55,11 +62,16 @@ export function IranMakers({ locale, ingredient }: { locale: Locale; ingredient:
           setGenerics(r.generics.filter((g) => sameSet(moieties(g.titleEn.split("(")[0]), target)));
           setState("done");
         })
-        .catch(() => setState("failed"));
+        .catch(() => {
+          if (started.current === key) setState("failed");
+        });
     }, { rootMargin: "200px" });
     io.observe(el);
-    return () => io.disconnect();
-  }, [term, ingredient]);
+    return () => {
+      observing = false;
+      io.disconnect();
+    };
+  }, [active, term, ingredient]);
 
   return (
     <div ref={box} className="mt-1">

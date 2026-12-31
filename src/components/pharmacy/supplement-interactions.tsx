@@ -48,8 +48,9 @@ export function SupplementInteractions({ locale }: { locale: Locale }) {
           <article key={r.id} className="rounded-card border border-line bg-white p-4 text-sm leading-7">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-bold text-vault-900">{r.ing.map((id) => ingredient(id)[locale]).join(locale === "fa" ? "، " : ", ")}</h3>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[r.severity]}`}>{brandCheckCopy.severity[r.severity][locale]}</span>
+              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[r.severity]}`}>{r.oralOnly ? `${brandCheckCopy.potentialSeverity[locale]}: ` : ""}{brandCheckCopy.severity[r.severity][locale]}</span>
             </div>
+            {r.oralOnly && <p className="my-2 rounded-lg bg-amber-50 px-2 font-semibold text-amber-900">{brandCheckCopy.routeUnknown[locale]}</p>}
             <p className="mt-1"><EvidenceGradeBadge grade={r.grade} locale={locale} /></p>
             {r.primarySource !== "verified" && <p className="text-xs font-semibold text-amber-900">{r.primarySource}</p>}
             <p className="text-ink">

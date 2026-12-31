@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GuestLimit } from "@/components/guest-limit";
 import { ContextLinks } from "@/components/pharmacy/context-links";
 import { orangeBook as t } from "@/content/pharmacy";
@@ -13,42 +13,66 @@ import { useUrlParam } from "@/lib/use-url-param";
 const n = (x: number, locale: Locale) => x.toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-US");
 
 /** `iran` adds the Iranian manufacturers of each ingredient (pharmacy section only). */
-export function OrangeBookSearch({ locale, iran = true }: { locale: Locale; iran?: boolean }) {
+export function OrangeBookSearch({ locale, iran = true, active = true }: { locale: Locale; iran?: boolean; active?: boolean }) {
   // ?ob= (from the site search) fills the box on the references page.
   const urlQuery = useUrlParam("ob");
   const [typed, setQuery] = useState<string | null>(null);
   const query = typed ?? urlQuery;
   const [discn, setDiscn] = useState(false);
-  const [result, setResult] = useState<ObResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [guestLimit, setGuestLimit] = useState(false);
+  // Remember dispatched queries, not merely the input. Hiding and revisiting
+  // the panel must not charge a second guest use for an unchanged request.
+  type SearchState = { key: string; result: ObResult | null; loading: boolean; guestLimit: boolean };
+  const [response, setResponse] = useState<SearchState | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const request = useRef<{ key: string; ctrl: AbortController } | null>(null);
   const q = query.trim();
+  const key = JSON.stringify([q, discn]);
 
   useEffect(() => {
-    if (q.length < 3) return;
-    const ctrl = new AbortController();
+    if (request.current && request.current.key !== key) {
+      request.current.ctrl.abort();
+      request.current = null;
+    }
+    if (!active || q.length < 3 || request.current?.key === key) return;
     const timer = setTimeout(() => {
-      setLoading(true);
+      // Guard the tiny interval between a hidden-panel commit and effect cleanup.
+      if (!box.current?.getClientRects().length) return;
+      const ctrl = new AbortController();
+      const pending = { key, ctrl };
+      request.current = pending;
+      setResponse({ key, result: null, guestLimit: false, loading: true });
       fetch(`/api/orange-book?q=${encodeURIComponent(q)}${discn ? "&discn=1" : ""}`, { signal: ctrl.signal })
+        .then(async (r) => ({
+          key,
+          result: r.status === 403 ? null : (await r.json()) as ObResult,
+          guestLimit: r.status === 403,
+          loading: false,
+        }))
         .then((r) => {
-          // A guest whose free uses of the section are used up.
-          setGuestLimit(r.status === 403);
-          return r.status === 403 ? null : (r.json() as Promise<ObResult>);
+          if (request.current === pending) setResponse(r);
         })
-        .then((r) => setResult(r))
-        .catch(() => {})
-        .finally(() => setLoading(false));
+        .catch(() => {
+          if (request.current === pending) setResponse({ key, result: null, guestLimit: false, loading: false });
+        });
     }, 900);
-    return () => {
-      clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [q, discn]);
+    // Cancel an undispatched request when hidden. An already-dispatched
+    // request may finish safely; aborting and restarting it on each tab
+    // change would risk consuming another access.
+    return () => clearTimeout(timer);
+  }, [active, q, discn, key]);
 
-  const shown = q.length >= 3 ? result : null;
+  useEffect(() => () => {
+    request.current?.ctrl.abort();
+    request.current = null;
+  }, []);
+
+  const settled = response?.key === key ? response : null;
+  const shown = q.length >= 3 ? settled?.result : null;
+  const loading = settled?.loading ?? false;
+  const guestLimit = settled?.guestLimit ?? false;
   const b = t.badges;
   return (
-    <div className="space-y-4">
+    <div ref={box} className="space-y-4">
       <div className="flex flex-col gap-3 rounded-card border border-line bg-white p-4 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5 text-sm text-muted">
           {t.search[locale]}
@@ -131,7 +155,7 @@ export function OrangeBookSearch({ locale, iran = true }: { locale: Locale; iran
           {g.more > 0 && <p className="mt-2 text-xs text-muted">{t.more[locale].replace("{n}", n(g.more, locale))}</p>}
 
           {iran && <h4 className="mt-4 text-sm font-bold text-vault-900">{t.iranTitle[locale]}</h4>}
-          {iran && <IranMakers locale={locale} ingredient={g.ingredient} />}
+          {iran && <IranMakers locale={locale} ingredient={g.ingredient} active={active} />}
         </section>
       ))}
     </div>

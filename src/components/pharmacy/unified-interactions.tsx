@@ -35,8 +35,9 @@ export function UnifiedInteractions({ locale }: { locale: Locale }) {
               <li key={`${a.id}-${b.id}`} className="rounded-card border border-line bg-white p-4 text-sm leading-7">
                 <p className="font-bold text-vault-900">
                   {locale === "fa" ? a.fa : a.en} + {locale === "fa" ? b.fa : b.en}
-                  <span className="ms-2 text-xs font-semibold text-capsule-700">{t.severity[rules[0].severity][locale]}</span>
+                  <span className="ms-2 text-xs font-semibold text-capsule-700">{rules[0].oralOnly ? `${brandCheckCopy.potentialSeverity[locale]}: ` : ""}{t.severity[rules[0].severity][locale]}</span>
                 </p>
+                {rules[0].oralOnly && <p className="font-semibold text-amber-900">{brandCheckCopy.routeUnknown[locale]}</p>}
                 <p>{rules[0].effect[locale]}</p>
                 <p className="text-muted">{rules[0].management[locale]}</p>
               </li>
@@ -50,11 +51,12 @@ export function UnifiedInteractions({ locale }: { locale: Locale }) {
           <ul className="grid gap-3 lg:grid-cols-2">
             {hit.supplements.map((r) => (
               <li key={r.id} className="rounded-card border border-line bg-white p-4 text-sm leading-7">
-                <p className="font-bold text-vault-900">{r.drugs[locale]} <span className="text-xs font-semibold text-capsule-700">{brandCheckCopy.severity[r.severity][locale]}</span></p>
+                <p className="font-bold text-vault-900">{r.drugs[locale]} <span className="text-xs font-semibold text-capsule-700">{r.oralOnly ? `${brandCheckCopy.potentialSeverity[locale]}: ` : ""}{brandCheckCopy.severity[r.severity][locale]}</span></p>
                 <p className="text-ink">
                   <span className="font-semibold text-muted">{supplementsCopy.with[locale]}: </span>
                   {r.ing.map((id) => ingredient(id)[locale]).join(locale === "fa" ? "، " : ", ")}
                 </p>
+                {r.oralOnly && <p className="font-semibold text-amber-900">{brandCheckCopy.routeUnknown[locale]}</p>}
                 {r.dose && <p className="font-semibold text-amber-900">{r.dose.note[locale]}</p>}
                 <p>{r.effect[locale]}</p>
                 <p>{r.action[locale]}</p>
