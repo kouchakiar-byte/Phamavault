@@ -6,6 +6,8 @@ import { account } from "@/content/account";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
 import { resetTokenValid } from "@/lib/auth";
+import { chooseRecoveryAccounts } from "@/lib/account-email";
+import { databaseConfigured, db } from "@/lib/db";
 import { href } from "@/lib/paths";
 
 const t = account.reset;
@@ -15,7 +17,8 @@ export const generateMetadata = () => accountMetadata(t.title);
 /** The page a reset email links to (?token=…): a new password if the link is still valid. */
 async function Reset({ locale, searchParams }: { locale: Locale; searchParams: Promise<{ token?: string | string[] }> }) {
   const token = String((await searchParams).token ?? "");
-  if (!(await resetTokenValid(token))) {
+  const choices = databaseConfigured() ? await chooseRecoveryAccounts(await db(), token) : [];
+  if (!choices.length && !(await resetTokenValid(token))) {
     return (
       <div className="space-y-4">
         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{t.invalid[locale]}</p>
@@ -25,7 +28,7 @@ async function Reset({ locale, searchParams }: { locale: Locale; searchParams: P
       </div>
     );
   }
-  return <NewPasswordForm locale={locale} token={token} />;
+  return <NewPasswordForm locale={locale} token={token} choices={choices.length ? choices : undefined} />;
 }
 
 export default async function ResetPage({ searchParams }: PageProps<"/[lang]/account/reset">) {
