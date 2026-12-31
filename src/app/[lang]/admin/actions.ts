@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { account } from "@/content/account";
 import { adminMobile } from "@/lib/account-phone";
 import { getUser, hashPassword, normalizeMobile } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, transaction } from "@/lib/db";
+import { normalizeEmail, insertUniqueEmailUser } from "@/lib/account-email";
 import { deleteOrder, orderWithBuyer, setStatus } from "@/lib/orders";
 import { siteOrigin } from "@/lib/site-origin";
 import { invoiceNumber } from "@/lib/invoice";
@@ -152,7 +153,7 @@ export async function resetPassword(_: AdminState, form: FormData): Promise<Admi
   const password = String(form.get("password") ?? "");
   if (password.length < 8) return { error: "password" };
   const pool = await db();
-  await pool.query("update users set password_hash = $2, failed_logins = 0, locked_until = null where id = $1", [
+  await pool.query("update users set password_hash = $2, failed_logins = 0, locked_until = null, password_changed_at = clock_timestamp() where id = $1", [
     userId,
     await hashPassword(password),
   ]);
@@ -217,22 +218,20 @@ export async function addUser(_: AdminState, form: FormData): Promise<AdminState
   await requireAdmin();
   const name = text(form, "name").slice(0, 120);
   const mobile = normalizeMobile(text(form, "mobile"));
-  const emailValue = text(form, "email").toLowerCase().slice(0, 160);
+  const emailValue = text(form, "email");
+  const email = emailValue ? normalizeEmail(emailValue) : null;
   const kindValue = text(form, "kind");
   const kind = ["individual", "company", "pharmacy"].includes(kindValue) ? kindValue : "individual";
   const org = text(form, "org").slice(0, 160) || null;
   const password = String(form.get("password") ?? "");
   if (!name) return { error: "name" };
   if (!mobile) return { error: "mobile" };
-  if (emailValue && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(emailValue)) return { error: "email" };
+  if (emailValue && !email) return { error: "email" };
   if (kind !== "individual" && !org) return { error: kind === "company" ? "company" : "pharmacy" };
   if (password.length < 8) return { error: "password" };
-  const { rows } = await (await db()).query(
-    `insert into users (mobile, name, password_hash, email, kind, org) values ($1, $2, $3, $4, $5, $6)
-     on conflict (mobile) do nothing returning id`,
-    [mobile, name, await hashPassword(password), emailValue || null, kind, org],
-  );
-  if (!rows[0]) return { error: "taken" };
+  const passwordHash = await hashPassword(password);
+  const result = await transaction((client) => insertUniqueEmailUser(client, { mobile, name, passwordHash, email, kind, org }));
+  if ("error" in result) return result;
   refresh();
   return { ok: true };
 }
