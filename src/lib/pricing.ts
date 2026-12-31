@@ -1,3 +1,4 @@
+import { isInternational } from "./account-phone";
 import { copy } from "@/content/site";
 import { sections, type SectionSlug } from "@/content/sections";
 
@@ -68,4 +69,10 @@ export const totalPrice = (purchase: Purchase): number => monthlyPrice(purchase)
 export function listPrice({ plan, seats }: Pick<Purchase, "plan" | "seats">): number {
   if (plan === "team") return p.teamList + extraUsers(seats);
   return plan === "pharmacy" ? p.pharmacyList : p.fullList;
+}
+
+/** The international tariff grants the same team membership and access rights. */
+export function checkoutAmount(purchase: Purchase, mobile: string): number | null {
+  if (!isInternational(mobile)) return totalPrice(purchase);
+  return purchase.plan === "team" ? listPrice(purchase) * purchase.months : null;
 }

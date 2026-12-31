@@ -75,7 +75,7 @@ export function LoginForm({ locale }: { locale: Locale }) {
   return (
     <form action={withNext(action)} className="space-y-5">
       <input type="hidden" name="lang" value={locale} />
-      <Field label={auth.mobile[locale]} hint={auth.mobileHint[locale]} name="mobile" inputMode="tel" autoComplete="tel" dir="ltr" required />
+      <Field label={auth.mobile[locale]} hint={auth.mobileHint[locale]} name="mobile" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required />
       <Field label={auth.password[locale]} name="password" type="password" autoComplete="current-password" dir="ltr" required />
       <Message state={state} locale={locale} />
       <Submit pending={pending}>{auth.login[locale]}</Submit>
@@ -105,7 +105,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
       <Field label={auth.name[locale]} name="name" autoComplete="name" required maxLength={120} />
       {/* Company and pharmacy accounts need the organisation's name; for individuals it is optional. */}
       <Field key={kind} label={auth.org[kind][locale]} name="org" autoComplete="organization" required={kind !== "individual"} maxLength={160} />
-      <Field label={auth.mobile[locale]} hint={auth.mobileHint[locale]} name="mobile" inputMode="tel" autoComplete="tel" dir="ltr" required />
+      <Field label={auth.mobile[locale]} hint={auth.mobileHint[locale]} name="mobile" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required />
       <Field label={auth.email[locale]} hint={auth.emailHint[locale]} name="email" type="email" autoComplete="email" dir="ltr" required maxLength={160} />
       <Field
         label={auth.password[locale]}
@@ -129,7 +129,7 @@ export function ForgotForm({ locale }: { locale: Locale }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="lang" value={locale} />
-      <Field label={account.reset.identifier[locale]} name="identifier" autoComplete="username" dir="ltr" required maxLength={160} />
+      <Field label={account.reset.identifier[locale]} name="email" type="email" autoComplete="email" dir="ltr" required maxLength={160} />
       <Message state={state} locale={locale} ok={account.reset.sent[locale]} />
       {!state.ok && <Submit pending={pending}>{account.reset.send[locale]}</Submit>}
     </form>
@@ -172,6 +172,7 @@ export function BuyForm({
   locale,
   initialPlan,
   initialSeats,
+  abroad,
   initialMonths,
   startAtLast,
   signedIn,
@@ -181,6 +182,7 @@ export function BuyForm({
   locale: Locale;
   initialPlan: PlanId;
   initialSeats: number;
+  abroad: boolean;
   initialMonths: number;
   startAtLast: boolean;
   signedIn: boolean;
@@ -204,7 +206,7 @@ export function BuyForm({
 
   const seatCount = Math.max(p.teamUsers, Math.floor(Number(seats)) || p.teamUsers);
   const purchase = renewal ?? { plan, seats: seatCount };
-  const monthly = monthlyPrice(purchase);
+  const monthly = abroad ? listPrice(purchase) : monthlyPrice(purchase);
   const list = listPrice(purchase);
   const off = list > monthly ? Math.round(((list - monthly) / list) * 100) : 0;
   const go = (to: number) => {
@@ -254,7 +256,7 @@ export function BuyForm({
             {t.keyOf[locale].replace("{n}", formatNumber(step + 1, locale)).replace("{total}", formatNumber(steps.length, locale))}
           </p>
           <p className="mt-1 text-xl font-bold text-vault-900">{stepText.title[locale]}</p>
-          <p className="mt-1 text-sm text-muted">{stepText.hint[locale]}</p>
+          <p className="mt-1 text-sm text-muted">{abroad && current === "plan" ? t.internationalHint[locale] : stepText.hint[locale]}</p>
         </div>
 
         {renewal && (
@@ -269,7 +271,7 @@ export function BuyForm({
             <fieldset hidden={current !== "plan"} className="pv-step-in">
               <legend className="sr-only">{t.plan[locale]}</legend>
               <div className="grid gap-3 sm:grid-cols-3">
-                {planIds.map((id) => (
+                {planIds.filter(id => !abroad || id === "team").map((id) => (
                   <label key={id} className={pill(plan === id)}>
                     <input
                       type="radio"
@@ -282,7 +284,7 @@ export function BuyForm({
                       }}
                       className="sr-only"
                     />
-                    <span className="block text-base">{planItem(id).name[locale]}</span>
+                    <span className="block text-base">{abroad ? t.international[locale] : planItem(id).name[locale]}</span>
                     <span className="mt-1 block text-xs font-normal text-muted">{planItem(id).priceFor[locale]}</span>
                   </label>
                 ))}
@@ -381,7 +383,7 @@ export function BuyForm({
 
         <div className="rounded-xl bg-vault-900 p-5 text-white">
           <div className="flex items-baseline justify-between gap-4 text-sm text-vault-100/80">
-            <span>{t.monthly[locale]}</span>
+            <span>{abroad && <strong className="block">{t.international[locale]}</strong>}{t.monthly[locale]}</span>
             <span>
               {formatNumber(monthly, locale)} {copy.plans.currency[locale]}
             </span>
