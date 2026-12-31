@@ -51,14 +51,15 @@ async function clientInfo() {
 
 /**
  * Signs the user in on this device and signs them out everywhere else:
- * a licence is for one user on one device at a time.
+ * a licence allows one website session and one mobile session at the same time.
+ * A new website login replaces only the previous website session.
  */
 export async function startSession(userId: string, verifiedHash: string): Promise<SessionResult> {
   const token = randomBytes(32).toString("base64url");
   const { ip, userAgent, secure } = await clientInfo();
   const gid = (await cookies()).get(GUEST_COOKIE)?.value ?? null;
   const result = await transaction((client) => createVerifiedSession(client, {
-    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid, days: SESSION_DAYS,
+    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid, days: SESSION_DAYS, channel: "web",
   }));
   if (result !== "ok") return result;
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -169,9 +170,9 @@ export async function checkLoginIdentifier(identifier: string, password: string)
 }
 
 /**
- * Creates a session and returns the raw token for the mobile app.
- * Same one-device rule as the website: other sessions of this account are deleted.
- * The token is not written to a cookie.
+ * Creates a mobile session and returns the raw token for the app.
+ * Replaces only the previous mobile session. The website session stays open.
+ * The token is not written to a cookie. The session is not bound to an IP.
  */
 export async function startMobileSession(userId: string, verifiedHash: string): Promise<
   { result: "ok"; token: string } | { result: Exclude<SessionResult, "ok"> }
@@ -179,7 +180,7 @@ export async function startMobileSession(userId: string, verifiedHash: string): 
   const token = randomBytes(32).toString("base64url");
   const { ip, userAgent } = await clientInfo();
   const result = await transaction((client) => createVerifiedSession(client, {
-    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid: null, days: SESSION_DAYS,
+    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid: null, days: SESSION_DAYS, channel: "mobile",
   }));
   if (result !== "ok") return { result };
   return { result: "ok", token };

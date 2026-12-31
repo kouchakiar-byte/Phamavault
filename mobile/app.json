@@ -7,6 +7,15 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "pharmavault",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://pharmavault.ir/api/mobile/updates"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ir.pharmavault.mobile",
@@ -37,7 +46,8 @@
           "microphonePermission": "اجازه ضبط پرسش صوتی برای هوش مصنوعی فارماوالت."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-updates"
     ]
   }
 }

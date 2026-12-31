@@ -25,6 +25,7 @@ With Expo web:
 
 - `/?screen=onboarding` role selection
 - `/?screen=home&role=pharmacy`
+- `/?screen=supplements&q=وارفارین`
 - `/?screen=home&role=industry`
 - `/?screen=sections`
 - `/?screen=tools`
@@ -68,7 +69,17 @@ npx eas-cli build --platform android --profile preview
 The existing `android/` folder is the earlier WebView wrapper (`ir.pharmavault.app`). This Expo
 app uses `ir.pharmavault.mobile` so the two packages do not collide during preview.
 
+## Content sync and OTA
+
+Nav, news, calculator definitions and pharmacy data are fetched from `/api/mobile/v1/content` and cached.
+The packaged copy is the offline fallback. See `docs/mobile-api.md`.
+
+JavaScript and UI updates use `expo-updates` with runtime version policy `appVersion`.
+EAS Update is optional. The practical path for this site is the self-hosted Liara endpoint
+`https://pharmavault.ir/api/mobile/updates`, because an Expo account is not required and the update
+is served from the same host as the website. Native changes still need a store release.
+
 ## Phase 1 scope
 
-Bottom tabs, onboarding and role, email/mobile sign-in, 57 offline calculators, PharmaVault AI
-text chat, voice input through `/api/ai/transcribe`, database and news placeholders.
+Bottom tabs, onboarding and role, email/mobile sign-in, 57 offline calculators, drug and supplement
+interaction checkers, PharmaVault AI text chat, voice input through `/api/ai/transcribe`, and news.

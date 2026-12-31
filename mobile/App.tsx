@@ -15,6 +15,8 @@ import { calcFields } from "../src/lib/calc/fields";
 import { api } from "./src/api";
 import { t, type Locale } from "./src/copy";
 import { featuredByRole, navGroups, type Role } from "./src/nav";
+import { DrugInteractions, SupplementInteractions } from "./src/pharmacy";
+import { syncContent, type ContentBundle } from "./src/content-sync";
 import { SessionProvider, useSession } from "./src/session";
 import { API_URL, colors } from "./src/theme";
 
@@ -24,7 +26,9 @@ type Screen =
   | { name: "sections" }
   | { name: "calc"; key: string }
   | { name: "auth"; mode: "login" | "register" | "forgot" }
-  | { name: "article"; slug: string };
+  | { name: "article"; slug: string }
+  | { name: "interactions" }
+  | { name: "supplements" };
 
 const preview = (() => {
   if (Platform.OS !== "web" || typeof window === "undefined") return null;
@@ -60,6 +64,7 @@ function Root() {
   const rtl = locale === "fa";
   useEffect(() => {
     if (Platform.OS !== "web") I18nManager.allowRTL(true);
+    void syncContent();
   }, []);
 
   if (!session.ready) {
@@ -154,8 +159,12 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
   const initialTab: Tab =
     previewScreen === "ai" ? "ai" : previewScreen === "tools" || previewScreen === "calc" ? "tools" : previewScreen === "news" ? "news" : previewScreen === "banks" || previewScreen === "sections" ? "banks" : previewScreen === "profile" ? "profile" : "home";
   const [tab, setTab] = useState<Tab>(initialTab);
+  const [remote, setRemote] = useState<ContentBundle | null>(null);
+  useEffect(() => {
+    void syncContent().then(setRemote);
+  }, []);
   const [screen, setScreen] = useState<Screen>(
-    previewScreen === "sections" ? { name: "sections" } : previewScreen === "calc" ? { name: "calc", key: preview?.get("key") || "osm" } : { name: "tabs" },
+    previewScreen === "sections" ? { name: "sections" } : previewScreen === "calc" ? { name: "calc", key: preview?.get("key") || "osm" } : previewScreen === "interactions" ? { name: "interactions" } : previewScreen === "supplements" ? { name: "supplements" } : { name: "tabs" },
   );
 
   const tabs: { id: Tab; label: string }[] = [
@@ -185,11 +194,13 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
           </ScrollView>
         )}
         {screen.name === "article" && <Article locale={locale} slug={screen.slug} onBack={() => setScreen({ name: "tabs" })} />}
-        {screen.name === "tabs" && tab === "home" && <Home locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} onSections={() => setScreen({ name: "sections" })} />}
+        {screen.name === "interactions" && <DrugInteractions locale={locale} initial={preview?.get("q") || ""} />}
+        {screen.name === "supplements" && <SupplementInteractions locale={locale} initial={preview?.get("q") || ""} />}
+        {screen.name === "tabs" && tab === "home" && <Home locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} onSections={() => setScreen({ name: "sections" })} onPharmacy={(name) => setScreen(name === "supplements" ? { name: "supplements" } : { name: "interactions" })} />}
         {screen.name === "tabs" && tab === "ai" && <AiChat locale={locale} />}
         {screen.name === "tabs" && tab === "tools" && <ToolsList locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} />}
         {screen.name === "tabs" && tab === "banks" && <Banks locale={locale} onSections={() => setScreen({ name: "sections" })} />}
-        {screen.name === "tabs" && tab === "news" && <News locale={locale} onArticle={(slug) => setScreen({ name: "article", slug })} />}
+        {screen.name === "tabs" && tab === "news" && <News locale={locale} remote={remote} onArticle={(slug) => setScreen({ name: "article", slug })} />}
         {screen.name === "tabs" && tab === "profile" && <Profile locale={locale} onAuth={(mode) => setScreen({ name: "auth", mode })} />}
       </View>
       {screen.name === "tabs" && (
@@ -205,7 +216,7 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
   );
 }
 
-function Home({ locale, onCalc, onSections }: { locale: Locale; onCalc: (key: string) => void; onSections: () => void }) {
+function Home({ locale, onCalc, onSections, onPharmacy }: { locale: Locale; onCalc: (key: string) => void; onSections: () => void; onPharmacy: (name: "interactions" | "supplements") => void }) {
   const session = useSession();
   const role = (preview?.get("role") as Role) || session.role || "enthusiast";
   const featured = featuredByRole[role];
@@ -220,6 +231,8 @@ function Home({ locale, onCalc, onSections }: { locale: Locale; onCalc: (key: st
           style={styles.card}
           onPress={() => {
             if (item.calc) onCalc(item.calc);
+            else if (item.href === "pharmacy/interactions") onPharmacy("interactions");
+            else if (item.href === "pharmacy/supplements") onPharmacy("supplements");
             else if (item.href) void Linking.openURL(`${API_URL}/${locale}/${item.href.replace(/^\//, "")}`);
           }}
         >
@@ -364,18 +377,22 @@ function Banks({ locale, onSections }: { locale: Locale; onSections: () => void 
   );
 }
 
-function News({ locale, onArticle }: { locale: Locale; onArticle: (slug: string) => void }) {
+function News({ locale, remote, onArticle }: { locale: Locale; remote: ContentBundle | null; onArticle: (slug: string) => void }) {
+  const articles = remote?.news.articles?.length
+    ? remote.news.articles.map((article) => ({ slug: article.slug, title: article.title, dateFa: article.dateFa }))
+    : beautyArticles.map((article) => ({ slug: article.slug, title: article.title, dateFa: article.dateFa }));
+  const stories = remote?.news.stories?.length ? remote.news.stories : beautyStories;
   return (
     <ScrollView contentContainerStyle={styles.pad}>
       <Text style={styles.h1}>{t("news", locale)}</Text>
       <Text style={styles.lead}>{t("newsLead", locale)}</Text>
-      {beautyArticles.map((article) => (
+      {articles.map((article) => (
         <Pressable key={article.slug} style={styles.card} onPress={() => onArticle(article.slug)}>
           <Text style={styles.cardTitle}>{article.title}</Text>
           <Text style={styles.muted}>{article.dateFa}</Text>
         </Pressable>
       ))}
-      {beautyStories.map((story) => (
+      {stories.map((story) => (
         <View key={story.id} style={styles.card}>
           <Text style={styles.cardTitle}>{story.title}</Text>
           <Text style={styles.muted}>{story.intro}</Text>

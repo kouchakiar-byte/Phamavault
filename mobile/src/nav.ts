@@ -86,6 +86,7 @@ export type Role = "pharmacy" | "industry" | "academia" | "enthusiast";
 
 export const featuredByRole: Record<Role, { calc?: string; href?: string; fa: string; en: string }[]> = {
   pharmacy: [
+    { href: "pharmacy/supplements", fa: "تداخل مکمل‌ها و داروهای گیاهی با دارو", en: "Supplement and herbal–drug interactions" },
     { href: "pharmacy/interactions", fa: "تداخلات دارویی", en: "Drug interactions" },
     { href: "pharmacy/pediatric-dose", fa: "دوز کودکان", en: "Pediatric dose" },
     { href: "pharmacy/leaflets", fa: "بروشور بیمار", en: "Patient leaflets" },
