@@ -10,6 +10,7 @@ describe("user-visible PharmaVault AI names", () => {
   const copy = read("../../content/ai.ts");
   const chat = read("../../components/ai-chat.tsx");
   const page = read("../../app/[lang]/ai/page.tsx");
+  const support = read("../../content/support.ts") + read("../../components/support-chat.tsx");
 
   it("replaces the introduction that numbered the three models", () => {
     assert.match(copy, /PharmaVault AI reviews each question and prepares the answer using the material on this site\./);
@@ -34,5 +35,11 @@ describe("user-visible PharmaVault AI names", () => {
     assert.match(chat, /model1: "PharmaVault AI"/);
     assert.match(chat, /model2: "PharmaVault AI"/);
     assert.match(chat, /model3: "PharmaVault AI"/);
+  });
+
+  it("names the support panel PharmaVault AI and never a vendor", () => {
+    assert.match(support, /پشتیبانی فارماوالت/);
+    assert.match(support, /PharmaVault AI/);
+    assert.equal(/\b(openai|chatgpt|claude|gemini|gpt-4)\b/i.test(support), false);
   });
 });

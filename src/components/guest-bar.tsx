@@ -53,7 +53,7 @@ export function GuestBar({ locale }: { locale: Locale }) {
     setShow(false);
   };
   return (
-    <div className="pv-step-in fixed inset-x-3 bottom-3 z-30 md:hidden" role="region" aria-label={t.cta[locale]}>
+    <div data-pv-guest-bar className="pv-step-in fixed inset-x-3 bottom-3 z-30 md:hidden" role="region" aria-label={t.cta[locale]}>
       <div className="flex items-center gap-2 rounded-2xl border border-capsule-400/40 bg-vault-900/95 p-2 ps-4 text-white shadow-2xl shadow-vault-950/40 backdrop-blur">
         <p className="min-w-0 flex-1 text-xs font-semibold leading-snug">{t.text[locale]}</p>
         <Link
