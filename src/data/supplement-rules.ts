@@ -1,5 +1,8 @@
 import { bi, type Bi } from "@/i18n/bi";
 import { oralQuinolones, quinoloneEffect, quinoloneTiming, sjwClopidogrel, sjwVoriconazole, type Ref as DrugRef } from "@/data/interactions";
+import { attachEvidence, type EvidenceFields, type RuleRef } from "@/data/supplement-evidence";
+
+export type { RuleRef };
 
 /*
  * Interactions of supplement and herbal ingredients with medicines, written between an
@@ -15,7 +18,6 @@ import { oralQuinolones, quinoloneEffect, quinoloneTiming, sjwClopidogrel, sjwVo
 
 export type SupplementSeverity = "contraindicated" | "major" | "moderate" | "minor";
 export type Evidence = "label" | "clinical" | "theoretical";
-export type RuleRef = { label: string; url: string };
 
 export type IngredientRule = {
   id: string;
@@ -29,7 +31,7 @@ export type IngredientRule = {
   refs: RuleRef[];
   /** Present when the cited interaction depends on a daily amount the brand row does not record. */
   dose?: { note: Bi };
-};
+} & EvidenceFields;
 
 /** Medicines that matter for supplements but are not in the drug–drug checker, which must not appear to clear them. */
 export const extraDrugs: { id: string; en: string; fa: string; aliases?: string[] }[] = [
@@ -58,13 +60,13 @@ export const extraDrugs: { id: string; en: string; fa: string; aliases?: string[
   { id: "irinotecan", en: "Irinotecan / docetaxel", fa: "ایرینوتکان / دوستاکسل", aliases: ["irinotecan", "docetaxel", "ایرینوتکان", "دوستاکسل"] },
 ];
 
-const dm = (name: string, setid: string): RuleRef => ({ label: `FDA label — ${name}`, url: `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${setid}` });
-const msk = (name: string, slug: string): RuleRef => ({ label: `MSKCC — ${name}`, url: `https://www.mskcc.org/cancer-care/integrative-medicine/herbs/${slug}` });
-const nccih = (name: string, slug: string): RuleRef => ({ label: `NCCIH — ${name}`, url: `https://www.nccih.nih.gov/health/${slug}` });
-const ods = (name: string, slug: string): RuleRef => ({ label: `NIH ODS — ${name}`, url: `https://ods.od.nih.gov/factsheets/${slug}-HealthProfessional/` });
-const ema = (name: string, slug: string): RuleRef => ({ label: `EMA — ${name}`, url: `https://www.ema.europa.eu/en/medicines/herbal/${slug}` });
-/** The published case reports and studies themselves. */
-const pm = (terms: string): RuleRef => ({ label: `PubMed — ${terms}`, url: `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(terms)}` });
+const dm = (name: string, setid: string): RuleRef => ({ kind: "fda-label", label: `FDA label — ${name}`, url: `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${setid}` });
+const msk = (name: string, slug: string): RuleRef => ({ kind: "mskcc", label: `MSKCC — ${name}`, url: `https://www.mskcc.org/cancer-care/integrative-medicine/herbs/${slug}` });
+const nccih = (name: string, slug: string): RuleRef => ({ kind: "nccih", label: `NCCIH — ${name}`, url: `https://www.nccih.nih.gov/health/${slug}` });
+const ods = (name: string, slug: string): RuleRef => ({ kind: "ods", label: `NIH ODS — ${name}`, url: `https://ods.od.nih.gov/factsheets/${slug}-HealthProfessional/` });
+const ema = (name: string, slug: string): RuleRef => ({ kind: "ema-hmpc", label: `EMA — ${name}`, url: `https://www.ema.europa.eu/en/medicines/herbal/${slug}` });
+/** PubMed search links are not primary sources. */
+const pm = (terms: string): RuleRef => ({ kind: "pubmed-search", label: `PubMed — ${terms}`, url: `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(terms)}` });
 
 const L = {
   levothyroxine: dm("levothyroxine", "008de8fd-150f-4022-8ccb-c8bfa94875c7"),
@@ -110,7 +112,7 @@ const L = {
   frovatriptan: dm("frovatriptan, effective 2026-11-17", "92c91060-c06e-4a8a-b586-a3fb25c33433"),
   austedo: dm("AUSTEDO (deutetrabenazine), effective 2025-02-28", "7ea3c60a-45c7-44cc-afc2-d87fa53993c0"),
 };
-const melatoninSmpc: RuleRef = { label: "emc — Melatonin oral solution SmPC", url: "https://www.medicines.org.uk/emc/product/15093/smpc" };
+const melatoninSmpc: RuleRef = { kind: "smpc", label: "emc — Melatonin oral solution SmPC", url: "https://www.medicines.org.uk/emc/product/15093/smpc", version: "SmPC revision 28/10/2024" };
 
 /* Drug groups used again and again */
 const VKA: DrugRef[] = ["c:vka"];
@@ -143,7 +145,7 @@ const A = {
 const r = (
   id: string, ing: string | string[], to: DrugRef[], drugs: Bi, severity: SupplementSeverity, evidence: Evidence,
   effect: Bi, action: Bi, ...refs: RuleRef[]
-): IngredientRule => ({ id, ing: [ing].flat(), to, drugs, severity, evidence, effect, action, refs });
+): Omit<IngredientRule, keyof EvidenceFields> => ({ id, ing: [ing].flat(), to, drugs, severity, evidence, effect, action, refs });
 
 const bleed = (id: string, ing: string | string[], severity: SupplementSeverity, evidence: Evidence, effect: Bi, ...refs: RuleRef[]) =>
   r(id, ing, CLOT, D.clot, severity, evidence, effect, A.bleed, ...refs);
@@ -159,7 +161,7 @@ const sedation = (id: string, ing: string | string[], severity: SupplementSeveri
 const biktarvyLabel = dm("Biktarvy", "664cb8f0-1f65-441b-b0d9-ba3d798be309");
 const biktarvy = bi("Biktarvy (bictegravir combination)", "بیکتاروی (ترکیب حاوی بیکتگراویر)");
 
-export const ingredientRules: IngredientRule[] = [
+const rawRules: Omit<IngredientRule, keyof EvidenceFields>[] = [
   r("sjw-biktarvy", "sjw", ["d:biktarvy"], biktarvy, "major", "label",
     bi("May lower bictegravir and tenofovir alafenamide exposure.", "ممکن است سطح بیکتگراویر و تنوفوویر آلافنامید کاهش یابد."),
     bi("Coadministration is not recommended. Contact the prescribing team without interrupting antiretroviral therapy.", "مصرف هم‌زمان توصیه نمی‌شود. بدون قطع خودسرانه درمان، با پزشک تجویزکننده تماس بگیرید."), biktarvyLabel),
@@ -266,7 +268,7 @@ export const ingredientRules: IngredientRule[] = [
   r("biotin-tests", "biotin", ["d:levothyroxine", "d:methimazole"], bi("Laboratory tests: thyroid hormones, troponin and other biotin–streptavidin immunoassays (also in people taking levothyroxine or methimazole)", "آزمایش‌ها: هورمون‌های تیروئید، تروپونین و سایر آزمون‌های بر پایه Biotin–Streptavidin (از جمله در مصرف‌کنندگان لووتیروکسین یا متی‌مازول)"), "moderate", "label",
     bi("Biotin does not change the medicine but can make the test result falsely high or low, leading to a wrong dose change or diagnosis.", "بیوتین اثر دارو را تغییر نمی‌دهد، اما می‌تواند نتیجه آزمایش را به‌طور کاذب بالا یا پایین نشان دهد و به تغییر نادرست دوز یا تشخیص اشتباه منجر شود."),
     bi("Tell the laboratory and prescriber your biotin dose and last use before testing. They will advise on any pause based on the dose and assay. Never delay urgent tests or stop prescribed medicines on your own.", "پیش از آزمایش، مقدار و زمان آخرین مصرف بیوتین را به آزمایشگاه و پزشک تجویزکننده بگویید. نیاز به وقفه و مدت آن را با توجه به دوز و نوع آزمایش از آن‌ها بپرسید. آزمایش فوری را به تأخیر نیندازید و داروی تجویزی را خودسرانه قطع نکنید."),
-    L.levothyroxine, { label: "FDA — Biotin interference with troponin lab tests", url: "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference" }),
+    L.levothyroxine, { kind: "fda", label: "FDA — Biotin interference with troponin lab tests", url: "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference" }),
   r("vitc-aluminium", "vitc", ["d:antacid"], bi("Aluminium-containing antacids", "آنتی‌اسیدهای حاوی آلومینیوم"), "minor", "clinical",
     bi("Vitamin C raises aluminium absorption, which matters in kidney disease.", "ویتامین C جذب آلومینیوم را بالا می‌برد که در بیماری کلیه اهمیت دارد."),
     bi("Avoid together in kidney disease; otherwise separate by 2 hours or more.", "در بیماری کلیه هم‌زمان مصرف نشود؛ در سایر موارد دست‌کم 2 ساعت فاصله رعایت شود."), pm("ascorbic acid aluminium hydroxide absorption")),
@@ -344,7 +346,7 @@ export const ingredientRules: IngredientRule[] = [
   r("sjw-voriconazole", "sjw", ["d:voriconazole"], bi("Voriconazole", "وریکونازول"), "contraindicated", "label",
     sjwVoriconazole.effect, sjwVoriconazole.action, dm("VFEND", "ce3ef5cf-3087-4d92-9d94-9eb8287228db")),
   r("sjw-clopidogrel", "sjw", ["d:clopidogrel"], bi("Clopidogrel", "کلوپیدوگرل"), "major", "clinical",
-    sjwClopidogrel.effect, sjwClopidogrel.action, { label: "Lau et al. — PMID 20980920", url: "https://pubmed.ncbi.nlm.nih.gov/20980920/" },
+    sjwClopidogrel.effect, sjwClopidogrel.action, { kind: "other", label: "Lau et al. — PMID 20980920", url: "https://pubmed.ncbi.nlm.nih.gov/20980920/" },
     dm("clopidogrel", "e5ee3807-5c9d-4b65-b188-4159a0fb1c85")),
   r("sjw-3a4", "sjw", ["c:benzo3a4", "c:statin3a4", "d:atorvastatin", "c:ndhp", "d:amlodipine", "d:nifedipine", "d:felodipine", "c:opioid3a4", "d:phenytoin", "d:phenobarbital", "d:carbamazepine", "d:clozapine", "c:ppi"], bi("Alprazolam, midazolam, simvastatin, atorvastatin, amlodipine, diltiazem, methadone, oxycodone, phenytoin, clozapine, omeprazole", "آلپرازولام، میدازولام، سیمواستاتین، آتورواستاتین، آملودیپین، دیلتیازم، متادون، اکسی‌کدون، فنی‌توئین، کلوزاپین، امپرازول"), "major", "label",
     bi("Enzyme induction lowers the medicine's level and effect.", "القای آنزیمی سطح و اثر دارو را کم می‌کند."), bi("Avoid; choose another treatment for low mood with the doctor.", "مصرف نشود؛ برای خلق پایین، درمان دیگری با نظر پزشک انتخاب شود."), msk("St. John's Wort", "st-john-wort"), L.phenytoin),
@@ -365,7 +367,7 @@ export const ingredientRules: IngredientRule[] = [
     bi("Avoid, especially for more than a few days. Products without glycyrrhizin (DGL) do not have this effect.", "به‌ویژه برای بیش از چند روز مصرف نشود. فرآورده‌های بدون گلیسیریزین (DGL) این اثر را ندارند."), ema("Liquorice root", "liquiritiae-radix"), msk("Licorice", "licorice"), nccih("Licorice Root", "licorice-root")),
   r("licorice-bp", "licorice", BP, D.bp, "moderate", "label", bi("Raises blood pressure and works against the treatment.", "فشار خون را بالا می‌برد و با درمان مقابله می‌کند."), bi("Avoid in high blood pressure, heart failure or kidney disease.", "در فشار خون بالا، نارسایی قلبی یا بیماری کلیه مصرف نشود."), ema("Liquorice root", "liquiritiae-radix"), msk("Licorice", "licorice")),
   r("licorice-other", "licorice", ["c:vka", "c:calcineurin"], bi("Warfarin, ciclosporin", "وارفارین، سیکلوسپورین"), "minor", "theoretical", bi("May speed the clearance of these medicines.", "ممکن است پاک‌سازی این داروها را تسریع کند."), bi("Avoid regular use, or monitor INR or drug levels.", "از مصرف منظم پرهیز یا INR و سطح دارو پایش شود."), msk("Licorice", "licorice")),
-  bleed("turmeric-bleeding", "turmeric", "moderate", "clinical", bi("Medicinal doses may increase bleeding; one case with warfarin has been reported. As a spice it is fine.", "دوز دارویی ممکن است خونریزی را بیشتر کند؛ یک مورد همراه وارفارین گزارش شده است. مصرف به‌عنوان ادویه مشکلی ندارد."), msk("Turmeric", "turmeric"), { label: "NHS Wales — Turmeric interactions", url: "https://www.wmic.wales.nhs.uk/turmeric-potential-interactions/" }),
+  bleed("turmeric-bleeding", "turmeric", "moderate", "clinical", bi("Medicinal doses may increase bleeding; one case with warfarin has been reported. As a spice it is fine.", "دوز دارویی ممکن است خونریزی را بیشتر کند؛ یک مورد همراه وارفارین گزارش شده است. مصرف به‌عنوان ادویه مشکلی ندارد."), msk("Turmeric", "turmeric"), { kind: "other", label: "NHS Wales — Turmeric interactions", url: "https://www.wmic.wales.nhs.uk/turmeric-potential-interactions/" }),
   r("piperine-levels", "pepper", ["d:phenytoin", "d:propranolol", "d:theophylline", "d:carbamazepine"], bi("Phenytoin, propranolol, theophylline, carbamazepine", "فنی‌توئین، پروپرانولول، تئوفیلین، کاربامازپین"), "minor", "clinical", bi("Piperine, added to raise absorption, has also raised the blood levels of these medicines.", "پیپرین که برای افزایش جذب افزوده می‌شود، سطح خونی این داروها را نیز بالا برده است."), bi("Watch for side effects; check levels where they are measured.", "به عوارض توجه و در صورت امکان سطح دارو کنترل شود."), pm("piperine phenytoin propranolol theophylline pharmacokinetics")),
   bleed("ginger-bleeding", "ginger", "minor", "theoretical", bi("May inhibit platelets at medicinal doses; the evidence is inconclusive.", "در دوز دارویی ممکن است پلاکت را مهار کند؛ شواهد قطعی نیست."), msk("Ginger", "ginger")),
   glucose("ginger-glucose", "ginger", "minor", "theoretical", bi("May lower blood glucose a little further.", "ممکن است قند خون را اندکی بیشتر کم کند."), msk("Ginger", "ginger")),
@@ -478,6 +480,8 @@ export const ingredientRules: IngredientRule[] = [
     bi("The ADDYI label lists St. John's Wort among CYP3A4 inducers and states that CYP3A4 inducers substantially decrease flibanserin exposure.", "برچسب ADDYI علف چای را در فهرست القاکننده‌های CYP3A4 آورده و می‌گوید این القاکننده‌ها مواجهه با فلیبانسرین را به‌طور قابل‌توجه کم می‌کنند."),
     bi("Concomitant use of ADDYI with CYP3A4 inducers is not recommended.", "مصرف هم‌زمان ADDYI با القاکننده‌های CYP3A4 توصیه نمی‌شود."), L.addyi),
 ];
+
+export const ingredientRules: IngredientRule[] = rawRules.map(attachEvidence);
 
 /** Label statements that name a CYP3A inducer class without naming St John's wort. Not active rules. */
 export const pendingVerification = [
