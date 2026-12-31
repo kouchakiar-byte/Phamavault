@@ -10,20 +10,49 @@ export function contentRead(path: string, method: string) {
   return !PRIVATE.test(path) && (path === "/" || /^\/(fa|en)(\/|$)/.test(path));
 }
 
-type Hit = { time: number; fingerprint: string; kind: "search" | "page" | "prefetch" };
-type Bucket = { hits: Hit[]; until: number; touched: number };
+type Kind = "page" | "search" | "prefetch" | "download";
+type Bucket = {
+  recent: Map<string, number>;
+  minute: Map<string, number>;
+  times: number[];
+  until: number;
+  touched: number;
+};
 export type Traffic = { path: string; params: URLSearchParams; ip: string; guest?: string; prefetch: boolean };
 const MINUTE = 60_000;
 const secret = randomBytes(32);
 const id = (value: string) => createHmac("sha256", secret).update(value).digest("hex").slice(0, 24);
 
-/** One bounded sliding window per browser plus a looser shared network budget.
- * Keep only keyed digests in memory. Do not persist addresses or search text. */
+// Flight headers can be stripped in Proxy. Browser fetch metadata is a hint
+// for choosing a bounded budget, never an exemption or proof of identity.
+export function backgroundRead(headers: Headers) {
+  return headers.has("next-router-prefetch") || headers.has("next-router-segment-prefetch")
+    || [headers.get("purpose"), headers.get("sec-purpose")].some(value => value?.includes("prefetch"))
+    || (headers.get("sec-fetch-site") === "same-origin" && headers.get("sec-fetch-dest") === "empty");
+}
+
+const limits = {
+  page:     { distinct10: 60, distinct60: 180, total10: 240, total60: 900 },
+  prefetch: { distinct10: 240, distinct60: 480, total10: 600, total60: 1500 },
+  search:   { distinct10: 35, distinct60: 110, total10: 180, total60: 300 },
+  download: { distinct10: 24, distinct60: 75, total10: 180, total60: 300 },
+};
+
+// Keep the most recent visit to each target in chronological order.
+// Each entry is removed once, without rebuilding two sets on every read.
+function record(window: Map<string, number>, key: string, now: number, duration: number) {
+  for (const [target, time] of window) {
+    if (time > now - duration) break;
+    window.delete(target);
+  }
+  window.delete(key);
+  window.set(key, now);
+}
+
 export function createCollectionGuard(capacity = 8000) {
   const buckets = new Map<string, Bucket>();
-  function count(key: string, hit: Hit, network: boolean): number {
-    const now = hit.time;
-    const b = buckets.get(key) ?? { hits: [], until: 0, touched: now };
+  function count(key: string, kind: Kind, fingerprint: string, now: number, network: boolean): number {
+    const b: Bucket = buckets.get(key) ?? { recent: new Map(), minute: new Map(), times: [], until: 0, touched: now };
     if (now < b.until) return Math.ceil((b.until - now) / 1000);
     buckets.delete(key);
     if (buckets.size >= capacity) {
@@ -32,27 +61,20 @@ export function createCollectionGuard(capacity = 8000) {
     }
     buckets.set(key, b);
     b.touched = now;
-    while (b.hits.length && b.hits[0].time <= now - MINUTE) b.hits.shift();
-    b.hits.push(hit);
-    const scale = network ? 5 : 1;
-    let suspicious = b.hits.length > 300 * scale;
-    if (!suspicious && b.hits.length >= 24 * scale) {
-      const recent = new Set<string>();
-      const distinct = new Set<string>();
-      let burst = 0;
-      for (const h of b.hits) {
-        if (h.time > now - 10_000) burst++;
-        if (h.kind !== hit.kind) continue;
-        distinct.add(h.fingerprint);
-        if (h.time > now - 10_000) recent.add(h.fingerprint);
-      }
-      // Next.js can preload many visible links without a single click.
-      const [short, long] = hit.kind === "prefetch" ? [120, 240] : hit.kind === "search" ? [35, 110] : [24, 75];
-      suspicious = recent.size >= short * scale || distinct.size >= long * scale || burst >= 180 * scale;
-    }
-    if (!suspicious) return 0;
-    b.hits.length = 0;
-    const seconds = network ? 60 : 300;
+    const scale = network ? 8 : 1;
+    const rule = limits[kind];
+    record(b.recent, fingerprint, now, 10_000);
+    record(b.minute, fingerprint, now, MINUTE);
+    const times = b.times;
+    while (times.length && times[0] <= now - MINUTE) times.shift();
+    times.push(now);
+    const burst = times.length >= rule.total10 * scale && times[times.length - rule.total10 * scale] > now - 10_000;
+    if (!burst && times.length <= rule.total60 * scale &&
+        b.recent.size < rule.distinct10 * scale && b.minute.size < rule.distinct60 * scale) return 0;
+    b.recent.clear();
+    b.minute.clear();
+    times.length = 0;
+    const seconds = kind === "page" || kind === "prefetch" ? 5 : network ? 60 : 300;
     b.until = now + seconds * 1000;
     return seconds;
   }
@@ -64,20 +86,18 @@ export function createCollectionGuard(capacity = 8000) {
       for (const [key, b] of buckets) if (b.until <= now && b.touched <= now - MINUTE) buckets.delete(key);
     }
     const path = r.path.replace(/\/+$/, "").toLowerCase();
-    const search = /\/search$/.test(path) || (path.startsWith("/api/") && !path.startsWith("/api/free-handbooks"));
+    // API searches and downloads keep their own limits even with prefetch headers.
+    const kind: Kind = path.startsWith("/api/free-handbooks") ? "download"
+      : path.startsWith("/api/") ? "search" : r.prefetch ? "prefetch" : "page";
     const terms = ["q", "page", "scope", "cat", "type"].map(k => (r.params.get(k) ?? "").slice(0, 160).trim().toLowerCase());
-    const hit: Hit = {
-      time: now,
-      kind: search ? "search" : r.prefetch ? "prefetch" : "page",
-      fingerprint: id(JSON.stringify([path, ...terms])),
-    };
+    const fingerprint = id(JSON.stringify([path, ...terms]));
     const address = r.ip && r.ip !== "unknown" ? id(r.ip) : "";
     const visitor = r.guest ? "g:" + id(r.guest) : address ? "anon:" + address : "";
     if (visitor) {
-      const wait = count(visitor, hit, false);
+      const wait = count(kind + ":" + visitor, kind, fingerprint, now, false);
       if (wait) return wait;
     }
-    return address ? count("net:" + address, hit, true) : 0;
+    return address ? count(kind + ":net:" + address, kind, fingerprint, now, true) : 0;
   };
 }
 
