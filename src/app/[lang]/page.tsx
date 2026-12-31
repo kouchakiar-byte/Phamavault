@@ -56,6 +56,7 @@ import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
 import { href } from "@/lib/paths";
+import { account } from "@/content/account";
 import { listPrice, monthlyPrice, type PlanId } from "@/lib/pricing";
 
 /** Counts shown on the prerendered home page, from the base data. */
@@ -725,6 +726,21 @@ export default async function HomePage() {
                 </div>
               );
             })}
+          </div>
+
+          <div id="international" className="mt-6 flex flex-col gap-5 rounded-card bg-vault-900 p-6 text-white lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h3 className="text-xl font-bold">{account.buy.international[locale]}</h3>
+              <p className="mt-2 text-sm leading-7 text-vault-100">{account.buy.internationalHint[locale]}</p>
+              <p className="mt-1 text-sm text-molecule-400">{priceText(plans.items.find(item => item.id === "enterprise")!.extra[locale])}</p>
+            </div>
+            <div>
+              <strong className="block text-3xl text-capsule-400">{num(pricing.teamList)}</strong>
+              <span className="text-sm">{plans.currency[locale]} {plans.perMonth[locale]}</span>
+            </div>
+            <ButtonLink variant="primary" href={href(locale, "account/buy") + "?plan=international"}>
+              {plans.items[0].cta[locale]}
+            </ButtonLink>
           </div>
 
           {/* The estimator is a desktop tool; phones go straight to the order page */}
