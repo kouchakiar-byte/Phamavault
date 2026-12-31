@@ -2,8 +2,49 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
+
+// Next can retain the offset when part of the new route is already visible.
+// Reset only for deliberate link navigation, never history or filter changes.
+export function NavigationScroll() {
+  const pathname = usePathname();
+  const pending = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    function clear() {
+      pending.current = null;
+    }
+    function track(event: MouseEvent) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") ||
+          (link.target && link.target !== "_self") || link.origin !== location.origin) return;
+      clear();
+      if (link.pathname !== location.pathname) {
+        pending.current = link.pathname;
+      } else if (link.href === location.href) {
+        // A repeated destination may not trigger a router update.
+        if (link.hash) document.getElementById(link.hash.slice(1))?.scrollIntoView();
+        else if (!link.search) window.scrollTo(0, 0);
+      }
+    }
+    document.addEventListener("click", track, true);
+    window.addEventListener("popstate", clear);
+    return () => {
+      document.removeEventListener("click", track, true);
+      window.removeEventListener("popstate", clear);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const target = pending.current;
+    pending.current = null;
+    if (target === pathname && !location.hash) window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
 
 // Next can preserve the current scroll offset when a link repeats the same URL.
 export function HeaderLink({ href, ...props }: ComponentProps<typeof Link> & { href: string }) {
@@ -114,17 +155,17 @@ export function MobileNav({ home, groups, beauty, shortcuts, services, menuLabel
                         >
                           {group.title}
                         </HeaderLink>
-                      ) : (
-                        <p className="min-w-0 flex-1 px-3 py-2.5 text-sm font-bold text-vault-900">{group.title}</p>
-                      )}
+                      ) : null}
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         onClick={() => setExpanded((current) => (current === group.key ? null : group.key))}
-                        className="inline-flex w-11 shrink-0 items-center justify-center rounded-e-xl text-vault-800 hover:bg-vault-50"
+                        className={group.href
+                          ? "inline-flex w-11 shrink-0 items-center justify-center rounded-e-xl text-vault-800 hover:bg-vault-50"
+                          : "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-start text-sm font-bold text-vault-900 hover:bg-vault-50"}
                       >
-                        <span className="sr-only">{group.title}</span>
+                        <span className={group.href ? "sr-only" : undefined}>{group.title}</span>
                         <ChevronDown className={`size-4 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                       </button>
                     </div>

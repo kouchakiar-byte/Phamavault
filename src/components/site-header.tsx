@@ -8,7 +8,7 @@ import { AccountLink } from "./account-link";
 import { LanguageSwitcher } from "./language-switcher";
 import { HoverMenu } from "./hover-menu";
 import { Logo } from "./logo";
-import { HeaderLink, MobileNav } from "./mobile-nav";
+import { HeaderLink, MobileNav, NavigationScroll } from "./mobile-nav";
 import { SiteSearch } from "./site-search";
 import { Container } from "./ui";
 
@@ -31,6 +31,7 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur">
+      <NavigationScroll />
       <Container className="relative flex h-18 items-center justify-between gap-3 xl:gap-4">
         <div className="flex items-center gap-2">
           <HeaderLink href={href(locale, "#top")} aria-label="PharmaVault">
@@ -50,6 +51,7 @@ export async function SiteHeader() {
         <nav aria-label={nav.menu[locale]} className="hidden items-center gap-1 lg:flex">
           <HoverMenu className="group">
             <Link
+              data-menu-item
               href={href(locale, "#sections")}
               aria-haspopup="true"
               className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium text-vault-800 hover:text-molecule-700"
@@ -166,7 +168,7 @@ export async function SiteHeader() {
             groups={groups.map((group) => ({
               key: group.key,
               title: group.title,
-              href: group.href,
+              href: group.href?.includes("#group-") ? null : group.href,
               items: group.items.map((item) => ({
                 key: item.key,
                 href: item.href,

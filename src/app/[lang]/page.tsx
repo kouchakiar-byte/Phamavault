@@ -375,7 +375,7 @@ export default async function HomePage() {
                             <li key={item.key}>
                               <Link
                                 href={itemHref}
-                                className="group flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-2.5 py-2 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-400 hover:bg-gradient-to-l hover:from-capsule-400 hover:to-capsule-500 hover:text-vault-950 hover:shadow-lg hover:shadow-capsule-500/30 focus-visible:scale-[0.97] motion-reduce:transform-none"
+                                className="group flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-2.5 py-2 transition duration-300 ease-out hover:border-capsule-400 hover:bg-capsule-400 hover:bg-gradient-to-l hover:from-capsule-400 hover:to-capsule-500 hover:text-vault-950 hover:shadow-lg hover:shadow-capsule-500/30 motion-reduce:transform-none"
                               >
                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-molecule-500/15 text-molecule-400 transition group-hover:bg-vault-950/90 group-hover:text-capsule-400">
                                   <Icon className="size-[1.1rem]" aria-hidden="true" />
@@ -448,7 +448,7 @@ export default async function HomePage() {
       </div>
 
       {/* Sections */}
-      <section id="intro" className={`scroll-mt-20 bg-paper py-14 lg:py-24 ${homeStyle.surface}`}>
+      <section id="intro" className={`bg-paper py-14 lg:py-24 ${homeStyle.surface}`}>
         <Container>
           {/* Intro and who it is for, beside the selected research-team photograph */}
           <div className={`grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14 ${homeStyle.introCard}`}>
@@ -480,21 +480,21 @@ export default async function HomePage() {
       </section>
 
       {/* This week's free handbook */}
-      <section id="free-handbook" className={`scroll-mt-20 bg-white pt-16 lg:pt-20 ${homeStyle.surface}`}>
+      <section id="free-handbook" className={`bg-white pt-16 lg:pt-20 ${homeStyle.surface}`}>
         <Container>
           <FeaturedHandbookGrid locale={locale} />
         </Container>
       </section>
 
       {/* Case of the week */}
-      <section id="case" className={`scroll-mt-20 bg-white pt-12 lg:pt-16 ${homeStyle.surface}`}>
+      <section id="case" className={`bg-white pt-12 lg:pt-16 ${homeStyle.surface}`}>
         <Container>
           <WeeklyCase locale={locale} />
         </Container>
       </section>
 
       {/* CTD compilation service */}
-      <section id="ctd" className={`scroll-mt-20 pb-20 pt-12 lg:pb-28 lg:pt-16 ${homeStyle.surface}`}>
+      <section id="ctd" className={`pb-20 pt-12 lg:pb-28 lg:pt-16 ${homeStyle.surface}`}>
         <Container>
           <div className="relative isolate grid gap-10 overflow-hidden rounded-3xl bg-vault-900 px-6 py-12 text-white shadow-2xl shadow-vault-900/20 sm:px-12 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:py-16">
             {/* A dossier being reviewed: behind the whole card on phones, the end half on desktop, fading into the navy */}
@@ -583,7 +583,7 @@ export default async function HomePage() {
       </section>
 
       {/* The sections, under a strip of the pills photo */}
-      <section id="sections" className={`scroll-mt-20 bg-white py-16 lg:py-20 ${homeStyle.surface}`}>
+      <section id="sections" className={`bg-white py-16 lg:py-20 ${homeStyle.surface}`}>
         <Container>
           <div className={`overflow-hidden rounded-3xl border ${homeStyle.sectionsPanel}`}>
             <div className="relative h-28 sm:h-40">
@@ -594,7 +594,7 @@ export default async function HomePage() {
               {homeThemes.map((theme) => {
                 const groupHref = navGroupHref(locale, theme);
                 return (
-                <section key={theme.key} data-home-group={theme.key} className={homeStyle.sectionGroup}>
+                <section key={theme.key} id={`group-${theme.key}`} data-home-group={theme.key} className={homeStyle.sectionGroup}>
                   <h3 className={`mb-4 text-lg font-extrabold ${homeStyle.groupHeading}`}>
                     {groupHref ? (
                       <Link href={groupHref} className="hover:underline">
@@ -697,7 +697,7 @@ export default async function HomePage() {
       </section>
 
       {/* Plans */}
-      <section id="plans" className={`scroll-mt-20 border-t border-line bg-white py-20 lg:py-28 ${homeStyle.surface}`}>
+      <section id="plans" className={`border-t border-line bg-white py-20 lg:py-28 ${homeStyle.surface}`}>
         <Container>
           <SectionHead eyebrow={plans.eyebrow[locale]} title={plans.title} locale={locale} lead={plans.lead[locale]} />
           {/* How to get access, in three short steps */}
@@ -721,7 +721,7 @@ export default async function HomePage() {
                 <div
                   key={plan.id}
                   id={plan.id}
-                  className={`relative flex w-[85%] shrink-0 snap-center scroll-mt-24 flex-col gap-5 rounded-card border p-7 sm:w-[60%] lg:w-auto ${
+                  className={`relative flex w-[85%] shrink-0 snap-center flex-col gap-5 rounded-card border p-7 sm:w-[60%] lg:w-auto ${
                     featured ? "border-molecule-500 bg-white shadow-xl shadow-molecule-700/10 ring-2 ring-molecule-500" : "border-line bg-paper"
                   }`}
                 >
@@ -862,7 +862,7 @@ export default async function HomePage() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className={`scroll-mt-20 bg-paper pb-20 pt-12 lg:pb-28 ${homeStyle.surface}`}>
+      <section id="contact" className={`bg-paper pb-20 pt-12 lg:pb-28 ${homeStyle.surface}`}>
         <Container>
           <div className="relative isolate overflow-hidden rounded-3xl bg-vault-900 px-6 py-14 text-center sm:px-16">
             <MoleculePattern className="text-white/[0.05]" />
