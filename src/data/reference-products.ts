@@ -20,6 +20,8 @@ export type ReferenceLinks = {
 };
 
 export type ReferenceKind = "small-molecule" | "peptide" | "biologic";
+/** FDA application type. Orange Book is only for NDA/ANDA; BLA products go to the Purple Book. */
+export type ReferenceApplication = "NDA" | "ANDA" | "BLA";
 
 /** Verified official FDA Prescribing Information composition used as instant match and offline fallback. */
 export type ReferenceProduct = {
@@ -28,6 +30,7 @@ export type ReferenceProduct = {
   genericName: string;
   aliases: string[];
   kind: ReferenceKind;
+  application?: ReferenceApplication;
   dosageForm: DosageForm;
   route: string;
   admin?: "iv" | "im" | "sc" | "ith" | "epi";
@@ -56,12 +59,12 @@ const patents = (q: string) => `https://patents.google.com/?q=${encodeURICompone
 const orange = (q: string) => `https://www.accessdata.fda.gov/scripts/cder/ob/search_product.cfm?generic_name=${encodeURIComponent(q)}`;
 const purple = (q: string) => `https://purplebooksearch.fda.gov/index.cfm?event=advancedsearch&query=${encodeURIComponent(q)}`;
 
-const linksFor = (brand: string, generic: string, kind: ReferenceKind, setId?: string): ReferenceLinks => ({
+export const linksFor = (brand: string, generic: string, application: ReferenceApplication, setId?: string): ReferenceLinks => ({
   dailymed: setId ? dailymedSet(setId) : dailymed(brand),
   fdaLabel: fdaLabel(brand),
   emaSmpc: ema(brand),
   patents: patents(`${brand} ${generic}`),
-  ...(kind === "small-molecule" ? { orangeBook: orange(generic) } : { purpleBook: purple(generic) }),
+  ...(application === "BLA" ? { purpleBook: purple(generic) } : { orangeBook: orange(generic) }),
 });
 
 const inj = (claimMg: number, fillMl: number): ReferenceStrength => ({
@@ -82,6 +85,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Tirzepatide",
     aliases: ["mounjaro", "tirzepatide", "مونجارو", "منجارو", "تیرزپاتاید", "تیرزپاتید"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -99,7 +103,46 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, MOUNJARO (tirzepatide) injection",
     sourceRevision: "2026-07-29",
     setId: "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
-    links: linksFor("Mounjaro", "Tirzepatide", "peptide", "d2d7da5d-ad07-4228-955f-cf7e355c8cc0"),
+    links: linksFor("Mounjaro", "Tirzepatide", "NDA", "d2d7da5d-ad07-4228-955f-cf7e355c8cc0"),
+  },
+  {
+    id: "mounjaro-multi",
+    brandName: "Mounjaro multi-dose",
+    genericName: "Tirzepatide",
+    aliases: ["mounjaro", "mounjaro multi-dose", "mounjaro multidose", "mounjaro kwikpen", "مونجارو", "مونجارو چنددوز", "tirzepatide", "tirzepatide multi-dose"],
+    kind: "peptide",
+    application: "NDA",
+    dosageForm: "inj_sol",
+    route: "Subcutaneous",
+    admin: "sc",
+    multiDose: true,
+    strengths: [
+      { label: "2.5 mg / 0.6 mL (10 mg / 2.4 mL)", advisorStrength: 4.17, fillMl: 2.4 },
+      { label: "5 mg / 0.6 mL (20 mg / 2.4 mL)", advisorStrength: 8.33, fillMl: 2.4 },
+      { label: "7.5 mg / 0.6 mL (30 mg / 2.4 mL)", advisorStrength: 12.5, fillMl: 2.4 },
+      { label: "10 mg / 0.6 mL (40 mg / 2.4 mL)", advisorStrength: 16.7, fillMl: 2.4 },
+      { label: "12.5 mg / 0.6 mL (50 mg / 2.4 mL)", advisorStrength: 20.8, fillMl: 2.4 },
+      { label: "15 mg / 0.6 mL (60 mg / 2.4 mL)", advisorStrength: 25, fillMl: 2.4 },
+    ],
+    inactiveIngredients: ["benzyl alcohol", "glycerin", "phenol", "sodium chloride", "sodium phosphate dibasic heptahydrate", "hydrochloric acid", "sodium hydroxide", "water for injection"],
+    amountsMg: {
+      "benzyl alcohol": 9,
+      glycerin: 8,
+      phenol: 1.8,
+      "sodium chloride": 1.75,
+      "sodium phosphate dibasic heptahydrate": 0.8 / 0.6,
+    },
+    phRange: "6.5–7.5",
+    storage: "Multi-dose vial or single-patient-use KwikPen: refrigerate at 2–8 °C. Protect from light.",
+    sterilizationMethod: "Aseptic processing with 0.22 µm sterile filtration (peptide solution; refrigerated).",
+    inferredFlags: { heat: true },
+    recommendedRoute: "af",
+    formulationNotes:
+      "FDA PI: each multi-dose vial or single-patient-use KwikPen contains 2.4 mL providing 4 doses of 0.6 mL. Each 0.6 mL dose contains benzyl alcohol (5.4 mg), glycerin (4.8 mg), phenol (1.08 mg), sodium chloride (1.05 mg), sodium phosphate dibasic heptahydrate (0.8 mg) and water for injection. Hydrochloric acid and/or sodium hydroxide may adjust pH. Single-dose pens and vials have a different composition and no preservative.",
+    source: "FDA Prescribing Information, MOUNJARO (tirzepatide) injection",
+    sourceRevision: "2026-07-29",
+    setId: "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
+    links: linksFor("Mounjaro", "Tirzepatide", "NDA", "d2d7da5d-ad07-4228-955f-cf7e355c8cc0"),
   },
   {
     id: "zepbound",
@@ -107,6 +150,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Tirzepatide",
     aliases: ["zepbound", "زپباند", "زپ باند"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -123,7 +167,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, ZEPBOUND (tirzepatide) injection",
     sourceRevision: "2026-12-17",
     setId: "487cd7e7-434c-4925-99fa-aa80b1cc776b",
-    links: linksFor("Zepbound", "Tirzepatide", "peptide", "487cd7e7-434c-4925-99fa-aa80b1cc776b"),
+    links: linksFor("Zepbound", "Tirzepatide", "NDA", "487cd7e7-434c-4925-99fa-aa80b1cc776b"),
   },
   {
     id: "ozempic",
@@ -131,6 +175,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Semaglutide",
     aliases: ["ozempic", "اوزمپیک", "سماگلوتاید", "semaglutide"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -152,7 +197,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, OZEMPIC (semaglutide) injection",
     sourceRevision: "2026-07-30",
     setId: "42bdd912-2393-44c4-b7e0-47672ca28991",
-    links: linksFor("Ozempic", "Semaglutide", "peptide", "42bdd912-2393-44c4-b7e0-47672ca28991"),
+    links: linksFor("Ozempic", "Semaglutide", "NDA", "42bdd912-2393-44c4-b7e0-47672ca28991"),
   },
   {
     id: "wegovy",
@@ -160,6 +205,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Semaglutide",
     aliases: ["wegovy", "ویگووی", "ویگوی"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -183,7 +229,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, WEGOVY (semaglutide) injection",
     sourceRevision: "2024-04-23",
     setId: "f5e548d0-cc79-4c34-a3f5-e20a5b8b6564",
-    links: linksFor("Wegovy", "Semaglutide", "peptide", "f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"),
+    links: linksFor("Wegovy", "Semaglutide", "NDA", "f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"),
   },
   {
     id: "victoza",
@@ -191,6 +237,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Liraglutide",
     aliases: ["victoza", "ویکتوزا", "liraglutide", "لیراگلوتاید"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -208,7 +255,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, VICTOZA (liraglutide) injection",
     sourceRevision: "2025-10-14",
     setId: "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
-    links: linksFor("Victoza", "Liraglutide", "peptide", "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4"),
+    links: linksFor("Victoza", "Liraglutide", "NDA", "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4"),
   },
   {
     id: "saxenda",
@@ -216,6 +263,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Liraglutide",
     aliases: ["saxenda", "ساکسندا"],
     kind: "peptide",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -233,7 +281,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, SAXENDA (liraglutide) injection",
     sourceRevision: "2024-01-26",
     setId: "7b11f6ac-4c27-4748-9e65-22d4cf3adfb4",
-    links: linksFor("Saxenda", "Liraglutide", "peptide", "7b11f6ac-4c27-4748-9e65-22d4cf3adfb4"),
+    links: linksFor("Saxenda", "Liraglutide", "NDA", "7b11f6ac-4c27-4748-9e65-22d4cf3adfb4"),
   },
   {
     id: "trulicity",
@@ -241,6 +289,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Dulaglutide",
     aliases: ["trulicity", "ترولیسیتی", "dulaglutide", "دولاگلوتاید"],
     kind: "biologic",
+    application: "BLA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -255,7 +304,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, TRULICITY (dulaglutide) injection",
     sourceRevision: "2023-08-05",
     setId: "0a4716d0-9c9c-4bc3-a8f1-6784599aae89",
-    links: linksFor("Trulicity", "Dulaglutide", "biologic", "0a4716d0-9c9c-4bc3-a8f1-6784599aae89"),
+    links: linksFor("Trulicity", "Dulaglutide", "BLA", "0a4716d0-9c9c-4bc3-a8f1-6784599aae89"),
   },
   {
     id: "lantus",
@@ -263,6 +312,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Insulin glargine",
     aliases: ["lantus", "لانتوس", "insulin glargine", "انسولین گلارژین", "lantus solostar"],
     kind: "biologic",
+    application: "BLA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -280,7 +330,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, LANTUS (insulin glargine) injection",
     sourceRevision: "2023-07-22",
     setId: "3a97c40f-0c83-42d7-a8ee-484b208db4e3",
-    links: linksFor("Lantus", "Insulin glargine", "biologic", "3a97c40f-0c83-42d7-a8ee-484b208db4e3"),
+    links: linksFor("Lantus", "Insulin glargine", "BLA", "3a97c40f-0c83-42d7-a8ee-484b208db4e3"),
   },
   {
     id: "humira",
@@ -288,6 +338,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Adalimumab",
     aliases: ["humira", "هومیرا", "adalimumab", "آدالیموماب"],
     kind: "biologic",
+    application: "BLA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -309,7 +360,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, HUMIRA (adalimumab) injection",
     sourceRevision: "2025-12-23",
     setId: "4977567e-3525-44ac-9ff5-f1e74b053950",
-    links: linksFor("Humira", "Adalimumab", "biologic", "4977567e-3525-44ac-9ff5-f1e74b053950"),
+    links: linksFor("Humira", "Adalimumab", "BLA", "4977567e-3525-44ac-9ff5-f1e74b053950"),
   },
   {
     id: "eylea",
@@ -317,6 +368,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Aflibercept",
     aliases: ["eylea", "آیلیا", "ایلیا", "aflibercept", "افلیبرسپت"],
     kind: "biologic",
+    application: "BLA",
     dosageForm: "inj_sol",
     route: "Intravitreal",
     strengths: [{ label: "2 mg / 0.05 mL (40 mg/mL)", advisorStrength: 40, fillMl: 0.05 }],
@@ -331,7 +383,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, EYLEA (aflibercept) injection",
     sourceRevision: "2026-07-07",
     setId: "f96cfd69-da34-41ee-90a9-610a4655cd1c",
-    links: linksFor("Eylea", "Aflibercept", "biologic", "f96cfd69-da34-41ee-90a9-610a4655cd1c"),
+    links: linksFor("Eylea", "Aflibercept", "BLA", "f96cfd69-da34-41ee-90a9-610a4655cd1c"),
   },
   {
     id: "keytruda",
@@ -339,6 +391,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Pembrolizumab",
     aliases: ["keytruda", "کیترودا", "pembrolizumab", "پمبرولیزوماب"],
     kind: "biologic",
+    application: "BLA",
     dosageForm: "inj_sol",
     route: "Intravenous",
     admin: "iv",
@@ -354,7 +407,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, KEYTRUDA (pembrolizumab) injection",
     sourceRevision: "2026-10-16",
     setId: "9333c79b-d487-4538-a9f0-71b91a02b287",
-    links: linksFor("Keytruda", "Pembrolizumab", "biologic", "9333c79b-d487-4538-a9f0-71b91a02b287"),
+    links: linksFor("Keytruda", "Pembrolizumab", "BLA", "9333c79b-d487-4538-a9f0-71b91a02b287"),
   },
   {
     id: "veklury",
@@ -362,6 +415,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Remdesivir",
     aliases: ["veklury", "وکلیوری", "remdesivir", "رمدسیویر"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "lyo",
     route: "Intravenous",
     admin: "iv",
@@ -377,7 +431,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, VEKLURY (remdesivir) for injection",
     sourceRevision: "2026-12-16",
     setId: "c0978fa8-53ff-4ca2-82a7-567fd3e958ca",
-    links: linksFor("Veklury", "Remdesivir", "small-molecule", "c0978fa8-53ff-4ca2-82a7-567fd3e958ca"),
+    links: linksFor("Veklury", "Remdesivir", "NDA", "c0978fa8-53ff-4ca2-82a7-567fd3e958ca"),
   },
   {
     id: "diprivan",
@@ -385,6 +439,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Propofol",
     aliases: ["diprivan", "دیپریوان", "propofol", "پروپوفول"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Intravenous",
     admin: "iv",
@@ -400,7 +455,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, DIPRIVAN (propofol) injectable emulsion",
     sourceRevision: "2025-04-21",
     setId: "d1ae9e26-ffd6-43df-bbd6-869cdede6afe",
-    links: linksFor("Diprivan", "Propofol", "small-molecule", "d1ae9e26-ffd6-43df-bbd6-869cdede6afe"),
+    links: linksFor("Diprivan", "Propofol", "NDA", "d1ae9e26-ffd6-43df-bbd6-869cdede6afe"),
   },
   {
     id: "lovenox",
@@ -408,6 +463,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Enoxaparin sodium",
     aliases: ["lovenox", "clexane", "کلگزان", "لاونوکس", "enoxaparin", "انوکساپارین"],
     kind: "biologic",
+    application: "NDA",
     dosageForm: "inj_sol",
     route: "Subcutaneous",
     admin: "sc",
@@ -429,7 +485,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, LOVENOX (enoxaparin sodium) injection",
     sourceRevision: "2026-04-27",
     setId: "3d263380-4f44-4fd8-aa2a-e69702ab258f",
-    links: linksFor("Lovenox", "Enoxaparin sodium", "biologic", "3d263380-4f44-4fd8-aa2a-e69702ab258f"),
+    links: linksFor("Lovenox", "Enoxaparin sodium", "NDA", "3d263380-4f44-4fd8-aa2a-e69702ab258f"),
   },
   {
     id: "rocephin",
@@ -437,6 +493,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Ceftriaxone sodium",
     aliases: ["rocephin", "روسفین", "ceftriaxone", "سفتریاکسون"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "lyo",
     route: "Intravenous / Intramuscular",
     admin: "iv",
@@ -456,7 +513,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, ROCEPHIN (ceftriaxone sodium)",
     sourceRevision: "2014-02-11",
     setId: "7cda60cf-ed56-467c-a731-3f9c5446b4b8",
-    links: linksFor("Rocephin", "Ceftriaxone sodium", "small-molecule", "7cda60cf-ed56-467c-a731-3f9c5446b4b8"),
+    links: linksFor("Rocephin", "Ceftriaxone sodium", "NDA", "7cda60cf-ed56-467c-a731-3f9c5446b4b8"),
   },
   {
     id: "protonix-iv",
@@ -464,6 +521,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Pantoprazole sodium",
     aliases: ["protonix", "protonix iv", "pantoloc", "پنتوپرازول", "pantoprazole"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "lyo",
     route: "Intravenous",
     admin: "iv",
@@ -478,7 +536,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, PROTONIX I.V. (pantoprazole sodium)",
     sourceRevision: "2026-11-06",
     setId: "3cde88e6-28f2-4cbe-8c3f-770b05cc0e1b",
-    links: linksFor("Protonix I.V.", "Pantoprazole sodium", "small-molecule", "3cde88e6-28f2-4cbe-8c3f-770b05cc0e1b"),
+    links: linksFor("Protonix I.V.", "Pantoprazole sodium", "NDA", "3cde88e6-28f2-4cbe-8c3f-770b05cc0e1b"),
   },
   {
     id: "nexium",
@@ -486,6 +544,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Esomeprazole magnesium",
     aliases: ["nexium", "نکسیوم", "esomeprazole", "اس‌امپرازول", "اسموپرازول"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "dr",
     route: "Oral",
     strengths: [
@@ -511,7 +570,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, NEXIUM (esomeprazole magnesium) delayed-release capsules",
     sourceRevision: "2025-12-19",
     setId: "f4853677-1622-4037-688b-fdf533a11d96",
-    links: linksFor("Nexium", "Esomeprazole magnesium", "small-molecule", "f4853677-1622-4037-688b-fdf533a11d96"),
+    links: linksFor("Nexium", "Esomeprazole magnesium", "NDA", "f4853677-1622-4037-688b-fdf533a11d96"),
   },
   {
     id: "glucophage-xr",
@@ -519,6 +578,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Metformin hydrochloride",
     aliases: ["glucophage xr", "glucophage", "گلوکوفاژ", "metformin", "متفورمین"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "er",
     route: "Oral",
     strengths: [
@@ -535,7 +595,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, GLUCOPHAGE XR (metformin hydrochloride) extended-release tablets",
     sourceRevision: "2013-08-06",
     setId: "0b904b8b-5cf7-4595-a62e-4f724a48fec5",
-    links: linksFor("Glucophage XR", "Metformin hydrochloride", "small-molecule", "0b904b8b-5cf7-4595-a62e-4f724a48fec5"),
+    links: linksFor("Glucophage XR", "Metformin hydrochloride", "NDA", "0b904b8b-5cf7-4595-a62e-4f724a48fec5"),
   },
   {
     id: "vigamox",
@@ -543,21 +603,22 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Moxifloxacin hydrochloride",
     aliases: ["vigamox", "ویگاموکس", "moxeza", "moxifloxacin", "موکسی‌فلوکساسین"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "oph_sol",
     route: "Ophthalmic",
     strengths: [{ label: "0.5% (5 mg/mL)", advisorStrength: 5, fillMl: 3 }],
     inactiveIngredients: ["boric acid", "sodium chloride", "hydrochloric acid", "sodium hydroxide", "purified water"],
     phRange: "approximately 6.8",
     storage: "Store at 2–25 °C.",
-    sterilizationMethod: "Aseptic filtration is the usual route for ophthalmic solutions in plastic bottles.",
+    sterilizationMethod: "Terminal sterilization in the final container is preferred when the molecule and container can tolerate it (EU GMP Annex 1, 2022, 8.1); otherwise aseptic filtration.",
     inferredFlags: {},
-    recommendedRoute: "af",
+    recommendedRoute: "ts",
     formulationNotes:
       "FDA PI: Active moxifloxacin 0.5% (5 mg/mL). Inactives: boric acid, purified water and sodium chloride. May also contain hydrochloric acid/sodium hydroxide to adjust pH to approximately 6.8. Preservative-free.",
     source: "FDA Prescribing Information, VIGAMOX (moxifloxacin ophthalmic solution) 0.5%",
     sourceRevision: "2026-01-22",
     setId: "12053b08-7e66-c6f3-e063-6394a90a9cd9",
-    links: linksFor("Vigamox", "Moxifloxacin hydrochloride", "small-molecule", "12053b08-7e66-c6f3-e063-6394a90a9cd9"),
+    links: linksFor("Vigamox", "Moxifloxacin hydrochloride", "NDA", "12053b08-7e66-c6f3-e063-6394a90a9cd9"),
   },
   {
     id: "xalatan",
@@ -565,6 +626,7 @@ export const referenceProducts: ReferenceProduct[] = [
     genericName: "Latanoprost",
     aliases: ["xalatan", "زالاتان", "latanoprost", "لاتانوپروست"],
     kind: "small-molecule",
+    application: "NDA",
     dosageForm: "oph_sol",
     route: "Ophthalmic",
     multiDose: true,
@@ -580,7 +642,7 @@ export const referenceProducts: ReferenceProduct[] = [
     source: "FDA Prescribing Information, XALATAN (latanoprost ophthalmic solution) 0.005%",
     sourceRevision: "2023-05-15",
     setId: "a98595b3-9f47-48e0-b18d-550a2095f264",
-    links: linksFor("Xalatan", "Latanoprost", "small-molecule", "a98595b3-9f47-48e0-b18d-550a2095f264"),
+    links: linksFor("Xalatan", "Latanoprost", "NDA", "a98595b3-9f47-48e0-b18d-550a2095f264"),
   },
 ];
 

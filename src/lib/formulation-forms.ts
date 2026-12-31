@@ -78,23 +78,25 @@ export function rankFormRoutes(input: Input): RouteScore[] {
     ];
   }
   if (form === "oph_sol") {
+    const tsScore = sensitive ? 42 : 100;
+    const afScore = sensitive ? 100 : 78;
     const ts: RouteScore = {
       route: "ts",
-      score: sensitive ? 40 : 72,
+      score: tsScore,
       load: 0,
       weight: input.fillMl ?? defaultFill(form),
-      pros: [{ code: "tsPreferred" }],
+      pros: [{ code: "tsAnnex" }, { code: "tsPreferred" }],
       cons: [{ code: "ophTsContainer" }, ...(sensitive ? [{ code: "tsSensitive" }] : [])],
     };
     const af: RouteScore = {
       route: "af",
-      score: 100,
+      score: afScore,
       load: 0,
       weight: input.fillMl ?? defaultFill(form),
-      pros: [{ code: "afFilter" }, { code: "ophAfDefault" }],
+      pros: [{ code: "afFilter" }, ...(sensitive ? [{ code: "afSensitive" }] : [{ code: "ophAfDefault" }])],
       cons: [{ code: "afAseptic" }],
     };
-    return [af, ts];
+    return [ts, af].sort((a, b) => b.score - a.score);
   }
   if (form === "inj_sol") {
     const tsScore = sensitive ? 42 : 100;
@@ -243,7 +245,8 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
     components.push({ id: "bak", key: "bak", role: "pre" }, { id: "edta-oph", key: "edta", role: "che" });
   }
 
-  const rows: Row[] = [{ id: "api", name: "", role: "api", pct: r2(apiPct), mg: r2(unitApi), kg: 0 }];
+  const sterile = isSterile(input.form);
+  const rows: Row[] = [{ id: "api", name: "", role: "api", pct: sterile ? r3(apiPct) : r2(apiPct), mg: r2(unitApi), kg: 0 }];
   let assigned = apiPct;
   const vehicles: { c: Component; item?: CatalogueItem }[] = [];
 
@@ -263,7 +266,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
       name: item?.label ?? c.custom ?? "",
       key: item?.key,
       role: c.role,
-      pct: r2(pct),
+      pct: sterile ? r3(pct) : r2(pct),
       mg: 0,
       kg: 0,
       range: range ? [range[0], range[1]] : undefined,
@@ -300,7 +303,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
 
   const unitMassMg = isSemiSolid(input.form) ? packG * 1000 : fillMl * 1000;
   for (const r of rows) {
-    r.mg = r.role === "api" ? r2(unitApi) : r2((r.pct * unitMassMg) / 100);
+    r.mg = r.role === "api" ? r2(unitApi) : sterile ? r3((r.pct * unitMassMg) / 100) : r2((r.pct * unitMassMg) / 100);
     r.kg = isSemiSolid(input.form) ? r3((r.mg * input.units) / 1e6) : r3((r.mg * input.units) / 1e6);
   }
 
@@ -313,8 +316,25 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
   if (flags.oxidizable && isSterile(input.form) && !roles.has("aox")) findings.push({ code: "needAox", level: "high" });
   if (flags.poorlySoluble && (isSterile(input.form) || isOralLiquid(input.form)) && !roles.has("solb") && !roles.has("wet")) findings.push({ code: "needSolubilizer", level: "medium" });
 
+  if (isSterile(input.form) && input.multiDose === undefined) {
+    findings.push({ code: "needPresentation", level: "high" });
+  }
+  if (isSterile(input.form) && (input.overfillMl === undefined || Number.isNaN(input.overfillMl))) {
+    findings.push({ code: "needOverfill", level: "medium" });
+  }
+  if (isSterile(input.form) && (input.processLossPct === undefined || Number.isNaN(input.processLossPct))) {
+    findings.push({ code: "needProcessLoss", level: "medium" });
+  }
+  if ((input.form === "inj_sol" || input.form === "lyo") && (!(input.vialMl && input.vialMl > 0) || (input.form === "lyo" && input.vialMl <= fillMl))) {
+    findings.push({ code: input.form === "lyo" ? "needLyoVial" : "needVial", level: input.form === "lyo" ? "high" : "medium", values: { fill: fillMl } });
+  }
+  if (input.multiDose && keys.has("benzyl")) {
+    findings.push({ code: "benzylNeo", level: "high" });
+  }
+
   if (input.form === "inj_sol") {
-    findings.push({ code: input.multiDose ? "injMulti" : "injSingle", level: input.multiDose ? "medium" : "low" });
+    if (input.multiDose === true) findings.push({ code: "injMulti", level: "medium" });
+    else if (input.multiDose === false) findings.push({ code: "injSingle", level: "low" });
     if (input.admin === "ith" || input.admin === "epi" || (input.admin === "iv" && fillMl > 15)) {
       findings.push({ code: "preservativeBan", level: "high" });
     }
@@ -328,7 +348,9 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
   }
   if (input.form === "oph_sol") {
     if (keys.has("bak") && flags.acidic) findings.push({ code: "bakAnionic", level: "high" });
-    findings.push({ code: input.multiDose ? "ophMulti" : "ophPf", level: "medium" });
+    if (input.multiDose === true) findings.push({ code: "ophMulti", level: "medium" });
+    else if (input.multiDose === false) findings.push({ code: "ophPf", level: "medium" });
+    if (route === "ts" && (flags.heat || flags.hydrolysable || flags.oxidizable || flags.moisture)) findings.push({ code: "tsRisk", level: "high" });
     if (!roles.has("ton")) findings.push({ code: "needTon", level: "medium" });
   }
   if (input.form === "oral_sol" || input.form === "oral_susp") {
@@ -360,11 +382,13 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
   const specs = specNotes(input, route);
   const ipc = ipcNotes(input.form);
   const steps = stepNotes(input.form, route);
-  const container = containerNote(input.form, fillMl, packG, input.multiDose);
+  const container = containerNote(input.form, fillMl, packG, input.multiDose, input.vialMl);
   const risks = riskNotes(input, route, keys, roles);
   const penalty = risks.reduce((t, r) => t + (r.level === "high" ? 16 : r.level === "medium" ? 6 : 0), 0) + findings.filter((f) => f.level === "high").length * 6;
   const score = Math.max(0, Math.min(100, 100 - penalty));
-  const batchL = isSemiSolid(input.form) ? undefined : r3((fillMl * input.units) / 1000);
+  const overfillMl = input.overfillMl && input.overfillMl > 0 ? input.overfillMl : 0;
+  const processLossPct = input.processLossPct && input.processLossPct > 0 ? input.processLossPct : 0;
+  const batchL = isSemiSolid(input.form) ? undefined : r3((((fillMl + overfillMl) * input.units) / 1000) * (1 + processLossPct / 100));
 
   return {
     route,
@@ -399,15 +423,18 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
 
 function processNotes(input: Input, route: Route, fillMl: number, packG: number): Note[] {
   const notes: Note[] = [];
-  const volL = r3((fillMl * input.units) / 1000);
+  const overfillMl = input.overfillMl && input.overfillMl > 0 ? input.overfillMl : 0;
+  const processLossPct = input.processLossPct && input.processLossPct > 0 ? input.processLossPct : 0;
+  const volL = r3((((fillMl + overfillMl) * input.units) / 1000) * (1 + processLossPct / 100));
   if (input.form === "inj_sol" || input.form === "oph_sol" || input.form === "lyo") {
     notes.push({ code: input.form === "lyo" ? "pCompoundLyo" : "pCompound", values: { v: volL } });
     if (input.flags.oxidizable) notes.push({ code: "pN2" });
     notes.push({ code: "pBioburden" });
-    notes.push({ code: "pFilter022" });
+    if (route === "ts") notes.push({ code: "pFilterBio" });
+    else notes.push({ code: "pFilter022" });
     if (route === "ts") notes.push({ code: "pAutoclave" });
     else notes.push({ code: "pGradeA" });
-    notes.push({ code: "pOverfill", values: { v: fillMl } });
+    notes.push({ code: "pOverfill", values: { v: fillMl, o: overfillMl, loss: processLossPct } });
   }
   if (input.form === "lyo") {
     notes.push({ code: "pFreeze" });
@@ -460,8 +487,8 @@ function specNotes(input: Input, route: Route): Note[] {
 
 function ipcNotes(form: DosageForm): Note[] {
   if (form === "inj_sol") return [{ code: "iPh" }, { code: "iOsmo" }, { code: "iFilter" }, { code: "iVisible" }, { code: "iSubvis" }, { code: "iEndotoxin" }, { code: "iSterility" }, { code: "iCci" }];
-  if (form === "lyo") return [{ code: "iPh" }, { code: "iKf" }, { code: "iCake" }, { code: "iRecon" }, { code: "iOsmo" }, { code: "iSterility" }, { code: "iEndotoxin" }, { code: "iSubvis" }];
-  if (form === "oph_sol") return [{ code: "iPh" }, { code: "iOsmo" }, { code: "iVisc" }, { code: "iSterility" }, { code: "iOphPart" }, { code: "iAet" }];
+  if (form === "lyo") return [{ code: "iPh" }, { code: "iFilter" }, { code: "iKf" }, { code: "iCake" }, { code: "iRecon" }, { code: "iOsmo" }, { code: "iSterility" }, { code: "iEndotoxin" }, { code: "iSubvis" }];
+  if (form === "oph_sol") return [{ code: "iPh" }, { code: "iOsmo" }, { code: "iFilter" }, { code: "iVisc" }, { code: "iSterility" }, { code: "iOphPart" }, { code: "iAet" }];
   if (form === "oral_sol") return [{ code: "iPh" }, { code: "iDensity" }, { code: "iClarity" }, { code: "iAssay" }, { code: "iMicro" }, { code: "iAet" }];
   if (form === "oral_susp") return [{ code: "iPh" }, { code: "iVisc" }, { code: "iSediment" }, { code: "iPsd" }, { code: "iDeliver" }, { code: "iMicro" }];
   if (form === "cream") return [{ code: "iPhSemi" }, { code: "iVisc" }, { code: "iDroplet" }, { code: "iPhase" }, { code: "iIvrt" }, { code: "iAet" }];
@@ -479,7 +506,7 @@ function stepNotes(form: DosageForm, route: Route): Note[] {
   if (form === "inj_sol") {
     return route === "ts"
       ? [{ code: "stCompound" }, { code: "stFilter" }, { code: "stFill" }, { code: "stSeal" }, { code: "stAutoclave" }, { code: "stInspect" }]
-      : [{ code: "stCompound" }, { code: "stFilter" }, { code: "stGradeA" }, { code: "stSeal" }, { code: "stInspect" }];
+      : [{ code: "stCompound" }, { code: "stFilter" }, { code: "stGradeA" }, { code: "stFill" }, { code: "stSeal" }, { code: "stInspect" }];
   }
   if (form === "oral_sol") return [{ code: "stDissolve" }, { code: "stQs" }, { code: "stFilterLiq" }, { code: "stFillLiq" }];
   if (form === "oral_susp") return [{ code: "stWet" }, { code: "stSusVehicle" }, { code: "stHomogenize" }, { code: "stFillLiq" }];
@@ -488,8 +515,17 @@ function stepNotes(form: DosageForm, route: Route): Note[] {
   return [{ code: "stMelt" }, { code: "stLevigate" }, { code: "stCoolOint" }, { code: "stFillSemi" }];
 }
 
-function containerNote(form: DosageForm, fillMl: number, packG: number, multiDose?: boolean): Note {
-  if (form === "inj_sol" || form === "lyo") return { code: "cVial", values: { v: fillMl } };
+function containerNote(form: DosageForm, fillMl: number, packG: number, multiDose?: boolean, vialMl?: number): Note {
+  if (form === "lyo") {
+    return vialMl && vialMl > 0
+      ? { code: "cLyoVial", values: { fill: fillMl, v: vialMl } }
+      : { code: "cLyoVialNeed", values: { fill: fillMl } };
+  }
+  if (form === "inj_sol") {
+    return vialMl && vialMl > 0
+      ? { code: "cVial", values: { fill: fillMl, v: vialMl } }
+      : { code: "cVialNeed", values: { fill: fillMl } };
+  }
   if (form === "oph_sol") return { code: multiDose ? "cOphMulti" : "cOphPf", values: { v: fillMl } };
   if (form === "oral_sol" || form === "oral_susp") return { code: "cBottle", values: { v: fillMl } };
   return { code: "cTube", values: { g: packG } };
@@ -501,7 +537,14 @@ function riskNotes(input: Input, route: Route, keys: Set<string>, roles: Set<Rol
   const flags = input.flags;
   if (isSterile(input.form)) {
     return [
-      risk("sterility", [...when(route === "af" || route === "lyo", "rAseptic"), ...when(route === "ts" && (flags.heat || flags.hydrolysable), "rTsDeg")], [...when(route === "ts", "rTsOk")]),
+      risk(
+        "sterility",
+        [
+          ...when(route === "ts" && (flags.heat || flags.hydrolysable), "rTsDeg"),
+          ...when(input.multiDose === true && !roles.has("pre") && input.form !== "oph_sol", "rNoPre"),
+        ],
+        [...when(route === "af" || route === "lyo", "rAseptic"), ...when(route === "ts", "rTsOk")],
+      ),
       risk("degradation", [...when(flags.hydrolysable && route === "ts", "rTsDeg"), ...when(flags.oxidizable && !roles.has("aox"), "rNeedAox")], [...when(flags.oxidizable, "rOx"), ...when(flags.hydrolysable, "rMoisture")]),
       ...(input.form === "oph_sol" ? [] : [risk("particulates", [], [...when(true, "rParticulate")]), risk("endotoxin", [], [...when(true, "rEndotoxin")])]),
       ...(input.form === "lyo" ? [risk("cake", [...when(!roles.has("bulk") && !roles.has("lyo"), "rNoCake")], [...when(true, "rCollapse")])] : []),

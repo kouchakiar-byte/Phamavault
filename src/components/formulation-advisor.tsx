@@ -156,7 +156,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const [form, setForm] = useState<DosageForm>("ir");
   const [fillMl, setFillMl] = useState("2");
   const [packG, setPackG] = useState("30");
-  const [multiDose, setMultiDose] = useState(false);
+  const [presentation, setPresentation] = useState<"" | "single" | "multi">("");
+  const [overfillMl, setOverfillMl] = useState("");
+  const [processLossPct, setProcessLossPct] = useState("");
+  const [vialMl, setVialMl] = useState("");
   const [admin, setAdmin] = useState<NonNullable<Input["admin"]>>("iv");
   const [subcoatGain, setSubcoatGain] = useState("2.5");
   const [entericGain, setEntericGain] = useState("10");
@@ -204,7 +207,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     route: routeSel || null,
     fillMl: numIn(fillMl),
     packG: numIn(packG),
-    multiDose,
+    multiDose: presentation === "" ? undefined : presentation === "multi",
+    overfillMl: overfillMl.trim() === "" ? undefined : numIn(overfillMl),
+    processLossPct: processLossPct.trim() === "" ? undefined : numIn(processLossPct),
+    vialMl: vialMl.trim() === "" ? undefined : numIn(vialMl),
     admin,
     subcoatGain: numIn(subcoatGain) ?? 2.5,
     entericGain: numIn(entericGain) ?? 10,
@@ -277,7 +283,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     else if (nextForm === "inj_sol" || nextForm === "lyo") setFillMl("2");
     if (preferred?.packG) setPackG(String(preferred.packG));
     if (hit.admin) setAdmin(hit.admin);
-    setMultiDose(Boolean(hit.multiDose));
+    setPresentation(hit.multiDose === true ? "multi" : hit.multiDose === false ? "single" : "");
     setFlags(nextFlags);
     setRouteSel(hit.recommendedRoute ?? "");
     const text = hit.inactiveIngredients.join(", ");
@@ -330,13 +336,20 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     if (next === "oph_sol") setFillMl("5");
     else if (next === "oral_sol" || next === "oral_susp") setFillMl("100");
     else if (next === "inj_sol" || next === "lyo") setFillMl("2");
+    setPresentation("");
+    setVialMl("");
   };
   const apiName = api || t.apiRow[locale];
 
   function copyTable() {
     if (!result) return;
-    const lines = [["Component", "Function", "% w/w", "mg/unit", "kg/batch"].join("\t")];
-    for (const r of result.rows) lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(r.pct), num(r.mg), num(r.kg, 3)].join("\t"));
+    const sterileOut = isSterile(form);
+    const fill = result.fillMl && result.fillMl > 0 ? result.fillMl : 0;
+    const lines = [["Component", "Function", sterileOut ? "mg/mL" : "% w/w", "mg/unit", "kg/batch"].join("\t")];
+    for (const r of result.rows) {
+      const conc = sterileOut && fill > 0 ? r.mg / fill : r.pct;
+      lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(conc), num(r.mg), num(r.kg, 3)].join("\t"));
+    }
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -455,11 +468,29 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 <input id="fa-pack" type="number" min="0" step="1" className="field-input" value={packG} onChange={(e) => setPackG(e.target.value)} />
               </Field>
             )}
-            {(form === "inj_sol" || form === "oph_sol") && (
-              <label className="flex items-center gap-2 text-sm font-medium text-vault-900">
-                <input type="checkbox" className="size-4 accent-molecule-600" checked={multiDose} onChange={(e) => setMultiDose(e.target.checked)} />
-                {t.multiDose[locale]}
-              </label>
+            {isSterile(form) && (
+              <Field label={t.presentation[locale]} htmlFor="fa-presentation">
+                <select id="fa-presentation" className="field-input" value={presentation} onChange={(e) => setPresentation(e.target.value as "" | "single" | "multi")}>
+                  <option value="">{t.presentationPick[locale]}</option>
+                  <option value="single">{t.singleDose[locale]}</option>
+                  <option value="multi">{t.multiDose[locale]}</option>
+                </select>
+              </Field>
+            )}
+            {isSterile(form) && (
+              <Field label={t.overfillMl[locale]} htmlFor="fa-overfill">
+                <input id="fa-overfill" type="number" min="0" step="0.01" className="field-input" value={overfillMl} onChange={(e) => setOverfillMl(e.target.value)} />
+              </Field>
+            )}
+            {isSterile(form) && (
+              <Field label={t.processLossPct[locale]} htmlFor="fa-loss">
+                <input id="fa-loss" type="number" min="0" step="0.1" className="field-input" value={processLossPct} onChange={(e) => setProcessLossPct(e.target.value)} />
+              </Field>
+            )}
+            {(form === "inj_sol" || form === "lyo") && (
+              <Field label={t.vialMl[locale]} htmlFor="fa-vial">
+                <input id="fa-vial" type="number" min="0" step="0.1" className="field-input" value={vialMl} onChange={(e) => setVialMl(e.target.value)} />
+              </Field>
             )}
             {form === "inj_sol" && (
               <Field label={t.admin[locale]} htmlFor="fa-admin">
@@ -626,6 +657,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
               <p className="mt-1 text-muted" dir="ltr">
                 {applied.formulationNotes}
               </p>
+              {!applied.amountsMg && isSterile(applied.dosageForm) && <p className="mt-1 text-amber-800">{t.refNeedVerify[locale]}</p>}
               <p className="mt-2 font-semibold text-vault-900">{t.refLinks[locale]}</p>
               <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 <a href={applied.links.dailymed} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
@@ -903,7 +935,11 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 ) : undefined
               }
             />
-            <Kpi label={t.apiLoad[locale]} value={`${num(result.apiPct, 1)}%`} sub={<bdi>{num(result.apiMg)} mg API</bdi>} />
+            <Kpi
+              label={isSterile(form) ? t.strengthMgMl[locale] : t.apiLoad[locale]}
+              value={isSterile(form) ? `${num(form === "lyo" ? result.apiMg : result.fillMl ? result.apiMg / result.fillMl : s, 2)} ${form === "lyo" ? "mg/vial" : "mg/mL"}` : `${num(result.apiPct, 1)}%`}
+              sub={<bdi>{num(result.apiMg)} mg API{isSterile(form) && result.fillMl ? ` · ${num(result.fillMl, 2)} mL` : ""}</bdi>}
+            />
             {result.capsule ? (
               <Kpi label={t.capsuleSize[locale]} value={`#${result.capsule.size}`} sub={fmt(t.capsuleNote[locale], { v: result.capsule.volume, s: result.capsule.size, f: result.capsule.fill })} />
             ) : result.tooling ? (
@@ -959,7 +995,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                       <th>{t.component[locale]}</th>
                       <th>{t.role[locale]}</th>
                       <th>{t.grade[locale]}</th>
-                      <th>% w/w</th>
+                      <th>{isSterile(form) ? t.mgMl[locale] : "% w/w"}</th>
                       <th>{t.mg[locale]}</th>
                       <th>{t.kg[locale]}</th>
                       <th>{t.range[locale]}</th>
@@ -990,7 +1026,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                           <td className="num">
                             {r.qs && <span className="me-1 text-xs text-muted">{t.qs[locale]}</span>}
                             {r.removed && <span className="me-1 text-xs text-muted">{t.removed[locale]}</span>}
-                            {num(r.pct)}
+                            {isSterile(form) && result.fillMl ? num(r.mg / result.fillMl) : num(r.pct)}
                           </td>
                           <td className="num">{num(r.mg)}</td>
                           <td className="num">{input.units ? num(r.kg, 3) : "–"}</td>
@@ -1303,7 +1339,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                         ? `${num(r.weight, 0)} mg · ${t.load[locale]} ${num(r.load, 1)}%`
                         : isSemiSolid(form)
                           ? `${num(result.packG ?? r.weight, 0)} g`
-                          : `${num(result.fillMl ?? r.weight, 1)} mL · ${num(result.apiPct, 1)}%`}
+                          : `${num(result.fillMl ?? r.weight, 1)} mL · ${num(form === "lyo" ? result.apiMg : result.fillMl ? result.apiMg / result.fillMl : 0, 2)} ${form === "lyo" ? "mg/vial" : "mg/mL"}`}
                     </p>
                     <p className="mt-4 text-xs font-bold text-emerald-700">{t.pros[locale]}</p>
                     <ul className="mt-1 space-y-1 text-sm leading-relaxed">

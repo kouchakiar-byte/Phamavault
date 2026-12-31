@@ -6,7 +6,7 @@
  * storage are taken only from those official texts.
  */
 
-import { referenceProducts, type ReferenceKind, type ReferenceLinks, type ReferenceProduct, type ReferenceStrength } from "../data/reference-products.ts";
+import { linksFor, referenceProducts, type ReferenceApplication, type ReferenceKind, type ReferenceLinks, type ReferenceProduct, type ReferenceStrength } from "../data/reference-products.ts";
 import type { DosageForm, Flags, Route } from "./formulation-advisor.ts";
 
 export type { ReferenceLinks, ReferenceProduct, ReferenceStrength };
@@ -115,15 +115,13 @@ export function searchCurated(query: string): ReferenceProduct[] {
   return scored.map((x) => x.p);
 }
 
-const linksFor = (brand: string, generic: string, kind: ReferenceKind, setId?: string): ReferenceLinks => ({
-  dailymed: setId ? `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${encodeURIComponent(setId)}` : `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${encodeURIComponent(brand || generic)}`,
-  fdaLabel: `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(`openfda.brand_name:"${brand}"`)}&limit=1`,
-  emaSmpc: `https://www.ema.europa.eu/en/search?search_api_fulltext=${encodeURIComponent(brand || generic)}`,
-  patents: `https://patents.google.com/?q=${encodeURIComponent(`${brand} ${generic}`.trim())}`,
-  ...(kind === "small-molecule"
-    ? { orangeBook: `https://www.accessdata.fda.gov/scripts/cder/ob/search_product.cfm?generic_name=${encodeURIComponent(generic)}` }
-    : { purpleBook: `https://purplebooksearch.fda.gov/index.cfm?event=advancedsearch&query=${encodeURIComponent(generic)}` }),
-});
+function applicationOf(raw: string | undefined): ReferenceApplication | undefined {
+  const app = (raw ?? "").toUpperCase();
+  if (app.startsWith("BLA")) return "BLA";
+  if (app.startsWith("ANDA")) return "ANDA";
+  if (app.startsWith("NDA")) return "NDA";
+  return undefined;
+}
 
 const first = (v: unknown): string => (Array.isArray(v) ? String(v[0] ?? "") : typeof v === "string" ? v : "");
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === "string" ? [v] : []);
@@ -188,7 +186,7 @@ export function inferFlags(input: { description?: string; storage?: string; gene
 
 export function recommendedRoute(form: DosageForm, flags: Partial<Flags>): Route | undefined {
   if (form === "lyo") return "lyo";
-  if (form === "oph_sol") return "af";
+  if (form === "oph_sol") return flags.heat || flags.hydrolysable || flags.oxidizable || flags.moisture ? "af" : "ts";
   if (form === "inj_sol") return flags.heat || flags.hydrolysable || flags.oxidizable ? "af" : "ts";
   if (form === "er" || form === "dr" || form === "ir" || form === "fc") return "wg";
   return undefined;
@@ -242,7 +240,14 @@ export function parseOpenFdaRecord(rec: Record<string, unknown>): ReferenceHit |
   const storage = list(rec.storage_and_handling).join(" ") || list(rec.how_supplied).join(" ");
   const flags = inferFlags({ description, storage, generic, form });
   const kind = kindOf(generic, description);
+  const application = applicationOf(first(of.application_number));
   const setId = typeof rec.set_id === "string" ? rec.set_id : undefined;
+  const presentationBlob = `${description} ${dosageForms} ${list(rec.how_supplied).join(" ")}`.toLowerCase();
+  const multiDose = /multi[- ]dose|multiple[- ]dose/.test(presentationBlob) && !/single[- ]dose/.test(presentationBlob)
+    ? true
+    : /single[- ]dose/.test(presentationBlob) && !/multi[- ]dose|multiple[- ]dose/.test(presentationBlob)
+      ? false
+      : undefined;
   const strengths = parseStrengths(`${dosageForms} ${description}`, form).filter((s, i, all) => all.findIndex((x) => x.label === s.label) === i);
   const ph = description.match(/pH(?: of)?(?: approximately| about)?\s*([0-9.]+(?:\s*(?:to|–|-)\s*[0-9.]+)?)/i)?.[1];
   return {
@@ -251,8 +256,10 @@ export function parseOpenFdaRecord(rec: Record<string, unknown>): ReferenceHit |
     genericName: generic || brand,
     aliases: [],
     kind,
+    application,
     dosageForm: form,
     route: route.join(" / ") || "See label",
+    multiDose,
     strengths: strengths.length ? strengths : [{ label: "See label", advisorStrength: 0 }],
     inactiveIngredients: inactive,
     phRange: ph,
@@ -266,7 +273,12 @@ export function parseOpenFdaRecord(rec: Record<string, unknown>): ReferenceHit |
     source: "FDA openFDA drug label (SPL)",
     sourceRevision: typeof rec.effective_time === "string" ? rec.effective_time.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") : undefined,
     setId,
-    links: linksFor(brand || generic, generic || brand, kind, setId),
+    links: application ? linksFor(brand || generic, generic || brand, application, setId) : {
+      dailymed: setId ? `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${encodeURIComponent(setId)}` : `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${encodeURIComponent(brand || generic)}`,
+      fdaLabel: `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(`openfda.brand_name:"${brand || generic}"`)}&limit=1`,
+      emaSmpc: `https://www.ema.europa.eu/en/search?search_api_fulltext=${encodeURIComponent(brand || generic)}`,
+      patents: `https://patents.google.com/?q=${encodeURIComponent(`${brand} ${generic}`.trim())}`,
+    },
     origin: "openfda",
     live: true,
   };

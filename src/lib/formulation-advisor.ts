@@ -165,8 +165,14 @@ export type Input = {
   fillMl?: number;
   /** Pack weight, g (semi-solids). */
   packG?: number;
-  /** Multi-dose presentation (preservative rules). */
+  /** Multi-dose presentation (preservative rules). Omit until the user selects single-dose or multi-dose. */
   multiDose?: boolean;
+  /** USP <1151> / labelled excess fill volume, mL. Omit until entered; do not invent a default. */
+  overfillMl?: number;
+  /** Process-loss allowance, % of filled volume (filter, tank and line hold-up). Omit until entered. */
+  processLossPct?: number;
+  /** Nominal vial or container capacity, mL. Must exceed fill volume for lyophilized products. */
+  vialMl?: number;
   /** Parenteral administration route (preservative prohibitions). */
   admin?: "iv" | "im" | "sc" | "ith" | "epi";
   /** Delayed-release subcoat weight gain, %. */

@@ -31,7 +31,34 @@ describe("reference brand lookup", () => {
       assert.equal(m.inferredFlags.heat, true);
       assert.equal(m.amountsMg?.["sodium chloride"], 8.2);
       assert.equal(m.amountsMg?.["sodium phosphate dibasic heptahydrate"], 1.4);
+      assert.equal(m.multiDose, false);
+      assert.equal(m.application, "NDA");
+      assert.ok(m.links.orangeBook);
+      assert.equal(m.links.purpleBook, undefined);
     }
+  });
+
+  it("keeps Mounjaro multi-dose as a separate labelled composition", () => {
+    const hits = searchCurated("Mounjaro");
+    const multi = hits.find((h) => h.id === "mounjaro-multi");
+    assert.ok(multi);
+    assert.equal(multi!.multiDose, true);
+    assert.ok(multi!.inactiveIngredients.includes("benzyl alcohol"));
+    assert.ok(multi!.inactiveIngredients.includes("phenol"));
+    assert.ok(multi!.inactiveIngredients.includes("glycerin"));
+    assert.equal(multi!.amountsMg?.["benzyl alcohol"], 9);
+    assert.equal(multi!.strengths.find((s) => s.label.startsWith("5 mg"))?.fillMl, 2.4);
+  });
+
+  it("sends BLA biologics to the Purple Book and NDA products to the Orange Book", () => {
+    const humira = searchCurated("Humira")[0];
+    const lovenox = searchCurated("Lovenox")[0];
+    assert.equal(humira.application, "BLA");
+    assert.ok(humira.links.purpleBook);
+    assert.equal(humira.links.orangeBook, undefined);
+    assert.equal(lovenox.application, "NDA");
+    assert.ok(lovenox.links.orangeBook);
+    assert.equal(lovenox.links.purpleBook, undefined);
   });
 
   it("returns curated hits without a live network call", async () => {
@@ -57,6 +84,8 @@ describe("reference brand lookup", () => {
     assert.ok(hit!.inactiveIngredients.some((x) => /histidine/i.test(x)));
     assert.equal(hit!.inferredFlags.heat, true);
     assert.equal(hit!.recommendedRoute, "af");
+    assert.equal(hit!.links.orangeBook, undefined);
+    assert.equal(hit!.links.purpleBook, undefined);
     assert.equal(hit!.links.dailymed.includes("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"), true);
     assert.equal(hit!.sourceRevision, "2024-01-15");
   });
