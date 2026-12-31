@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { beautyArticles } from "@/content/beauty-articles";
 import { freeHandbooks } from "@/content/free-handbooks";
 import { sections } from "@/content/sections";
 import { calculationPath, calculations, calculationsReviewed } from "@/content/calculations";
@@ -21,6 +22,9 @@ function lastModifiedFor(path: string): string | undefined {
   if (path === "references" || path.startsWith("references/")) return dates.references;
   if (path === "tools" || path.startsWith("tools/")) return calculationsReviewed;
   if (path === "questions" || path.startsWith("questions/")) return questionsWritten;
+  if (path === "beauty") return beautyArticles.reduce((max, article) => (article.date > max ? article.date : max), beautyArticles[0]?.date ?? "") || undefined;
+  const beauty = beautyArticles.find((article) => path === `beauty/${article.slug}`);
+  if (beauty) return beauty.date;
   return undefined;
 }
 
@@ -28,6 +32,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // `fa`: Persian-only pages, listed once at their Persian address.
   const entries: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; fa?: boolean }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
+    { path: "beauty", priority: 0.8, changeFrequency: "weekly", fa: true },
+    ...beautyArticles.map((article) => ({ path: `beauty/${article.slug}`, priority: 0.7, changeFrequency: "monthly" as const, fa: true })),
     ...["references", "references/general-chapters", "regulatory/bioequivalence", "regulatory/ctd", "regulatory/api", "regulatory/development", "regulatory/stability", "regulatory/impurities", "regulatory/methods", "regulatory/lifecycle", "qc/specifications-physicochemical", "qc/analytical-methods", "qc/impurities", "qc/stability", "qc/microbiology-sterile", "qc/lab-operations", "formulation/compatibility", "materials/salt-forms", "materials/solubility", "qa/forms", "tools", "ai", "free-handbooks", "pharmacy/leaflets", "pharmacy/pediatric-dose", "pharmacy/supplements", "coa-review", "coa-builder", "questions", "interview", "lab-brands"].map((path) => ({ path, priority: 0.9, changeFrequency: "weekly" as const })),
     ...freeHandbooks.map((h) => ({ path: `free-handbooks/${h.slug}`, priority: 0.8, changeFrequency: "monthly" as const })),
     ...sections
