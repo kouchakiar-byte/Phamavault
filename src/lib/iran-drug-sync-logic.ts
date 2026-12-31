@@ -9,8 +9,8 @@ export const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Pages of an empty-term listing before the sync stops and refuses to mark anything withdrawn. */
 export const LIST_PAGE_CAP = 800;
-/** Pages of one generic name. One hundred products fit on a page, so this holds a large INN. */
-export const NAME_PAGE_CAP = 30;
+/** Pages of one generic name. The register gives ten products a page, so this holds a large INN. */
+export const NAME_PAGE_CAP = 60;
 
 export type PageDecision = "next" | "end" | "stuck" | "empty";
 

@@ -4,6 +4,8 @@ import { beautyMagazine, comingSoonLabel, navGroupHref, navGroups, navItemHref, 
 import { getLocale } from "@/i18n/locale";
 import { href } from "@/lib/paths";
 import { contactLabels, legalNav } from "@/content/legal";
+import { ingredientPagesCopy } from "@/content/ingredient-pages";
+import { questionsCopy } from "@/content/questions";
 import { BrandName } from "./brand";
 import { EnamadSeal } from "./enamad-seal";
 import { Logo } from "./logo";
@@ -52,6 +54,16 @@ export async function SiteFooter() {
                 <li>
                   <Link href={href(locale, "#enterprise")} className="inline-block py-1 hover:text-molecule-400">
                     {copy.nav.enterprise[locale]}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={href(locale, ingredientPagesCopy.path)} className="inline-block py-1 hover:text-molecule-400">
+                    {ingredientPagesCopy.title[locale]}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={href(locale, "questions")} className="inline-block py-1 hover:text-molecule-400">
+                    {questionsCopy.title[locale]}
                   </Link>
                 </li>
               </ul>

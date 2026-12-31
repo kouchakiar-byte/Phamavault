@@ -9,7 +9,8 @@
 import type { Pool, PoolClient } from "pg";
 import { databaseConfigured, db, transaction } from "./db";
 import { seedTerms } from "./drug-names";
-import { fetchIrcDrugs, IRC_ORIGIN, IRC_PAGE_SIZE, saveIranProducts, supplementIranName, type IranDrug } from "./iran-drugs";
+import { fetchRegister, saveIranProducts, supplementIranName, type IranDrug } from "./iran-drugs";
+import { NFI_ORIGIN, NFI_PAGE_SIZE } from "./nfi-api";
 import {
   afterDiscoveryProbe,
   decidePage,
@@ -30,7 +31,7 @@ const CAP_NOTE = "Stopped at the page cap, so no product was marked withdrawn. R
 type Sql = Pool | PoolClient;
 
 type Pull =
-  | { ok: true; drugs: IranDrug[]; unreadable: boolean }
+  | { ok: true; drugs: IranDrug[]; last: boolean; unreadable: boolean }
   | { ok: false; status: number | null; error: unknown };
 
 type Run = { cp: SyncCheckpoint };
@@ -158,7 +159,7 @@ async function discover(id: string, state: Run, seen: Set<string>): Promise<"fai
 /** One empty-term page. "continue" means the name walk should start. */
 async function probe(id: string, state: Run, seen: Set<string>, term: string, page: number): Promise<"failed" | "done" | "continue" | "list-more"> {
   const pulled = await pull(id, state, term, page);
-  const decision = pulled.ok ? decidePage(pulled.drugs, IRC_PAGE_SIZE, seen) : null;
+  const decision = pulled.ok ? decidePage(pulled.drugs, NFI_PAGE_SIZE, seen) : null;
   const outcome = afterDiscoveryProbe({
     ok: pulled.ok,
     status: pulled.ok ? null : pulled.status,
@@ -196,7 +197,7 @@ async function runList(id: string, state: Run, seen: Set<string>): Promise<boole
       await fail(id, state.cp, new Error("register page could not be read"));
       return false;
     }
-    const decision = decidePage(pulled.drugs, IRC_PAGE_SIZE, seen);
+    const decision = decidePage(pulled.drugs, NFI_PAGE_SIZE, seen);
     if (decision === "stuck") {
       await fail(id, state.cp, new Error("register repeated a page; keeping the previous snapshot"));
       return false;
@@ -224,6 +225,8 @@ async function runNames(id: string, state: Run, seen: Set<string>): Promise<bool
 /** Every page of one generic name. The checkpoint moves to the next name when the name is done. */
 async function readName(id: string, state: Run, seen: Set<string>, term: string, tagSync: boolean): Promise<"ok" | "failed"> {
   let found = 0;
+  // Repeats are judged within this name: a combination was often stored under another name already.
+  const own = new Set<string>();
   while (!overPageCap(state.cp.namePage, NAME_PAGE_CAP)) {
     const page = state.cp.namePage;
     const pulled = await pull(id, state, term, page);
@@ -235,8 +238,11 @@ async function readName(id: string, state: Run, seen: Set<string>, term: string,
       await fail(id, state.cp, new Error(`register page for ${term} could not be read`));
       return "failed";
     }
-    const decision = decidePage(pulled.drugs, IRC_PAGE_SIZE, seen);
+    // An unreadable record on a full page does not make it the last page.
+    const read = decidePage(pulled.drugs, NFI_PAGE_SIZE, own);
+    const decision = pulled.last ? (read === "next" ? "end" : read) : read === "end" ? "next" : read;
     if (decision === "empty" || decision === "stuck") break;
+    for (const drug of pulled.drugs) own.add(drug.productCode);
     found += pulled.drugs.filter((drug) => drug.productCode && !seen.has(drug.productCode)).length;
     const stop = decision === "end";
     const next: SyncCheckpoint = stop
@@ -263,7 +269,8 @@ async function pull(id: string, state: Run, term: string, page: number): Promise
     await touch(id, state.cp);
     await pace();
     try {
-      return { ok: true, ...(await fetchIrcDrugs(term, page)) };
+      const { drugs, last } = await fetchRegister(term, page);
+      return { ok: true, drugs, last, unreadable: false };
     } catch (error) {
       const { status, code } = (error ?? {}) as { status?: unknown; code?: string };
       const transient = [502, 503, 504].includes(Number(status)) ||
@@ -392,7 +399,7 @@ async function describeFailure(error: unknown): Promise<string> {
   const message = error instanceof Error ? error.message : String(error);
   const lines = [`${status ? `HTTP ${status}` : (code ?? "error")}: ${message}`];
   try {
-    lines.push(...(await diagnose(new URL(IRC_ORIGIN).hostname)));
+    lines.push(...(await diagnose(new URL(NFI_ORIGIN).hostname)));
   } catch (diagnoseError) {
     lines.push(`diagnose failed: ${diagnoseError instanceof Error ? diagnoseError.message : String(diagnoseError)}`);
   }
