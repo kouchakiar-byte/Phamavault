@@ -19,7 +19,7 @@ export type ClassId =
   | "strong3a4" | "mod3a4" | "inducer" | "statin3a4" | "statin"
   | "qt" | "acei" | "arb" | "kSparing" | "potassium" | "thiazide" | "loop"
   | "nitrate" | "pde5" | "alpha" | "betaBlocker" | "ndhp"
-  | "fluoroquinolone" | "tetracycline" | "cation" | "corticosteroid"
+  | "fluoroquinolone" | "tetracycline" | "cation" | "mgAlFeZn" | "corticosteroid"
   | "sulfonylurea" | "insulin" | "oc" | "ppi" | "cyp2d6Inh" | "cyp1a2Inh"
   | "triptan" | "sympathomimetic" | "contrast" | "carbapenem" | "calcineurin"
   | "glp1" | "sglt2";
@@ -79,6 +79,7 @@ export const classNames: Record<ClassId, Bi> = {
   ndhp: bi("Non-dihydropyridine calcium-channel blockers", "مسدودکننده‌های کانال کلسیم غیردی‌هیدروپیریدینی"),
   fluoroquinolone: bi("Fluoroquinolones", "فلوروکینولون‌ها"),
   tetracycline: bi("Tetracyclines", "تتراسایکلین‌ها"),
+  mgAlFeZn: bi("Magnesium, aluminium, iron or zinc", "منیزیم، آلومینیوم، آهن یا روی"),
   cation: bi("Antacids and polyvalent cations (Ca, Mg, Al, Fe, Zn)", "آنتی‌اسیدها و کاتیون‌های چندظرفیتی (کلسیم، منیزیم، آلومینیوم، آهن، روی)"),
   corticosteroid: bi("Systemic corticosteroids", "کورتیکواستروئیدهای سیستمیک"),
   sulfonylurea: bi("Sulfonylureas", "سولفونیل‌اوره‌ها"),
@@ -265,11 +266,11 @@ export const drugs: Drug[] = [
   d("ondansetron", "Ondansetron", "اندانسترون", ["qt"]),
   d("domperidone", "Domperidone", "دومپریدون", ["qt"]),
   d("metoclopramide", "Metoclopramide", "متوکلوپرامید", []),
-  d("antacid", "Antacids (aluminium/magnesium hydroxide)", "آنتی‌اسیدها (آلومینیوم/منیزیم هیدروکساید)", ["cation"], ["آنتی اسید", "آلومینیوم ام جی", "aluminium hydroxide", "magnesium hydroxide"]),
+  d("antacid", "Antacids (aluminium/magnesium hydroxide)", "آنتی‌اسیدها (آلومینیوم/منیزیم هیدروکساید)", ["cation", "mgAlFeZn"], ["آنتی اسید", "آلومینیوم ام جی", "aluminium hydroxide", "magnesium hydroxide"]),
   d("calcium", "Calcium carbonate / calcium supplements", "کلسیم کربنات / مکمل کلسیم", ["cation"], ["calcium carbonate", "کلسیم", "کربنات کلسیم"]),
-  d("iron", "Iron (ferrous sulfate and other salts)", "آهن (فروس سولفات و سایر نمک‌ها)", ["cation"], ["ferrous sulfate", "فروس سولفات", "آهن"]),
-  d("zinc", "Zinc supplements", "مکمل روی (زینک)", ["cation"], ["zinc sulfate", "زینک", "زینک سولفات"]),
-  d("magnesium", "Magnesium supplements", "مکمل منیزیم", ["cation"], ["magnesium", "منیزیم"]),
+  d("iron", "Iron (ferrous sulfate and other salts)", "آهن (فروس سولفات و سایر نمک‌ها)", ["cation", "mgAlFeZn"], ["ferrous sulfate", "فروس سولفات", "آهن"]),
+  d("zinc", "Zinc supplements", "مکمل روی (زینک)", ["cation", "mgAlFeZn"], ["zinc sulfate", "زینک", "زینک سولفات"]),
+  d("magnesium", "Magnesium supplements", "مکمل منیزیم", ["cation", "mgAlFeZn"], ["magnesium", "منیزیم"]),
   // Endocrine
   d("metformin", "Metformin", "متفورمین", []),
   d("semaglutide", "Semaglutide (Ozempic, Rybelsus)", "سماگلوتاید (اوزمپیک، ریبلسوس)", ["glp1"], ["ozempic", "rybelsus", "wegovy", "اوزمپیک"]),
@@ -315,6 +316,31 @@ const r = (
   id: string, a: Ref, b: Ref, severity: Severity, topic: string,
   effect: [string, string], mechanism: [string, string], management: [string, string],
 ): Rule => ({ id, a, b, severity, topic, effect: bi(...effect), mechanism: bi(...mechanism), management: bi(...management) });
+
+// Shared by both checkers. Oral tablet label intervals refer to the antibiotic.
+// Calcium alone is not covered by the moxifloxacin or levofloxacin instruction.
+export const oralQuinolones = [
+  { id: "ciprofloxacin", name: bi("Ciprofloxacin", "سیپروفلوکساسین"), before: 2, after: 6, calcium: true },
+  { id: "levofloxacin", name: bi("Levofloxacin", "لووفلوکساسین"), before: 2, after: 2, calcium: false },
+  { id: "moxifloxacin", name: bi("Moxifloxacin", "موکسی‌فلوکساسین"), before: 4, after: 8, calcium: false },
+  { id: "ofloxacin", name: bi("Ofloxacin", "افلوکساسین"), before: 2, after: 2, calcium: true },
+] as const;
+
+export const quinoloneTiming = ({ name, before, after }: typeof oralQuinolones[number]): Bi => bi(
+  `Take oral ${name.en} at least ${before} hours before or ${after} hours after the mineral product.`,
+  `${name.fa} خوراکی دست‌کم ${before} ساعت قبل یا ${after} ساعت بعد از فرآورده حاوی املاح مصرف شود.`,
+);
+export const quinoloneEffect = bi("Minerals may reduce oral antibiotic absorption and compromise treatment.", "املاح ممکن است جذب آنتی‌بیوتیک خوراکی را کاهش دهند و اثر درمان را کم کنند.");
+
+// VFEND label §4 and Lau et al. (PMID 20980920), respectively.
+export const sjwVoriconazole = {
+  effect: bi("St John's wort can markedly lower voriconazole levels and cause treatment failure.", "علف چای می‌تواند سطح وریکونازول را به‌شدت کاهش دهد و باعث شکست درمان شود."),
+  action: bi("Contraindicated. If already taking both, contact the prescriber immediately. Do not adjust treatment yourself.", "مصرف هم‌زمان ممنوع است. در صورت مصرف هم‌زمان فوراً با پزشک تجویزکننده تماس بگیرید و درمان را خودسرانه تغییر ندهید."),
+};
+export const sjwClopidogrel = {
+  effect: bi("A small study in low responders found stronger platelet inhibition with St John's wort. Bleeding risk may increase.", "در یک مطالعه کوچک روی افراد کم‌پاسخ به کلوپیدوگرل، علف چای مهار پلاکت‌ها را بیشتر کرد. خطر خونریزی ممکن است افزایش یابد."),
+  action: bi("Consult the prescriber before combining. Do not stop clopidogrel on your own.", "پیش از مصرف هم‌زمان با پزشک تجویزکننده مشورت کنید. کلوپیدوگرل را خودسرانه قطع نکنید."),
+};
 
 export const rules: Rule[] = [
   // ---------- Bleeding ----------
@@ -768,10 +794,12 @@ export const rules: Rule[] = [
     ["Patient should be stable on the alpha-blocker first; start the PDE-5 inhibitor at the lowest dose (sildenafil 25 mg).", "بیمار ابتدا روی آلفابلاکر پایدار باشد؛ مهارکننده PDE-5 با کمترین دوز (سیلدنافیل 25 میلی‌گرم) شروع شود."]),
 
   // ---------- Absorption ----------
-  r("fq-cation", "c:fluoroquinolone", "c:cation", "moderate", "absorption",
-    ["Antibiotic absorption falls by up to 90%: treatment failure.", "جذب آنتی‌بیوتیک تا 90 درصد کاهش: شکست درمان."],
-    ["Chelation with polyvalent cations in the gut.", "تشکیل کمپلکس (کلاته) با کاتیون‌های چندظرفیتی در روده."],
-    ["Take the fluoroquinolone at least 2 hours before or 6 hours after the cation product.", "فلوروکینولون دست‌کم 2 ساعت قبل یا 6 ساعت بعد از فرآورده حاوی کاتیون مصرف شود."]),
+  ...oralQuinolones.map((q): Rule => ({
+    id: q.id === "ciprofloxacin" ? "fq-cation" : `fq-${q.id}`,
+    a: `d:${q.id}`, b: q.calcium ? "c:cation" : "c:mgAlFeZn", severity: "major", topic: "absorption",
+    effect: quinoloneEffect, management: quinoloneTiming(q),
+    mechanism: bi("Chelation with polyvalent cations in the gut.", "تشکیل کمپلکس با کاتیون‌های چندظرفیتی در روده."),
+  })),
   r("tc-cation", "c:tetracycline", "c:cation", "moderate", "absorption",
     ["Tetracycline absorption falls markedly.", "جذب تتراسایکلین به‌شدت کاهش می‌یابد."],
     ["Chelation with polyvalent cations.", "تشکیل کلاته با کاتیون‌های چندظرفیتی."],
@@ -924,6 +952,16 @@ export const rules: Rule[] = [
     ["Two NSAIDs together: more gastrointestinal and kidney harm with no gain in pain relief.", "دو NSAID همزمان: آسیب گوارشی و کلیوی بیشتر بدون افزایش اثر ضددرد."],
     ["Same mechanism (COX inhibition), so the adverse effects add up.", "سازوکار یکسان (مهار COX)؛ عوارض افزایشی است."],
     ["Use one NSAID only; add paracetamol if more analgesia is needed.", "فقط یک NSAID؛ برای ضددرد بیشتر، استامینوفن اضافه شود."]),
+  {
+    id: "sjw-voriconazole", a: "d:stjohns", b: "d:voriconazole", severity: "contraindicated", topic: "azole-levels",
+    effect: sjwVoriconazole.effect, management: sjwVoriconazole.action,
+    mechanism: bi("Enzyme induction accelerates voriconazole metabolism.", "القای آنزیمی متابولیسم وریکونازول را تسریع می‌کند."),
+  },
+  {
+    id: "sjw-clopidogrel", a: "d:stjohns", b: "d:clopidogrel", severity: "major", topic: "clopidogrel",
+    effect: sjwClopidogrel.effect, management: sjwClopidogrel.action,
+    mechanism: bi("Enzyme induction may increase activation of the prodrug clopidogrel.", "القای آنزیمی ممکن است تبدیل کلوپیدوگرل به متابولیت فعال را افزایش دهد."),
+  },
   r("rif-vori", "d:rifampicin", "d:voriconazole", "contraindicated", "azole-levels",
     ["Voriconazole levels fall by about 95%: treatment failure.", "سطح ووریکونازول حدود 95% کاهش می‌یابد: شکست درمان."],
     ["Strong induction of CYP2C19, 2C9 and 3A4.", "القای قوی CYP2C19، 2C9 و 3A4."],

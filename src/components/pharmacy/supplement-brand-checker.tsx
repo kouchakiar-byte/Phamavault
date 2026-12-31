@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, Plus, Search, X } from "lucide-react";
 import { GuestLimit } from "@/components/guest-limit";
 import { brandCheckCopy as t } from "@/content/supplement-brands";
@@ -12,6 +12,7 @@ import type { BrandSearch } from "@/lib/supplement-brands";
 import {
   duplicates,
   findInteractions,
+  hasDrugRules,
   hasRules,
   ingredient,
   ingredients,
@@ -48,35 +49,55 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   const [chosen, setChosen] = useState<Chosen[]>([]);
   const [patient, setPatient] = useState<Drug[]>([]);
 
-  const name = (p: BrandProduct) => (fa ? p.fa || p.en : p.en || p.fa) || t.manualName[locale];
+  const [drugText, setDrugText] = useState("");
+  const request = useRef<AbortController | null>(null);
+  const manualId = useRef(0);
+  const full = chosen.length >= MAX;
+
+  const name = (p: BrandProduct) => (fa ? p.fa || p.en : p.en || p.fa) || `${t.manualName[locale]} ${n(-p.id, locale)}`;
   const other = (p: BrandProduct) => (fa ? (p.fa ? p.en : "") : p.en ? p.fa : "");
+
+  const changeQuery = (text: string) => {
+    request.current?.abort();
+    setQuery(text);
+    setResult(null);
+    setWait(0);
+    setState("idle");
+  };
 
   const run = async (text: string) => {
     const q = text.trim();
-    if (q.length < 2) return;
-    setWait(0);
+    if (q.length < 2 || full) return;
+    changeQuery(text);
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
     setState("loading");
     try {
-      const res = await fetch(`/api/supplement-brands?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/supplement-brands?q=${encodeURIComponent(q)}`, { signal });
+      if (signal.aborted) return;
       if (res.status === 429) {
         setWait(Number(res.headers.get("Retry-After")) || 60);
         return setState("idle");
       }
       if (res.status === 403) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (signal.aborted) return;
         return setState(body.error === "guest" ? "guest" : "locked");
       }
       if (!res.ok) return setState("failed");
-      setResult((await res.json()) as BrandSearch);
+      const data = (await res.json()) as BrandSearch;
+      if (signal.aborted) return;
+      if (!Array.isArray(data.products) || data.term !== q) return setState("failed");
+      setResult(data);
       setState("idle");
     } catch {
-      setState("failed");
+      if (!signal.aborted) setState("failed");
     }
   };
 
   const choose = (product: BrandProduct) => {
-    setResult(null);
-    setQuery("");
+    changeQuery("");
     setChosen((list) => (list.length >= MAX || list.some((c) => c.product.id === product.id) ? list : [...list, { product, confirmed: product.ingredients, possible: product.possible }]));
   };
   const update = (id: number, change: (c: Chosen) => Chosen) => setChosen((list) => list.map((c) => (c.product.id === id ? change(c) : c)));
@@ -86,9 +107,12 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   const found = useMemo(() => findInteractions(contents, patient), [contents, patient]);
   const sure = found.filter((f) => f.confirmed);
   const guessed = found.filter((f) => !f.confirmed);
+  const missing = chosen.filter((c) => !c.product.topical && !c.confirmed.length && !c.possible.length);
+  const pending = Boolean(drugText.trim() || query.trim());
   const twice = duplicates(contents);
-  const clear = withoutFinding(patient, found);
-  const uncovered = [...new Set(contents.flatMap((c) => c.confirmed))].filter((id) => !hasRules(id));
+  const unsupported = patient.filter((drug) => !hasDrugRules(drug));
+  const clear = withoutFinding(patient.filter(hasDrugRules), found);
+  const uncovered = [...new Set(contents.flatMap((c) => [...c.confirmed, ...c.possible]))].filter((id) => !hasRules(id));
   const label = (id: string) => show(ingredient(id)[locale]);
 
   return (
@@ -111,12 +135,14 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
             autoComplete="off"
             className="field-input min-w-0 flex-1 text-base"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            maxLength={80}
+            disabled={full}
+            onChange={(e) => changeQuery(e.target.value)}
             placeholder={show(t.placeholder[locale])}
           />
           <button
             type="submit"
-            disabled={query.trim().length < 2 || state === "loading"}
+            disabled={full || query.trim().length < 2 || state === "loading"}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-molecule-600 px-6 py-2.5 font-semibold text-white hover:bg-molecule-700 disabled:opacity-60"
           >
             <Search className="size-4" aria-hidden="true" />
@@ -128,19 +154,22 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
             <button
               key={x}
               type="button"
-              onClick={() => {
-                setQuery(x);
-                void run(x);
-              }}
+              disabled={full}
+              onClick={() => void run(x)}
               className="rounded-full border border-line px-3 py-1 text-molecule-700 hover:border-molecule-400"
             >
               <bdi>{x}</bdi>
             </button>
           ))}
-          <button type="button" onClick={() => choose(manualProduct(-1 - chosen.length))} className="rounded-full border border-dashed border-molecule-400 px-3 py-1 font-semibold text-molecule-700">
+          <button type="button" disabled={full} onClick={() => choose(manualProduct(--manualId.current))} className="rounded-full border border-dashed border-molecule-400 px-3 py-1 font-semibold text-molecule-700">
             {t.manual[locale]}
           </button>
         </div>
+        {full && (
+          <p role="status" className="text-sm font-bold text-amber-900">
+            {fa ? `حداکثر ${MAX} فرآورده قابل بررسی است. برای افزودن مورد دیگر، یکی را حذف کنید.` : `At most ${MAX} products can be checked. Remove one to add another.`}
+          </p>
+        )}
         <p className="text-xs leading-relaxed text-muted">{show(t.coverage[locale])}</p>
       </form>
 
@@ -160,7 +189,8 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
             <ul className="max-h-96 divide-y divide-line overflow-y-auto">
               {result.products.map((p) => (
                 <li key={p.id}>
-                  <button type="button" onClick={() => choose(p)} className="w-full px-4 py-2.5 text-start hover:bg-molecule-50">
+                  <button type="button" disabled={chosen.some((c) => c.product.id === p.id)} onClick={() => choose(p)} className="w-full px-4 py-2.5 text-start hover:bg-molecule-50 disabled:opacity-60">
+                    {chosen.some((c) => c.product.id === p.id) && <span>{fa ? "قبلاً انتخاب شده" : "Already selected"}</span>}
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <b className="text-vault-900">
                         <bdi>{name(p)}</bdi>
@@ -214,7 +244,13 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
                       </p>
                     )}
                   </div>
-                  <button type="button" aria-label={t.remove[locale]} onClick={() => setChosen((list) => list.filter((x) => x !== c))} className="rounded-full border border-line p-1.5 text-muted hover:text-red-700">
+                  <button type="button" aria-label={t.remove[locale]} onClick={() => {
+                    setChosen((list) => list.filter((x) => x !== c));
+                    if (chosen.length === 1) {
+                      setPatient([]);
+                      setDrugText("");
+                    }
+                  }} className="rounded-full border border-line p-1.5 text-muted hover:text-red-700">
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -281,7 +317,7 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
               </article>
             ))}
           </div>
-          <PatientDrugs locale={locale} patient={patient} setPatient={setPatient} />
+          <PatientDrugs locale={locale} patient={patient} setPatient={setPatient} text={drugText} setText={setDrugText} />
         </section>
       )}
 
@@ -289,8 +325,29 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
         <section className="space-y-4" aria-live="polite">
           <h3 className="flex flex-wrap items-baseline gap-2 text-lg font-bold text-vault-900">
             {t.results[locale]}
-            <span className="text-sm font-semibold text-muted">{t.count[locale].replace("{n}", n(sure.length, locale))}</span>
+            {sure.length > 0 && <span className="text-sm font-semibold">{fa ? "بر اساس اجزای ثبت‌شده یا انتخابی" : "Recorded or selected ingredients"} ({n(sure.length, locale)})</span>}
+            {guessed.length > 0 && <span className="text-sm font-semibold text-amber-900">{fa ? "بر اساس اجزای احتمالی" : "Possible ingredients"} ({n(guessed.length, locale)})</span>}
           </h3>
+          {pending && (
+            <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-900">
+              {fa ? "بررسی ناقص است. نام‌های تایپ‌شده تا انتخاب از فهرست بررسی نمی‌شوند." : "Incomplete check. Typed entries are not checked until selected."}
+            </p>
+          )}
+          {missing.length > 0 && (
+            <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-900">
+              {fa ? "به علت نامشخص بودن اجزا بررسی نشد. اجزا را از روی جعبه وارد کنید" : "Not checked because ingredients are missing. Add ingredients from the box"}: {missing.map((c) => show(name(c.product))).join(fa ? "، " : ", ")}
+            </p>
+          )}
+          {unsupported.length > 0 && (
+            <p className="rounded-xl bg-amber-50 p-3 font-bold text-amber-900">
+              {fa ? "بررسی نشد؛ برای این داروها دادهٔ تداخل با مکمل نداریم" : "Not checked. No supplement interaction rules for these medicines"}: {unsupported.map((d) => show(d[locale])).join(fa ? "، " : ", ")}
+            </p>
+          )}
+          {uncovered.length > 0 && (
+            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              {t.uncovered[locale]} {uncovered.map(label).join(fa ? "، " : ", ")}
+            </p>
+          )}
           {twice.length > 0 && (
             <p className="flex items-start gap-2 rounded-xl border border-capsule-400/40 bg-capsule-400/10 px-4 py-3 text-sm text-ink">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-capsule-700" aria-hidden="true" />
@@ -299,28 +356,13 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
               </span>
             </p>
           )}
-          {found.length === 0 && patient.length === 0 && <p className="rounded-xl bg-vault-50 px-4 py-3 text-sm text-ink">{t.nothing[locale]}</p>}
-          {clear.length > 0 && (
+          {!pending && !missing.length && !uncovered.length && found.length === 0 && patient.length === 0 && <p className="rounded-xl bg-vault-50 px-4 py-3 text-sm text-ink">{t.nothing[locale]}</p>}
+          {!pending && !missing.length && !uncovered.length && clear.length > 0 && (
             <p className="rounded-xl bg-vault-50 px-4 py-3 text-sm text-ink">
               {t.nothingFor[locale]} <b>{clear.map((d) => show(d[locale])).join(fa ? "، " : ", ")}</b>
             </p>
           )}
-          <FindingList list={sure} locale={locale} show={show} label={label} />
-          {guessed.length > 0 && (
-            <details className="rounded-card border border-dashed border-capsule-700/50 bg-white p-4" open={sure.length === 0}>
-              <summary className="cursor-pointer font-bold text-capsule-700">
-                {t.possibleTitle[locale]} ({n(guessed.length, locale)})
-              </summary>
-              <div className="mt-4">
-                <FindingList list={guessed} locale={locale} show={show} label={label} />
-              </div>
-            </details>
-          )}
-          {uncovered.length > 0 && (
-            <p className="text-xs leading-relaxed text-muted">
-              {t.uncovered[locale]} {uncovered.map(label).join(fa ? "، " : ", ")}
-            </p>
-          )}
+          <FindingList list={found} locale={locale} show={show} label={label} />
         </section>
       )}
 
@@ -329,8 +371,13 @@ export function SupplementBrandChecker({ locale }: { locale: Locale }) {
   );
 }
 
-function PatientDrugs({ locale, patient, setPatient }: { locale: Locale; patient: Drug[]; setPatient: (d: Drug[]) => void }) {
-  const [text, setText] = useState("");
+function PatientDrugs({ locale, patient, setPatient, text, setText }: {
+  locale: Locale;
+  patient: Drug[];
+  setPatient: (d: Drug[]) => void;
+  text: string;
+  setText: (value: string) => void;
+}) {
   const list = suggestDrugs(text).filter((d) => !patient.some((p) => p.id === d.id));
   const add = (d: Drug) => {
     setPatient([...patient, d]);
@@ -362,12 +409,19 @@ function PatientDrugs({ locale, patient, setPatient }: { locale: Locale; patient
         placeholder={t.drugsPlaceholder[locale]}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && list[0]) {
-            e.preventDefault();
-            add(list[0]);
-          }
+          if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          const exact = list.filter((d) => [d.en, d.fa, ...(d.aliases ?? [])].some((name) => name.toLowerCase() === text.trim().toLowerCase()));
+          if (exact.length === 1) add(exact[0]);
         }}
       />
+      {text.trim() && (
+        <p role="status" className="mt-2 text-sm font-semibold text-amber-900">
+          {list.length
+            ? locale === "fa" ? "هنوز اضافه نشده است. دارو را از فهرست انتخاب کنید." : "Not added yet. Choose a medicine from the list."
+            : locale === "fa" ? "داروی جدیدی اضافه نشد. داروهای انتخاب‌شده را ببینید یا نام ژنریک را بدون دوز وارد کنید." : "No new medicine added. Check selected medicines or enter the generic name without a dose."}
+        </p>
+      )}
       {list.length > 0 && (
         <ul className="mt-1 divide-y divide-line rounded-xl border border-line text-sm">
           {list.map((d) => (
@@ -387,8 +441,9 @@ function FindingList({ list, locale, show, label }: { list: Finding[]; locale: L
   const comma = locale === "fa" ? "، " : ", ";
   return (
     <div className="grid gap-3 lg:grid-cols-2">
-      {list.map(({ rule, via, drugs }) => (
+      {list.map(({ rule, via, drugs, confirmed }) => (
         <article key={rule.id} className={`rounded-card border border-s-4 border-line bg-white p-4 text-sm leading-7 ${tone[rule.severity].edge}`}>
+          {!confirmed && <p className="mb-2 rounded-lg bg-amber-50 px-2 font-bold text-amber-900">{t.possibleTitle[locale]}</p>}
           <div className="flex items-start justify-between gap-3">
             <h4 className="font-bold text-vault-900">{show(rule.drugs[locale])}</h4>
             <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[rule.severity].pill}`}>{t.severity[rule.severity][locale]}</span>

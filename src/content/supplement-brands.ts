@@ -5,8 +5,8 @@ export const brandCheckCopy = {
   key: "supplement-brands",
   title: bi("Supplement interactions by brand name", "تداخل مکمل‌ها و داروهای گیاهی با نام برند"),
   lead: bi(
-    "Type the name on the box, in Persian or English. The product's ingredients are identified and every known interaction with medicines is listed.",
-    "نام روی جعبه را به فارسی یا انگلیسی بنویسید. اجزای فرآورده شناسایی و همه تداخل‌های شناخته‌شده آن با داروها نمایش داده می‌شود.",
+    "Type the name on the box, in Persian or English. Check the ingredients against the package. Coverage is incomplete. No alert does not establish safety.",
+    "نام روی جعبه را به فارسی یا انگلیسی بنویسید. اجزا را با برچسب تطبیق دهید. پوشش این ابزار محدود است و نبود هشدار به معنی ایمن بودن مصرف هم‌زمان نیست.",
   ),
   search: bi("Search", "جستجو"),
   label: bi("Brand name, company or IRC", "نام برند، شرکت یا کد IRC"),
@@ -44,7 +44,7 @@ export const brandCheckCopy = {
     samename: bi("Ingredients of the product of the same name in the official list (another pack, form or licence holder); compare with the box.", "اجزای فرآورده هم‌نام در فهرست رسمی (بسته‌بندی، شکل یا صاحب پروانه دیگر)؛ با جعبه تطبیق دهید."),
     group: bi("From the group the product is registered in and its name; it may contain more. Compare with the box.", "بر اساس گروه ثبت‌شده فرآورده و نام آن؛ ممکن است اجزای دیگری هم داشته باشد. با جعبه تطبیق دهید."),
     name: bi("From the name on the box; it may contain more. Compare with the box.", "بر اساس نام روی جعبه؛ ممکن است اجزای دیگری هم داشته باشد. با جعبه تطبیق دهید."),
-    broad: bi("The official list gives only the product group, not the ingredients. Tap the ones on the box for an exact result.", "فهرست رسمی فقط گروه فرآورده را آورده است، نه اجزا را. برای نتیجه دقیق، اجزای روی جعبه را انتخاب کنید."),
+    broad: bi("The official list gives only the product group, not the ingredients. Tap the ones on the box to refine the check.", "فهرست رسمی فقط گروه فرآورده را آورده است، نه اجزا را. برای تکمیل بررسی، اجزای روی جعبه را انتخاب کنید."),
     none: bi("The official list does not give the ingredients. Add them from the box to see the interactions.", "اجزای این فرآورده در فهرست رسمی نیامده است. برای دیدن تداخل‌ها، اجزا را از روی جعبه اضافه کنید."),
   },
   topical: bi(
@@ -52,7 +52,7 @@ export const brandCheckCopy = {
     "برای مصرف موضعی، دهانی یا استنشاقی است. تداخل‌های شکل خوراکی معمولاً درباره آن صدق نمی‌کند و به همین دلیل فهرست نشده است.",
   ),
   drugs: bi("The patient's medicines (optional)", "داروهای بیمار (اختیاری)"),
-  drugsHint: bi("Leave empty to see every interaction of the product.", "برای دیدن همه تداخل‌های فرآورده، خالی بگذارید."),
+  drugsHint: bi("Leave empty to see the available alerts for this product.", "برای دیدن هشدارهای موجود درباره این فرآورده، خالی بگذارید."),
   drugsPlaceholder: bi("e.g. warfarin, levothyroxine", "مثلاً: وارفارین، لووتیروکسین"),
   results: bi("Interactions", "تداخل‌ها"),
   count: bi("{n} interactions", "{n} تداخل"),

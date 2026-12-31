@@ -43,14 +43,24 @@ export const checkDrugs: Drug[] = [...drugs.filter((d) => d.id !== "stjohns" && 
 const drugIndex = checkDrugs.flatMap((drug) => [drug.en, drug.fa, drug.id, ...(drug.aliases ?? [])].map((n) => ({ drug, key: normalize(n) })));
 
 export function suggestDrugs(text: string, limit = 7): Drug[] {
-  const q = normalize(text);
+  // Strip only a trailing strength. Keep combination names and B12-style names intact.
+  const name = normalize(text
+    .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660))
+    .replace(/\s+[0-9\u06f0-\u06f9]+(?:[.\u066b][0-9\u06f0-\u06f9]+)?\s*(?:mg|mcg|µg|μg|g|میلی[ ‌-]?گرم|میکرو[ ‌-]?گرم|گرم)?\s*$/i, ""));
+  const q = name === "اسپیرین" ? "اسپرین" : name;
   if (q.length < 2) return [];
-  const hits = [...drugIndex.filter((e) => e.key.startsWith(q)), ...drugIndex.filter((e) => !e.key.startsWith(q) && e.key.includes(q))];
+  const hits = [
+    ...drugIndex.filter((e) => e.key === q),
+    ...drugIndex.filter((e) => e.key !== q && e.key.startsWith(q)),
+    ...drugIndex.filter((e) => !e.key.startsWith(q) && e.key.includes(q)),
+  ];
   return [...new Map(hits.map((e) => [e.drug.id, e.drug])).values()].slice(0, limit);
 }
 
 const concerns = (rule: IngredientRule, drug: Drug) =>
   rule.to.some((ref) => (ref.startsWith("d:") ? ref.slice(2) === drug.id : (drug.classes as string[]).includes(ref.slice(2))));
+
+export const hasDrugRules = (drug: Drug) => ingredientRules.some((rule) => concerns(rule, drug));
 
 /** What is on the box, after the pharmacist's corrections. */
 export type Contents = { confirmed: string[]; possible: string[] };
@@ -74,13 +84,14 @@ export function findInteractions(list: Contents[], patient: Drug[] = []): Findin
     const guessed = rule.ing.filter((id) => maybe.has(id));
     if (!certain.length && !guessed.length) continue;
     const hit = patient.filter((d) => concerns(rule, d));
-    if (patient.length && !hit.length) continue;
+    // Lab interference persists even when the selected medicines are unrelated.
+    if (patient.length && !hit.length && rule.id !== "biotin-tests") continue;
     out.push({ rule, via: certain.length ? certain : guessed, confirmed: certain.length > 0, drugs: hit });
   }
   return out.sort(
     (a, b) =>
-      Number(b.confirmed) - Number(a.confirmed) ||
       severityRank[a.rule.severity] - severityRank[b.rule.severity] ||
+      Number(b.confirmed) - Number(a.confirmed) ||
       evidenceRank[a.rule.evidence] - evidenceRank[b.rule.evidence],
   );
 }

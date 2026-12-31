@@ -1,5 +1,5 @@
 import { bi, type Bi } from "@/i18n/bi";
-import type { Ref as DrugRef } from "@/data/interactions";
+import { oralQuinolones, quinoloneEffect, quinoloneTiming, sjwClopidogrel, sjwVoriconazole, type Ref as DrugRef } from "@/data/interactions";
 
 /*
  * Interactions of supplement and herbal ingredients with medicines, written between an
@@ -42,6 +42,7 @@ export const extraDrugs: { id: string; en: string; fa: string; aliases?: string[
   { id: "felodipine", en: "Felodipine", fa: "فلودیپین" },
   { id: "methimazole", en: "Methimazole / propylthiouracil", fa: "متی‌مازول / پروپیل‌تیواوراسیل", aliases: ["methimazole", "carbimazole", "propylthiouracil", "ptu", "متی مازول", "پروپیل تیواوراسیل"] },
   { id: "cefdinir", en: "Cefdinir", fa: "سفدینیر" },
+  { id: "biktarvy", en: "Biktarvy (bictegravir / emtricitabine / tenofovir alafenamide)", fa: "بیکتاروی (بیکتگراویر / امتریسیتابین / تنوفوویر آلافنامید)", aliases: ["بیکتاروی", "بیکتگراویر", "bictegravir", "Biktarvy"] },
   { id: "dolutegravir", en: "Dolutegravir", fa: "دولوتگراویر" },
   { id: "eltrombopag", en: "Eltrombopag", fa: "الترومبوپاگ" },
   { id: "penicillamine", en: "Penicillamine", fa: "پنی‌سیلامین" },
@@ -65,8 +66,10 @@ const pm = (terms: string): RuleRef => ({ label: `PubMed — ${terms}`, url: `ht
 
 const L = {
   levothyroxine: dm("levothyroxine", "008de8fd-150f-4022-8ccb-c8bfa94875c7"),
-  ciprofloxacin: dm("ciprofloxacin", "0c355077-7361-41d0-9e82-eb31beaf5daa"),
-  levofloxacin: dm("levofloxacin", "05d179f5-b200-8597-e063-6394a90a10cc"),
+  ciprofloxacin: dm("ciprofloxacin", "6fd3da0b-7428-ac8f-e053-2a91aa0aed9f"),
+  levofloxacin: dm("levofloxacin", "4be13bd5-0c39-43c3-9232-b1226ccd4dbc"),
+  moxifloxacin: dm("moxifloxacin", "182ecd0f-714f-42f0-9b16-fb604cf15786"),
+  ofloxacin: dm("ofloxacin", "93ed9f70-b44f-496b-bdfc-c1bd5f1c260b"),
   doxycycline: dm("doxycycline", "00b2aa98-dea2-90c3-e063-6294a90a35d6"),
   alendronate: dm("alendronate + D3", "10307e7e-9a84-4aa1-8c5c-4b209cffe4d1"),
   warfarin: dm("warfarin", "0cbce382-9c88-4f58-ae0f-532a841e8f95"),
@@ -144,7 +147,19 @@ const pressure = (id: string, ing: string | string[], severity: SupplementSeveri
 const sedation = (id: string, ing: string | string[], severity: SupplementSeverity, evidence: Evidence, effect: Bi, ...refs: RuleRef[]) =>
   r(id, ing, SED, D.sed, severity, evidence, effect, A.sed, ...refs);
 
+const biktarvyLabel = dm("Biktarvy", "664cb8f0-1f65-441b-b0d9-ba3d798be309");
+const biktarvy = bi("Biktarvy (bictegravir combination)", "بیکتاروی (ترکیب حاوی بیکتگراویر)");
+
 export const ingredientRules: IngredientRule[] = [
+  r("sjw-biktarvy", "sjw", ["d:biktarvy"], biktarvy, "major", "label",
+    bi("May lower bictegravir and tenofovir alafenamide exposure.", "ممکن است سطح بیکتگراویر و تنوفوویر آلافنامید کاهش یابد."),
+    bi("Coadministration is not recommended. Contact the prescribing team without interrupting antiretroviral therapy.", "مصرف هم‌زمان توصیه نمی‌شود. بدون قطع خودسرانه درمان، با پزشک تجویزکننده تماس بگیرید."), biktarvyLabel),
+  r("ca-fe-biktarvy", ["calcium", "iron"], ["d:biktarvy"], biktarvy, "moderate", "label",
+    bi("Taking these minerals while fasting may reduce bictegravir absorption.", "مصرف ناشتا با این املاح ممکن است جذب بیکتگراویر را کاهش دهد."),
+    bi("Calcium or iron supplements may be taken with Biktarvy with food. Ask the pharmacist about fasting or mixed products.", "مصرف مکمل کلسیم یا آهن همراه بیکتاروی با غذا امکان‌پذیر است. برای مصرف ناشتا یا فرآورده‌های ترکیبی با داروساز مشورت کنید."), biktarvyLabel),
+  r("mg-biktarvy", "magnesium", ["d:biktarvy"], biktarvy, "moderate", "label",
+    bi("Magnesium-containing antacids can reduce bictegravir absorption.", "آنتی‌اسیدهای حاوی منیزیم می‌توانند جذب بیکتگراویر را کم کنند."),
+    bi("For magnesium-containing antacids take Biktarvy at least 2 hours before or 6 hours after. Check other formulations with a pharmacist.", "در مورد آنتی‌اسید حاوی منیزیم، بیکتاروی دست‌کم 2 ساعت قبل یا 6 ساعت بعد از آن مصرف شود. درباره سایر فرآورده‌ها با داروساز مشورت کنید."), biktarvyLabel),
   // ---------------------------------------------------------------- minerals
   r("cation-levothyroxine", ["calcium", "iron"], ["d:levothyroxine"], bi("Levothyroxine", "لووتیروکسین"), "moderate", "label",
     bi("Binds levothyroxine in the gut and lowers its absorption; TSH may rise.", "با لووتیروکسین در روده پیوند می‌دهد و جذب آن را کم می‌کند؛ ممکن است TSH بالا برود."),
@@ -152,9 +167,8 @@ export const ingredientRules: IngredientRule[] = [
   r("mgzn-levothyroxine", ["magnesium", "zinc"], ["d:levothyroxine"], bi("Levothyroxine", "لووتیروکسین"), "minor", "theoretical",
     bi("Other polyvalent cations may also bind levothyroxine.", "سایر کاتیون‌های چندظرفیتی نیز ممکن است با لووتیروکسین پیوند دهند."),
     bi("As a precaution, separate the two by 4 hours.", "برای احتیاط، دو فرآورده با 4 ساعت فاصله مصرف شوند."), ods("Magnesium", "Magnesium"), ods("Zinc", "Zinc")),
-  r("cation-quinolone", ["calcium", "iron", "magnesium", "zinc"], ["c:fluoroquinolone"], bi("Ciprofloxacin, levofloxacin and other fluoroquinolones", "سیپروفلوکساسین، لووفلوکساسین و سایر فلوروکینولون‌ها"), "major", "label",
-    bi("Chelates the antibiotic, so blood levels can be too low and the infection may not respond.", "با آنتی‌بیوتیک Chelate می‌سازد؛ سطح خونی دارو ممکن است ناکافی شود و عفونت پاسخ ندهد."),
-    bi("Ciprofloxacin at least 2 hours before or 6 hours after the supplement; levofloxacin at least 2 hours before or 2 hours after. Stopping the supplement during the course is simpler.", "سیپروفلوکساسین دست‌کم 2 ساعت قبل یا 6 ساعت بعد از مکمل؛ لووفلوکساسین دست‌کم 2 ساعت قبل یا 2 ساعت بعد. قطع مکمل در طول دوره درمان ساده‌تر است."), L.ciprofloxacin, L.levofloxacin),
+  ...oralQuinolones.map((q) => r(`cation-${q.id}`, q.calcium ? ["calcium", "iron", "magnesium", "zinc"] : ["iron", "magnesium", "zinc"],
+    [`d:${q.id}`], q.name, "major", "label", quinoloneEffect, quinoloneTiming(q), L[q.id])),
   r("cation-tetracycline", ["calcium", "iron", "magnesium", "zinc"], ["c:tetracycline"], bi("Doxycycline, tetracycline, minocycline", "داکسی‌سایکلین، تتراسایکلین، مینوسایکلین"), "moderate", "label",
     bi("Calcium, magnesium and iron impair the absorption of tetracyclines; zinc can do the same.", "کلسیم، منیزیم و آهن جذب تتراسایکلین‌ها را مختل می‌کنند؛ روی نیز می‌تواند همین اثر را داشته باشد."),
     bi("Take the antibiotic at least 2 hours before the supplement, or 4 hours after it (longer for iron).", "آنتی‌بیوتیک دست‌کم 2 ساعت قبل یا 4 ساعت بعد از مکمل مصرف شود (برای آهن فاصله بیشتر)."), L.doxycycline, ods("Zinc", "Zinc")),
@@ -237,7 +251,8 @@ export const ingredientRules: IngredientRule[] = [
     bi("Stop folic acid and multivitamins that contain it unless the oncologist says otherwise.", "فولیک اسید و مولتی‌ویتامین حاوی آن قطع شود، مگر با نظر انکولوژیست."), msk("Folate", "folate")),
   r("biotin-tests", "biotin", ["d:levothyroxine", "d:methimazole"], bi("Laboratory tests: thyroid hormones, troponin and other biotin–streptavidin immunoassays (also in people taking levothyroxine or methimazole)", "آزمایش‌ها: هورمون‌های تیروئید، تروپونین و سایر آزمون‌های بر پایه Biotin–Streptavidin (از جمله در مصرف‌کنندگان لووتیروکسین یا متی‌مازول)"), "moderate", "label",
     bi("Biotin does not change the medicine but can make the test result falsely high or low, leading to a wrong dose change or diagnosis.", "بیوتین اثر دارو را تغییر نمی‌دهد، اما می‌تواند نتیجه آزمایش را به‌طور کاذب بالا یا پایین نشان دهد و به تغییر نادرست دوز یا تشخیص اشتباه منجر شود."),
-    bi("Stop biotin-containing products at least 2 days before thyroid tests and tell the laboratory. Hair and nail products often contain high doses.", "فرآورده حاوی بیوتین دست‌کم 2 روز پیش از آزمایش تیروئید قطع و به آزمایشگاه اطلاع داده شود. مکمل‌های مو و ناخن اغلب دوز بالایی دارند."), L.levothyroxine),
+    bi("Tell the laboratory and prescriber your biotin dose and last use before testing. They will advise on any pause based on the dose and assay. Never delay urgent tests or stop prescribed medicines on your own.", "پیش از آزمایش، مقدار و زمان آخرین مصرف بیوتین را به آزمایشگاه و پزشک تجویزکننده بگویید. نیاز به وقفه و مدت آن را با توجه به دوز و نوع آزمایش از آن‌ها بپرسید. آزمایش فوری را به تأخیر نیندازید و داروی تجویزی را خودسرانه قطع نکنید."),
+    L.levothyroxine, { label: "FDA — Biotin interference with troponin lab tests", url: "https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference" }),
   r("vitc-aluminium", "vitc", ["d:antacid"], bi("Aluminium-containing antacids", "آنتی‌اسیدهای حاوی آلومینیوم"), "minor", "clinical",
     bi("Vitamin C raises aluminium absorption, which matters in kidney disease.", "ویتامین C جذب آلومینیوم را بالا می‌برد که در بیماری کلیه اهمیت دارد."),
     bi("Avoid together in kidney disease; otherwise separate by 2 hours or more.", "در بیماری کلیه هم‌زمان مصرف نشود؛ در سایر موارد دست‌کم 2 ساعت فاصله رعایت شود."), pm("ascorbic acid aluminium hydroxide absorption")),
@@ -312,7 +327,12 @@ export const ingredientRules: IngredientRule[] = [
     bi("Do not take together. The effect lasts about 2 weeks after stopping; stopping suddenly can raise drug levels, so tell the prescriber.", "هم‌زمان مصرف نشود. اثر تا حدود 2 هفته پس از قطع باقی می‌ماند و قطع ناگهانی می‌تواند سطح دارو را بالا ببرد؛ به پزشک اطلاع داده شود."), nccih("St. John's Wort", "st-johns-wort"), L.cyclosporine, L.apixaban, L.tacrolimus),
   r("sjw-sero", "sjw", [...SERO, "c:maoi"], bi("SSRIs, SNRIs, tricyclics, MAO inhibitors, triptans, tramadol", "داروهای SSRI و SNRI، ضدافسردگی‌های سه‌حلقه‌ای، مهارکننده‌های MAO، تریپتان‌ها، ترامادول"), "major", "label",
     bi("Risk of serotonin syndrome.", "خطر سندرم سروتونین."), bi("Do not take together; leave 2 weeks between them.", "هم‌زمان مصرف نشود؛ بین آن‌ها 2 هفته فاصله باشد."), L.sertraline, nccih("St. John's Wort", "st-johns-wort")),
-  r("sjw-3a4", "sjw", ["c:benzo3a4", "c:statin3a4", "d:atorvastatin", "c:ndhp", "d:amlodipine", "d:nifedipine", "d:felodipine", "c:opioid3a4", "d:phenytoin", "d:phenobarbital", "d:carbamazepine", "d:clopidogrel", "d:clozapine", "c:ppi"], bi("Alprazolam, midazolam, simvastatin, atorvastatin, amlodipine, diltiazem, methadone, oxycodone, phenytoin, clozapine, omeprazole", "آلپرازولام، میدازولام، سیمواستاتین، آتورواستاتین، آملودیپین، دیلتیازم، متادون، اکسی‌کدون، فنی‌توئین، کلوزاپین، امپرازول"), "major", "label",
+  r("sjw-voriconazole", "sjw", ["d:voriconazole"], bi("Voriconazole", "وریکونازول"), "contraindicated", "label",
+    sjwVoriconazole.effect, sjwVoriconazole.action, dm("VFEND", "ce3ef5cf-3087-4d92-9d94-9eb8287228db")),
+  r("sjw-clopidogrel", "sjw", ["d:clopidogrel"], bi("Clopidogrel", "کلوپیدوگرل"), "major", "clinical",
+    sjwClopidogrel.effect, sjwClopidogrel.action, { label: "Lau et al. — PMID 20980920", url: "https://pubmed.ncbi.nlm.nih.gov/20980920/" },
+    dm("clopidogrel", "e5ee3807-5c9d-4b65-b188-4159a0fb1c85")),
+  r("sjw-3a4", "sjw", ["c:benzo3a4", "c:statin3a4", "d:atorvastatin", "c:ndhp", "d:amlodipine", "d:nifedipine", "d:felodipine", "c:opioid3a4", "d:phenytoin", "d:phenobarbital", "d:carbamazepine", "d:clozapine", "c:ppi"], bi("Alprazolam, midazolam, simvastatin, atorvastatin, amlodipine, diltiazem, methadone, oxycodone, phenytoin, clozapine, omeprazole", "آلپرازولام، میدازولام، سیمواستاتین، آتورواستاتین، آملودیپین، دیلتیازم، متادون، اکسی‌کدون، فنی‌توئین، کلوزاپین، امپرازول"), "major", "label",
     bi("Enzyme induction lowers the medicine's level and effect.", "القای آنزیمی سطح و اثر دارو را کم می‌کند."), bi("Avoid; choose another treatment for low mood with the doctor.", "مصرف نشود؛ برای خلق پایین، درمان دیگری با نظر پزشک انتخاب شود."), msk("St. John's Wort", "st-john-wort"), L.phenytoin),
   bleed("ginkgo-bleeding", "ginkgo", "moderate", "clinical", bi("Prolonged bleeding time and bleeding have been reported; warfarin studies found no clear interaction. Ginkgo may also raise dabigatran levels.", "افزایش زمان خونریزی و موارد خونریزی گزارش شده است؛ مطالعات با وارفارین تداخل روشنی نشان نداده‌اند. جینکو ممکن است سطح دابیگاتران را نیز بالا ببرد."), ema("Ginkgo leaf", "ginkgo-folium"), nccih("Ginkgo", "ginkgo"), msk("Ginkgo", "ginkgo")),
   r("ginkgo-seizure", "ginkgo", ["d:phenytoin", "d:valproate", "d:carbamazepine", "d:phenobarbital", "d:lamotrigine", "d:levetiracetam", "d:chlorpromazine", "d:clozapine", "d:bupropion"], bi("Anticonvulsants; medicines that lower the seizure threshold", "داروهای ضدتشنج؛ داروهای کاهنده آستانه تشنج"), "moderate", "clinical",
