@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { BriefcaseBusiness, ChevronDown, Sparkles } from "lucide-react";
 import { copy } from "@/content/site";
 import { beautyMagazine, comingSoonLabel, navGroupHref, navGroups, navItemHref, navText } from "@/content/nav-groups";
 import { getLocale } from "@/i18n/locale";
@@ -118,8 +118,28 @@ export async function SiteHeader() {
             </div>
           </HoverMenu>
           <Link
+            href={href(locale, "ai")}
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium text-vault-800 hover:text-molecule-700"
+          >
+            <Sparkles className="size-4 text-molecule-600" aria-hidden="true" />
+            {nav.ai[locale]}
+          </Link>
+          <Link
+            href={href(locale, "interview")}
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-capsule-50 px-2.5 py-1.5 text-sm font-semibold text-capsule-700 ring-1 ring-capsule-400/50 hover:bg-capsule-100"
+          >
+            <BriefcaseBusiness className="size-4" aria-hidden="true" />
+            {nav.interview[locale]}
+          </Link>
+          <Link
+            href={beautyMagazine.href}
+            className="whitespace-nowrap rounded-full bg-[#f8ede7] px-2.5 py-1.5 text-sm font-semibold text-[#84203b] hover:bg-[#f3e0d6]"
+          >
+            {nav.beauty[locale]}
+          </Link>
+          <Link
             href={href(locale, "#plans")}
-            className="hidden whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium text-vault-800 hover:text-molecule-700 xl:block"
+            className="whitespace-nowrap rounded-lg px-1.5 py-2 text-sm font-medium text-vault-800 hover:text-molecule-700"
           >
             {nav.plans[locale]}
           </Link>
@@ -156,6 +176,11 @@ export async function SiteHeader() {
               })),
             }))}
             beauty={{ href: beautyMagazine.href, label: navText(beautyMagazine.title, locale) }}
+            shortcuts={[
+              { href: href(locale, "ai"), label: nav.ai[locale] },
+              { href: href(locale, "interview"), label: nav.interview[locale] },
+              { href: beautyMagazine.href, label: nav.beauty[locale] },
+            ]}
             services={[
               { href: href(locale, "#plans"), label: nav.plans[locale] },
               { href: href(locale, "#enterprise"), label: nav.enterprise[locale] },

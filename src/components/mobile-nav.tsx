@@ -39,6 +39,7 @@ type Props = {
   home: NavLink;
   groups: MobileGroup[];
   beauty: NavLink;
+  shortcuts: NavLink[];
   services: NavLink[];
   menuLabel: string;
   closeLabel: string;
@@ -46,7 +47,7 @@ type Props = {
   cta?: ReactNode;
 };
 
-export function MobileNav({ home, groups, beauty, services, menuLabel, closeLabel, footer, cta }: Props) {
+export function MobileNav({ home, groups, beauty, shortcuts, services, menuLabel, closeLabel, footer, cta }: Props) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(groups[0]?.key ?? null);
   const pathname = usePathname();
@@ -72,6 +73,19 @@ export function MobileNav({ home, groups, beauty, services, menuLabel, closeLabe
           className="absolute inset-x-0 top-full max-h-[calc(100vh_-_100%)] overflow-y-auto overscroll-y-contain border-b border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-lg supports-[height:100dvh]:max-h-[calc(100dvh_-_100%)]"
         >
           <div className="mx-auto max-w-7xl px-4 py-3">
+            <ul className="mb-2 flex flex-wrap gap-2">
+              {shortcuts.map((item) => (
+                <li key={item.href}>
+                  <HeaderLink
+                    href={item.href}
+                    onClick={close}
+                    className="inline-flex rounded-full border border-line bg-vault-50 px-3 py-1.5 text-sm font-bold text-vault-900 hover:bg-vault-100"
+                  >
+                    {item.label}
+                  </HeaderLink>
+                </li>
+              ))}
+            </ul>
             <HeaderLink
               href={home.href}
               onClick={close}

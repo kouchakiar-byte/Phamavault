@@ -32,6 +32,15 @@ test("menu, footer and homepage groups keep the owner-approved order and labels"
       "مدیریت پروژه‌های R&D",
     ],
   );
+  assert.deepEqual(
+    navGroups.find((group) => group.key === "qc")?.items.map((item) => [item.label.fa, item.href]),
+    [
+      ["آنالیز و روش‌های کنترل کیفیت", "qc"],
+      ["ساخت گواهی آنالیز (CoA)", "coa-builder"],
+      ["ماشین‌حساب‌های هوشمند", "tools"],
+    ],
+  );
+  assert.equal(navGroups.find((group) => group.key === "rnd")?.items.find((item) => item.key === "tools")?.href, "tools");
   assert.equal(navGroups.find((group) => group.key === "pharmacy")?.href, "pharmacy");
   assert.deepEqual(
     navGroups.find((group) => group.key === "pharmacy")?.items.map((item) => item.href),
