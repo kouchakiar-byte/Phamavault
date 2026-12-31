@@ -46,12 +46,15 @@
   --home-soft: #e8f5f2;
   --home-line: #c1dfd8;
 }
-.sectionGroup[data-home-group="quality"] {
+.sectionGroup[data-home-group="qc"],
+.sectionGroup[data-home-group="qa"] {
   --home-group: #294e77;
   --home-soft: #edf2f9;
   --home-line: #ccdceb;
 }
-.sectionGroup[data-home-group="reg"] {
+.sectionGroup[data-home-group="supply"],
+.sectionGroup[data-home-group="ra"],
+.sectionGroup[data-home-group="bd"] {
   --home-group: #83611d;
   --home-soft: #fbf4e4;
   --home-line: #e9dcb2;

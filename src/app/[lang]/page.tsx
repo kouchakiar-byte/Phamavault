@@ -31,13 +31,11 @@ import { PriceEstimator } from "@/components/price-estimator";
 import { WeeklyCase } from "@/components/weekly-case";
 import { BiTitle, ButtonLink, Container, MoleculePattern, SectionHead } from "@/components/ui";
 import { calculation, calculationPath, calculations, featuredCalculations } from "@/content/calculations";
-import { homeThemes } from "@/content/sections";
+import { beautyMagazine, comingSoonLabel, homeThemes, navGroupHref, navItemHref, navText, sections } from "@/content/sections";
 import { formGroups } from "@/content/formulation-advisor";
 import { RolePicker } from "@/components/role-picker";
-import { leafletsCopy, pedDoseCopy, supplementsCopy } from "@/content/pharmacy-tools";
 import { referenceSections } from "@/content/references";
 import { searchCopy } from "@/content/search";
-import { sections } from "@/content/sections";
 import { DnaHelix } from "@/components/dna-helix";
 import { HeroStats } from "@/components/hero-stats";
 import homeResearchPhoto from "@/assets/photos/home-research-team.webp";
@@ -45,8 +43,6 @@ import ctdPhoto from "@/assets/photos/ctd-dossier.webp";
 import flaskPhoto from "@/assets/photos/flask.webp";
 import pillsYellow from "@/assets/photos/pills-yellow.webp";
 
-// Every area of the platform, the two services (CTD compilation and enterprise solutions) included.
-const platformSections = sections;
 import { copy, siteConfig } from "@/content/site";
 import { excipients, formulation, handbooks, rawMaterials, regulatory, sops } from "@/data";
 import suppliers from "@/data/suppliers.json";
@@ -341,38 +337,74 @@ export default async function HomePage() {
                   </div>
                 </div>
               </div>
-              <ul className="mt-4 grid gap-1.5">
-                <li>
-                  <Link
-                    href="/fa/beauty"
-                    className="group mb-1 flex items-center gap-3 rounded-xl border border-[#f5c6b7] bg-gradient-to-l from-[#fff8f1] to-[#f8d9cb] p-2 text-[#702339] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  >
-                    <Image src="/beauty/4.webp" unoptimized alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg object-cover" />
-                    <span className="flex min-w-0 flex-1 flex-col items-start">
-                      <span className="text-sm font-extrabold sm:text-base">{locale === "fa" ? "فارماوالت بیوتی" : "PharmaVault Beauty"}</span>
-                      <span className="text-xs leading-5">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</span>
-                    </span>
-                    <ArrowUpRight aria-hidden="true" className="me-1 size-5 shrink-0 rtl:-scale-x-100" />
-                  </Link>
-                </li>
-                {platformSections.map(({ slug, href: path, icon: Icon, title }) => (
-                  <li key={slug}>
-                    <Link
-                      href={href(locale, path)}
-                      className="group flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-2.5 py-2 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-400 hover:bg-gradient-to-l hover:from-capsule-400 hover:to-capsule-500 hover:text-vault-950 hover:shadow-lg hover:shadow-capsule-500/30 focus-visible:scale-[0.97] motion-reduce:transform-none"
-                    >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-molecule-500/15 text-molecule-400 transition group-hover:bg-vault-950/90 group-hover:text-capsule-400">
-                        <Icon className="size-[1.1rem]" aria-hidden="true" />
-                      </span>
-                      <span className="flex-1 text-sm font-bold sm:text-[0.95rem]">{title[locale]}</span>
-                      <ArrowUpRight
-                        className="size-4 shrink-0 text-vault-100/40 transition group-hover:text-vault-950 rtl:-scale-x-100"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-4 space-y-3">
+                {homeThemes.map((group) => {
+                  const groupHref = navGroupHref(locale, group);
+                  return (
+                    <div key={group.key}>
+                      {groupHref ? (
+                        <Link href={groupHref} className="mb-1.5 block px-1 text-xs font-bold tracking-wide text-molecule-400 hover:text-capsule-400">
+                          {navText(group.title, locale)}
+                        </Link>
+                      ) : (
+                        <p className="mb-1.5 px-1 text-xs font-bold tracking-wide text-molecule-400">{navText(group.title, locale)}</p>
+                      )}
+                      <ul className="grid gap-1.5">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const itemHref = navItemHref(locale, item);
+                          if (item.comingSoon || !itemHref) {
+                            return (
+                              <li key={item.key}>
+                                <span
+                                  aria-disabled="true"
+                                  className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-vault-100/70"
+                                >
+                                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-molecule-500/15 text-molecule-400">
+                                    <Icon className="size-[1.1rem]" aria-hidden="true" />
+                                  </span>
+                                  <span className="flex-1 text-sm font-bold sm:text-[0.95rem]">
+                                    {navText(item.label, locale)}
+                                    <span className="ms-2 text-xs font-semibold">{navText(comingSoonLabel, locale)}</span>
+                                  </span>
+                                </span>
+                              </li>
+                            );
+                          }
+                          return (
+                            <li key={item.key}>
+                              <Link
+                                href={itemHref}
+                                className="group flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.07] px-2.5 py-2 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-400 hover:bg-gradient-to-l hover:from-capsule-400 hover:to-capsule-500 hover:text-vault-950 hover:shadow-lg hover:shadow-capsule-500/30 focus-visible:scale-[0.97] motion-reduce:transform-none"
+                              >
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-molecule-500/15 text-molecule-400 transition group-hover:bg-vault-950/90 group-hover:text-capsule-400">
+                                  <Icon className="size-[1.1rem]" aria-hidden="true" />
+                                </span>
+                                <span className="flex-1 text-sm font-bold sm:text-[0.95rem]">{navText(item.label, locale)}</span>
+                                <ArrowUpRight
+                                  className="size-4 shrink-0 text-vault-100/40 transition group-hover:text-vault-950 rtl:-scale-x-100"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })}
+                <Link
+                  href={beautyMagazine.href}
+                  className="group flex items-center gap-3 rounded-xl border border-[#f5c6b7] bg-gradient-to-l from-[#fff8f1] to-[#f8d9cb] p-2 text-[#702339] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                >
+                  <Image src="/beauty/4.webp" unoptimized alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg object-cover" />
+                  <span className="flex min-w-0 flex-1 flex-col items-start">
+                    <span className="text-sm font-extrabold sm:text-base">{navText(beautyMagazine.title, locale)}</span>
+                    <span className="text-xs leading-5">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</span>
+                  </span>
+                  <ArrowUpRight aria-hidden="true" className="me-1 size-5 shrink-0 rtl:-scale-x-100" />
+                </Link>
+              </div>
             </div>
           </div>
           <div className="fade-in lg:col-start-1 lg:row-start-3">
@@ -383,7 +415,7 @@ export default async function HomePage() {
                 { value: counts.suppliers, label: hero.stats.suppliers },
                 { value: counts.supplierMaterials, label: hero.stats.products },
                 { value: counts.materials, label: hero.stats.materials },
-                { value: platformSections.length + 1, label: hero.stats.sections },
+                { value: sections.length + 1, label: hero.stats.sections },
               ]}
             />
           </div>
@@ -559,6 +591,71 @@ export default async function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" aria-hidden="true" />
             </div>
             <div className="relative space-y-10 px-4 pb-6 sm:px-8 sm:pb-8">
+              {homeThemes.map((theme) => {
+                const groupHref = navGroupHref(locale, theme);
+                return (
+                <section key={theme.key} data-home-group={theme.key} className={homeStyle.sectionGroup}>
+                  <h3 className={`mb-4 text-lg font-extrabold ${homeStyle.groupHeading}`}>
+                    {groupHref ? (
+                      <Link href={groupHref} className="hover:underline">
+                        {navText(theme.title, locale)}
+                      </Link>
+                    ) : (
+                      navText(theme.title, locale)
+                    )}
+                  </h3>
+                  <div className={`grid gap-3 sm:gap-6 ${theme.items.length === 1 ? "lg:grid-cols-1" : "grid-cols-2 lg:grid-cols-3"}`}>
+                    {theme.items.map((item) => {
+                      const section = item.sectionSlug ? sections.find((s) => s.slug === item.sectionSlug) : undefined;
+                      const Icon = item.icon;
+                      const itemHref = navItemHref(locale, item);
+                      const highlight = item.sectionSlug ? sectionHighlight(item.sectionSlug, num, counts) : null;
+                      const plate = section?.plate;
+                      const description = section?.description;
+                      return (
+                        <article
+                          key={item.key}
+                          className={`group relative flex min-w-0 flex-col rounded-card border p-4 sm:p-7 ${homeStyle.sectionCard}`}
+                        >
+                          <div className="flex items-start justify-between">
+                            <span className={`flex shrink-0 items-center justify-center rounded-xl ${homeStyle.cardIcon}`}>
+                              <Icon aria-hidden="true" />
+                            </span>
+                            {plate && (
+                              <span className="hidden rounded border border-line bg-white/60 px-2 py-0.5 font-mono text-xs tracking-widest text-muted transition group-hover:border-capsule-400 group-hover:text-capsule-700 sm:inline" dir="ltr">
+                                {plate}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className={`mt-4 font-bold text-vault-900 sm:mt-6 ${homeStyle.cardTitle}`}>
+                            {item.comingSoon || !itemHref ? (
+                              <span aria-disabled="true">{navText(item.label, locale)}</span>
+                            ) : (
+                              <Link href={itemHref} className={`after:absolute after:inset-0 ${homeStyle.cardLink}`}>
+                                {navText(item.label, locale)}
+                              </Link>
+                            )}
+                          </h3>
+                          {description && (
+                            <p className="mt-3 hidden text-sm leading-relaxed text-muted line-clamp-2 lg:block">{description[locale]}</p>
+                          )}
+                          {highlight && (
+                            <p className={`mt-3 self-start rounded-md px-2.5 py-1 font-bold ${homeStyle.cardHighlight}`}>
+                              {highlight[locale]}
+                            </p>
+                          )}
+                          {item.comingSoon ? (
+                            <span className={`mt-auto block font-bold ${homeStyle.cardAction}`}>{navText(comingSoonLabel, locale)}</span>
+                          ) : (
+                            <span className={`mt-auto block font-bold ${homeStyle.cardAction}`}>{sectionsIntro.open[locale]}</span>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+                );
+              })}
               <Link
                 href="/fa/beauty"
                 className="group relative isolate flex min-h-52 items-center overflow-hidden rounded-2xl border border-[#edd2c8] bg-[#fff3eb] text-[#662035] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#882644] sm:min-h-60"
@@ -580,7 +677,7 @@ export default async function HomePage() {
                 <div className="w-[63%] px-3 py-5 sm:w-1/2 sm:px-7 lg:px-10">
                   <p className="flex items-center gap-1.5 text-xs font-bold sm:text-base">
                     <BookOpenText className="size-4 shrink-0" aria-hidden="true" />
-                    {locale === "fa" ? "مجلهٔ فارماوالت بیوتی" : "Magazine in Persian"}
+                    {navText(beautyMagazine.title, locale)}
                   </p>
                   <h2 dir="ltr" className="mt-3 w-fit max-w-full font-serif text-[clamp(1.25rem,4.5vw,3rem)] leading-none tracking-tight">
                     PharmaVault <em className="text-[#a13755]">Beauty</em>
@@ -594,62 +691,6 @@ export default async function HomePage() {
                   </span>
                 </div>
               </Link>
-              {homeThemes.map((theme) => (
-                <section key={theme.key} data-home-group={theme.key} className={homeStyle.sectionGroup}>
-                  <h3 className={`mb-4 text-lg font-extrabold ${homeStyle.groupHeading}`}>{theme.title[locale]}</h3>
-                  <div className={`grid gap-3 sm:gap-6 ${theme.key === "pharmacy" ? "lg:grid-cols-1" : "grid-cols-2 lg:grid-cols-3"}`}>
-                    {theme.slugs.map((slug) => {
-                      const section = platformSections.find((s) => s.slug === slug);
-                      if (!section) return null;
-                      const { href: path, plate, icon: Icon, title, description } = section;
-                      const highlight = sectionHighlight(slug, num, counts);
-                      return (
-                        <article
-                          key={slug}
-                          className={`group relative flex min-w-0 flex-col rounded-card border p-4 sm:p-7 ${homeStyle.sectionCard}`}
-                        >
-                          <div className="flex items-start justify-between">
-                            <span className={`flex shrink-0 items-center justify-center rounded-xl ${homeStyle.cardIcon}`}>
-                              <Icon aria-hidden="true" />
-                            </span>
-                            <span className="hidden rounded border border-line bg-white/60 px-2 py-0.5 font-mono text-xs tracking-widest text-muted transition group-hover:border-capsule-400 group-hover:text-capsule-700 sm:inline" dir="ltr">
-                              {plate}
-                            </span>
-                          </div>
-                          <h3 className={`mt-4 font-bold text-vault-900 sm:mt-6 ${homeStyle.cardTitle}`}>
-                            <Link href={href(locale, path)} className={`after:absolute after:inset-0 ${homeStyle.cardLink}`}>
-                              <BiTitle text={title} locale={locale} stacked />
-                            </Link>
-                          </h3>
-                          <p className="mt-3 hidden text-sm leading-relaxed text-muted line-clamp-2 lg:block">{description[locale]}</p>
-                          {highlight && (
-                            <p className={`mt-3 self-start rounded-md px-2.5 py-1 font-bold ${homeStyle.cardHighlight}`}>
-                              {highlight[locale]}
-                            </p>
-                          )}
-                          {slug === "pharmacy" && (
-                            <ul className="relative z-10 mt-4 flex flex-wrap gap-2">
-                              {[
-                                { path: "pharmacy/supplements", label: supplementsCopy.title },
-                                { path: "pharmacy", label: bi("Generic substitution", "جایگزینی ژنریک") },
-                                { path: "pharmacy/leaflets", label: leafletsCopy.title },
-                                { path: "pharmacy/pediatric-dose", label: pedDoseCopy.title },
-                              ].map((tool) => (
-                                <li key={tool.path}>
-                                  <Link href={href(locale, tool.path)} className="inline-flex rounded-full border border-line bg-white px-3 py-1 text-xs font-bold text-vault-900 hover:border-molecule-500">
-                                    {tool.label[locale]}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                          <span className={`mt-auto block font-bold ${homeStyle.cardAction}`}>{sectionsIntro.open[locale]}</span>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
             </div>
           </div>
         </Container>

@@ -203,7 +203,7 @@ export const sections = [
 ] as const satisfies readonly Section[];
 
 /** Short name of the supplier bank for menus and buttons. */
-export const supplierBankShort = bi("Supplier & Manufacturer Bank", "بانک تأمین‌کنندگان و تولیدکنندگان");
+export const supplierBankShort = bi("Pharmaceutical Raw Material Supplier Bank", "بانک تأمین‌کنندگان مواد اولیه دارویی");
 /** Narrow headers. */
 export const supplierBankTiny = bi("Supplier bank", "بانک تأمین‌کنندگان");
 
@@ -215,32 +215,8 @@ export function getSection(slug: SectionSlug): Section {
   return section;
 }
 
-export const sectionGroups: { key: SectionGroup; title: Bi }[] = [
-  { key: "databases", title: bi("Databases", "پایگاه‌های داده") },
-  { key: "tools", title: bi("Tools", "ابزارها") },
-  { key: "knowledge", title: bi("Knowledge & compliance", "دانش و انطباق") },
-];
+export { beautyMagazine, comingSoonLabel, navGroups, navGroupHref, navItemHref, navText } from "./nav-groups";
+export type { NavGroup, NavItem } from "./nav-groups";
 
-/** Homepage grouping so a first visit is not a flat list of 15 cards. */
-export const homeThemes: { key: string; title: Bi; slugs: SectionSlug[] }[] = [
-  {
-    key: "rnd",
-    title: bi("R&D and formulation", "تحقیق و توسعه و فرمولاسیون"),
-    slugs: ["formulation", "excipients", "materials", "handbooks", "projects", "tools"],
-  },
-  {
-    key: "quality",
-    title: bi("Quality and laboratory", "کیفیت و آزمایشگاه"),
-    slugs: ["qc", "qa", "ai"],
-  },
-  {
-    key: "reg",
-    title: bi("Regulatory and supply", "رگولاتوری و تأمین"),
-    slugs: ["regulatory", "references", "suppliers", "ctd", "enterprise"],
-  },
-  {
-    key: "pharmacy",
-    title: bi("Pharmacy", "داروخانه"),
-    slugs: ["pharmacy"],
-  },
-];
+/** Homepage grouping: the same owner-approved groups as the header and footer. */
+export { navGroups as homeThemes } from "./nav-groups";
