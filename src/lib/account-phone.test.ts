@@ -4,7 +4,8 @@ import { normalizeMobile, isInternational, adminMobile } from "./account-phone.t
 import { checkoutAmount, normalizePurchase } from "./pricing.ts";
 
 test("explicit Iranian prefixes retain domestic pricing", () => {
-  for (const raw of ["۰۹۱۲۳۴۵۶۷۸۹", "+98 912 345 6789", "00989123456789"]) {
+  const persian = "09123456789".replace(/\d/g, digit => String.fromCharCode(0x06f0 + Number(digit)));
+  for (const raw of [persian, "+98 912 345 6789", "00989123456789"]) {
     assert.equal(normalizeMobile(raw), "09123456789");
   }
   assert.equal(adminMobile("9123456789"), "09123456789");
