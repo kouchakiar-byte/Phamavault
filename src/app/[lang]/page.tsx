@@ -630,10 +630,10 @@ export default async function HomePage() {
                           {slug === "pharmacy" && (
                             <ul className="relative z-10 mt-4 flex flex-wrap gap-2">
                               {[
-                                { path: "pharmacy/leaflets", label: leafletsCopy.title },
-                                { path: "pharmacy/pediatric-dose", label: pedDoseCopy.title },
                                 { path: "pharmacy/supplements", label: supplementsCopy.title },
                                 { path: "pharmacy", label: bi("Generic substitution", "جایگزینی ژنریک") },
+                                { path: "pharmacy/leaflets", label: leafletsCopy.title },
+                                { path: "pharmacy/pediatric-dose", label: pedDoseCopy.title },
                               ].map((tool) => (
                                 <li key={tool.path}>
                                   <Link href={href(locale, tool.path)} className="inline-flex rounded-full border border-line bg-white px-3 py-1 text-xs font-bold text-vault-900 hover:border-molecule-500">
