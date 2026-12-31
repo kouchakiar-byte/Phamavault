@@ -8,6 +8,7 @@ import { brandCheckCopy } from "@/content/supplement-brands";
 import { ingredientRules } from "@/data/supplement-rules";
 import type { Locale } from "@/i18n/config";
 import { ingredient } from "@/lib/supplement-check";
+import { EvidenceGradeBadge, SupplementRefs } from "@/components/pharmacy/supplement-refs";
 
 const tone = {
   contraindicated: "bg-red-700 text-white",
@@ -49,6 +50,8 @@ export function SupplementInteractions({ locale }: { locale: Locale }) {
               <h3 className="font-bold text-vault-900">{r.ing.map((id) => ingredient(id)[locale]).join(locale === "fa" ? "، " : ", ")}</h3>
               <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[r.severity]}`}>{brandCheckCopy.severity[r.severity][locale]}</span>
             </div>
+            <p className="mt-1"><EvidenceGradeBadge grade={r.grade} locale={locale} /></p>
+            {r.primarySource !== "verified" && <p className="text-xs font-semibold text-amber-900">{r.primarySource}</p>}
             <p className="text-ink">
               <span className="font-semibold text-muted">{t.with[locale]}: </span>
               {r.drugs[locale]}
@@ -62,13 +65,7 @@ export function SupplementInteractions({ locale }: { locale: Locale }) {
               {r.action[locale]}
             </p>
             {r.dose && <p className="font-semibold text-amber-900">{r.dose.note[locale]}</p>}
-            <p className="mt-1 flex flex-wrap gap-2 text-xs">
-              {r.refs.map((ref) => (
-                <a key={ref.label} href={ref.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-molecule-700 hover:underline">
-                  {ref.label} ↗
-                </a>
-              ))}
-            </p>
+            <SupplementRefs refs={r.refs} locale={locale} />
           </article>
         ))}
       </div>

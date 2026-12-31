@@ -6,6 +6,7 @@ import { GuestLimit } from "@/components/guest-limit";
 import { brandCheckCopy as t } from "@/content/supplement-brands";
 import type { Drug } from "@/data/interactions";
 import { pendingVerification, type SupplementSeverity } from "@/data/supplement-rules";
+import { EvidenceGradeBadge, SupplementRefs } from "@/components/pharmacy/supplement-refs";
 import type { Locale } from "@/i18n/config";
 import { isolateText } from "@/lib/bidi";
 import type { BrandSearch } from "@/lib/supplement-brands";
@@ -458,6 +459,8 @@ function FindingList({ list, locale, show, label }: { list: Finding[]; locale: L
             <h4 className="font-bold text-vault-900">{show(rule.drugs[locale])}</h4>
             <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone[rule.severity].pill}`}>{t.severity[rule.severity][locale]}</span>
           </div>
+          <p className="mt-1"><EvidenceGradeBadge grade={rule.grade} locale={locale} /></p>
+          {rule.primarySource !== "verified" && <p className="text-xs font-semibold text-amber-900">{rule.primarySource}</p>}
           {drugs.length > 0 && (
             <p className="font-semibold text-red-800">
               {t.concerns[locale]}: {drugs.map((d) => show(d[locale])).join(comma)}
@@ -476,13 +479,7 @@ function FindingList({ list, locale, show, label }: { list: Finding[]; locale: L
             {show(rule.action[locale])}
           </p>
           <p className="mt-1 text-xs text-muted">{t.evidence[rule.evidence][locale]}</p>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {rule.refs.map((ref) => (
-              <a key={ref.url} href={ref.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="text-molecule-700 hover:underline">
-                {ref.label} ↗
-              </a>
-            ))}
-          </p>
+          <SupplementRefs refs={rule.refs} locale={locale} />
         </article>
       ))}
     </div>
