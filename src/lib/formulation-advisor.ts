@@ -165,8 +165,14 @@ export type Input = {
   fillMl?: number;
   /** Pack weight, g (semi-solids). */
   packG?: number;
-  /** Multi-dose presentation (preservative rules). */
+  /** Multi-dose presentation (preservative rules). Omit until the user selects single-dose or multi-dose. */
   multiDose?: boolean;
+  /** USP <1151> / labelled excess fill volume, mL. Omit until entered; do not invent a default. */
+  overfillMl?: number;
+  /** Process-loss allowance, % of filled volume (filter, tank and line hold-up). Omit until entered. */
+  processLossPct?: number;
+  /** Nominal vial or container capacity, mL. Must exceed fill volume for lyophilized products. */
+  vialMl?: number;
   /** Parenteral administration route (preservative prohibitions). */
   admin?: "iv" | "im" | "sc" | "ith" | "epi";
   /** Delayed-release subcoat weight gain, %. */
@@ -884,16 +890,19 @@ export type LabelMatch = { text: string; key?: string; coating?: boolean };
 const clean = (s: string) => s.toLowerCase().replace(/\s+/g, " ").replace(/[.]+$/, "").trim();
 
 /** Splits a label's inactive-ingredient list and maps each entry to the catalogue. */
-export function parseLabel(text: string, catalogue: CatalogueItem[]): LabelMatch[] {
+export function parseLabel(text: string, catalogue: CatalogueItem[], form?: DosageForm): LabelMatch[] {
   const parts = text
     .replace(/\binactive ingredients?:?/gi, "")
     .split(/[,;\n]|\band\b/i)
-    .map((s) => s.trim())
+    .map((s) => s.replace(/\([^)]*\)/g, "").trim())
     .filter((s) => s.length > 2);
   const names = catalogue.flatMap((c) => [c.name, ...(c.aka ?? [])].map((n) => ({ n: clean(n), key: c.key }))).sort((a, b) => b.n.length - a.n.length);
+  const solid = !form || isSolidOral(form);
   return parts.map((raw) => {
     const t = clean(raw);
-    if (COATING.some((c) => t.includes(c))) return { text: raw, coating: true };
+    // Coating / colour only apply to solid oral labels. Propylene glycol and
+    // lecithin are core excipients of injectables, emulsions and liquids.
+    if (solid && COATING.some((c) => t.includes(c))) return { text: raw, coating: true };
     const hit = names.find(({ n }) => t === n || t.includes(n));
     return hit ? { text: raw, key: hit.key } : { text: raw };
   });

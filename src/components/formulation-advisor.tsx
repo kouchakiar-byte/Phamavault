@@ -73,6 +73,8 @@ import {
 } from "@/lib/formulation-advisor";
 import { buildPlan } from "@/lib/formulation-plan";
 import type { ObResult } from "@/lib/orange-book";
+import { REFERENCE_EXAMPLES } from "@/data/reference-products";
+import type { LookupResult, ReferenceHit, ReferenceStrength } from "@/lib/reference-lookup";
 import { href } from "@/lib/paths";
 import { fixed } from "./calc-format";
 import { Field, TableWrap } from "./filters";
@@ -154,7 +156,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const [form, setForm] = useState<DosageForm>("ir");
   const [fillMl, setFillMl] = useState("2");
   const [packG, setPackG] = useState("30");
-  const [multiDose, setMultiDose] = useState(false);
+  const [presentation, setPresentation] = useState<"" | "single" | "multi">("");
+  const [overfillMl, setOverfillMl] = useState("");
+  const [processLossPct, setProcessLossPct] = useState("");
+  const [vialMl, setVialMl] = useState("");
   const [admin, setAdmin] = useState<NonNullable<Input["admin"]>>("iv");
   const [subcoatGain, setSubcoatGain] = useState("2.5");
   const [entericGain, setEntericGain] = useState("10");
@@ -175,6 +180,13 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
   const [ob, setOb] = useState<ObResult | null>(null);
   const [obBusy, setObBusy] = useState(false);
   const [obGuest, setObGuest] = useState(false);
+  const [refQ, setRefQ] = useState("");
+  const [refBusy, setRefBusy] = useState(false);
+  const [refGuest, setRefGuest] = useState(false);
+  const [refHits, setRefHits] = useState<ReferenceHit[] | null>(null);
+  const [refLiveError, setRefLiveError] = useState("");
+  const [applied, setApplied] = useState<ReferenceHit | null>(null);
+  const [appliedStrength, setAppliedStrength] = useState(0);
   const [tab, setTab] = useState<Tab>("formula");
   const [copied, setCopied] = useState(false);
 
@@ -195,7 +207,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     route: routeSel || null,
     fillMl: numIn(fillMl),
     packG: numIn(packG),
-    multiDose,
+    multiDose: presentation === "" ? undefined : presentation === "multi",
+    overfillMl: overfillMl.trim() === "" ? undefined : numIn(overfillMl),
+    processLossPct: processLossPct.trim() === "" ? undefined : numIn(processLossPct),
+    vialMl: vialMl.trim() === "" ? undefined : numIn(vialMl),
     admin,
     subcoatGain: numIn(subcoatGain) ?? 2.5,
     entericGain: numIn(entericGain) ?? 10,
@@ -222,11 +237,72 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     setComponents(suggestComponents(form, route, flags).map(withId));
   }
 
-  const labelMatches = labelText.trim() ? parseLabel(labelText, advisorCatalogue) : [];
+  const labelMatches = labelText.trim() ? parseLabel(labelText, advisorCatalogue, form) : [];
   function buildFromLabel() {
     const route = routeSel || (s > 0 ? rankRoutes(input)[0].route : "wg");
     const list = componentsFromLabel(labelMatches, advisorCatalogue, form, route);
     if (list.length) setComponents(list.map(withId));
+  }
+
+  async function searchReference(q = refQ) {
+    const query = q.trim();
+    if (query.length < 2) return;
+    setRefQ(query);
+    setRefBusy(true);
+    setRefLiveError("");
+    try {
+      const res = await fetch(`/api/formulation/reference-lookup?q=${encodeURIComponent(query)}`);
+      setRefGuest(res.status === 403);
+      if (res.status === 403) {
+        setRefHits(null);
+        return;
+      }
+      const data = (await res.json()) as LookupResult;
+      setRefHits(data.results ?? []);
+      setRefLiveError(data.liveError ?? "");
+    } catch {
+      setRefHits([]);
+      setRefLiveError("network");
+    } finally {
+      setRefBusy(false);
+    }
+  }
+
+  function applyReference(hit: ReferenceHit, strength?: ReferenceStrength) {
+    const preferred = strength ?? hit.strengths.find((s) => /^5 mg\b/.test(s.label)) ?? hit.strengths[0];
+    const nextForm = hit.dosageForm;
+    const nextFlags = { ...noFlags, ...hit.inferredFlags };
+    const nextStrength = preferred?.advisorStrength ?? 0;
+    const fill = preferred?.fillMl;
+    setApi(hit.genericName);
+    setBrand(hit.brandName);
+    setForm(nextForm);
+    setStrength(nextStrength > 0 ? String(nextStrength) : "");
+    if (fill) setFillMl(String(fill));
+    else if (nextForm === "oph_sol") setFillMl("5");
+    else if (nextForm === "inj_sol" || nextForm === "lyo") setFillMl("2");
+    if (preferred?.packG) setPackG(String(preferred.packG));
+    if (hit.admin) setAdmin(hit.admin);
+    setPresentation(hit.multiDose === true ? "multi" : hit.multiDose === false ? "single" : "");
+    setFlags(nextFlags);
+    setRouteSel(hit.recommendedRoute ?? "");
+    const text = hit.inactiveIngredients.join(", ");
+    setLabelText(text);
+    const matches = text ? parseLabel(text, advisorCatalogue, nextForm) : [];
+    const route = hit.recommendedRoute || rankRoutes({ form: nextForm, strength: nextStrength || 1, flags: nextFlags, components: [], units: 1000, fillMl: fill })[0].route;
+    const list = matches.length ? componentsFromLabel(matches, advisorCatalogue, nextForm, route) : [];
+    const withPct = list.map((c) => {
+      const match = matches.find((m) => m.key === c.key);
+      const amount = match && hit.amountsMg ? hit.amountsMg[match.text.toLowerCase()] : undefined;
+      // Label amounts are mg/mL; % w/v ≈ mg/mL ÷ 10 for an aqueous fill.
+      if (amount !== undefined && nextForm !== "lyo") return { ...c, pct: amount / 10 };
+      if ((c.key === "hcl" || c.key === "naoh") && amount === undefined) return { ...c, pct: 0 };
+      return c;
+    });
+    setComponents(withPct.map(withId));
+    setApplied(hit);
+    const idx = preferred ? hit.strengths.indexOf(preferred) : 0;
+    setAppliedStrength(idx >= 0 ? idx : 0);
   }
 
   /** Orange Book by molecule (generic name) or, without an API, by brand: every brand and generic of the single-ingredient product. */
@@ -260,13 +336,20 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     if (next === "oph_sol") setFillMl("5");
     else if (next === "oral_sol" || next === "oral_susp") setFillMl("100");
     else if (next === "inj_sol" || next === "lyo") setFillMl("2");
+    setPresentation("");
+    setVialMl("");
   };
   const apiName = api || t.apiRow[locale];
 
   function copyTable() {
     if (!result) return;
-    const lines = [["Component", "Function", "% w/w", "mg/unit", "kg/batch"].join("\t")];
-    for (const r of result.rows) lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(r.pct), num(r.mg), num(r.kg, 3)].join("\t"));
+    const sterileOut = isSterile(form);
+    const fill = result.fillMl && result.fillMl > 0 ? result.fillMl : 0;
+    const lines = [["Component", "Function", sterileOut ? "mg/mL" : "% w/w", "mg/unit", "kg/batch"].join("\t")];
+    for (const r of result.rows) {
+      const conc = sterileOut && fill > 0 ? r.mg / fill : r.pct;
+      lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(conc), num(r.mg), num(r.kg, 3)].join("\t"));
+    }
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
@@ -385,11 +468,29 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 <input id="fa-pack" type="number" min="0" step="1" className="field-input" value={packG} onChange={(e) => setPackG(e.target.value)} />
               </Field>
             )}
-            {(form === "inj_sol" || form === "oph_sol") && (
-              <label className="flex items-center gap-2 text-sm font-medium text-vault-900">
-                <input type="checkbox" className="size-4 accent-molecule-600" checked={multiDose} onChange={(e) => setMultiDose(e.target.checked)} />
-                {t.multiDose[locale]}
-              </label>
+            {isSterile(form) && (
+              <Field label={t.presentation[locale]} htmlFor="fa-presentation">
+                <select id="fa-presentation" className="field-input" value={presentation} onChange={(e) => setPresentation(e.target.value as "" | "single" | "multi")}>
+                  <option value="">{t.presentationPick[locale]}</option>
+                  <option value="single">{t.singleDose[locale]}</option>
+                  <option value="multi">{t.multiDose[locale]}</option>
+                </select>
+              </Field>
+            )}
+            {isSterile(form) && (
+              <Field label={t.overfillMl[locale]} htmlFor="fa-overfill">
+                <input id="fa-overfill" type="number" min="0" step="0.01" className="field-input" value={overfillMl} onChange={(e) => setOverfillMl(e.target.value)} />
+              </Field>
+            )}
+            {isSterile(form) && (
+              <Field label={t.processLossPct[locale]} htmlFor="fa-loss">
+                <input id="fa-loss" type="number" min="0" step="0.1" className="field-input" value={processLossPct} onChange={(e) => setProcessLossPct(e.target.value)} />
+              </Field>
+            )}
+            {(form === "inj_sol" || form === "lyo") && (
+              <Field label={t.vialMl[locale]} htmlFor="fa-vial">
+                <input id="fa-vial" type="number" min="0" step="0.1" className="field-input" value={vialMl} onChange={(e) => setVialMl(e.target.value)} />
+              </Field>
             )}
             {form === "inj_sol" && (
               <Field label={t.admin[locale]} htmlFor="fa-admin">
@@ -432,6 +533,159 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
       </div>
 
       <Panel n={3} title={t.step3[locale]} icon={Search}>
+        <div className="mb-5 space-y-3 rounded-2xl border border-molecule-200 bg-molecule-50/60 p-4">
+          <p className="text-sm font-bold text-vault-900">{t.refSearch[locale]}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id="fa-ref"
+              dir="auto"
+              className="field-input min-w-0 flex-1"
+              placeholder={t.refSearchPh[locale]}
+              value={refQ}
+              onChange={(e) => setRefQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void searchReference();
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => void searchReference()}
+              disabled={refBusy}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-vault-900 px-4 py-2 text-sm font-semibold text-capsule-400 transition hover:bg-vault-800 disabled:opacity-60"
+            >
+              <Search className="size-4" aria-hidden="true" />
+              {refBusy ? t.checking[locale] : t.refSearchBtn[locale]}
+            </button>
+          </div>
+          <p className="text-xs text-muted">{t.refExamples[locale]}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {REFERENCE_EXAMPLES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                dir="ltr"
+                onClick={() => void searchReference(name)}
+                className="rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-molecule-700 hover:border-molecule-400"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          {refGuest && <GuestLimit locale={locale} />}
+          {refHits && (
+            <div className="space-y-2">
+              {refHits.length === 0 && <p className="text-sm text-muted">{t.refNoHit[locale]}</p>}
+              {refHits.map((hit) => (
+                <div key={hit.id} className="rounded-xl border border-line bg-white p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <b className="text-vault-900" dir="ltr">
+                      {hit.brandName}
+                    </b>
+                    <span className="text-muted" dir="ltr">
+                      {hit.genericName}
+                    </span>
+                    <span className="rounded-full bg-vault-50 px-2 py-0.5 text-xs">
+                      {formLabels[hit.dosageForm][locale]}
+                    </span>
+                    <span className="rounded-full bg-capsule-50 px-2 py-0.5 text-xs font-semibold text-capsule-800">{hit.origin === "curated" ? "FDA PI" : "openFDA"}</span>
+                  </div>
+                  {hit.strengths.length > 0 && (
+                    <label className="mt-2 block text-xs font-semibold text-muted">
+                      {t.refStrength[locale]}
+                      <select
+                        className="field-input mt-1"
+                        dir="ltr"
+                        value={applied?.id === hit.id ? appliedStrength : Math.max(0, hit.strengths.findIndex((s) => /^5 mg\b/.test(s.label)))}
+                        onChange={(e) => {
+                          const i = Number(e.target.value);
+                          setAppliedStrength(i);
+                          if (applied?.id === hit.id) applyReference(hit, hit.strengths[i]);
+                        }}
+                      >
+                        {hit.strengths.map((st, i) => (
+                          <option key={st.label} value={i}>
+                            {st.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {hit.inactiveIngredients.length > 0 && (
+                    <div className="mt-2 text-xs text-muted">
+                      <p>{t.refInactive[locale]}</p>
+                      <p className="mt-0.5 text-left" dir="ltr">
+                        {hit.inactiveIngredients.join(", ")}
+                      </p>
+                    </div>
+                  )}
+                  {hit.sterilizationMethod && (
+                    <div className="mt-1 text-xs text-muted">
+                      <p>{t.refMethod[locale]}</p>
+                      <p className="mt-0.5 text-left" dir="ltr">
+                        {hit.sterilizationMethod}
+                      </p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => applyReference(hit, hit.strengths[Math.max(0, hit.strengths.findIndex((s) => /^5 mg\b/.test(s.label)))] ?? hit.strengths[0])}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-molecule-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-molecule-700"
+                  >
+                    <Wand2 className="size-3.5" aria-hidden="true" />
+                    {t.refApply[locale]}
+                  </button>
+                </div>
+              ))}
+              <p className="text-xs text-muted">{t.refLiveNote[locale]}</p>
+              {refLiveError && <p className="text-xs text-amber-800">{refLiveError}</p>}
+            </div>
+          )}
+          {applied && (
+            <div className="rounded-xl border border-line bg-white p-3 text-xs">
+              <p className="font-bold text-vault-900">
+                {t.refSource[locale]}: <span dir="ltr">{applied.source}</span>
+                {applied.sourceRevision ? (
+                  <>
+                    {" · "}
+                    {t.refRevision[locale]} <span dir="ltr">{applied.sourceRevision}</span>
+                  </>
+                ) : null}
+              </p>
+              <p className="mt-1 text-muted" dir="ltr">
+                {applied.formulationNotes}
+              </p>
+              {!applied.amountsMg && isSterile(applied.dosageForm) && <p className="mt-1 text-amber-800">{t.refNeedVerify[locale]}</p>}
+              <p className="mt-2 font-semibold text-vault-900">{t.refLinks[locale]}</p>
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                <a href={applied.links.dailymed} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refDailymed[locale]} ↗
+                </a>
+                <a href={applied.links.fdaLabel} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refFda[locale]} ↗
+                </a>
+                <a href={applied.links.emaSmpc} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refEma[locale]} ↗
+                </a>
+                <a href={applied.links.patents} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                  {t.refPatents[locale]} ↗
+                </a>
+                {applied.links.orangeBook && (
+                  <a href={applied.links.orangeBook} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                    {t.refOrange[locale]} ↗
+                  </a>
+                )}
+                {applied.links.purpleBook && (
+                  <a href={applied.links.purpleBook} target="_blank" rel="noopener noreferrer" className="font-semibold text-molecule-700 underline">
+                    {t.refPurple[locale]} ↗
+                  </a>
+                )}
+              </p>
+            </div>
+          )}
+        </div>
         <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div className="space-y-4">
             <Field label={t.brand[locale]} htmlFor="fa-brand">
@@ -681,7 +935,11 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                 ) : undefined
               }
             />
-            <Kpi label={t.apiLoad[locale]} value={`${num(result.apiPct, 1)}%`} sub={<bdi>{num(result.apiMg)} mg API</bdi>} />
+            <Kpi
+              label={isSterile(form) ? t.strengthMgMl[locale] : t.apiLoad[locale]}
+              value={isSterile(form) ? `${num(form === "lyo" ? result.apiMg : result.fillMl ? result.apiMg / result.fillMl : s, 2)} ${form === "lyo" ? "mg/vial" : "mg/mL"}` : `${num(result.apiPct, 1)}%`}
+              sub={<bdi>{num(result.apiMg)} mg API{isSterile(form) && result.fillMl ? ` · ${num(result.fillMl, 2)} mL` : ""}</bdi>}
+            />
             {result.capsule ? (
               <Kpi label={t.capsuleSize[locale]} value={`#${result.capsule.size}`} sub={fmt(t.capsuleNote[locale], { v: result.capsule.volume, s: result.capsule.size, f: result.capsule.fill })} />
             ) : result.tooling ? (
@@ -737,7 +995,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                       <th>{t.component[locale]}</th>
                       <th>{t.role[locale]}</th>
                       <th>{t.grade[locale]}</th>
-                      <th>% w/w</th>
+                      <th>{isSterile(form) ? t.mgMl[locale] : "% w/w"}</th>
                       <th>{t.mg[locale]}</th>
                       <th>{t.kg[locale]}</th>
                       <th>{t.range[locale]}</th>
@@ -768,7 +1026,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                           <td className="num">
                             {r.qs && <span className="me-1 text-xs text-muted">{t.qs[locale]}</span>}
                             {r.removed && <span className="me-1 text-xs text-muted">{t.removed[locale]}</span>}
-                            {num(r.pct)}
+                            {isSterile(form) && result.fillMl ? num(r.mg / result.fillMl) : num(r.pct)}
                           </td>
                           <td className="num">{num(r.mg)}</td>
                           <td className="num">{input.units ? num(r.kg, 3) : "–"}</td>
@@ -1081,7 +1339,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                         ? `${num(r.weight, 0)} mg · ${t.load[locale]} ${num(r.load, 1)}%`
                         : isSemiSolid(form)
                           ? `${num(result.packG ?? r.weight, 0)} g`
-                          : `${num(result.fillMl ?? r.weight, 1)} mL · ${num(result.apiPct, 1)}%`}
+                          : `${num(result.fillMl ?? r.weight, 1)} mL · ${num(form === "lyo" ? result.apiMg : result.fillMl ? result.apiMg / result.fillMl : 0, 2)} ${form === "lyo" ? "mg/vial" : "mg/mL"}`}
                     </p>
                     <p className="mt-4 text-xs font-bold text-emerald-700">{t.pros[locale]}</p>
                     <ul className="mt-1 space-y-1 text-sm leading-relaxed">

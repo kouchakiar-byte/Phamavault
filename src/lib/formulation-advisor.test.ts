@@ -74,7 +74,7 @@ describe("sterile / aseptic / parenteral", () => {
   });
 
   it("builds an injectable formula with WFI, buffer, tonicity and sterile IPCs", () => {
-    const result = advise({ form: "inj_sol", strength: 10, flags: flags({ oxidizable: true }), components: [], units: 5000, fillMl: 2, admin: "iv" }, advisorCatalogue);
+    const result = advise({ form: "inj_sol", strength: 10, flags: flags({ oxidizable: true }), components: [], units: 5000, fillMl: 2, admin: "iv", multiDose: false, overfillMl: 0.2, processLossPct: 2, vialMl: 2 }, advisorCatalogue);
     assert.equal(result.route, "af");
     assert.ok(result.rows.some((r) => r.key === "wfi" && r.qs));
     assert.ok(result.rows.some((r) => r.role === "buf"));
@@ -83,6 +83,40 @@ describe("sterile / aseptic / parenteral", () => {
     assert.ok(result.ipc?.some((n) => n.code === "iSterility"));
     assert.ok(result.process.some((p) => p.code === "pFilter022"));
     assert.ok(result.findings.some((f) => f.code === "injSingle"));
+    assert.ok(result.steps?.some((s) => s.code === "stFill"));
+    assert.deepEqual(
+      result.steps?.map((s) => s.code),
+      ["stCompound", "stFilter", "stGradeA", "stFill", "stSeal", "stInspect"],
+    );
+  });
+
+  it("requires single-dose versus multi-dose and warns about benzyl alcohol in neonates", () => {
+    const missing = advise({ form: "inj_sol", strength: 10, flags: flags(), components: [], units: 1000, fillMl: 2 }, advisorCatalogue);
+    assert.ok(missing.findings.some((f) => f.code === "needPresentation"));
+    const multi = advise(
+      {
+        form: "inj_sol",
+        strength: 8.33,
+        flags: flags({ heat: true }),
+        components: [
+          { id: "1", key: "wfi", role: "veh" },
+          { id: "2", key: "benzyl", role: "pre" },
+        ],
+        units: 1000,
+        fillMl: 2.4,
+        multiDose: true,
+      },
+      advisorCatalogue,
+    );
+    assert.ok(multi.findings.some((f) => f.code === "benzylNeo"));
+  });
+
+  it("labels terminal-path filtration as bioburden reduction and includes overfill in the batch volume", () => {
+    const result = advise({ form: "inj_sol", strength: 10, flags: flags(), components: [], units: 1000, fillMl: 2, multiDose: false, overfillMl: 0.2, processLossPct: 5, vialMl: 5 }, advisorCatalogue);
+    assert.equal(result.route, "ts");
+    assert.ok(result.process.some((p) => p.code === "pFilterBio"));
+    assert.equal(result.process.some((p) => p.code === "pFilter022"), false);
+    assert.ok((result.batchL ?? 0) > 2);
   });
 
   it("warns that preservatives are prohibited for large-volume IV", () => {
@@ -91,17 +125,24 @@ describe("sterile / aseptic / parenteral", () => {
   });
 
   it("marks WFI as removed for a lyophilized vial and uses the lyo route", () => {
-    const result = advise({ form: "lyo", strength: 50, flags: flags({ hydrolysable: true }), components: [], units: 2000, fillMl: 2 }, advisorCatalogue);
+    const result = advise({ form: "lyo", strength: 50, flags: flags({ hydrolysable: true }), components: [], units: 2000, fillMl: 2, multiDose: false, vialMl: 6 }, advisorCatalogue);
     assert.equal(result.route, "lyo");
     assert.ok(result.rows.some((r) => r.key === "wfi" && r.removed));
     assert.ok(result.rows.some((r) => r.role === "bulk" || r.role === "lyo"));
     assert.ok(result.specs.some((s) => s.code === "sKf"));
     assert.ok(result.process.some((p) => p.code === "pPrimaryDry"));
+    assert.ok(result.ipc?.some((n) => n.code === "iFilter"));
+    assert.equal(result.container?.code, "cLyoVial");
+    assert.equal(result.container?.values?.v, 6);
+    assert.ok(result.score >= 70);
+    assert.equal(result.risks.find((r) => r.cqa === "sterility")?.level, "medium");
   });
 
   it("ranks ophthalmic routes and warns about BAK with an acidic API", () => {
     const stable = rankRoutes({ form: "oph_sol", strength: 5, flags: flags(), components: [], units: 1000, fillMl: 5 });
-    assert.equal(stable[0].route, "af");
+    assert.equal(stable[0].route, "ts");
+    const sensitive = rankRoutes({ form: "oph_sol", strength: 5, flags: flags({ heat: true }), components: [], units: 1000, fillMl: 5 });
+    assert.equal(sensitive[0].route, "af");
     const result = advise(
       {
         form: "oph_sol",
