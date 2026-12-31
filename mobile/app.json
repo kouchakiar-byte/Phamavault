@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "PharmaVault",
+    "slug": "pharmavault",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "pharmavault",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ir.pharmavault.mobile",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "PharmaVault uses the microphone for PharmaVault AI voice questions."
+      }
+    },
+    "android": {
+      "package": "ir.pharmavault.mobile",
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1F3A",
+        "foregroundImage": "./assets/icon.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "اجازه ضبط پرسش صوتی برای هوش مصنوعی فارماوالت."
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}

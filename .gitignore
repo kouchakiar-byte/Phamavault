@@ -46,3 +46,9 @@ tools/salt-forms/salts.json
 tools/salt-forms/rejects.json
 tools/salt-forms/candidates.json
 __pycache__/
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/
+mobile/ios/

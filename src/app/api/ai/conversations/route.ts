@@ -1,6 +1,7 @@
 import { aiCopy } from "@/content/ai";
 import { getUser } from "@/lib/auth";
 import { listConversations, sanitizeTurns, saveConversation } from "@/lib/ai/conversations";
+import { allowApiOrigin } from "@/lib/mobile-api";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
@@ -9,14 +10,7 @@ function json(body: unknown, status = 200) {
 }
 
 function sameOrigin(request: Request): boolean {
-  const host = request.headers.get("host") ?? "";
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  return allowApiOrigin(request);
 }
 
 /** Lists the signed-in account's saved PharmaVault AI conversations. */
