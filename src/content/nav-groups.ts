@@ -143,6 +143,12 @@ export const navGroups: NavGroup[] = [
         label: bi("CoA Builder", "ساخت گواهی آنالیز (CoA)"),
         icon: FilePlus2,
       },
+      {
+        key: "qc-calculators",
+        href: "tools",
+        label: bi("Smart Calculators", "ماشین‌حساب‌های هوشمند"),
+        icon: Calculator,
+      },
     ],
   },
   {
