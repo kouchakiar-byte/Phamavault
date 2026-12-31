@@ -18,7 +18,7 @@ export const account = {
     ),
     name: bi("Full name", "نام و نام خانوادگی"),
     mobile: bi("Mobile number", "شماره موبایل"),
-    mobileHint: bi("Iran: 09… or +98… · Other countries: include country code", "ایران با ۰۹ یا ‎+۹۸، خارج از ایران با کد کشور. تعرفه بر اساس شماره تعیین می‌شود."),
+    mobileHint: bi("Iran: 09… or +98… · Other countries: include country code", "ایران با 09 یا ‎+98، خارج از ایران با کد کشور. تعرفه بر اساس شماره تعیین می‌شود."),
     password: bi("Password", "رمز عبور"),
     passwordHint: bi("At least 8 characters", "حداقل 8 کاراکتر"),
     passwordRepeat: bi("Repeat password", "تکرار رمز عبور"),
