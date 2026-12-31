@@ -2,8 +2,9 @@
 
 import { startTransition, useActionState, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { addTeamMember, buy, changePassword, forgotPassword, login, register, setNewPassword, type FormState } from "@/app/[lang]/account/actions";
+import { addTeamMember, buy, changePassword, forgotPassword, login, register, requestRegistrationCode, setNewPassword, type FormState } from "@/app/[lang]/account/actions";
 import { account } from "@/content/account";
+import type { RecoveryChoice } from "@/lib/account-email";
 import { sections } from "@/content/sections";
 import { copy } from "@/content/site";
 import type { Locale } from "@/i18n/config";
@@ -88,6 +89,14 @@ type Kind = "individual" | "company" | "pharmacy";
 export function RegisterForm({ locale }: { locale: Locale }) {
   const [state, action, pending] = useActionState(register, {});
   const [kind, setKind] = useState<Kind>("individual");
+  const [email, setEmail] = useState("");
+  const [codeState, sendCode, codePending] = useActionState(requestRegistrationCode, {});
+  const requestCode = () => {
+    const data = new FormData();
+    data.set("email", email);
+    data.set("lang", locale);
+    startTransition(() => sendCode(data));
+  };
   return (
     <form action={withNext(action)} className="space-y-5">
       <input type="hidden" name="lang" value={locale} />
@@ -106,7 +115,12 @@ export function RegisterForm({ locale }: { locale: Locale }) {
       {/* Company and pharmacy accounts need the organisation's name; for individuals it is optional. */}
       <Field key={kind} label={auth.org[kind][locale]} name="org" autoComplete="organization" required={kind !== "individual"} maxLength={160} />
       <Field label={auth.mobile[locale]} hint={auth.mobileHint[locale]} name="mobile" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required />
-      <Field label={auth.email[locale]} hint={auth.emailHint[locale]} name="email" type="email" autoComplete="email" dir="ltr" required maxLength={160} />
+      <Field label={auth.email[locale]} hint={auth.emailHint[locale]} name="email" type="email" autoComplete="email" dir="ltr" required maxLength={160} value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button type="button" disabled={codePending || !email || pending} onClick={requestCode} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-molecule-700 disabled:opacity-50">
+        {codePending ? "…" : auth.emailVerification.send[locale]}
+      </button>
+      <Message state={codeState} locale={locale} ok={auth.emailVerification.sent[locale]} />
+      <Field label={auth.emailVerification.code[locale]} hint={auth.emailVerification.hint[locale]} name="emailCode" autoComplete="one-time-code" type="text" dir="ltr" required maxLength={16} />
       <Field
         label={auth.password[locale]}
         hint={auth.passwordHint[locale]}
@@ -119,7 +133,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
       />
       <Field label={auth.passwordRepeat[locale]} name="passwordRepeat" type="password" autoComplete="new-password" dir="ltr" required />
       <Message state={state} locale={locale} />
-      <Submit pending={pending}>{auth.register[locale]}</Submit>
+      <Submit pending={pending || codePending}>{auth.register[locale]}</Submit>
     </form>
   );
 }
@@ -136,12 +150,22 @@ export function ForgotForm({ locale }: { locale: Locale }) {
   );
 }
 
-export function NewPasswordForm({ locale, token }: { locale: Locale; token: string }) {
+export function NewPasswordForm({ locale, token, choices }: { locale: Locale; token: string; choices?: RecoveryChoice[] }) {
   const [state, action, pending] = useActionState(setNewPassword, {});
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="lang" value={locale} />
       <input type="hidden" name="token" value={token} />
+      {choices && (
+        <div>
+          <label htmlFor="f-accountId" className="block text-sm font-medium text-vault-900">{account.reset.accountChoice[locale]}</label>
+          <select id="f-accountId" name="accountId" className="field-input mt-1.5" required aria-describedby="f-accountId-hint" defaultValue={choices.length === 1 ? choices[0].id : ""}>
+            {choices.length > 1 && <option value="" disabled>{account.reset.accountChoice[locale]}</option>}
+            {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name} · {choice.mobile}</option>)}
+          </select>
+          <p id="f-accountId-hint" className="mt-1 text-xs text-muted">{account.reset.accountChoiceHint[locale]}</p>
+        </div>
+      )}
       <Field
         label={auth.password[locale]}
         hint={auth.passwordHint[locale]}
@@ -256,7 +280,7 @@ export function BuyForm({
             {t.keyOf[locale].replace("{n}", formatNumber(step + 1, locale)).replace("{total}", formatNumber(steps.length, locale))}
           </p>
           <p className="mt-1 text-xl font-bold text-vault-900">{stepText.title[locale]}</p>
-          <p className="mt-1 text-sm text-muted">{abroad && current === "plan" ? t.internationalHint[locale] : stepText.hint[locale]}</p>
+          <p className="mt-1 text-sm text-muted">{abroad && current === "plan" ? t.internationalCheckoutHint[locale] : stepText.hint[locale]}</p>
         </div>
 
         {renewal && (
