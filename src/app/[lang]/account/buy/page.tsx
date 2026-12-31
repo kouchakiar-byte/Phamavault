@@ -8,6 +8,7 @@ import { account } from "@/content/account";
 import { copy } from "@/content/site";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
+import { isInternational } from "@/lib/account-phone";
 import { getUser } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
 import { planName, sectionsLabel } from "@/lib/labels";
@@ -29,9 +30,10 @@ async function Checkout({ locale, searchParams }: { locale: Locale; searchParams
   // Anyone can walk through the vault; signing up is asked for at the last key.
   const user = await getUser();
 
+  const abroad = user ? isInternational(user.mobile) : search.plan === "international";
   const renewing = user && search.renew ? await getSubscription(String(search.renew)) : null;
   const renewal =
-    user && renewing && renewing.ownerId === user.id && !renewing.revoked
+    user && renewing && renewing.ownerId === user.id && !renewing.revoked && (!abroad || renewing.plan === "team")
       ? {
           id: renewing.id,
           plan: renewing.plan,
@@ -50,12 +52,13 @@ async function Checkout({ locale, searchParams }: { locale: Locale; searchParams
   return (
     <BuyForm
       // A new set of choices (e.g. back from sign-up) starts a fresh form, not the remembered one.
-      key={new URLSearchParams(Object.entries(search).map(([k, v]) => [k, String(v)])).toString()}
+      key={String(abroad) + new URLSearchParams(Object.entries(search).map(([k, v]) => [k, String(v)])).toString()}
       locale={locale}
-      initialPlan={isPlanId(String(search.plan)) ? (String(search.plan) as PlanId) : "individual"}
+      abroad={abroad}
+      initialPlan={abroad ? "team" : isPlanId(String(search.plan)) ? (String(search.plan) as PlanId) : "individual"}
       initialSeats={Math.max(copy.plans.pricing.teamUsers, Math.floor(Number(search.seats)) || 0)}
       initialMonths={monthOptions.includes(months as (typeof monthOptions)[number]) ? months : 1}
-      startAtLast={search.ready === "1"}
+      startAtLast={search.ready === "1" && !abroad && search.plan !== "international"}
       signedIn={Boolean(user)}
       renewal={renewal}
       online={onlinePaymentEnabled()}
