@@ -1,0 +1,11 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["../src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../src/lib/calc/**/*.ts", "../src/content/calculations.ts", "../src/i18n/**/*.ts", "../src/content/beauty.ts", "../src/content/beauty-articles.ts"],
+  "exclude": ["../src/lib/calc/**/*.test.ts"]
+}

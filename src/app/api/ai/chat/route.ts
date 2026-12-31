@@ -9,17 +9,22 @@ import { answerLanguage } from "@/lib/ai/language";
 import { answerQuestion, type ChatResult } from "@/lib/ai/handle";
 import { parseHistory } from "@/lib/ai/history";
 import { clientIp } from "@/lib/rate-limit";
+import { allowApiOrigin, mobileCors } from "@/lib/mobile-api";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
-function json(body: unknown, status = 200) {
-  return Response.json(body, { ...noStore, status });
+function json(body: unknown, status = 200, request?: Request) {
+  return Response.json(body, { status, headers: { ...noStore.headers, ...(request ? mobileCors(request) : {}) } });
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: mobileCors(request) });
 }
 
 /** Whether PharmaVault AI is configured. Booleans only: no key, no base URL, no model id. */
-export async function GET() {
+export async function GET(request: Request) {
   await headers();
-  return json(publicAiStatus());
+  return json(publicAiStatus(), 200, request);
 }
 
 const STATUS: Record<string, number> = {
@@ -67,25 +72,17 @@ function successBody(result: Extract<ChatResult, { ok: true }>) {
 }
 
 export async function POST(request: Request) {
-  const host = request.headers.get("host") ?? "";
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).host !== host) return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403);
-    } catch {
-      return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403);
-    }
-  }
+  if (!allowApiOrigin(request)) return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403, request);
   const claimed = Number(request.headers.get("content-length") || "0");
-  if (claimed > 9_000_000) return json({ ok: false, code: "bad_request", message: aiCopy.badFile.fa }, 413);
+  if (claimed > 9_000_000) return json({ ok: false, code: "bad_request", message: aiCopy.badFile.fa }, 413, request);
 
   let body: { locale?: unknown; messages?: unknown; attachments?: unknown };
   try {
     const raw = await request.text();
-    if (raw.length > 9_000_000) return json({ ok: false, code: "bad_request", message: aiCopy.badFile.fa }, 413);
+    if (raw.length > 9_000_000) return json({ ok: false, code: "bad_request", message: aiCopy.badFile.fa }, 413, request);
     body = JSON.parse(raw) as typeof body;
   } catch {
-    return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 400);
+    return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 400, request);
   }
 
   const locale: Locale = typeof body.locale === "string" && hasLocale(body.locale) ? body.locale : "fa";
@@ -93,15 +90,15 @@ export async function POST(request: Request) {
   const language = messages ? answerLanguage(messages, locale) : locale;
   const say = (key: CopyKey) => aiCopy[key][language];
 
-  if (!messages) return json({ ok: false, code: "bad_request", message: say("badRequest") }, 400);
+  if (!messages) return json({ ok: false, code: "bad_request", message: say("badRequest") }, 400, request);
 
   const rawFiles = body.attachments == null ? [] : body.attachments;
-  if (!Array.isArray(rawFiles) || rawFiles.length > 3) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
+  if (!Array.isArray(rawFiles) || rawFiles.length > 3) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400, request);
   const files: Attachment[] = [];
   for (const item of rawFiles) {
-    if (!item || typeof item !== "object") return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
+    if (!item || typeof item !== "object") return json({ ok: false, code: "bad_request", message: say("badFile") }, 400, request);
     const decoded = decodeAttachment(item as { name?: unknown; mime?: unknown; data?: unknown });
-    if (!decoded.ok) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400);
+    if (!decoded.ok) return json({ ok: false, code: "bad_request", message: say("badFile") }, 400, request);
     files.push(decoded.file);
   }
 
@@ -139,8 +136,8 @@ export async function POST(request: Request) {
       console.error("ai", error instanceof Error ? error.name : "error");
       return { ok: false as const, code: "upstream" as const, messageKey: "upstream" as const };
     });
-    if (!result.ok) return json({ ok: false, code: result.code, message: failMessage(result) }, STATUS[result.code] ?? 500);
-    return json(successBody(result));
+    if (!result.ok) return json({ ok: false, code: result.code, message: failMessage(result) }, STATUS[result.code] ?? 500, request);
+    return json(successBody(result), 200, request);
   }
 
   const bodyStream = new ReadableStream({
@@ -172,6 +169,7 @@ export async function POST(request: Request) {
       "Cache-Control": "private, no-store",
       "Content-Type": "text/event-stream; charset=utf-8",
       Connection: "keep-alive",
+      ...mobileCors(request),
     },
   });
 }

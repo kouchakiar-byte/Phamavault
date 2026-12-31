@@ -26,6 +26,8 @@ create table if not exists sessions (
 create index if not exists sessions_user_idx on sessions(user_id);
 -- The browser (pv_gid cookie) of each session, so blocking an account can lock its browsers out.
 alter table sessions add column if not exists gid text;
+-- One web session and one mobile session may stay open together. Existing rows are web sessions.
+alter table sessions add column if not exists channel text not null default 'web';
 create table if not exists blocked_devices (
   gid text primary key,
   user_id bigint references users(id) on delete cascade,

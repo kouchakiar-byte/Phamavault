@@ -6,6 +6,7 @@ import { actorKey } from "@/lib/ai/quota-rules";
 import { decodeAudioPayload, reserveVoiceDay, speechTarget, transcribeWorkersAi } from "@/lib/ai/voice";
 import { MAX_TRANSCRIBE_BODY } from "@/lib/ai/voice-limits";
 import { allow, clientIp } from "@/lib/rate-limit";
+import { allowApiOrigin, mobileCors } from "@/lib/mobile-api";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
@@ -23,8 +24,12 @@ const STATUS: Record<string, number> = {
   bad_request: 400,
 };
 
-function json(body: unknown, status = 200) {
-  return Response.json(body, { ...noStore, status });
+function json(body: unknown, status = 200, request?: Request) {
+  return Response.json(body, { status, headers: { ...noStore.headers, ...(request ? mobileCors(request) : {}) } });
+}
+
+export async function OPTIONS(request: Request) {
+  return new Response(null, { status: 204, headers: mobileCors(request) });
 }
 
 type VoiceKey = "unconfigured" | "auth" | "voiceUnavailable" | "voiceRate" | "voiceQuota" | "voiceTooBig" | "voiceBad" | "voiceEmpty" | "voiceScript" | "voiceUpstream" | "badRequest";
@@ -34,15 +39,7 @@ type VoiceKey = "unconfigured" | "auth" | "voiceUnavailable" | "voiceRate" | "vo
  * The transcript is returned once and is not stored or logged.
  */
 export async function POST(request: Request) {
-  const host = request.headers.get("host") ?? "";
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).host !== host) return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403);
-    } catch {
-      return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403);
-    }
-  }
+  if (!allowApiOrigin(request)) return json({ ok: false, code: "bad_request", message: aiCopy.badRequest.fa }, 403, request);
 
   const claimed = Number(request.headers.get("content-length") || "0");
   if (claimed > MAX_TRANSCRIBE_BODY) return json({ ok: false, code: "too_large", message: aiCopy.voiceTooBig.fa }, 413);

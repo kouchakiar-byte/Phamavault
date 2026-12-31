@@ -19,7 +19,7 @@ const LOCK_MINUTES = 15;
 export type User = { id: string; mobile: string; name: string; isAdmin: boolean };
 
 export { normalizeMobile } from "./account-phone";
-import { adminMobile } from "./account-phone";
+import { adminMobile, normalizeMobile } from "./account-phone";
 
 /** Mobiles listed in ADMIN_MOBILES (comma separated) can open the admin page. */
 const isAdminMobile = (mobile: string): boolean =>
@@ -51,14 +51,15 @@ async function clientInfo() {
 
 /**
  * Signs the user in on this device and signs them out everywhere else:
- * a licence is for one user on one device at a time.
+ * a licence allows one website session and one mobile session at the same time.
+ * A new website login replaces only the previous website session.
  */
 export async function startSession(userId: string, verifiedHash: string): Promise<SessionResult> {
   const token = randomBytes(32).toString("base64url");
   const { ip, userAgent, secure } = await clientInfo();
   const gid = (await cookies()).get(GUEST_COOKIE)?.value ?? null;
   const result = await transaction((client) => createVerifiedSession(client, {
-    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid, days: SESSION_DAYS,
+    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid, days: SESSION_DAYS, channel: "web",
   }));
   if (result !== "ok") return result;
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -80,9 +81,21 @@ export async function endSession(): Promise<void> {
   store.delete(SESSION_COOKIE);
 }
 
-/** The signed-in user for this request, or null. Reads the session cookie. */
+const SESSION_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
+/** Cookie first (the website), then `Authorization: Bearer` (the mobile app). */
+async function requestSessionToken(): Promise<string | undefined> {
+  const cookie = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (cookie) return cookie;
+  const header = (await headers()).get("authorization") ?? "";
+  const match = /^Bearer\s+(\S+)$/i.exec(header);
+  const token = match?.[1];
+  return token && SESSION_TOKEN.test(token) ? token : undefined;
+}
+
+/** The signed-in user for this request, or null. Reads the session cookie or a Bearer token. */
 export const getUser = cache(async (): Promise<User | null> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = await requestSessionToken();
   if (!token || !databaseConfigured()) return null;
   const { rows } = await (await db()).query<{ id: string; mobile: string; name: string; blocked: boolean }>(
     `select u.id, u.mobile, u.name, u.blocked from sessions s join users u on u.id = s.user_id
@@ -126,6 +139,64 @@ export async function checkLogin(mobile: string, password: string): Promise<
     return { result: "invalid" };
   }
   return { result: "ok", userId: user.id, passwordHash: user.password_hash };
+}
+
+/**
+ * Mobile sign-in: email or Iranian/international mobile, same password rules as the website.
+ * Several accounts may share an email; that case is reported so the app can ask for the mobile.
+ */
+export async function checkLoginIdentifier(identifier: string, password: string): Promise<
+  { result: "ok"; userId: string; passwordHash: string } | { result: Exclude<LoginResult, "ok"> | "ambiguous" }
+> {
+  const trimmed = identifier.trim();
+  const mobile = normalizeMobile(trimmed);
+  if (mobile) return checkLogin(mobile, password);
+  const email = trimmed.toLowerCase();
+  if (!email.includes("@") || email.length > 160) {
+    await hashPassword(password);
+    return { result: "invalid" };
+  }
+  const pool = await db();
+  const { rows } = await pool.query<{ mobile: string }>(
+    "select mobile from users where lower(btrim(email)) = $1 order by id",
+    [email],
+  );
+  if (rows.length === 0) {
+    await hashPassword(password);
+    return { result: "invalid" };
+  }
+  if (rows.length > 1) return { result: "ambiguous" };
+  return checkLogin(rows[0].mobile, password);
+}
+
+/**
+ * Creates a mobile session and returns the raw token for the app.
+ * Replaces only the previous mobile session. The website session stays open.
+ * The token is not written to a cookie. The session is not bound to an IP.
+ */
+export async function startMobileSession(userId: string, verifiedHash: string): Promise<
+  { result: "ok"; token: string } | { result: Exclude<SessionResult, "ok"> }
+> {
+  const token = randomBytes(32).toString("base64url");
+  const { ip, userAgent } = await clientInfo();
+  const result = await transaction((client) => createVerifiedSession(client, {
+    userId, verifiedHash, tokenHash: sha256(token), ip, userAgent, gid: null, days: SESSION_DAYS, channel: "mobile",
+  }));
+  if (result !== "ok") return { result };
+  return { result: "ok", token };
+}
+
+/** Ends the session identified by the Bearer token or the cookie. */
+export async function endRequestSession(): Promise<void> {
+  const token = await requestSessionToken();
+  if (token && databaseConfigured()) {
+    await (await db()).query("delete from sessions where token_hash = $1", [sha256(token)]);
+  }
+  try {
+    (await cookies()).delete(SESSION_COOKIE);
+  } catch {
+    /* Route handlers that never set a cookie can ignore this. */
+  }
 }
 
 export type PasswordChangeResult = "ok" | "invalid" | "locked" | "same" | "none" | "blocked" | "limited" | "short" | "long";
