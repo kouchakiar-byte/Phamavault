@@ -218,8 +218,8 @@ export default async function HomePage() {
       <section className={`relative isolate overflow-hidden bg-vault-900 text-white ${homeStyle.hero}`}>
         <MoleculePattern className="text-white/[0.05]" />
         <div className="absolute -top-40 end-[-10%] -z-10 size-[36rem] rounded-full bg-molecule-500/20 blur-3xl" />
-        {/* Phone: brand, AI, search and supplier directory, then the sections panel, then the counts. Desktop: the panel beside both, which sit centred against its height. */}
-        <Container className="grid grid-cols-1 items-start gap-10 pb-16 pt-8 sm:pt-10 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-20 lg:pt-12">
+        {/* Phone: brand, AI, search and supplier directory, then the sections panel, then the counts. Desktop: reserve the badge height and gap above the brand to align it with the team photo. */}
+        <Container className="grid grid-cols-1 items-start gap-10 pb-16 pt-8 sm:pt-10 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[2.875rem_auto_auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:pb-20 lg:pt-12">
           <div className="fade-in lg:col-start-1 lg:row-start-2">
             {/* Brand: the vault mark beside the name, as tall as the name and slogan together */}
             <h1 className="flex max-w-full items-center gap-3 sm:gap-5" dir="ltr">
@@ -343,11 +343,11 @@ export default async function HomePage() {
                   return (
                     <div key={group.key}>
                       {groupHref ? (
-                        <Link href={groupHref} className="mb-1.5 block px-1 text-xs font-bold tracking-wide text-molecule-400 hover:text-capsule-400">
+                        <Link href={groupHref} className="mb-1.5 block px-1 text-sm font-bold leading-6 text-[#ffda80] hover:text-capsule-100 hover:underline hover:underline-offset-4 lg:text-base">
                           {navText(group.title, locale)}
                         </Link>
                       ) : (
-                        <p className="mb-1.5 px-1 text-xs font-bold tracking-wide text-molecule-400">{navText(group.title, locale)}</p>
+                        <p className="mb-1.5 px-1 text-sm font-bold leading-6 text-[#ffda80] lg:text-base">{navText(group.title, locale)}</p>
                       )}
                       <ul className="grid gap-1.5">
                         {group.items.map((item) => {
