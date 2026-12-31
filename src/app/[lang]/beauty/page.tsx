@@ -1,7 +1,6 @@
 import { pageMetadata } from "@/lib/metadata";
 import { bi } from "@/i18n/bi";
 import { BeautyMagazine } from "@/components/beauty-magazine";
-import "./beauty.css";
 
 export const generateMetadata = () => pageMetadata(
   bi("PharmaVault Beauty", "فارماوالت بیوتی"),

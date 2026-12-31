@@ -1,6 +1,8 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { beautyArticles } from "../content/beauty-articles";
 import { beautyStories as stories } from "../content/beauty";
 
 const icons = {
@@ -15,6 +17,7 @@ function Icon({name,fill=false}:{name:keyof typeof icons;fill?:boolean}){
 const key = "pharmavault.beauty.saved";
 const normalize = (s:string)=>s.toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\s‌ٔ]/g,"");
 type Story = typeof stories[number];
+type Article = (typeof beautyArticles)[number];
 function DateLine({story}:{story:Story}){
   if (!story.date) return null;
   return <time dateTime={story.date}>{new Date(story.date).toLocaleDateString("fa-IR-u-ca-gregory-nu-latn",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}</time>;
@@ -34,7 +37,8 @@ export function BeautyMagazine(){
     try {
       const stored=JSON.parse(localStorage.getItem(key) || "[]");
       if(Array.isArray(stored)) {
-        const frame = requestAnimationFrame(() => setSaved(stories.filter(s=>stored.includes(s.id)).map(s=>s.id)));
+        const ids = [...stories.map(s=>s.id), ...beautyArticles.map(a=>a.slug)];
+        const frame = requestAnimationFrame(() => setSaved(ids.filter(id=>stored.includes(id))));
         return () => cancelAnimationFrame(frame);
       }
     } catch { /* Storage may be unavailable in private browsing. */ }
@@ -42,10 +46,10 @@ export function BeautyMagazine(){
   useEffect(()=>{if(active)dialog.current?.showModal()},[active]);
   const onlySaved=category==="ذخیره‌ها";
   function filter(c:string){setCategory(c);setSearch(false);setQuery("")}
-  function bookmark(s:Story){
-    const on=saved.includes(s.id);
-    return <button type="button" className="bv-save" aria-label={(on?"حذف از ذخیره‌ها، ":"ذخیره، ")+s.title} aria-pressed={on} onClick={()=>{
-      const next=on?saved.filter(x=>x!==s.id):[...saved,s.id];
+  function bookmark(id:string, title:string){
+    const on=saved.includes(id);
+    return <button type="button" className="bv-save" aria-label={(on?"حذف از ذخیره‌ها، ":"ذخیره، ")+title} aria-pressed={on} onClick={()=>{
+      const next=on?saved.filter(x=>x!==id):[...saved,id];
       setSaved(next);
       try{localStorage.setItem(key,JSON.stringify(next))}catch{ /* Keep session state. */ }
     }}><Icon name="save" fill={on}/></button>
@@ -54,6 +58,7 @@ export function BeautyMagazine(){
   const cover=guides[[0,4,2][slide]];
   const home=category==="همه"&&!query;
   const items=stories.filter(s=>(!home||s!==cover)&&(category==="همه"||(onlySaved?saved.includes(s.id):s.category===category))&&normalize([s.title,s.subtitle,s.category,s.publisher,s.date,s.intro,...s.sections.flat()].join(" ")).includes(normalize(query)));
+  const articles=beautyArticles.filter(a=>(category==="همه"||(onlySaved?saved.includes(a.slug):a.category===category))&&normalize([a.title,a.category,a.author,a.date,a.intro,a.description].join(" ")).includes(normalize(query)));
   return <div className="bv" dir="rtl" lang="fa">
     <div className="bv-inner">
       <header className="bv-head">
@@ -74,10 +79,14 @@ export function BeautyMagazine(){
         <div className="bv-slider">{[0,1,2].map(n=><button key={n} aria-label={"مطلب ویژه "+(n+1)} aria-pressed={slide===n} onClick={()=>setSlide(n)}/>)}</div>
       </section>}
       <div className="bv-title"><h2>{query?"نتایج جست‌وجو":home?"تازه‌های زیبایی":category}</h2><span/>{!home&&<button onClick={()=>filter("همه")}>همهٔ مطالب</button>}</div>
-      {items.some(s=>s.date)&&<div className="bv-news">{items.filter(s=>s.date).map(s=><article key={s.id}>
+      {(articles.length>0||items.some(s=>s.date))&&<div className="bv-news">{articles.map((a:Article)=><article key={a.slug}>
+        <Link className="bv-headline" href={"/fa/beauty/"+a.slug}>
+          <small><time dateTime={a.date}>{a.dateFa}</time> · {a.author}</small><h3>{a.title}</h3>
+        </Link>{bookmark(a.slug, a.title)}
+      </article>)}{items.filter(s=>s.date).map(s=><article key={s.id}>
         <button className="bv-headline" onClick={()=>setActive(s)}>
           <small><DateLine story={s}/> · {s.publisher}</small><h3>{s.title}</h3>
-        </button>{bookmark(s)}
+        </button>{bookmark(s.id, s.title)}
       </article>)}</div>}
       {home&&<div className="bv-title"><h2>راهنمای زیبایی</h2><span/></div>}
       <div className="bv-grid">{items.filter(s=>!s.date).map(s=><article key={s.id}>
@@ -85,12 +94,12 @@ export function BeautyMagazine(){
           <div className="bv-photo"><Photo story={s}/></div>
           <small>{s.category} <i/> 1 دقیقه مطالعه</small>
           <h3>{s.title}</h3><p>{s.intro}</p>
-        </button>{bookmark(s)}
+        </button>{bookmark(s.id, s.title)}
       </article>)}</div>
-      {!items.length&&<p className="bv-empty">{onlySaved?"با زدن نشانک کنار هر مطلب، آن را اینجا نگه دارید.":"مطلبی پیدا نشد. واژهٔ دیگری را امتحان کنید."}</p>}
+      {!items.length&&!articles.length&&<p className="bv-empty">{onlySaved?"با زدن نشانک کنار هر مطلب، آن را اینجا نگه دارید.":"مطلبی پیدا نشد. واژهٔ دیگری را امتحان کنید."}</p>}
       <dialog ref={dialog} aria-labelledby="bv-story" onClose={()=>setActive(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
         {active&&<article key={active.id}>
-          <div className="bv-tools"><button aria-label="بستن" onClick={()=>dialog.current?.close()}><Icon name="close"/></button><b>{active.category}</b>{bookmark(active)}</div>
+          <div className="bv-tools"><button aria-label="بستن" onClick={()=>dialog.current?.close()}><Icon name="close"/></button><b>{active.category}</b>{bookmark(active.id, active.title)}</div>
           {!active.date&&<Photo story={active}/>}<div className="bv-body">
             {active.date&&<small><DateLine story={active}/> · {active.publisher}</small>}<h2 id="bv-story">{active.title} {active.subtitle}</h2><p>{active.intro}</p>
             {active.sections.map(([title,text])=><section key={title}><h3>{title}</h3><p>{text}</p></section>)}
