@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { account } from "@/content/account";
+import { adminMobile } from "@/lib/account-phone";
 import { getUser, hashPassword, normalizeMobile } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteOrder, orderWithBuyer, setStatus } from "@/lib/orders";
@@ -177,7 +178,7 @@ export async function setBlocked(form: FormData): Promise<void> {
   if (!userId) return;
   const blocked = text(form, "blocked") === "1";
   const pool = await db();
-  const admins = (process.env.ADMIN_MOBILES ?? "").split(/[,\s]+/).map(normalizeMobile).filter(Boolean);
+  const admins = (process.env.ADMIN_MOBILES ?? "").split(/[,\s]+/).map(adminMobile).filter(Boolean);
   await pool.query("update users set blocked = $2 where id = $1 and not (mobile = any($3::text[]))", [userId, blocked, admins]);
   if (blocked) {
     // Lock out the browsers the account is signed in on. Its sessions are kept but no longer sign
@@ -205,7 +206,7 @@ export async function deleteUser(_: AdminState, form: FormData): Promise<AdminSt
     [userId],
   );
   if (Number(rows[0]?.n) > 0) return { error: "hasRecords" };
-  const admins = (process.env.ADMIN_MOBILES ?? "").split(/[,\s]+/).map(normalizeMobile).filter(Boolean);
+  const admins = (process.env.ADMIN_MOBILES ?? "").split(/[,\s]+/).map(adminMobile).filter(Boolean);
   await pool.query("delete from users where id = $1 and not (mobile = any($2::text[]))", [userId, admins]);
   refresh();
   return { ok: true };
