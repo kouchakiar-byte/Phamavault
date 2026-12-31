@@ -6,7 +6,7 @@ import sops from "@/data/sops.json";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
 import { calculationSlug } from "@/content/calculations";
 import { excipientSlug } from "@/lib/excipient-slug";
-import { contentRead, collectionGuard } from "@/lib/collection-guard";
+import { backgroundRead, contentRead, collectionGuard } from "@/lib/collection-guard";
 import { isVerifiedSearchBot } from "@/lib/search-bots";
 import { isAiBot } from "@/lib/ai-bots";
 import { allow, clientIp } from "@/lib/rate-limit";
@@ -65,9 +65,9 @@ function overLimit(request: NextRequest): boolean {
   return !allow(`page:${clientIp(request.headers)}`, 240, 5 * 60_000);
 }
 
-function route(request: NextRequest, verified: boolean): NextResponse | undefined {
+function route(request: NextRequest, contentHandled: boolean): NextResponse | undefined {
   const { pathname } = request.nextUrl;
-  if (!verified && overLimit(request)) {
+  if (!contentHandled && overLimit(request)) {
     return new NextResponse("تعداد درخواست‌ها از این نشانی بیش از حد مجاز است. لطفاً چند دقیقه دیگر دوباره تلاش کنید.\nToo many requests. Please try again in a few minutes.", {
       status: 429,
       headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "300", "Cache-Control": "private, no-store" },
@@ -138,7 +138,7 @@ export async function proxy(request: NextRequest) {
     const wait = collectionGuard({
       path: pathname, params: request.nextUrl.searchParams, ip,
       guest: cookie && GUEST_ID.test(cookie) ? cookie : undefined,
-      prefetch: request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch",
+      prefetch: backgroundRead(request.headers),
     });
     if (wait) {
       const message = preferredLocale(request) === "fa"
@@ -162,7 +162,8 @@ export async function proxy(request: NextRequest) {
     );
   }
   if (pathname.startsWith("/api/")) return NextResponse.next();
-  let response = route(request, verified);
+  // Public reads already passed the browser and shared-network budgets above.
+  let response = route(request, read);
   if (response && response.status >= 400) return response;
   const secure = process.env.NODE_ENV === "production";
   // Pages that pass straight through carry their path to the section gate, which counts a
