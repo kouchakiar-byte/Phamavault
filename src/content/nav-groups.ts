@@ -275,7 +275,10 @@ export function navItemHref(locale: Locale, item: NavItem): string | null {
 }
 
 export function navGroupHref(locale: Locale, group: NavGroup): string | null {
-  if (!group.href) return null;
+  if (!group.href) {
+    if (group.items.length === 1) return navItemHref(locale, group.items[0]);
+    return `/${locale}#group-${group.key}`;
+  }
   if (group.href.startsWith("#")) return `/${locale}${group.href}`;
   return `/${locale}/${group.href.replace(/^\//, "")}`;
 }
