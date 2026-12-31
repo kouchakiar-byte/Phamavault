@@ -1,6 +1,8 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Audio } from "expo-av";
+import * as DocumentPicker from "expo-document-picker";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator, I18nManager, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -16,6 +18,7 @@ import { api } from "./src/api";
 import { t, type Locale } from "./src/copy";
 import { featuredByRole, navGroups, type Role } from "./src/nav";
 import { DrugInteractions, SupplementInteractions } from "./src/pharmacy";
+import { DatabaseHome, DatabaseScreen, MagazineArticle, SubscriptionScreen } from "./src/phase2";
 import { syncContent, type ContentBundle } from "./src/content-sync";
 import { SessionProvider, useSession } from "./src/session";
 import { API_URL, colors } from "./src/theme";
@@ -28,7 +31,10 @@ type Screen =
   | { name: "auth"; mode: "login" | "register" | "forgot" }
   | { name: "article"; slug: string }
   | { name: "interactions" }
-  | { name: "supplements" };
+  | { name: "supplements" }
+  | { name: "database"; bank: string }
+  | { name: "subscribe" }
+  | { name: "history" };
 
 const preview = (() => {
   if (Platform.OS !== "web" || typeof window === "undefined") return null;
@@ -164,7 +170,7 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
     void syncContent().then(setRemote);
   }, []);
   const [screen, setScreen] = useState<Screen>(
-    previewScreen === "sections" ? { name: "sections" } : previewScreen === "calc" ? { name: "calc", key: preview?.get("key") || "osm" } : previewScreen === "interactions" ? { name: "interactions" } : previewScreen === "supplements" ? { name: "supplements" } : { name: "tabs" },
+    previewScreen === "sections" ? { name: "sections" } : previewScreen === "calc" ? { name: "calc", key: preview?.get("key") || "osm" } : previewScreen === "interactions" ? { name: "interactions" } : previewScreen === "supplements" ? { name: "supplements" } : previewScreen === "database" ? { name: "database", bank: preview?.get("bank") || "materials" } : previewScreen === "subscribe" ? { name: "subscribe" } : previewScreen === "history" || previewScreen === "article" ? { name: previewScreen === "article" ? "article" : "history", slug: preview?.get("slug") || "melasma-tranexamic-acid" } as Screen : { name: "tabs" },
   );
 
   const tabs: { id: Tab; label: string }[] = [
@@ -193,15 +199,18 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
             <AuthForm locale={locale} mode={screen.mode} onDone={() => setScreen({ name: "tabs" })} />
           </ScrollView>
         )}
-        {screen.name === "article" && <Article locale={locale} slug={screen.slug} onBack={() => setScreen({ name: "tabs" })} />}
+        {screen.name === "article" && <MagazineArticle locale={locale} slug={screen.slug} />}
+        {screen.name === "database" && <DatabaseScreen locale={locale} bank={screen.bank} initialQuery={preview?.get("q") || ""} token={session.token} />}
+        {screen.name === "subscribe" && <SubscriptionScreen locale={locale} token={session.token} />}
+        {screen.name === "history" && <AiHistory locale={locale} />}
         {screen.name === "interactions" && <DrugInteractions locale={locale} initial={preview?.get("q") || ""} />}
         {screen.name === "supplements" && <SupplementInteractions locale={locale} initial={preview?.get("q") || ""} />}
         {screen.name === "tabs" && tab === "home" && <Home locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} onSections={() => setScreen({ name: "sections" })} onPharmacy={(name) => setScreen(name === "supplements" ? { name: "supplements" } : { name: "interactions" })} />}
-        {screen.name === "tabs" && tab === "ai" && <AiChat locale={locale} />}
+        {screen.name === "tabs" && tab === "ai" && <AiChat locale={locale} onHistory={() => setScreen({ name: "history" })} />}
         {screen.name === "tabs" && tab === "tools" && <ToolsList locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} />}
-        {screen.name === "tabs" && tab === "banks" && <Banks locale={locale} onSections={() => setScreen({ name: "sections" })} />}
+        {screen.name === "tabs" && tab === "banks" && <DatabaseHome locale={locale} onOpen={(bank) => setScreen({ name: "database", bank })} />}
         {screen.name === "tabs" && tab === "news" && <News locale={locale} remote={remote} onArticle={(slug) => setScreen({ name: "article", slug })} />}
-        {screen.name === "tabs" && tab === "profile" && <Profile locale={locale} onAuth={(mode) => setScreen({ name: "auth", mode })} />}
+        {screen.name === "tabs" && tab === "profile" && <Profile locale={locale} onAuth={(mode) => setScreen({ name: "auth", mode })} onSubscribe={() => setScreen({ name: "subscribe" })} />}
       </View>
       {screen.name === "tabs" && (
         <View style={styles.tabs}>
@@ -413,7 +422,7 @@ function Article({ slug, onBack }: { locale: Locale; slug: string; onBack: () =>
   );
 }
 
-function AiChat({ locale }: { locale: Locale }) {
+function AiChat({ locale, onHistory }: { locale: Locale; onHistory: () => void }) {
   const session = useSession();
   const [text, setText] = useState(preview?.get("screen") === "ai" ? (locale === "fa" ? "پایداری قرص را چگونه بررسی کنیم؟" : "How should tablet stability be checked?") : "");
   const [messages, setMessages] = useState<{ role: "user" | "assistant"; content: string }[]>(
@@ -427,6 +436,7 @@ function AiChat({ locale }: { locale: Locale }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [attachment, setAttachment] = useState<{ name: string; mime: string; data: string } | null>(null);
 
   const send = async () => {
     const question = text.trim();
@@ -437,12 +447,30 @@ function AiChat({ locale }: { locale: Locale }) {
     setBusy(true);
     setError("");
     try {
-      const result = await api.chat(session.token, locale, next);
-      setMessages([...next, { role: "assistant", content: result.answer }]);
+      const result = await api.chat(session.token, locale, next, attachment ? [attachment] : undefined);
+      const answered = [...next, { role: "assistant" as const, content: result.answer }];
+      setMessages(answered);
+      setAttachment(null);
+      if (session.token) void api.saveConversation(session.token, question.slice(0, 80), answered).catch(() => undefined);
+      else void AsyncStorage.setItem("pv_ai_history", JSON.stringify(answered));
     } catch (err) {
       setError(err instanceof Error ? err.message : t("error", locale));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const pickAttachment = async () => {
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({ type: ["application/pdf", "image/*"], copyToCacheDirectory: true });
+      if (picked.canceled || !picked.assets?.[0]) return;
+      const asset = picked.assets[0];
+      const response = await fetch(asset.uri);
+      const blob = await response.blob();
+      const data = await blobToBase64(blob);
+      setAttachment({ name: asset.name, mime: asset.mimeType || "application/pdf", data });
+    } catch {
+      setError(locale === "fa" ? "انتخاب فایل در این پیش‌نمایش انجام نشد." : "The file could not be attached in this preview.");
     }
   };
 
@@ -480,6 +508,7 @@ function AiChat({ locale }: { locale: Locale }) {
       <ScrollView contentContainerStyle={styles.pad}>
         <Text style={styles.h1}>{t("aiName", locale)}</Text>
         <Text style={styles.lead}>{t("aiLead", locale)}</Text>
+        <Ghost label={locale === "fa" ? "تاریخچه گفتگو" : "Conversation history"} onPress={onHistory} />
         {messages.map((message, index) => (
           <View key={index} style={[styles.bubble, message.role === "user" ? styles.userBubble : styles.aiBubble]}>
             <Text style={message.role === "user" ? styles.userText : styles.aiText}>{message.content}</Text>
@@ -489,6 +518,9 @@ function AiChat({ locale }: { locale: Locale }) {
       </ScrollView>
       <View style={styles.composer}>
         <TextInput value={text} onChangeText={setText} placeholder={t("ask", locale)} style={[styles.input, { flex: 1 }]} textAlign={locale === "fa" ? "right" : "left"} />
+        <Pressable onPress={() => void pickAttachment()} style={styles.smallBtn}>
+          <Text style={styles.smallBtnText}>{attachment ? "1" : locale === "fa" ? "پیوست" : "Attach"}</Text>
+        </Pressable>
         <Pressable onPress={() => void toggleVoice()} style={styles.smallBtn}>
           <Text style={styles.smallBtnText}>{recording ? t("voiceStop", locale) : t("voice", locale)}</Text>
         </Pressable>
@@ -500,7 +532,7 @@ function AiChat({ locale }: { locale: Locale }) {
   );
 }
 
-function Profile({ locale, onAuth }: { locale: Locale; onAuth: (mode: "login" | "register" | "forgot") => void }) {
+function Profile({ locale, onAuth, onSubscribe }: { locale: Locale; onAuth: (mode: "login" | "register" | "forgot") => void; onSubscribe: () => void }) {
   const session = useSession();
   return (
     <ScrollView contentContainerStyle={styles.pad}>
@@ -516,6 +548,7 @@ function Profile({ locale, onAuth }: { locale: Locale; onAuth: (mode: "login" | 
               : t("noPlan", locale)}
           </Text>
           <Primary label={t("signOut", locale)} onPress={() => void session.signOut()} />
+          <Ghost label={locale === "fa" ? "خرید یا تمدید اشتراک" : "Buy or renew"} onPress={onSubscribe} />
         </>
       ) : (
         <>
@@ -527,6 +560,54 @@ function Profile({ locale, onAuth }: { locale: Locale; onAuth: (mode: "login" | 
       )}
       <Text style={styles.h2}>{t("language", locale)}</Text>
       <Ghost label={locale === "fa" ? "English" : "فارسی"} onPress={() => session.setLocale(locale === "fa" ? "en" : "fa")} />
+      <Ghost label={locale === "fa" ? "خرید یا تمدید اشتراک" : "Buy or renew"} onPress={onSubscribe} />
+      <PushOptIn locale={locale} />
+    </ScrollView>
+  );
+}
+
+function PushOptIn({ locale }: { locale: Locale }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    void AsyncStorage.getItem("pv_push").then((value) => setOn(value === "1"));
+  }, []);
+  return (
+    <Ghost
+      label={on ? (locale === "fa" ? "اعلان خبر روشن است" : "News alerts are on") : (locale === "fa" ? "روشن کردن اعلان خبر" : "Turn on news alerts")}
+      onPress={() => {
+        const next = !on;
+        setOn(next);
+        void AsyncStorage.setItem("pv_push", next ? "1" : "0");
+      }}
+    />
+  );
+}
+
+function AiHistory({ locale }: { locale: Locale }) {
+  const session = useSession();
+  const [rows, setRows] = useState<{ id: string; title: string }[]>(
+    preview?.get("screen") === "history"
+      ? [{ id: "preview", title: locale === "fa" ? "پایداری قرص و ICH Q1A" : "Tablet stability and ICH Q1A" }]
+      : [],
+  );
+  useEffect(() => {
+    if (!session.token) return;
+    void fetch(`${API_URL}/api/ai/conversations`, { headers: { Authorization: `Bearer ${session.token}` } })
+      .then((response) => response.json())
+      .then((data: { conversations?: { id: string; title: string }[] }) => {
+        if (data.conversations?.length) setRows(data.conversations);
+      })
+      .catch(() => undefined);
+  }, [session.token]);
+  return (
+    <ScrollView contentContainerStyle={styles.pad}>
+      <Text style={styles.h1}>{locale === "fa" ? "تاریخچه گفتگو" : "Conversation history"}</Text>
+      <Text style={styles.lead}>{locale === "fa" ? "گفتگوهای حساب روی سایت ذخیره می‌شوند. بدون ورود، تاریخچه روی دستگاه می‌ماند." : "Signed-in conversations are stored with the site account. Guests keep history on the device."}</Text>
+      {rows.map((row) => (
+        <View key={row.id} style={styles.card}>
+          <Text style={styles.cardTitle}>{row.title}</Text>
+        </View>
+      ))}
     </ScrollView>
   );
 }
@@ -664,9 +745,9 @@ const styles = StyleSheet.create({
   roleOn: { borderColor: colors.molecule500, backgroundColor: colors.molecule50 },
   roleText: { color: colors.ink, fontFamily: font },
   roleTextOn: { color: colors.vault900, fontWeight: "700" },
-  topbar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
-  topBrand: { color: colors.vault900, fontWeight: "700", fontSize: 18, fontFamily: font },
-  link: { color: colors.molecule500, fontWeight: "700", fontFamily: font },
+  topbar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colors.vault900 },
+  topBrand: { color: colors.white, fontWeight: "700", fontSize: 18, fontFamily: font },
+  link: { color: colors.capsule400, fontWeight: "700", fontFamily: font },
   tabs: { flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white, paddingBottom: 8 },
   tab: { flex: 1, alignItems: "center", paddingVertical: 10 },
   tabText: { color: colors.muted, fontSize: 11, fontFamily: font },

@@ -48,7 +48,7 @@ export const copy = {
   subscription: { fa: "وضعیت اشتراک", en: "Subscription" },
   noPlan: { fa: "اشتراک فعالی ثبت نشده است.", en: "No active subscription." },
   openSite: { fa: "باز کردن در سایت", en: "Open on the site" },
-  banksLead: { fa: "بانک‌های داده فعلاً به بخش‌های سایت پیوند دارند.", en: "Database sections currently open the matching site pages." },
+  banksLead: { fa: "جستجو و فیلتر بانک‌ها داخل اپلیکیشن انجام می‌شود.", en: "Database search and filters stay inside the app." },
   newsLead: { fa: "اخبار آرایشی و مجله فارماوالت بیوتی", en: "Cosmetics news and the PharmaVault Beauty magazine" },
   resetSent: { fa: "اگر حسابی با این ایمیل باشد، پیوند بازیابی فرستاده می‌شود.", en: "If an account uses this email, a reset link is sent." },
   loading: { fa: "در حال بارگذاری…", en: "Loading…" },
