@@ -39,8 +39,8 @@ test("menu, footer and homepage groups keep the owner-approved order and labels"
   );
   const dashboard = navGroups.find((group) => group.key === "bd")?.items[0];
   assert.equal(dashboard?.label.fa, "داشبورد آمارنامه دارویی");
-  assert.equal(dashboard?.comingSoon, true);
-  assert.equal(dashboard?.href, undefined);
+  assert.equal(dashboard?.comingSoon, undefined);
+  assert.equal(dashboard?.href, "bd");
   assert.equal(beautyMagazine.title.fa, "مجله فارماوالت بیوتی");
   assert.equal(beautyMagazine.title.en, "PharmaVault Beauty Magazine");
   assert.equal(beautyMagazine.href, "/fa/beauty");

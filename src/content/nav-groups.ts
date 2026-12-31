@@ -222,9 +222,9 @@ export const navGroups: NavGroup[] = [
     items: [
       {
         key: "bd-dashboard",
+        href: "bd",
         label: bi("Pharmaceutical Statistics Dashboard", "داشبورد آمارنامه دارویی"),
         icon: BarChart3,
-        comingSoon: true,
       },
     ],
   },

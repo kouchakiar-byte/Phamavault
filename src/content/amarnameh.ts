@@ -1,0 +1,60 @@
+import { bi } from "@/i18n/bi";
+
+export const amarnamehPage = {
+  title: bi("Pharmaceutical Statistics Dashboard", "داشبورد آمارنامه دارویی"),
+  lead: bi(
+    "Official Iran FDA Amarnameh figures for the years currently loaded: market value and quantity, domestic and import supply, therapeutic classes, companies and generics. Search a generic or brand name in Persian or English.",
+    "ارقام رسمی آمارنامه دارویی سازمان غذا و دارو برای سال‌هایی که اکنون بارگذاری شده‌اند: ارزش و مقدار بازار، عرضه داخلی و وارداتی، کلاس‌های درمانی، شرکت‌ها و ژنریک‌ها. نام ژنریک یا برند را به فارسی یا انگلیسی جستجو کنید.",
+  ),
+  preview: bi("Preview", "پیش‌نمایش"),
+  source: bi("Source: Iran FDA pharmaceutical statistics (Amarnameh)", "منبع: آمارنامه دارویی سازمان غذا و دارو"),
+  sourceYear: bi("Each figure is labelled with its Amarnameh year.", "هر رقم با سال آمارنامه همان عدد آمده است."),
+  missingYear: bi("Data for this year has not been added yet", "داده این سال هنوز اضافه نشده"),
+  pricingNote: bi(
+    "From 1404 the Amarnameh uses time-of-sale prices. Read value growth together with quantity (volume) trends.",
+    "از سال 1404 ارزش در آمارنامه بر پایه قیمت زمان فروش است. رشد واقعی ارزش را همراه با روند مقدار (Volume) بخوانید.",
+  ),
+  noCagr: bi(
+    "A multi-year growth rate is not shown, because 1402 and 1403 are not in the loaded files.",
+    "نرخ رشد چندساله نمایش داده نمی‌شود، زیرا سال‌های 1402 و 1403 در فایل‌های بارگذاری‌شده نیستند.",
+  ),
+  marketStatus: bi("In the Amarnameh", "در آمارنامه"),
+  overview: bi("Market overview", "نمای کلی بازار"),
+  year: bi("Year", "سال"),
+  value: bi("Consumer value", "ارزش مصرف‌کننده"),
+  quantity: bi("Quantity (units)", "مقدار (واحد)"),
+  packs: bi("Packs", "بسته"),
+  domestic: bi("Domestic", "داخلی"),
+  imported: bi("Imported", "وارداتی"),
+  atc: bi("Top therapeutic classes (ATC)", "کلاس‌های درمانی برتر (ATC)"),
+  companies: bi("Top companies", "شرکت‌های برتر"),
+  generics: bi("Top generics", "ژنریک‌های برتر"),
+  searchTitle: bi("Search a drug or generic", "جستجوی دارو یا ژنریک"),
+  searchPlaceholder: bi("Pantoprazole, Atorvastatin, پنتوپرازول", "پنتوپرازول، آتورواستاتین، Pantoprazole"),
+  searchHint: bi("Type at least 2 characters. Persian and English names from the Amarnameh are both indexed.", "دست‌کم 2 نویسه وارد کنید. نام فارسی و انگلیسی ثبت‌شده در آمارنامه هر دو در نمایه هستند."),
+  searchEmpty: bi("No generic in the loaded Amarnameh years matches this name.", "در سال‌های بارگذاری‌شده آمارنامه ژنریکی با این نام پیدا نشد."),
+  companyBreakdown: bi("Company breakdown", "تفکیک شرکت"),
+  tableYear: bi("Year", "سال"),
+  tableValue: bi("Value (IRR)", "ارزش (ریال)"),
+  tableUnits: bi("Units", "واحد"),
+  tableShare: bi("Share", "سهم"),
+  hemmat: bi("hemmat", "همت"),
+  billionRial: bi("billion IRR", "میلیارد ریال"),
+  unclassifiedAtc: bi(
+    "ATC class totals use the generic ATC. Rows without an ATC in the official file stay outside the class ranking.",
+    "جمع کلاس ATC از ATC ژنریک محاسبه شده است. ردیف‌هایی که در فایل رسمی ATC ندارند در رتبه‌بندی کلاس نمی‌آیند.",
+  ),
+  selectGeneric: bi("Select a generic to see yearly value, quantity and companies.", "یک ژنریک را انتخاب کنید تا ارزش، مقدار و شرکت‌ها در سال‌های موجود دیده شود."),
+  notReported: bi("Not reported in this Amarnameh year", "در آمارنامه این سال گزارش نشده"),
+  loading: bi("Loading", "در حال بارگذاری"),
+  genericsCount: bi("generics in the index", "ژنریک در نمایه"),
+};
+
+export const marketStatusText: Record<string, { en: string; fa: string }> = {
+  registered_domestic_active: bi("domestic supply reported", "عرضه داخلی گزارش شده"),
+  registered_import_only: bi("import only", "فقط واردات"),
+  emergency_import_only: bi("emergency import only", "فقط واردات فوریتی"),
+  route_unknown: bi("registration route not stated", "مسیر ثبت در این آمارنامه نیامده"),
+  not_reported_in_latest_period: bi("not reported in the latest loaded year", "در آخرین سال بارگذاری‌شده گزارش نشده"),
+  needs_verification: bi("needs verification", "نیاز به بررسی"),
+};
