@@ -154,7 +154,7 @@ export async function proxy(request: NextRequest) {
     return blockedResponse(pathname.startsWith("/api/"));
   }
   // Keep open tabs and direct clients from submitting prompts or audio during the upgrade.
-  if (process.env.PV_AI_MAINTENANCE !== "off" && pathname.startsWith("/api/ai/")) {
+  if (process.env.PV_AI_MAINTENANCE !== "off" && pathname.startsWith("/api/ai/") && pathname !== "/api/ai/support") {
     const message = preferredLocale(request) === "fa" ? "در حال ارتقا" : "Upgrade in progress";
     return NextResponse.json(
       { ok: false, configured: false, code: "maintenance", message },

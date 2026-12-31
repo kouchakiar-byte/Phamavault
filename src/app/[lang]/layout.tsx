@@ -7,6 +7,7 @@ import { GuestBar } from "@/components/guest-bar";
 import { InstallApp } from "@/components/install-app";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SupportChat } from "@/components/support-chat";
 import { VisitBeacon } from "@/components/visit-beacon";
 import { copy, siteConfig } from "@/content/site";
 import { localeDirection, locales } from "@/i18n/config";
@@ -133,6 +134,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <SiteFooter />
         <InstallApp locale={locale} />
         <GuestBar locale={locale} />
+        <SupportChat locale={locale} />
         <VisitBeacon />
         <CopyGuard
           buyHref={href(locale, "account/buy")}
