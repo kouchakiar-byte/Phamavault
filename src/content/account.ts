@@ -1,4 +1,5 @@
 import { bi } from "@/i18n/bi";
+import { subscriptionDiscount } from "./subscription-prices";
 
 /** Copy for sign-in, checkout, the account dashboard, the paywall and the admin page. */
 export const account = {
@@ -12,12 +13,12 @@ export const account = {
     registerTitle: bi("Create an account", "ساخت حساب کاربری"),
     loginLead: bi("Sign in with your mobile number and password.", "با شماره موبایل و رمز عبور وارد شوید."),
     registerLead: bi(
-      "Create an account with your mobile number, then choose a subscription.",
-      "با شماره موبایل حساب بسازید و سپس اشتراک موردنظرتان را انتخاب کنید.",
+      "Create an account with your mobile number and email, then choose a subscription.",
+      "برای ساخت حساب، شماره موبایل و ایمیل را وارد کنید و سپس اشتراک موردنظرتان را انتخاب کنید.",
     ),
     name: bi("Full name", "نام و نام خانوادگی"),
     mobile: bi("Mobile number", "شماره موبایل"),
-    mobileHint: bi("e.g. 09121234567", "مثلاً 09121234567"),
+    mobileHint: bi("Iran: 09… or +98… · Other countries: include country code", "ایران با 09 یا ‎+98، خارج از ایران با کد کشور. تعرفه بر اساس شماره تعیین می‌شود."),
     password: bi("Password", "رمز عبور"),
     passwordHint: bi("At least 8 characters", "حداقل 8 کاراکتر"),
     passwordRepeat: bi("Repeat password", "تکرار رمز عبور"),
@@ -102,14 +103,14 @@ export const account = {
   reset: {
     forgotTitle: bi("Recover your password", "بازیابی رمز عبور"),
     forgotLead: bi(
-      "Enter the mobile number or email of your account. A link to choose a new password is sent to the account's email; it is valid for one hour.",
-      "شماره موبایل یا ایمیل حساب کاربری خود را وارد کنید. لینک انتخاب رمز عبور جدید به ایمیل حساب ارسال می‌شود و یک ساعت اعتبار دارد.",
+      "Enter your account email. The password reset link is valid for one hour.",
+      "ایمیل حساب خود را وارد کنید. لینک بازیابی رمز عبور به همین ایمیل ارسال می‌شود و یک ساعت اعتبار دارد.",
     ),
-    identifier: bi("Mobile number or email", "شماره موبایل یا ایمیل"),
-    send: bi("Send the link", "ارسال لینک"),
+    identifier: bi("Email", "ایمیل"),
+    send: bi("Email reset link", "ارسال لینک بازیابی به ایمیل"),
     sent: bi(
-      "If an account with this mobile number or email has an email address, the link has been sent to it. Check the spam folder as well. Accounts created without an email: contact us by phone.",
-      "اگر حسابی با این شماره موبایل یا ایمیل وجود داشته باشد و ایمیل در آن ثبت شده باشد، لینک به آن ایمیل ارسال شد. پوشه Spam را هم بررسی کنید. حساب‌هایی که بدون ایمیل ساخته شده‌اند: با ما تماس تلفنی بگیرید.",
+      "If this email is registered, check your inbox and spam folder for the reset link.",
+      "اگر این ایمیل ثبت شده باشد، لینک بازیابی برایتان ارسال می‌شود. پوشهٔ هرزنامه را هم بررسی کنید.",
     ),
     title: bi("Choose a new password", "انتخاب رمز عبور جدید"),
     lead: bi("After saving, you are signed in and signed out on every other device.", "پس از ذخیره، وارد حساب می‌شوید و حساب روی همه دستگاه‌های دیگر خارج می‌شود."),
@@ -148,7 +149,7 @@ export const account = {
     recovery: bi("Password recovery", "بازیابی رمز عبور"),
   },
   errors: {
-    mobile: bi("Enter a valid mobile number (09xxxxxxxxx).", "شماره موبایل معتبر وارد کنید (09xxxxxxxxx)."),
+    mobile: bi("Enter a valid mobile number including the country code outside Iran.", "شماره موبایل معتبر وارد کنید. برای خارج از ایران کد کشور را بنویسید."),
     name: bi("Enter your name.", "نام خود را وارد کنید."),
     password: bi("The password must be at least 8 characters.", "رمز عبور باید حداقل 8 کاراکتر باشد."),
     passwordLong: bi("The password must be at most 256 characters.", "رمز عبور باید حداکثر ⁦256⁩ کاراکتر باشد."),
@@ -183,7 +184,6 @@ export const account = {
     email: bi("Enter a valid email address.", "ایمیل معتبر وارد کنید."),
     company: bi("Enter the company name.", "نام شرکت را وارد کنید."),
     pharmacy: bi("Enter the pharmacy name.", "نام داروخانه را وارد کنید."),
-    identifier: bi("Enter the account's mobile number or email.", "شماره موبایل یا ایمیل حساب را وارد کنید."),
     tooMany: bi("Too many requests. Please try again in 15 minutes.", "تعداد درخواست‌ها زیاد بود؛ 15 دقیقه دیگر دوباره تلاش کنید."),
     resetExpired: bi("This link is not valid or has expired. Request a new one.", "این لینک معتبر نیست یا منقضی شده است؛ لینک جدید درخواست کنید."),
     blocked: bi("This account has been suspended. Please contact support.", "این حساب کاربری مسدود شده است؛ با پشتیبانی تماس بگیرید."),
@@ -258,6 +258,8 @@ export const account = {
     admin: bi("Admin panel", "پنل مدیریت"),
   },
   buy: {
+    international: bi("Outside Iran", "کاربران خارج از کشور"),
+    internationalHint: bi("Team access for six users at the full price. Your registered number determines the tariff.", "امکانات اشتراک سازمانی برای شش کاربر، بدون تخفیف. تعرفه بر اساس شمارهٔ ثبت‌شده تعیین می‌شود."),
     title: bi("Buy a subscription", "خرید اشتراک"),
     appTitle: bi("Subscriptions are not sold in the app", "خرید اشتراک در اپلیکیشن انجام نمی‌شود"),
     appLead: bi(
@@ -267,8 +269,8 @@ export const account = {
     lead: bi("Choose a plan and period; access opens as soon as the payment is confirmed.", "طرح و مدت را انتخاب کنید؛ دسترسی بلافاصله پس از تأیید پرداخت باز می‌شود."),
     plan: bi("Plan", "طرح"),
     sections: bi("Sections", "بخش‌ها"),
-    all: bi("All 11 sections, AI included (10% off)", "هر 11 بخش، همراه با هوش مصنوعی (10% تخفیف)"),
-    allPharmacy: bi("All 12 sections, pharmacy included (15% off)", "هر 12 بخش، همراه با داروخانه (15% تخفیف)"),
+    all: bi(`All 11 sections, AI included (${subscriptionDiscount}% off)`, `هر 11 بخش، همراه با هوش مصنوعی (${subscriptionDiscount}% تخفیف)`),
+    allPharmacy: bi(`All 12 sections, pharmacy included (${subscriptionDiscount}% off)`, `هر 12 بخش، همراه با داروخانه (${subscriptionDiscount}% تخفیف)`),
     seats: bi("Number of users (at least 6)", "تعداد کاربران (حداقل 6)"),
     months: bi("Subscription period", "مدت اشتراک"),
     method: bi("Payment", "روش پرداخت"),
@@ -385,8 +387,8 @@ export const account = {
     exampleBadge: bi("Worked example", "مثال حل‌شده"),
     exampleTitle: bi("Every calculator, with a worked example", "همه ماشین‌حساب‌ها، با یک مثال حل‌شده"),
     exampleText: bi(
-      "Each of the {n} calculators opens on a worked example: the inputs are sample values and every result comes from the calculator's own formula. Entering your own data is for subscribers.",
-      "هر یک از {n} ماشین‌حساب با یک مثال حل‌شده باز می‌شود؛ ورودی‌ها عددهای نمونه‌اند و هر نتیجه با فرمول همان ماشین‌حساب به دست آمده است. وارد کردن داده‌های خودتان ویژه مشترکین است.",
+      "Each of the {n} calculators opens on a worked example: the inputs are sample values and every result comes from the calculator's own formula. Use your own data with an available free allowance or an active subscription.",
+      "هر یک از {n} ماشین‌حساب با یک مثال حل‌شده باز می‌شود؛ ورودی‌ها عددهای نمونه‌اند و هر نتیجه با فرمول همان ماشین‌حساب به دست آمده است. برای وارد کردن داده‌های خودتان از سهمیه رایگان موجود یا اشتراک فعال استفاده کنید.",
     ),
     exampleSignup: bi("Sign up free: 2 days a month to use every calculator", "ثبت‌نام رایگان؛ هر ماه 2 روز استفاده از همه ماشین‌حساب‌ها"),
   },
@@ -571,7 +573,7 @@ export const account = {
       kinds: { reset: bi("Password recovery", "بازیابی رمز"), test: bi("Test", "آزمایشی"), invoice: bi("Pro-forma", "پیش‌فاکتور"), alert: bi("Supplier alert", "اعلان تأمین‌کننده") },
       details: {
         sent: bi("Email sent", "ایمیل ارسال شد"),
-        noAccount: bi("No account with this mobile number or email", "حسابی با این موبایل یا ایمیل وجود ندارد"),
+        noAccount: bi("No account with this email", "حسابی با این ایمیل وجود ندارد"),
         noEmail: bi("The account has no email; reset the password below and tell the person", "حساب ایمیل ندارد؛ از فرم بازنشانی رمز زیر استفاده کنید و رمز را به کاربر اطلاع دهید"),
         limited: bi("Too many requests for this account in the last hour", "تعداد درخواست‌های این حساب در یک ساعت اخیر بیش از حد مجاز بود"),
         smtpOff: bi("SMTP is not set up in Liara (SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM)", "SMTP در Liara تنظیم نشده است (SMTP_HOST، SMTP_USER، SMTP_PASS، MAIL_FROM)"),

@@ -16,7 +16,7 @@ import { createOrder, setAuthority, setStatus } from "@/lib/orders";
 import { href } from "@/lib/paths";
 import { REF_COOKIE } from "@/lib/ref-cookie";
 import { referrerByCode } from "@/lib/referrals";
-import { normalizePurchase, totalPrice } from "@/lib/pricing";
+import { normalizePurchase, checkoutAmount } from "@/lib/pricing";
 import { addMember, getSubscription, removeMember } from "@/lib/subscriptions";
 import { onlinePaymentEnabled, requestPayment } from "@/lib/zarinpal";
 
@@ -75,7 +75,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
 }
 
 /**
- * Emails a one-hour reset link to the address on the account found by mobile number or email.
+ * Emails a one-hour reset link to the address on the account found by email.
  * The answer is the same whether or not an account exists, so the form cannot be used to test numbers.
  */
 export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {
@@ -84,37 +84,37 @@ export async function forgotPassword(_: FormState, form: FormData): Promise<Form
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!allow(`forgot:${ip}`, 5, 15 * 60_000)) return { error: "tooMany" };
-  const value = text(form, "identifier");
-  const mobile = normalizeMobile(value);
+  const value = text(form, "email");
   const mail = email(value);
-  if (!mobile && !mail) return { error: "identifier" };
+  if (!mail) return { error: "email" };
   const { rows } = await (await db()).query<{ id: string; name: string; email: string | null }>(
-    "select id, name, email from users where not blocked and (mobile = $1 or lower(email) = $2) limit 1",
-    [mobile, mail],
+    "select id, name, email from users where not blocked and lower(email) = $1 order by id limit 3",
+    [mail],
   );
-  const user = rows[0];
-  if (!user) await logMail({ kind: "reset", recipient: value, ok: false, detail: "noAccount" });
-  else if (!user.email) await logMail({ kind: "reset", recipient: value, userId: user.id, ok: false, detail: "noEmail" });
-  else if (!allow(`forgot:u:${user.id}`, 3, 60 * 60_000)) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "limited" });
-  else if (!mailConfigured()) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "smtpOff" });
-  else {
-    const token = await createPasswordReset(user.id);
-    const link = `${await siteOrigin()}${href(locale, "account/reset")}?token=${token}`;
-    const m = account.reset.mail;
-    try {
-      await sendMail({
-        to: user.email,
-        subject: m.subject[locale],
-        text: `${m.hello[locale].replace("{name}", user.name)}\n\n${m.body[locale]}\n${link}\n\n${m.ignore[locale]}\n\nPharmaVault — https://pharmavault.ir`,
-        html: `<div dir="${locale === "fa" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2;color:#12233b">
-<p>${m.hello[locale].replace("{name}", escapeHtml(user.name))}</p><p>${m.body[locale]}</p>
-<p><a href="${link}" style="display:inline-block;background:#0b1f3a;color:#fff;text-decoration:none;padding:10px 24px;border-radius:999px;font-weight:bold">${m.button[locale]}</a></p>
-<p style="color:#5b6b80;font-size:12px">${m.ignore[locale]}</p><p style="color:#5b6b80;font-size:12px">PharmaVault · <span dir="ltr">https://pharmavault.ir</span></p></div>`,
-      });
-      await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: true, detail: "sent" });
-    } catch (error) {
-      console.error("password reset email failed", error);
-      await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: error instanceof Error ? error.message : String(error) });
+  if (!rows.length) await logMail({ kind: "reset", recipient: value, ok: false, detail: "noAccount" });
+  for (const user of rows) {
+    if (!user.email) await logMail({ kind: "reset", recipient: value, userId: user.id, ok: false, detail: "noEmail" });
+    else if (!allow(`forgot:u:${user.id}`, 3, 60 * 60_000)) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "limited" });
+    else if (!mailConfigured()) await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: "smtpOff" });
+    else {
+      const token = await createPasswordReset(user.id);
+      const link = `${await siteOrigin()}${href(locale, "account/reset")}?token=${token}`;
+      const m = account.reset.mail;
+      try {
+        await sendMail({
+          to: user.email,
+          subject: m.subject[locale],
+          text: `${m.hello[locale].replace("{name}", user.name)}\n\n${m.body[locale]}\n${link}\n\n${m.ignore[locale]}\n\nPharmaVault — https://pharmavault.ir`,
+          html: `<div dir="${locale === "fa" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:2;color:#12233b">
+  <p>${m.hello[locale].replace("{name}", escapeHtml(user.name))}</p><p>${m.body[locale]}</p>
+  <p><a href="${link}" style="display:inline-block;background:#0b1f3a;color:#fff;text-decoration:none;padding:10px 24px;border-radius:999px;font-weight:bold">${m.button[locale]}</a></p>
+  <p style="color:#5b6b80;font-size:12px">${m.ignore[locale]}</p><p style="color:#5b6b80;font-size:12px">PharmaVault · <span dir="ltr">https://pharmavault.ir</span></p></div>`,
+        });
+        await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: true, detail: "sent" });
+      } catch (error) {
+        console.error("password reset email failed", error);
+        await logMail({ kind: "reset", recipient: user.email, userId: user.id, ok: false, detail: error instanceof Error ? error.message : String(error) });
+      }
     }
   }
   return { ok: true };
@@ -220,7 +220,8 @@ export async function buy(_: FormState, form: FormData): Promise<FormState> {
   if (!purchase) return { error: "purchase" };
 
   const online = onlinePaymentEnabled() && text(form, "method") !== "invoice";
-  const amount = totalPrice(purchase);
+  const amount = checkoutAmount(purchase, user.mobile);
+  if (amount === null) return { error: "purchase" };
   const orderId = await createOrder({
     userId: user.id,
     purchase,

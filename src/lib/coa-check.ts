@@ -8,7 +8,8 @@
  */
 import { bi, type Bi } from "@/i18n/bi";
 import { coaTests, publicSpecs, type Pharmacopoeia } from "@/content/coa-builder";
-import { conformity, parseSpec, toNum } from "./coa-doc";
+import { conformity } from "./coa-doc";
+import { comparableValue, numericLimit } from "@/lib/coa-numeric";
 import { q3cOption1Ppm, q3cSolvents } from "./ich-limits";
 
 export type CheckRow = { name: string; method: string; spec: string; result: string };
@@ -48,21 +49,25 @@ const METHOD_HEAD = /^(methods?|test methods?|references?|ref\.?|procedures?)$/i
  */
 export function readCertificate(text: string): CheckRow[] {
   const lines = clean(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  let cols: { test: number; spec: number; result: number; method: number } | null = null;
+  let cols: { test: number; spec: number; result: number; method: number; count: number } | null = null;
   const rows: CheckRow[] = [];
   for (const line of lines) {
-    const cells = line.split(/\t+|\s{2,}|\s*\|\s*/).map((c) => c.trim()).filter(Boolean);
+    const outerPipes = line.startsWith("|") && line.endsWith("|");
+    const body: string = outerPipes && line.startsWith("|") && line.endsWith("|") ? line.slice(1, -1) : line;
+    const cells: string[] = body.split(body.includes("|") ? /\s*\|\s*/ : body.includes("\t") ? /\t/ : /\s{2,}/).map((c) => c.trim());
     if (cells.length >= 2 && cells.some((c) => SPEC_HEAD.test(c)) && cells.some((c) => RESULT_HEAD.test(c))) {
-      const at = (re: RegExp) => cells.findIndex((c) => re.test(c));
-      cols = { test: Math.max(0, at(HEADER)), spec: at(SPEC_HEAD), result: at(RESULT_HEAD), method: at(METHOD_HEAD) };
+      const at = (re: RegExp): number => cells.findIndex((c) => re.test(c));
+      cols = { test: Math.max(0, at(HEADER)), spec: at(SPEC_HEAD), result: at(RESULT_HEAD), method: at(METHOD_HEAD), count: cells.length };
       continue;
     }
-    if (cells.length < 2 || cells.length > 6) continue;
+    if (cells.length < 2 || (!cols && cells.length > 6)) continue;
     // a label line of the certificate header ("Batch No.: 123") is not a test
-    if (/^(batch|lot|product|mfg|manufactur|exp|retest|date|quantity|packing|supplier|customer|report|certificate|page|storage|approved|checked|analy[sz]ed|signature|conclusion|remarks?)\b/i.test(cells[0])) continue;
+    if (!cols && /^(batch|lot|product|mfg|manufactur|exp|retest|date|quantity|packing|supplier|customer|report|certificate|page|storage|approved|checked|analy[sz]ed|signature|conclusion|remarks?)\b/i.test(cells[0])) continue;
     let row: CheckRow;
-    if (cols && cells.length >= Math.max(cols.spec, cols.result) + 1) {
-      row = { name: cells[cols.test] ?? "", spec: cells[cols.spec] ?? "", result: cells[cols.result] ?? "", method: cols.method >= 0 ? (cells[cols.method] ?? "") : "" };
+    if (cols) {
+      row = cells.length === cols.count
+        ? { name: cells[cols.test] ?? "", spec: cells[cols.spec] ?? "", result: cells[cols.result] ?? "", method: cols.method >= 0 ? (cells[cols.method] ?? "") : "" }
+        : { name: cells[cols.test] ?? "", spec: "", result: "", method: "" };
     } else if (cells.length >= 4) {
       row = { name: cells[0], method: cells[1], spec: cells[cells.length - 2], result: cells[cells.length - 1] };
     } else if (cells.length === 3) {
@@ -70,7 +75,7 @@ export function readCertificate(text: string): CheckRow[] {
     } else continue;
     // drop a leading row number ("1", "2.")
     row.name = row.name.replace(/^\d{1,2}[.)]?\s+/, "");
-    if (!/[A-Za-z]/.test(row.name) || !(row.spec || row.result)) continue;
+    if (!/[A-Za-z\u0600-\u06FF]/.test(row.name) || (!cols && !(row.spec || row.result))) continue;
     rows.push(row);
   }
   return rows;
@@ -174,8 +179,6 @@ function findRef(row: CheckRow, kind: string, refs: RefRow[], used: Set<RefRow>)
 
 // ---------- comparing limits ----------
 
-type Lim = { min?: number; max?: number; unit: string };
-
 /** A decimal comma ("99,5 %") as a point; thousands ("1,000") stay. */
 const decimal = (s: string) => s.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2");
 
@@ -187,51 +190,37 @@ const prefixBound = (s: string) =>
     .replace(/^max(imum)?\.?\s*/i, "NMT ")
     .replace(/^min(imum)?\.?\s*/i, "NLT ");
 
-function limits(spec: string): Lim | null {
-  const p = parseSpec(prefixBound(spec));
-  if (!p) return null;
-  const unit = /ppm/i.test(spec) ? "ppm" : /%/.test(spec) ? "%" : /cfu/i.test(spec) ? "cfu" : /eu\b/i.test(spec) ? "eu" : /°|deg/i.test(spec) ? "deg" : "";
-  return { ...p, unit };
-}
-
-/** Both limits in the same unit (% and ppm convert); null when they cannot be compared. */
-function sameUnit(a: Lim, b: Lim): [Lim, Lim] | null {
-  if (a.unit === b.unit || !a.unit || !b.unit) return [a, b];
-  const f = (l: Lim, k: number): Lim => ({ unit: "ppm", min: l.min === undefined ? undefined : l.min * k, max: l.max === undefined ? undefined : l.max * k });
-  if (a.unit === "%" && b.unit === "ppm") return [f(a, 10000), b];
-  if (a.unit === "ppm" && b.unit === "%") return [a, f(b, 10000)];
-  return null;
-}
-
 const close = (x: number, y: number) => Math.abs(x - y) <= Math.max(Math.abs(x), Math.abs(y)) * 1e-6 + 1e-12;
 
 export function compareSpec(coa: string, ref: string): "same" | "stricter" | "looser" | "manual" {
-  if (norm(coa) === norm(ref)) return "same";
-  const a0 = limits(coa);
-  const b0 = limits(ref);
-  if (!a0 || !b0) return "manual";
-  const u = sameUnit(a0, b0);
-  if (!u) return "manual";
-  const [a, b] = u;
+  const a = numericLimit(prefixBound(coa));
+  const b = numericLimit(prefixBound(ref));
+  if (!a || !b) {
+    // Only literal qualitative criteria can be equated automatically.
+    return !/\d/.test(coa + ref) && coa.trim() && coa.trim().toLowerCase() === ref.trim().toLowerCase() ? "same" : "manual";
+  }
+  if (!comparableValue((a.min ?? a.max)!, (b.min ?? b.max)!)) return "manual";
   let looser = false;
   let stricter = false;
-  if (b.max !== undefined) {
-    if (a.max === undefined) looser = true;
-    else if (!close(a.max, b.max)) {
-      if (a.max > b.max) looser = true;
-      else stricter = true;
+  for (const bound of ["min", "max"] as const) {
+    const av = a[bound];
+    const bv = b[bound];
+    if (!av || !bv) {
+      if (av) stricter = true;
+      if (bv) looser = true;
+      continue;
     }
-  }
-  if (b.min !== undefined) {
-    if (a.min === undefined) looser = true;
-    else if (!close(a.min, b.min)) {
-      if (a.min < b.min) looser = true;
-      else stricter = true;
-    }
+    const pair = comparableValue(av, bv);
+    if (!pair) return "manual";
+    if (pair.value === pair.reference) {
+      if (a.strict && !b.strict) stricter = true;
+      if (!a.strict && b.strict) looser = true;
+    } else if (bound === "max" ? pair.value > pair.reference : pair.value < pair.reference) {
+      looser = true;
+    } else stricter = true;
   }
   if (looser) return "looser";
   if (stricter) return "stricter";
-  if ((a.max !== undefined) !== (b.max !== undefined) || (a.min !== undefined) !== (b.min !== undefined)) return "stricter";
   return "same";
 }
 
@@ -240,10 +229,15 @@ const verdict = (spec: string, result: string) =>
 
 /** A result exactly on a numeric limit. */
 function atLimit(spec: string, result: string): boolean {
-  const l = limits(spec);
-  const r = toNum(decimal(result));
-  if (!l || r.length !== 1 || /[<>≤≥]/.test(result)) return false;
-  return (l.max !== undefined && close(r[0], l.max)) || (l.min !== undefined && close(r[0], l.min));
+  if (/[<>≤≥]/.test(result)) return false;
+  const limit = numericLimit(prefixBound(spec));
+  const observed = numericLimit(`NMT ${decimal(result)}`)?.max;
+  if (!limit || !observed) return false;
+  return [limit.min, limit.max].some((bound) => {
+    if (!bound) return false;
+    const pair = comparableValue(observed, bound);
+    return !!pair && close(pair.value, pair.reference);
+  });
 }
 
 // ---------- methods ----------
@@ -348,7 +342,7 @@ export function reviewCertificate(rows: CheckRow[], refs: RefRow[], ph: Pharmaco
           ? { level: "fail", text: bi("The result is outside the certificate's own limit.", "نتیجه خارج از حد خود برگه است.") }
           : { level: "fail", text: bi(`The result complies with the certificate limit but not with the reference (${ref?.spec}).`, `نتیجه با حد برگه منطبق است اما با حد مرجع ${ref?.spec ?? ""} منطبق نیست.`) },
       );
-    } else if (own === "ok" || vsRef === "ok") {
+    } else if (own === "ok" && (!ref || vsRef === "ok")) {
       result = "ok";
       if (atLimit(row.spec, row.result)) findings.push({ level: "warn", text: bi("The result is exactly at the limit.", "نتیجه دقیقاً روی حد است.") });
     }

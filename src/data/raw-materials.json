@@ -1063,13 +1063,13 @@
    "name": "Ciprofloxacin hydrochloride",
    "cas": "86393-32-0",
    "group": "abx",
-   "formula": "C17H21ClFN3O4",
+   "formula": "C17H19ClFN3O3·H2O",
    "mw": "385.82",
    "note": {
-    "en": "Fluoroquinolone (monohydrate); light-sensitive; chelates Ca, Mg, Fe, Al",
-    "fa": "فلوروکینولون (مونوهیدرات)؛ حساس به نور؛ با کلسیم، منیزیم، آهن و آلومینیوم کلات تشکیل می‌دهد"
+    "en": "Fluoroquinolone; formula and molecular weight are for the hydrochloride monohydrate, not the anhydrous salt or free base (DailyMed, section 11). Light-sensitive; chelates Ca, Mg, Fe, Al.",
+    "fa": "فلوروکینولون؛ فرمول و وزن مولکولی مربوط به هیدروکلراید مونوهیدرات است، نه نمک بی‌آب یا باز آزاد (بخش 11 DailyMed). حساس به نور؛ با کلسیم، منیزیم، آهن و آلومینیوم کلات تشکیل می‌دهد."
    },
-   "synonyms": "سیپروفلوکساسین هیدروکلراید, سیپروفلوکساسین",
+   "synonyms": "Ciprofloxacin hydrochloride monohydrate, سیپروفلوکساسین هیدروکلراید مونوهیدرات, سیپروفلوکساسین هیدروکلراید, سیپروفلوکساسین",
    "bcs": "4"
   },
   {
@@ -2903,8 +2903,8 @@
    "formula": "C25H25N5O4",
    "mw": "459.50",
    "note": {
-    "en": "Direct factor Xa inhibitor; practically insoluble in water; BCS III (low dose)",
-    "fa": "مهارکننده مستقیم فاکتور Xa؛ تقریباً نامحلول در آب؛ BCS کلاس III (دوز پایین)"
+    "en": "Direct factor Xa inhibitor; BCS III in FDA's Eliquis review (NDA 202155) for 2.5 and 5 mg tablets, reflecting dose-dependent solubility classification rather than high intrinsic aqueous solubility. Do not extrapolate this class to arbitrary doses.",
+    "fa": "مهارکننده مستقیم فاکتور Xa؛ کلاس III در ارزیابی FDA برای Eliquis (⁦NDA 202155⁩) با قرص‌های ⁦2.5⁩ و ⁦5 mg⁩، بر مبنای طبقه‌بندی حلالیت وابسته به دوز و نه حلالیت ذاتی بالای آبی. این کلاس را به دوزهای دلخواه تعمیم ندهید."
    },
    "synonyms": "آپیکسابان",
    "bcs": "3"
@@ -7092,10 +7092,10 @@
    "cas": "55-03-8",
    "group": "hor",
    "formula": "C15H10I4NNaO4",
-   "mw": "798.85",
+   "mw": "798.86",
    "note": {
-    "en": "Thyroid hormone (T4); very slightly soluble in water; narrow therapeutic index, light-sensitive",
-    "fa": "هورمون تیروئید (⁦T4⁩)؛ بسیار کم‌محلول در آب؛ شاخص درمانی باریک، حساس به نور"
+    "en": "Thyroid hormone (T4); narrow therapeutic index, light-sensitive. Listed formula and molecular weight are on the anhydrous sodium salt basis. DailyMed labels also describe hydrated forms, e.g. the pentahydrate; confirm the supplied form, water and assay basis against the applicable specification and supplier CoA before weighing (DailyMed, section 11).",
+    "fa": "هورمون تیروئید (⁦T4⁩)؛ شاخص درمانی باریک، حساس به نور. فرمول و وزن مولکولی درج‌شده بر مبنای نمک سدیم بی‌آب است. برچسب‌های DailyMed اشکال هیدراته مانند پنتاهیدرات را نیز ذکر می‌کنند؛ پیش از توزین، شکل ماده تحویلی، مقدار آب و مبنای عیار را با مشخصات قابل‌اعمال و برگه آنالیز تأمین‌کننده تطبیق دهید (بخش 11 DailyMed)."
    },
    "synonyms": "L-Thyroxine sodium, لووتیروکسین سدیم, لووتیروکسین"
   },

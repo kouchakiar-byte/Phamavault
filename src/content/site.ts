@@ -1,4 +1,7 @@
 import { bi } from "@/i18n/bi";
+import { subscriptionDiscount, subscriptionPrices } from "./subscription-prices";
+
+const planSaving = bi(`${subscriptionDiscount}% off`, `${subscriptionDiscount}% تخفیف`);
 
 export const siteConfig = {
   name: "PharmaVault",
@@ -79,7 +82,7 @@ export const copy = {
       sections: bi("specialised sections", "بخش تخصصی"),
     },
     popular: bi("Popular searches:", "جستجوهای پرتکرار:"),
-    trustLine: bi("{s} companies · {p} listed items · updated every day", "{s} شرکت · {p} قلم ثبت‌شده · به‌روزرسانی روزانه"),
+    trustLine: bi("{s} companies · {p} listed items · scheduled daily bank maintenance", "{s} شرکت · {p} قلم ثبت‌شده · برنامه به‌روزرسانی روزانه بانک"),
     popularQueries: ["لاکتوز", "منیزیم استئارات", "آویسل", "متفورمین", "ویتامین C", "کولین کلراید"],
     headline: bi(
       "Integrated knowledge, sharper decisions, smarter drug development",
@@ -118,7 +121,7 @@ export const copy = {
   },
 
   statement: {
-    photoAlt: bi("Two pharmaceutical researchers examining a sample through a magnifying glass", "دو پژوهشگر دارویی در حال بررسی نمونه با ذره‌بین"),
+    photoAlt: bi("Three pharmaceutical researchers discussing a sample vial (illustrative image)", "تصویر مفهومی سه پژوهشگر دارویی در حال بررسی ویال نمونه"),
     title: bi(
       "The specialist reference for pharmaceutical knowledge, information and tools",
       "مرجع تخصصی دانش، اطلاعات و ابزارهای داروسازی",
@@ -152,10 +155,10 @@ export const copy = {
         key: "rnd",
         title: bi("Research & Development (R&D)", "تحقیق و توسعه (R&D)"),
         points: [
-          bi("Smart formulation design: route, unit weight and % w/w of every excipient within monograph ranges", "طراحی هوشمند فرمولاسیون: روش ساخت، وزن واحد و درصد هر ماده جانبی داخل محدوده مونوگراف"),
+          bi("Smart formulation design: starting formulation guidance for route, unit weight and excipient % w/w; confirm with development data", "طراحی هوشمند فرمولاسیون: پیشنهاد اولیه روش ساخت، وزن واحد و درصد وزنی مواد جانبی؛ نیازمند تأیید با داده‌های توسعه"),
           bi("API–excipient compatibility checker: Maillard reaction, peroxides, nitrite and nitrosamines, with mitigation and literature", "بررسی سازگاری API و Excipient: واکنش Maillard، Peroxideها، Nitrite و نیتروزآمین، همراه با راه‌حل و رفرنس"),
           bi("Manufacturing plan, DoE and ICH Q9 risk assessment for each product", "Manufacturing plan، DoE و Risk assessment طبق ICH Q9 برای هر فرآورده"),
-          bi("Reference brand (RLD) by molecule from the Orange Book; a Q1 formula from the brand label", "یافتن برند مرجع (RLD) با نام مولکول از Orange Book و ساخت فرمول Q1 از برچسب برند"),
+          bi("Reference brand (RLD) by molecule from the Orange Book for NDA/ANDA products, or the Purple Book for BLA biologics; disclosed ingredients from the brand label for initial Q1 assessment", "یافتن برند مرجع (RLD) با نام مولکول از Orange Book برای فرآورده‌های NDA/ANDA یا از Purple Book برای بیولوژیک‌های BLA، و بررسی مواد اعلام‌شده در برچسب برند برای ارزیابی اولیه Q1"),
           bi("Data sheets of 272 excipients and 864 APIs with MW and BCS class", "برگه اطلاعات 272 ماده جانبی و 864 ماده مؤثره همراه با MW و کلاس BCS"),
         ],
       },
@@ -205,7 +208,7 @@ export const copy = {
         points: [
           bi("Domestic manufacturers and importers of pharmaceutical, supplement and cosmetic raw materials", "تولیدکنندگان و واردکنندگان داخلی مواد اولیه دارویی، مکمل و آرایشی‌بهداشتی"),
           bi("Synonym-aware search by Persian or English name, salt form or trade name", "جستجوی هوشمند با نام فارسی یا انگلیسی، فرم نمکی یا نام تجاری"),
-          bi("Credibility-ranked results with the source of every record, updated daily", "نتایج رتبه‌بندی‌شده بر اساس اعتبار، همراه با منبع هر رکورد و به‌روزرسانی روزانه"),
+          bi("Ranked by record documentation and completeness, with record sources and scheduled daily bank maintenance; not verification of every record", "نتایج رتبه‌بندی‌شده بر اساس مستندات و کامل بودن اطلاعات، همراه با منبع رکوردها و برنامه به‌روزرسانی روزانه بانک؛ نه تأیید روزانه تمام رکوردها"),
           bi("Phone, email and website of each supplier, filtered by province and material category", "تلفن، ایمیل و وب‌سایت هر تأمین‌کننده، با فیلتر استان و دسته ماده"),
         ],
       },
@@ -303,20 +306,7 @@ export const copy = {
       "Three ways to subscribe: an individual licence for one user on one IP, a team licence for six or more users, or the pharmacy licence. Prices are in Toman per month.",
       "سه روش اشتراک: فردی برای یک کاربر روی یک IP، تیمی و سازمانی برای شش کاربر و بیشتر، و اشتراک ویژه داروخانه. قیمت‌ها به تومان و ماهانه است.",
     ),
-    /** Prices in Toman per month; each `…List` is the price before that plan's discount. */
-    pricing: {
-      /** Individual: the eleven core sections (AI included, project management not) for one user, 10% off. */
-      full: 2_210_000,
-      fullList: 2_455_000,
-      /** Team: the twelve team sections (the core sections plus project management) for six users, 20% off. */
-      team: 11_934_000,
-      teamList: 14_917_500,
-      teamUsers: 6,
-      extraUser: 1_000_000,
-      /** Pharmacy: twelve sections (the core sections plus pharmacy, which only opens with this plan) for one user, 15% off. */
-      pharmacy: 8_700_000,
-      pharmacyList: 10_235_000,
-    },
+    pricing: subscriptionPrices,
     currency: bi("Toman", "تومان"),
     perMonth: bi("per month", "در ماه"),
     items: [
@@ -325,7 +315,7 @@ export const copy = {
         name: bi("Individual", "فردی"),
         who: bi("For specialists, formulators and students", "برای کارشناسان، فرمولاتورها و دانشجویان"),
         priceFor: bi("Full access to 11 sections, AI included · 1 user on 1 IP", "دسترسی کامل به 11 بخش همراه با هوش مصنوعی · یک کاربر روی یک IP"),
-        saving: bi("10% off", "10% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("Monthly, or 3, 6 or 12 months at once", "ماهانه، یا 3، 6 و 12 ماهه"),
         features: [
@@ -344,7 +334,7 @@ export const copy = {
         name: bi("Team / Organisation", "تیمی / سازمانی"),
         who: bi("For R&D, QC, QA, regulatory and supply teams of pharmaceutical companies", "برای واحدهای R&D، QC، QA، رگولاتوری و تأمین شرکت‌های دارویی"),
         priceFor: bi("6 users on different IPs · 12 sections", "6 کاربر با IPهای مختلف · 12 بخش"),
-        saving: bi("20% off", "20% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price for six users", "نسبت به قیمت پایه ماهانه شش کاربر"),
         extra: bi("Each additional user from the 7th: {extraUser} Toman per month", "هر کاربر اضافه از کاربر هفتم: {extraUser} تومان در ماه"),
         features: [
@@ -365,14 +355,14 @@ export const copy = {
         name: bi("Pharmacy", "داروخانه"),
         who: bi("For community and hospital pharmacies", "ویژه داروخانه‌های شهری و بیمارستانی"),
         priceFor: bi("Full access to 12 sections · 1 user on 1 IP", "دسترسی کامل به 12 بخش · یک کاربر روی یک IP"),
-        saving: bi("15% off", "15% تخفیف"),
+        saving: planSaving,
         savingNote: bi("on the full monthly price", "نسبت به قیمت پایه ماهانه"),
         extra: bi("The pharmacy section opens only with this plan", "بخش داروخانه فقط با این اشتراک باز می‌شود"),
         features: [
           bi("One user on one IP", "یک کاربر روی یک IP"),
           bi("12 sections, the pharmacy section included", "12 بخش، همراه با بخش داروخانه"),
           bi("PharmaVault AI", "هوش مصنوعی فارماوالت"),
-          bi("Orange Book generics and brands with the Iranian manufacturers", "داروهای ژنریک و برند Orange Book همراه با تولیدکنندگان داخلی"),
+          bi("Orange Book generics and brands with related saved Iranian product-register records", "داروهای ژنریک و برند Orange Book همراه با رکوردهای مرتبط ذخیره‌شده از فهرست فرآورده‌های ایران"),
           bi("Non-sterile compounding and beyond-use dates (USP <795>)", "ساخت فرآورده‌های غیراستریل و تاریخ مصرف پس از ساخت \u2066(USP <795>)\u2069"),
           bi("Clinical and compounding calculators", "ماشین‌حساب‌های بالینی و ساخت داروهای ترکیبی"),
         ],
@@ -450,10 +440,10 @@ export const copy = {
 
   ctdService: {
     eyebrow: bi("CTD dossier compilation", "تدوین CTD"),
-    title: bi("Your project's CTD in just 5 working days", "تدوین CTD پروژه شما فقط در 5 روز کاری"),
+    title: bi("CTD compilation: target of 5 working days after receipt of complete information and confirmed scope", "تدوین CTD: هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار"),
     lead: bi(
-      "The PharmaVault expert team compiles your registration dossier in the Common Technical Document format (ICH M4), ready for submission to the Iran Food and Drug Administration.",
-      "تیم تخصصی فارماوالت پرونده ثبت فرآورده شما را در قالب سند فنی مشترک (CTD) بر اساس ICH M4 و آماده ارائه به سازمان غذا و دارو تدوین می‌کند.",
+      "The PharmaVault expert team compiles the agreed registration dossier sections in the Common Technical Document format (ICH M4) using the supplied data. The 5-working-day target starts when complete information is received and the scope is confirmed. Final suitability for submission depends on the applicant’s review and applicable Iran Food and Drug Administration requirements; registration approval is not guaranteed.",
+      "تیم تخصصی فارماوالت بخش‌های مورد توافق پرونده ثبت را بر اساس اطلاعات ارائه‌شده در قالب سند فنی مشترک (CTD) طبق ICH M4 تدوین می‌کند. مهلت هدف 5 روز کاری از زمان دریافت اطلاعات کامل و تأیید دامنه کار آغاز می‌شود. قابلیت ارائه نهایی به بازبینی متقاضی و الزامات جاری سازمان غذا و دارو بستگی دارد؛ تأیید ثبت تضمین نمی‌شود.",
     ),
     points: [
       bi("Module 1: regional administrative documents for the IFDA", "ماژول 1: مدارک اداری و منطقه‌ای مطابق الزامات سازمان غذا و دارو"),
@@ -461,7 +451,7 @@ export const copy = {
       bi("Module 3: drug substance (3.2.S) and drug product (3.2.P), stability included", "ماژول 3: ماده مؤثره (⁦3.2.S⁩) و فرآورده (⁦3.2.P⁩) همراه با پایداری"),
       bi("Review against ICH Q-series guidelines and the current pharmacopoeias", "بازبینی بر اساس راهنماهای سری ICH Q و آخرین ویرایش فارماکوپه‌ها"),
     ],
-    days: bi("working days", "روز کاری"),
+    days: bi("working days (target)", "روز کاری (هدف)"),
     cta: bi("Request CTD compilation", "درخواست تدوین CTD"),
     form: {
       name: bi("Full name", "نام و نام خانوادگی"),
@@ -505,8 +495,8 @@ export const copy = {
       {
         q: bi("What sources is the content based on?", "محتوای پلتفرم بر چه منابعی استوار است؟"),
         a: bi(
-          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and ICH Q1 (2026) for stability), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
-          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066ICH Q1 (2026)\u2069 برای پایداری) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
+          "Regulatory sections follow the ICH guidelines (including M4 for the CTD and ICH Q1 (2026 Step 4) for stability, subject to regional Step 5 implementation), and the SOPs reference PIC/S GMP and the relevant ICH guidelines. Excipient functions and concentration ranges are working guidance to be confirmed against the current pharmacopoeias and the Handbook of Pharmaceutical Excipients. Every record in the supplier bank shows its source.",
+          "بخش‌های رگولاتوری بر پایه راهنماهای ICH (از جمله M4 برای CTD و \u2066ICH Q1 (2026 Step 4)\u2069 برای پایداری، با توجه به اجرای منطقه‌ای Step 5) تدوین شده‌اند و دستورالعمل‌ها به PIC/S GMP و راهنماهای مرتبط ICH ارجاع می‌دهند. طبقه‌بندی عملکردی و محدوده غلظت مواد جانبی، راهنمای کاری است و باید با آخرین ویرایش فارماکوپه‌ها و Handbook of Pharmaceutical Excipients تطبیق داده شود. منبع هر رکورد در بانک تأمین‌کنندگان کنار همان رکورد آمده است.",
         ),
       },
       {
@@ -533,8 +523,8 @@ export const copy = {
       {
         q: bi("Can we order company-specific handbooks, SOPs or software?", "آیا امکان سفارش هندبوک، SOP یا نرم‌افزار اختصاصی شرکت وجود دارد؟"),
         a: bi(
-          "Yes. The PharmaVault expert team prepares custom handbooks, company-specific software, database licences and CTD dossiers (compiled in 5 working days), ordered separately from a subscription or together with the Team / Organisation plan.",
-          "بله. تیم تخصصی فارماوالت هندبوک اختصاصی، نرم‌افزار ویژه شرکت، مجوز استفاده از پایگاه داده و تدوین CTD (در 5 روز کاری) را جدا از اشتراک یا همراه با طرح تیمی / سازمانی آماده می‌کند.",
+          "Yes. The PharmaVault expert team prepares custom handbooks, company-specific software, database licences and CTD dossier compilation (target of 5 working days after receipt of complete information and confirmed scope), ordered separately from a subscription or together with the Team / Organisation plan.",
+          "بله. تیم تخصصی فارماوالت هندبوک اختصاصی، نرم‌افزار ویژه شرکت، مجوز استفاده از پایگاه داده و تدوین CTD (هدف 5 روز کاری پس از دریافت اطلاعات کامل و تأیید دامنه کار) را جدا از اشتراک یا همراه با طرح تیمی / سازمانی آماده می‌کند.",
         ),
       },
       {
@@ -559,9 +549,9 @@ export const copy = {
   },
 
   lastUpdate: {
-    label: bi("Last updated", "آخرین به‌روزرسانی"),
+    label: bi("Last bank update", "آخرین به‌روزرسانی بانک"),
     at: bi("{date}, {time}", "{date}، ساعت {time}"),
-    daily: bi("Updated every day at 18:00 Tehran time", "به‌روزرسانی روزانه، هر روز ساعت 18:00 به وقت تهران"),
+    daily: bi("Daily bank maintenance scheduled at 18:00 Tehran time; not verification of every record", "برنامه به‌روزرسانی روزانه بانک، ساعت 18:00 به وقت تهران؛ نه تأیید همه رکوردها"),
   },
 
   /** Pre-filled email used by every request button. */

@@ -8,7 +8,7 @@ import { GatedHandbookDownload } from "@/components/handbook-archive";
 import { HandbookDownload, handbookArchive, handbookArchiveItem, issueLabel } from "@/components/free-handbook-feature";
 import { SimpleHeader } from "@/components/simple-header";
 import { Container } from "@/components/ui";
-import { freeHandbookCopy as t, freeHandbooks, isFreeHandbook, type FreeHandbook } from "@/content/free-handbooks";
+import { archivedHandbooks, freeHandbookCopy as t, freeHandbooks, isFreeHandbook, type FreeHandbook } from "@/content/free-handbooks";
 import { copy, siteConfig } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
@@ -54,7 +54,7 @@ export default async function FreeHandbookPage({ params }: PageProps<"/[lang]/fr
     ...archive.links,
     loginHref: `${href(locale, "account/login")}?next=${encodeURIComponent(item.pageHref)}`,
   };
-  const others = [...freeHandbooks].filter((h) => h.slug !== handbook.slug).sort((a, b) => a.issue - b.issue);
+  const others = archivedHandbooks.filter((h) => h.slug !== handbook.slug);
   const num = (n: number) => n.toLocaleString(locale === "fa" ? "fa-IR-u-nu-latn" : "en-US");
   const pageUrl = `${siteConfig.url}${item.pageHref}`;
   const image = handbook.cover.src.startsWith("http") ? handbook.cover.src : `${siteConfig.url}${handbook.cover.src}`;

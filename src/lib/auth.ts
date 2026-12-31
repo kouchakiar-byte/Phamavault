@@ -17,21 +17,14 @@ const LOCK_MINUTES = 15;
 
 export type User = { id: string; mobile: string; name: string; isAdmin: boolean };
 
-/** 09xxxxxxxxx from any common way of writing an Iranian mobile number, or null. */
-export function normalizeMobile(value: string): string | null {
-  const digits = value
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[^\d]/g, "");
-  const local = digits.replace(/^(0098|98)/, "0").replace(/^9/, "09");
-  return /^09\d{9}$/.test(local) ? local : null;
-}
+export { normalizeMobile } from "./account-phone";
+import { adminMobile } from "./account-phone";
 
 /** Mobiles listed in ADMIN_MOBILES (comma separated) can open the admin page. */
 const isAdminMobile = (mobile: string): boolean =>
   (process.env.ADMIN_MOBILES ?? "")
     .split(/[,\s]+/)
-    .map(normalizeMobile)
+    .map(adminMobile)
     .includes(mobile);
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");

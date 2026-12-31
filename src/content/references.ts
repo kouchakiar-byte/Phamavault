@@ -112,13 +112,14 @@ export const referenceSections: RefSection[] = [
     key: "ep",
     title: bi("European Pharmacopoeia", "فارماکوپه اروپا"),
     abbr: "Ph. Eur.",
-    chip: "Ph. Eur. 12.3 · 13.1",
+    chip: "Ph. Eur. 12.3 · 13.3",
     editions: [
-      { label: referenceLabels.inForce, value: bi("12th Edition, Issue 12.3 — in force since 1 July 2026", `ویرایش 12، شماره ${ltr("12.3")} — لازم‌الاجرا از 10 تیر 1405`) },
+      { label: referenceLabels.inForce, value: bi("12th Edition, Issue 12.3 — in force since 1 July 2026 (as of 28 December 2026)", `ویرایش 12، شماره ${ltr("12.3")} — لازم‌الاجرا از 10 تیر 1405 (وضعیت تا ${ltr("28 December 2026")})`) },
       {
         label: referenceLabels.latest,
-        value: bi("Issue 13.1 — published April 2026, in force 1 January 2027", `شماره ${ltr("13.1")} — منتشرشده در اردیبهشت 1405، لازم‌الاجرا از 11 دی 1405`),
+        value: bi("Issue 13.3 — published 1 October 2026, effective 1 July 2027", `شماره ${ltr("13.3")} — منتشرشده در ${ltr("1 October 2026")}، لازم‌الاجرا از ${ltr("1 July 2027")}`),
       },
+      { label: referenceLabels.next, value: bi("Issue 13.1 — effective 1 January 2027; Issue 13.2 — effective 1 April 2027", `شماره ${ltr("13.1")} — اجرا از ${ltr("1 January 2027")}؛ شماره ${ltr("13.2")} — اجرا از ${ltr("1 April 2027")}`) },
     ],
     text: bi(
       "Published by the EDQM (Council of Europe) as three issues a year on an online-only platform; from Issue 13.1 the gap between publication and implementation is nine months. The old pheur.edqm.eu site was retired in January 2026.",
@@ -126,6 +127,7 @@ export const referenceSections: RefSection[] = [
     ),
     links: [
       { label: "Ph. Eur. Online", url: "https://go.edqm.eu/PhEurOnline", note: bi("Official texts (subscription)", "متن رسمی (با اشتراک)") },
+      { label: "EDQM Issue 13.3", url: "https://www.edqm.eu/en/-/european-pharmacopoeia-issue-13.3-now-available", note: bi("Official publication and implementation dates", "تاریخ رسمی انتشار و اجرا") },
       { label: "EDQM", url: "https://www.edqm.eu/", note: bi("Reference standards, CEPs and news", "استانداردهای مرجع، CEP و اخبار") },
     ],
   },
@@ -288,19 +290,20 @@ export const referenceSections: RefSection[] = [
     chip: "ICH · PIC/S",
     editions: [
       {
-        label: referenceLabels.inForce,
+        label: bi("Guideline status", "وضعیت راهنماها"),
         value: bi(
-          "ICH Q1 (Step 4, 17 November 2026; supersedes Q1A–Q1F and Q5C), Q2(R2) and Q14 (2023), Q3C(R9) (2024), Q3D(R2) (2022), M7(R2) (2023), M4 (CTD), M13A (2024), M13B (2026)",
-          `${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}؛ جایگزین ${ltr("Q1A–Q1F")} و ${ltr("Q5C")}، ${ltr("Q2(R2)")} و ${ltr("Q14")} در 2023، ${ltr("Q3C(R9)")} در 2024، ${ltr("Q3D(R2)")} در 2022، ${ltr("M7(R2)")} در 2023، ${ltr("M4")} برای CTD، ${ltr("M13A")} در 2024، ${ltr("M13B")} در 2026`,
+          "ICH Q1 (Step 4, 17 November 2026; consolidates Q1A–Q1F and Q5C; EU effective 10 June 2027), Q2(R2) and Q14 (2023), Q3C(R9) (2024), Q3D(R2) (2022), M7(R2) (2023), M4 (CTD), M13A (2024), M13B (2026)",
+          `${ltr("ICH Q1")}، پذیرش ${ltr("Step 4")} در ${ltr("17 November 2026")}؛ ادغام ${ltr("Q1A–Q1F")} و ${ltr("Q5C")}؛ اجرا در اتحادیه اروپا از ${ltr("10 June 2027")}، ${ltr("Q2(R2)")} و ${ltr("Q14")} در 2023، ${ltr("Q3C(R9)")} در 2024، ${ltr("Q3D(R2)")} در 2022، ${ltr("M7(R2)")} در 2023، ${ltr("M4")} برای CTD، ${ltr("M13A")} در 2024، ${ltr("M13B")} در 2026`,
         ),
       },
     ],
     text: bi(
-      "ICH sets the harmonised quality, safety and efficacy guidelines and the CTD format; PIC/S publishes the GMP guide followed by its member inspectorates.",
-      "ICH گایدلاین‌های هماهنگ کیفیت، ایمنی و اثربخشی و قالب CTD را تدوین می‌کند؛ PIC/S گایدلاین GMP مورد استفاده بازرسی‌های عضو را منتشر می‌کند.",
+      "ICH sets the harmonised quality, safety and efficacy guidelines and the CTD format; adoption at Step 4 does not make a guideline immediately effective in every region. PIC/S publishes the GMP guide followed by its member inspectorates.",
+      "ICH گایدلاین‌های هماهنگ کیفیت، ایمنی و اثربخشی و قالب CTD را تدوین می‌کند؛ پذیرش در Step 4 به معنی اجرای فوری در تمامی مناطق نیست. PIC/S گایدلاین GMP مورد استفاده بازرسی‌های عضو را منتشر می‌کند.",
     ),
     links: [
       { label: "ICH Q1 (2026)", url: "https://ich.org/guidelines/q1-stability-testing-of-drug-substances-and-drug-products/", note: bi("Stability guideline, Step 4 on 17 November 2026", `راهنمای پایداری، Step 4 در ${ltr("17 November 2026")}`) },
+      { label: "EMA Q1 Step 5", url: "https://www.ema.europa.eu/en/documents/scientific-guideline/ich-q1-guideline-stability-testing-drug-substances-drug-products-step-5_en.pdf", note: bi("CHMP adoption 10 December 2026; EU effective 10 June 2027", `پذیرش CHMP در ${ltr("10 December 2026")}؛ اجرا در اتحادیه اروپا از ${ltr("10 June 2027")}`) },
       { label: "ICH Quality guidelines", url: "https://www.ich.org/page/quality-guidelines", note: bi("Q1–Q14 (free)", "گایدلاین‌های Q1 تا Q14 (رایگان)") },
       { label: "ICH", url: "https://www.ich.org/", note: bi("All ICH guidelines", "همه گایدلاین‌های ICH") },
       { label: "PIC/S", url: "https://picscheme.org/", note: bi("GMP guide and publications", "گایدلاین GMP و انتشارات") },

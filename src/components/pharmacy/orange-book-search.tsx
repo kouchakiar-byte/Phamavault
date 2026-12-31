@@ -111,6 +111,7 @@ export function OrangeBookSearch({ locale, iran = true }: { locale: Locale; iran
                       <bdi>{p.trade}</bdi>
                       {p.rld && <span className="ms-1.5 rounded bg-vault-900 px-1.5 py-0.5 text-xs font-bold text-capsule-400">{b.rld[locale]}</span>}
                       {p.rs && <span className="ms-1 rounded bg-molecule-600 px-1.5 py-0.5 text-xs font-bold text-white">{b.rs[locale]}</span>}
+                      <ContextLinks term={g.ingredient} formEvidence={[p.form]} locale={locale} includeInteractions={false} />
                     </td>
                     <td className="num">{p.strength}</td>
                     <td className="num">{p.form}</td>

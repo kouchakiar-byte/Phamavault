@@ -19,7 +19,7 @@ export type ClassId =
   | "strong3a4" | "mod3a4" | "inducer" | "statin3a4" | "statin"
   | "qt" | "acei" | "arb" | "kSparing" | "potassium" | "thiazide" | "loop"
   | "nitrate" | "pde5" | "alpha" | "betaBlocker" | "ndhp"
-  | "fluoroquinolone" | "tetracycline" | "cation" | "corticosteroid"
+  | "fluoroquinolone" | "tetracycline" | "cation" | "mgAlFeZn" | "corticosteroid"
   | "sulfonylurea" | "insulin" | "oc" | "ppi" | "cyp2d6Inh" | "cyp1a2Inh"
   | "triptan" | "sympathomimetic" | "contrast" | "carbapenem" | "calcineurin"
   | "glp1" | "sglt2";
@@ -79,6 +79,7 @@ export const classNames: Record<ClassId, Bi> = {
   ndhp: bi("Non-dihydropyridine calcium-channel blockers", "مسدودکننده‌های کانال کلسیم غیردی‌هیدروپیریدینی"),
   fluoroquinolone: bi("Fluoroquinolones", "فلوروکینولون‌ها"),
   tetracycline: bi("Tetracyclines", "تتراسایکلین‌ها"),
+  mgAlFeZn: bi("Magnesium, aluminium, iron or zinc", "منیزیم، آلومینیوم، آهن یا روی"),
   cation: bi("Antacids and polyvalent cations (Ca, Mg, Al, Fe, Zn)", "آنتی‌اسیدها و کاتیون‌های چندظرفیتی (کلسیم، منیزیم، آلومینیوم، آهن، روی)"),
   corticosteroid: bi("Systemic corticosteroids", "کورتیکواستروئیدهای سیستمیک"),
   sulfonylurea: bi("Sulfonylureas", "سولفونیل‌اوره‌ها"),
@@ -265,11 +266,11 @@ export const drugs: Drug[] = [
   d("ondansetron", "Ondansetron", "اندانسترون", ["qt"]),
   d("domperidone", "Domperidone", "دومپریدون", ["qt"]),
   d("metoclopramide", "Metoclopramide", "متوکلوپرامید", []),
-  d("antacid", "Antacids (aluminium/magnesium hydroxide)", "آنتی‌اسیدها (آلومینیوم/منیزیم هیدروکساید)", ["cation"], ["آنتی اسید", "آلومینیوم ام جی", "aluminium hydroxide", "magnesium hydroxide"]),
+  d("antacid", "Antacids (aluminium/magnesium hydroxide)", "آنتی‌اسیدها (آلومینیوم/منیزیم هیدروکساید)", ["cation", "mgAlFeZn"], ["آنتی اسید", "آلومینیوم ام جی", "aluminium hydroxide", "magnesium hydroxide"]),
   d("calcium", "Calcium carbonate / calcium supplements", "کلسیم کربنات / مکمل کلسیم", ["cation"], ["calcium carbonate", "کلسیم", "کربنات کلسیم"]),
-  d("iron", "Iron (ferrous sulfate and other salts)", "آهن (فروس سولفات و سایر نمک‌ها)", ["cation"], ["ferrous sulfate", "فروس سولفات", "آهن"]),
-  d("zinc", "Zinc supplements", "مکمل روی (زینک)", ["cation"], ["zinc sulfate", "زینک", "زینک سولفات"]),
-  d("magnesium", "Magnesium supplements", "مکمل منیزیم", ["cation"], ["magnesium", "منیزیم"]),
+  d("iron", "Iron (ferrous sulfate and other salts)", "آهن (فروس سولفات و سایر نمک‌ها)", ["cation", "mgAlFeZn"], ["ferrous sulfate", "فروس سولفات", "آهن"]),
+  d("zinc", "Zinc supplements", "مکمل روی (زینک)", ["cation", "mgAlFeZn"], ["zinc sulfate", "زینک", "زینک سولفات"]),
+  d("magnesium", "Magnesium supplements", "مکمل منیزیم", ["cation", "mgAlFeZn"], ["magnesium", "منیزیم"]),
   // Endocrine
   d("metformin", "Metformin", "متفورمین", []),
   d("semaglutide", "Semaglutide (Ozempic, Rybelsus)", "سماگلوتاید (اوزمپیک، ریبلسوس)", ["glp1"], ["ozempic", "rybelsus", "wegovy", "اوزمپیک"]),
@@ -309,12 +310,44 @@ export const drugs: Drug[] = [
   d("melatonin", "Melatonin", "ملاتونین", ["cnsDep"], ["melatonin", "ملاتونین"]),
   d("dextromethorphan", "Dextromethorphan", "دکسترومتورفان", ["sero"]),
   d("pseudoephedrine", "Pseudoephedrine", "سودوافدرین", ["sympathomimetic"]),
+  d("abemaciclib", "Abemaciclib (VERZENIO)", "آبماسیکلیب (ورزنیو)", [], ["verzenio", "ورزنیو", "آباماسیکلیب"]),
+  d("deflazacort", "Deflazacort (EMFLAZA)", "دفلازاکورت (امفلازا)", ["corticosteroid"], ["emflaza", "امفلازا"]),
+  d("finerenone", "Finerenone (KERENDIA)", "فینرنون (کرندیا)", ["kSparing"], ["kerendia", "کرندیا"]),
+  d("flibanserin", "Flibanserin (ADDYI)", "فلیبانسرین (ادی)", ["cnsDep"], ["addyi", "ادی"]),
+  d("torsemide", "Torsemide", "تورسماید", ["loop"], ["torasemide", "توراسماید"]),
+  d("frovatriptan", "Frovatriptan", "فرواتریپتان", ["triptan", "sero"]),
+  d("deutetrabenazine", "Deutetrabenazine (AUSTEDO)", "دوتترابنازین (آستدو)", ["qt"], ["austedo", "آستدو"]),
 ];
 
 const r = (
   id: string, a: Ref, b: Ref, severity: Severity, topic: string,
   effect: [string, string], mechanism: [string, string], management: [string, string],
 ): Rule => ({ id, a, b, severity, topic, effect: bi(...effect), mechanism: bi(...mechanism), management: bi(...management) });
+
+// Shared by both checkers. Oral tablet label intervals refer to the antibiotic.
+// Calcium alone is not covered by the moxifloxacin or levofloxacin instruction.
+export const oralQuinolones = [
+  { id: "ciprofloxacin", name: bi("Ciprofloxacin", "سیپروفلوکساسین"), before: 2, after: 6, calcium: true },
+  { id: "levofloxacin", name: bi("Levofloxacin", "لووفلوکساسین"), before: 2, after: 2, calcium: false },
+  { id: "moxifloxacin", name: bi("Moxifloxacin", "موکسی‌فلوکساسین"), before: 4, after: 8, calcium: false },
+  { id: "ofloxacin", name: bi("Ofloxacin", "افلوکساسین"), before: 2, after: 2, calcium: true },
+] as const;
+
+export const quinoloneTiming = ({ name, before, after }: typeof oralQuinolones[number]): Bi => bi(
+  `Take oral ${name.en} at least ${before} hours before or ${after} hours after the mineral product.`,
+  `${name.fa} خوراکی دست‌کم ${before} ساعت قبل یا ${after} ساعت بعد از فرآورده حاوی املاح مصرف شود.`,
+);
+export const quinoloneEffect = bi("Minerals may reduce oral antibiotic absorption and compromise treatment.", "املاح ممکن است جذب آنتی‌بیوتیک خوراکی را کاهش دهند و اثر درمان را کم کنند.");
+
+// VFEND label §4 and Lau et al. (PMID 20980920), respectively.
+export const sjwVoriconazole = {
+  effect: bi("St John's wort can markedly lower voriconazole levels and cause treatment failure.", "علف چای می‌تواند سطح وریکونازول را به‌شدت کاهش دهد و باعث شکست درمان شود."),
+  action: bi("Contraindicated. If already taking both, contact the prescriber immediately. Do not adjust treatment yourself.", "مصرف هم‌زمان ممنوع است. در صورت مصرف هم‌زمان فوراً با پزشک تجویزکننده تماس بگیرید و درمان را خودسرانه تغییر ندهید."),
+};
+export const sjwClopidogrel = {
+  effect: bi("A small study in low responders found stronger platelet inhibition with St John's wort. Bleeding risk may increase.", "در یک مطالعه کوچک روی افراد کم‌پاسخ به کلوپیدوگرل، علف چای مهار پلاکت‌ها را بیشتر کرد. خطر خونریزی ممکن است افزایش یابد."),
+  action: bi("Consult the prescriber before combining. Do not stop clopidogrel on your own.", "پیش از مصرف هم‌زمان با پزشک تجویزکننده مشورت کنید. کلوپیدوگرل را خودسرانه قطع نکنید."),
+};
 
 export const rules: Rule[] = [
   // ---------- Bleeding ----------
@@ -768,10 +801,12 @@ export const rules: Rule[] = [
     ["Patient should be stable on the alpha-blocker first; start the PDE-5 inhibitor at the lowest dose (sildenafil 25 mg).", "بیمار ابتدا روی آلفابلاکر پایدار باشد؛ مهارکننده PDE-5 با کمترین دوز (سیلدنافیل 25 میلی‌گرم) شروع شود."]),
 
   // ---------- Absorption ----------
-  r("fq-cation", "c:fluoroquinolone", "c:cation", "moderate", "absorption",
-    ["Antibiotic absorption falls by up to 90%: treatment failure.", "جذب آنتی‌بیوتیک تا 90 درصد کاهش: شکست درمان."],
-    ["Chelation with polyvalent cations in the gut.", "تشکیل کمپلکس (کلاته) با کاتیون‌های چندظرفیتی در روده."],
-    ["Take the fluoroquinolone at least 2 hours before or 6 hours after the cation product.", "فلوروکینولون دست‌کم 2 ساعت قبل یا 6 ساعت بعد از فرآورده حاوی کاتیون مصرف شود."]),
+  ...oralQuinolones.map((q): Rule => ({
+    id: q.id === "ciprofloxacin" ? "fq-cation" : `fq-${q.id}`,
+    a: `d:${q.id}`, b: q.calcium ? "c:cation" : "c:mgAlFeZn", severity: "major", topic: "absorption",
+    effect: quinoloneEffect, management: quinoloneTiming(q),
+    mechanism: bi("Chelation with polyvalent cations in the gut.", "تشکیل کمپلکس با کاتیون‌های چندظرفیتی در روده."),
+  })),
   r("tc-cation", "c:tetracycline", "c:cation", "moderate", "absorption",
     ["Tetracycline absorption falls markedly.", "جذب تتراسایکلین به‌شدت کاهش می‌یابد."],
     ["Chelation with polyvalent cations.", "تشکیل کلاته با کاتیون‌های چندظرفیتی."],
@@ -924,6 +959,16 @@ export const rules: Rule[] = [
     ["Two NSAIDs together: more gastrointestinal and kidney harm with no gain in pain relief.", "دو NSAID همزمان: آسیب گوارشی و کلیوی بیشتر بدون افزایش اثر ضددرد."],
     ["Same mechanism (COX inhibition), so the adverse effects add up.", "سازوکار یکسان (مهار COX)؛ عوارض افزایشی است."],
     ["Use one NSAID only; add paracetamol if more analgesia is needed.", "فقط یک NSAID؛ برای ضددرد بیشتر، استامینوفن اضافه شود."]),
+  {
+    id: "sjw-voriconazole", a: "d:stjohns", b: "d:voriconazole", severity: "contraindicated", topic: "azole-levels",
+    effect: sjwVoriconazole.effect, management: sjwVoriconazole.action,
+    mechanism: bi("Enzyme induction accelerates voriconazole metabolism.", "القای آنزیمی متابولیسم وریکونازول را تسریع می‌کند."),
+  },
+  {
+    id: "sjw-clopidogrel", a: "d:stjohns", b: "d:clopidogrel", severity: "major", topic: "clopidogrel",
+    effect: sjwClopidogrel.effect, management: sjwClopidogrel.action,
+    mechanism: bi("Enzyme induction may increase activation of the prodrug clopidogrel.", "القای آنزیمی ممکن است تبدیل کلوپیدوگرل به متابولیت فعال را افزایش دهد."),
+  },
   r("rif-vori", "d:rifampicin", "d:voriconazole", "contraindicated", "azole-levels",
     ["Voriconazole levels fall by about 95%: treatment failure.", "سطح ووریکونازول حدود 95% کاهش می‌یابد: شکست درمان."],
     ["Strong induction of CYP2C19, 2C9 and 3A4.", "القای قوی CYP2C19، 2C9 و 3A4."],
@@ -1078,6 +1123,34 @@ export const rules: Rule[] = [
     ["Added sedation.", "تشدید خواب‌آلودگی."],
     ["Melatonin may enhance the sedative effect of benzodiazepines (melatonin SmPC, EMC).", "ملاتونین ممکن است اثر خواب‌آور بنزودیازپین‌ها را تقویت کند (SmPC ملاتونین، EMC)."],
     ["Avoid driving if drowsy; use the lowest effective doses.", "در صورت خواب‌آلودگی رانندگی نشود؛ کمترین دوز مؤثر به کار رود."]),
+  r("grapefruit-abemaciclib", "d:grapefruit", "d:abemaciclib", "major", "cyp3a",
+    ["VERZENIO label (effective 2026-09-18, sections 2.2 and 7.1): patients should avoid grapefruit products.", "برچسب VERZENIO (مؤثر 2026-09-18، بخش‌های 2.2 و 7.1): بیمار باید از فرآورده‌های گریپ‌فروت پرهیز کند."],
+    ["Grapefruit can raise abemaciclib exposure.", "گریپ‌فروت می‌تواند مواجهه با آبماسیکلیب را بالا ببرد."],
+    ["Do not take grapefruit products with VERZENIO.", "فرآورده‌های گریپ‌فروت همراه ورزنیو مصرف نشود."]),
+  r("grapefruit-deflazacort", "d:grapefruit", "d:deflazacort", "major", "cyp3a",
+    ["EMFLAZA label (effective 2026-10-13, section 2.4): do not administer EMFLAZA with grapefruit juice.", "برچسب EMFLAZA (مؤثر 2026-10-13، بخش 2.4): امفلازا با آب گریپ‌فروت داده نشود."],
+    ["Grapefruit juice is also named as a moderate or strong CYP3A4 inhibitor on this label.", "آب گریپ‌فروت در همین برچسب به‌عنوان مهارکننده متوسط یا قوی CYP3A4 نیز آمده است."],
+    ["Do not take EMFLAZA with grapefruit juice.", "امفلازا با آب گریپ‌فروت مصرف نشود."]),
+  r("grapefruit-finerenone", "d:grapefruit", "d:finerenone", "major", "cyp3a",
+    ["KERENDIA label (effective 2026-12-17, section 7.1): avoid grapefruit or grapefruit juice.", "برچسب KERENDIA (مؤثر 2026-12-17، بخش 7.1): از گریپ‌فروت یا آب گریپ‌فروت پرهیز شود."],
+    ["Grapefruit is expected to increase finerenone plasma concentration.", "انتظار می‌رود گریپ‌فروت غلظت پلاسمایی فینرنون را افزایش دهد."],
+    ["Avoid concomitant grapefruit.", "از مصرف هم‌زمان گریپ‌فروت پرهیز شود."]),
+  r("grapefruit-flibanserin", "d:grapefruit", "d:flibanserin", "contraindicated", "cyp3a",
+    ["ADDYI label (effective 2025-12-22, section 7): grapefruit juice is a moderate CYP3A4 inhibitor; use with moderate or strong CYP3A4 inhibitors is contraindicated.", "برچسب ADDYI (مؤثر 2025-12-22، بخش 7): آب گریپ‌فروت مهارکننده متوسط CYP3A4 است؛ مصرف همراه مهارکننده‌های متوسط یا قوی CYP3A4 منع شده است."],
+    ["Grapefruit juice 240 mL increased flibanserin AUC 1.4-fold.", "آب گریپ‌فروت 240 mL مقدار AUC فلیبانسرین را 1.4 برابر کرد."],
+    ["Do not combine.", "هم‌زمان مصرف نشوند."]),
+  r("sjw-flibanserin", "d:stjohns", "d:flibanserin", "major", "cyp3a",
+    ["ADDYI label section 7: St. John's Wort is listed as a CYP3A4 inducer; inducers substantially decrease flibanserin exposure.", "برچسب ADDYI بخش 7: علف چای القاکننده CYP3A4 ذکر شده؛ این القاکننده‌ها مواجهه با فلیبانسرین را به‌طور قابل‌توجه کم می‌کنند."],
+    ["CYP3A4 induction.", "القای CYP3A4."],
+    ["Concomitant use is not recommended.", "مصرف هم‌زمان توصیه نمی‌شود."]),
+  r("alcohol-flibanserin", "d:alcohol", "d:flibanserin", "contraindicated", "hypotension",
+    ["ADDYI boxed warning: alcohol close in time increases severe hypotension and syncope.", "هشدار جعبه‌ای ADDYI: الکل در فاصله نزدیک خطر افت شدید فشار خون و سنکوپ را افزایش می‌دهد."],
+    ["Additive hypotension and CNS depression.", "افت فشار و ضعف CNS افزایشی."],
+    ["Wait at least 2 hours after one or two drinks, or skip the dose after three or more; no alcohol after the bedtime dose until the next day.", "پس از یک یا دو نوشیدنی دست‌کم 2 ساعت فاصله باشد، یا پس از سه نوشیدنی یا بیشتر آن نوبت حذف شود؛ پس از دوز شبانه تا روز بعد الکل مصرف نشود."]),
+  r("maoi-deutetrabenazine", "c:maoi", "d:deutetrabenazine", "contraindicated", "maoi",
+    ["AUSTEDO label (effective 2025-02-28, sections 4 and 7.3): contraindicated in patients taking MAOIs, including within 14 days of stopping an MAOI.", "برچسب AUSTEDO (مؤثر 2025-02-28، بخش‌های 4 و 7.3): در مصرف هم‌زمان MAOI و تا 14 روز پس از قطع آن منع مصرف دارد."],
+    ["Label contraindication.", "منع مصرف طبق برچسب."],
+    ["Do not combine; observe the 14-day washout stated on the label.", "هم‌زمان مصرف نشوند؛ فاصله 14 روز ذکرشده روی برچسب رعایت شود."]),
   r("curcumin-warfarin", "d:curcumin", "d:warfarin", "moderate", "bleeding",
     ["Possible higher bleeding risk; a raised INR has been reported with turmeric products.", "احتمال افزایش خطر خونریزی؛ افزایش INR با فرآورده‌های زردچوبه گزارش شده است."],
     ["NCCIH advises talking to a clinician before using turmeric with any medicine. NHS specialist advice notes possible reduced platelet aggregation and a case of raised INR with warfarin.", "NCCIH توصیه می‌کند پیش از مصرف زردچوبه همراه هر دارو با پزشک مشورت شود. توصیه تخصصی NHS به احتمال کاهش تجمع پلاکتی و یک مورد افزایش INR با وارفارین اشاره دارد."],

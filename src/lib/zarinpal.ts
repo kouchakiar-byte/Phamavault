@@ -43,7 +43,7 @@ export async function requestPayment(input: {
     amount: input.amount * 10, // the gateway works in Rial
     description: input.description,
     callback_url: input.callbackUrl,
-    metadata: { mobile: input.mobile, order_id: input.orderId },
+    metadata: { mobile: input.mobile.startsWith("09") ? input.mobile : undefined, order_id: input.orderId },
   });
   const data = dataOf(result);
   if (data.code !== 100 || !data.authority) {

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { InteractionSearchBox } from "@/components/pharmacy/interaction-checker";
 import { interactionsCopy as t } from "@/content/pharmacy";
 import { supplementsCopy } from "@/content/pharmacy-tools";
+import { brandCheckCopy } from "@/content/supplement-brands";
 import type { Locale } from "@/i18n/config";
+import { ingredient } from "@/lib/supplement-check";
 import { searchUnified } from "@/lib/unified-interactions";
 import { href } from "@/lib/paths";
 
@@ -48,11 +50,12 @@ export function UnifiedInteractions({ locale }: { locale: Locale }) {
           <ul className="grid gap-3 lg:grid-cols-2">
             {hit.supplements.map((r) => (
               <li key={r.id} className="rounded-card border border-line bg-white p-4 text-sm leading-7">
-                <p className="font-bold text-vault-900">{r.supplement[locale]}</p>
+                <p className="font-bold text-vault-900">{r.drugs[locale]} <span className="text-xs font-semibold text-capsule-700">{brandCheckCopy.severity[r.severity][locale]}</span></p>
                 <p className="text-ink">
                   <span className="font-semibold text-muted">{supplementsCopy.with[locale]}: </span>
-                  {r.drugs[locale]}
+                  {r.ing.map((id) => ingredient(id)[locale]).join(locale === "fa" ? "، " : ", ")}
                 </p>
+                {r.dose && <p className="font-semibold text-amber-900">{r.dose.note[locale]}</p>}
                 <p>{r.effect[locale]}</p>
                 <p>{r.action[locale]}</p>
               </li>

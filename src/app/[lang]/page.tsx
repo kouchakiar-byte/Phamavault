@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import homeStyle from "./home-scientific.module.css";
 import { headers } from "next/headers";
 import { AiChat } from "@/components/ai-chat";
 import { publicAiStatus } from "@/lib/ai/config";
@@ -31,6 +32,7 @@ import { WeeklyCase } from "@/components/weekly-case";
 import { BiTitle, ButtonLink, Container, MoleculePattern, SectionHead } from "@/components/ui";
 import { calculation, calculationPath, calculations, featuredCalculations } from "@/content/calculations";
 import { homeThemes } from "@/content/sections";
+import { formGroups } from "@/content/formulation-advisor";
 import { RolePicker } from "@/components/role-picker";
 import { leafletsCopy, pedDoseCopy, supplementsCopy } from "@/content/pharmacy-tools";
 import { referenceSections } from "@/content/references";
@@ -38,7 +40,7 @@ import { searchCopy } from "@/content/search";
 import { sections } from "@/content/sections";
 import { DnaHelix } from "@/components/dna-helix";
 import { HeroStats } from "@/components/hero-stats";
-import { LabCollage } from "@/components/lab-collage";
+import homeResearchPhoto from "@/assets/photos/home-research-team.webp";
 import ctdPhoto from "@/assets/photos/ctd-dossier.webp";
 import flaskPhoto from "@/assets/photos/flask.webp";
 import pillsYellow from "@/assets/photos/pills-yellow.webp";
@@ -54,6 +56,7 @@ import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/locale";
 import { isolateLatin } from "@/lib/bidi";
 import { href } from "@/lib/paths";
+import { account } from "@/content/account";
 import { listPrice, monthlyPrice, type PlanId } from "@/lib/pricing";
 
 /** Counts shown on the prerendered home page, from the base data. */
@@ -93,8 +96,13 @@ function sectionHighlight(slug: string, n: (x: number) => string, c: Counts): Bi
       );
     case "tools":
       return bi(`${n(calculations.length)} calculators`, `${n(calculations.length)} ماشین‌حساب`);
-    case "formulation":
-      return bi(`${n(formulation.templates.length)} dosage forms`, `${n(formulation.templates.length)} شکل دارویی`);
+    case "formulation": {
+      const advisorForms = formGroups.reduce((sum, group) => sum + group.forms.length, 0);
+      return bi(
+        `${n(formulation.templates.length)} starting templates · ${n(advisorForms)} advisor forms`,
+        `${n(formulation.templates.length)} الگوی پایه · ${n(advisorForms)} گزینه در مشاور`,
+      );
+    }
     case "projects":
       return bi("Lifecycle, QbD, stability and CTD", "چرخه توسعه، \u2066QbD\u2069، پایداری و \u2066CTD\u2069");
     case "regulatory":
@@ -211,7 +219,7 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-vault-900 text-white">
+      <section className={`relative isolate overflow-hidden bg-vault-900 text-white ${homeStyle.hero}`}>
         <MoleculePattern className="text-white/[0.05]" />
         <div className="absolute -top-40 end-[-10%] -z-10 size-[36rem] rounded-full bg-molecule-500/20 blur-3xl" />
         {/* Phone: brand, AI, search and supplier directory, then the sections panel, then the counts. Desktop: the panel beside both, which sit centred against its height. */}
@@ -246,7 +254,7 @@ export default async function HomePage() {
             {/* A DNA strand under the name, over the hero's benzene-ring pattern */}
             <DnaHelix orientation="horizontal" rungs={26} className="mt-5 hidden h-14 w-full max-w-lg sm:block" />
             <p className="mt-5 max-w-2xl text-2xl font-bold leading-relaxed text-white sm:text-3xl">{hero.headline[locale]}</p>
-            <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-molecule-400">{hero.audience[locale]}</p>
+            <p className={`mt-3 max-w-xl text-base font-medium leading-relaxed ${homeStyle.heroAudience}`}>{hero.audience[locale]}</p>
             <Suspense fallback={<div className="mt-7 min-h-48 max-w-2xl rounded-3xl bg-white/10" aria-busy="true" />}>
               <HomeAssistant locale={locale} />
             </Suspense>
@@ -334,6 +342,19 @@ export default async function HomePage() {
                 </div>
               </div>
               <ul className="mt-4 grid gap-1.5">
+                <li>
+                  <Link
+                    href="/fa/beauty"
+                    className="group mb-1 flex items-center gap-3 rounded-xl border border-[#f5c6b7] bg-gradient-to-l from-[#fff8f1] to-[#f8d9cb] p-2 text-[#702339] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    <Image src="/beauty/4.webp" unoptimized alt="" width={48} height={48} className="size-12 shrink-0 rounded-lg object-cover" />
+                    <span className="flex min-w-0 flex-1 flex-col items-start">
+                      <span className="text-sm font-extrabold sm:text-base">{locale === "fa" ? "فارماوالت بیوتی" : "PharmaVault Beauty"}</span>
+                      <span className="text-xs leading-5">{locale === "fa" ? "مجلهٔ پوست، مو و زیبایی" : "Beauty magazine in Persian"}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="me-1 size-5 shrink-0 rtl:-scale-x-100" />
+                  </Link>
+                </li>
                 {platformSections.map(({ slug, href: path, icon: Icon, title }) => (
                   <li key={slug}>
                     <Link
@@ -362,7 +383,7 @@ export default async function HomePage() {
                 { value: counts.suppliers, label: hero.stats.suppliers },
                 { value: counts.supplierMaterials, label: hero.stats.products },
                 { value: counts.materials, label: hero.stats.materials },
-                { value: platformSections.length, label: hero.stats.sections },
+                { value: platformSections.length + 1, label: hero.stats.sections },
               ]}
             />
           </div>
@@ -380,7 +401,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <RolePicker locale={locale} />
+      <RolePicker locale={locale} className={homeStyle.surface} />
 
       {/* Sources the content rests on, as plain names (no logos) */}
       <div className="border-b border-line bg-vault-950 text-white">
@@ -395,13 +416,13 @@ export default async function HomePage() {
       </div>
 
       {/* Sections */}
-      <section id="intro" className="scroll-mt-20 bg-paper py-14 lg:py-24">
+      <section id="intro" className={`scroll-mt-20 bg-paper py-14 lg:py-24 ${homeStyle.surface}`}>
         <Container>
-          {/* Intro and who it is for, beside the researchers collage with floating capsules and tablets */}
-          <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          {/* Intro and who it is for, beside the selected research-team photograph */}
+          <div className={`grid items-center gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-14 ${homeStyle.introCard}`}>
             <div>
           <SectionHead eyebrow={sectionsIntro.eyebrow[locale]} title={sectionsIntro.title} locale={locale} lead={sectionsIntro.lead[locale]} />
-          {/* Who it is for: an even grid, 2 columns on phones, 4 from sm and 2 beside the collage on desktop (abbreviations only until lg) */}
+          {/* Who it is for: an even grid, 2 columns on phones, 4 from sm and 2 beside the photo on desktop (abbreviations only until lg) */}
           <p className="mt-6 text-sm font-semibold text-muted">{departments.eyebrow[locale]}:</p>
           <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2" aria-label={departments.eyebrow[locale]}>
             {departments.items.map((d) => {
@@ -419,29 +440,29 @@ export default async function HomePage() {
             })}
           </ul>
             </div>
-            <div className="mx-auto w-full max-w-[17rem] sm:max-w-xs lg:max-w-sm">
-              <LabCollage alt={copy.statement.photoAlt[locale]} />
+            <div className="mx-auto w-full max-w-md lg:max-w-none">
+              <Image src={homeResearchPhoto} alt={copy.statement.photoAlt[locale]} sizes="(min-width: 1024px) 480px, (min-width: 640px) 448px, 90vw" placeholder="blur" className="h-auto w-full rounded-3xl shadow-xl shadow-vault-900/15" />
             </div>
           </div>
         </Container>
       </section>
 
       {/* This week's free handbook */}
-      <section id="free-handbook" className="scroll-mt-20 bg-white pt-16 lg:pt-20">
+      <section id="free-handbook" className={`scroll-mt-20 bg-white pt-16 lg:pt-20 ${homeStyle.surface}`}>
         <Container>
           <FeaturedHandbookGrid locale={locale} />
         </Container>
       </section>
 
       {/* Case of the week */}
-      <section id="case" className="scroll-mt-20 bg-white pt-12 lg:pt-16">
+      <section id="case" className={`scroll-mt-20 bg-white pt-12 lg:pt-16 ${homeStyle.surface}`}>
         <Container>
           <WeeklyCase locale={locale} />
         </Container>
       </section>
 
       {/* CTD compilation service */}
-      <section id="ctd" className="scroll-mt-20 pb-20 pt-12 lg:pb-28 lg:pt-16">
+      <section id="ctd" className={`scroll-mt-20 pb-20 pt-12 lg:pb-28 lg:pt-16 ${homeStyle.surface}`}>
         <Container>
           <div className="relative isolate grid gap-10 overflow-hidden rounded-3xl bg-vault-900 px-6 py-12 text-white shadow-2xl shadow-vault-900/20 sm:px-12 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:py-16">
             {/* A dossier being reviewed: behind the whole card on phones, the end half on desktop, fading into the navy */}
@@ -483,7 +504,7 @@ export default async function HomePage() {
       </section>
 
       {/* Calculations */}
-      <section className="relative isolate overflow-hidden border-y border-line bg-gradient-to-br from-molecule-50 via-white to-vault-50 py-20 lg:py-28">
+      <section className={`relative isolate overflow-hidden border-y border-line bg-gradient-to-br from-molecule-50 via-white to-vault-50 py-20 lg:py-28 ${homeStyle.surface}`}>
         <MoleculePattern className="-z-20 text-vault-900/[0.04]" />
         {/* The flask photo on the end side, fading softly into the light background */}
         <div
@@ -530,17 +551,52 @@ export default async function HomePage() {
       </section>
 
       {/* The sections, under a strip of the pills photo */}
-      <section id="sections" className="scroll-mt-20 bg-white py-16 lg:py-20">
+      <section id="sections" className={`scroll-mt-20 bg-white py-16 lg:py-20 ${homeStyle.surface}`}>
         <Container>
-          <div className="overflow-hidden rounded-3xl border border-vault-100 bg-gradient-to-b from-white to-paper shadow-xl shadow-vault-900/5">
+          <div className={`overflow-hidden rounded-3xl border ${homeStyle.sectionsPanel}`}>
             <div className="relative h-28 sm:h-40">
               <Image src={pillsYellow} alt="" fill sizes="(min-width: 1280px) 1200px, 100vw" placeholder="blur" className="object-cover object-[50%_40%]" />
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" aria-hidden="true" />
             </div>
             <div className="relative space-y-10 px-4 pb-6 sm:px-8 sm:pb-8">
+              <Link
+                href="/fa/beauty"
+                className="group relative isolate flex min-h-52 items-center overflow-hidden rounded-2xl border border-[#edd2c8] bg-[#fff3eb] text-[#662035] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#882644] sm:min-h-60"
+              >
+                <div aria-hidden="true" className="absolute inset-y-0 end-0 -z-10 flex w-[40%] sm:w-1/2">
+                  {[0, 1, 2].map((image) => (
+                    <Image
+                      key={image}
+                      src={`/beauty/${image}.webp`}
+                      alt=""
+                      width={320}
+                      height={320}
+                      unoptimized
+                      className={`h-full min-w-0 flex-1 object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105 ${image === 1 ? "hidden sm:block" : image === 2 ? "hidden lg:block" : ""}`}
+                    />
+                  ))}
+                  <div className="absolute inset-y-0 start-0 w-1/4 bg-gradient-to-r from-[#fff3eb] to-transparent rtl:bg-gradient-to-l" />
+                </div>
+                <div className="w-[63%] px-3 py-5 sm:w-1/2 sm:px-7 lg:px-10">
+                  <p className="flex items-center gap-1.5 text-xs font-bold sm:text-base">
+                    <BookOpenText className="size-4 shrink-0" aria-hidden="true" />
+                    {locale === "fa" ? "مجلهٔ فارماوالت بیوتی" : "Magazine in Persian"}
+                  </p>
+                  <h2 dir="ltr" className="mt-3 w-fit max-w-full font-serif text-[clamp(1.25rem,4.5vw,3rem)] leading-none tracking-tight">
+                    PharmaVault <em className="text-[#a13755]">Beauty</em>
+                  </h2>
+                  <p className="mt-3 text-xs leading-6 sm:text-base">
+                    {locale === "fa" ? "مراقبت از پوست و مو، ترکیبات آرایشی و اخبار زیبایی" : "Skin, hair, cosmetic ingredients and beauty news"}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#762441] px-3 py-2 text-xs font-bold text-white group-hover:bg-[#55162e] sm:px-5 sm:text-sm">
+                    {locale === "fa" ? "خواندن مجله" : "Read in Persian"}
+                    <ArrowUpRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
               {homeThemes.map((theme) => (
-                <section key={theme.key}>
-                  <h3 className="mb-4 text-lg font-extrabold text-vault-900">{theme.title[locale]}</h3>
+                <section key={theme.key} data-home-group={theme.key} className={homeStyle.sectionGroup}>
+                  <h3 className={`mb-4 text-lg font-extrabold ${homeStyle.groupHeading}`}>{theme.title[locale]}</h3>
                   <div className={`grid gap-3 sm:gap-6 ${theme.key === "pharmacy" ? "lg:grid-cols-1" : "grid-cols-2 lg:grid-cols-3"}`}>
                     {theme.slugs.map((slug) => {
                       const section = platformSections.find((s) => s.slug === slug);
@@ -550,24 +606,24 @@ export default async function HomePage() {
                       return (
                         <article
                           key={slug}
-                          className="group relative flex flex-col rounded-card border border-vault-100 bg-vault-50 p-4 shadow-sm sm:p-7 shadow-vault-900/5 transition duration-300 ease-out hover:scale-[0.97] hover:border-capsule-400 hover:bg-capsule-50 hover:bg-gradient-to-br hover:from-capsule-50 hover:to-capsule-100 hover:shadow-xl hover:shadow-capsule-500/25 focus-within:scale-[0.97] focus-within:border-capsule-400 motion-reduce:transform-none"
+                          className={`group relative flex min-w-0 flex-col rounded-card border p-4 sm:p-7 ${homeStyle.sectionCard}`}
                         >
                           <div className="flex items-start justify-between">
-                            <span className="flex size-10 items-center justify-center rounded-xl bg-vault-900 text-molecule-400 transition sm:size-12 duration-300 group-hover:bg-gradient-to-br group-hover:bg-capsule-400 group-hover:from-capsule-400 group-hover:to-capsule-600 group-hover:text-vault-950">
-                              <Icon className="size-6" aria-hidden="true" />
+                            <span className={`flex shrink-0 items-center justify-center rounded-xl ${homeStyle.cardIcon}`}>
+                              <Icon aria-hidden="true" />
                             </span>
                             <span className="hidden rounded border border-line bg-white/60 px-2 py-0.5 font-mono text-xs tracking-widest text-muted transition group-hover:border-capsule-400 group-hover:text-capsule-700 sm:inline" dir="ltr">
                               {plate}
                             </span>
                           </div>
-                          <h3 className="mt-4 text-sm font-bold leading-snug text-vault-900 sm:mt-6 sm:text-lg">
-                            <Link href={href(locale, path)} className="after:absolute after:inset-0">
+                          <h3 className={`mt-4 font-bold text-vault-900 sm:mt-6 ${homeStyle.cardTitle}`}>
+                            <Link href={href(locale, path)} className={`after:absolute after:inset-0 ${homeStyle.cardLink}`}>
                               <BiTitle text={title} locale={locale} stacked />
                             </Link>
                           </h3>
                           <p className="mt-3 hidden text-sm leading-relaxed text-muted line-clamp-2 lg:block">{description[locale]}</p>
                           {highlight && (
-                            <p className="mt-3 self-start rounded-md bg-molecule-50 px-2.5 py-1 text-xs font-bold text-molecule-700 transition group-hover:bg-white/70 group-hover:text-capsule-700">
+                            <p className={`mt-3 self-start rounded-md px-2.5 py-1 font-bold ${homeStyle.cardHighlight}`}>
                               {highlight[locale]}
                             </p>
                           )}
@@ -587,7 +643,7 @@ export default async function HomePage() {
                               ))}
                             </ul>
                           )}
-                          <span className="mt-auto hidden pt-6 text-sm font-bold text-molecule-700 transition group-hover:text-capsule-700 sm:block">{sectionsIntro.open[locale]}</span>
+                          <span className={`mt-auto block font-bold ${homeStyle.cardAction}`}>{sectionsIntro.open[locale]}</span>
                         </article>
                       );
                     })}
@@ -600,7 +656,7 @@ export default async function HomePage() {
       </section>
 
       {/* Plans */}
-      <section id="plans" className="scroll-mt-20 border-t border-line bg-white py-20 lg:py-28">
+      <section id="plans" className={`scroll-mt-20 border-t border-line bg-white py-20 lg:py-28 ${homeStyle.surface}`}>
         <Container>
           <SectionHead eyebrow={plans.eyebrow[locale]} title={plans.title} locale={locale} lead={plans.lead[locale]} />
           {/* How to get access, in three short steps */}
@@ -672,6 +728,21 @@ export default async function HomePage() {
             })}
           </div>
 
+          <div id="international" className="mt-6 flex flex-col gap-5 rounded-card bg-vault-900 p-6 text-white lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl">
+              <h3 className="text-xl font-bold">{account.buy.international[locale]}</h3>
+              <p className="mt-2 text-sm leading-7 text-vault-100">{account.buy.internationalHint[locale]}</p>
+              <p className="mt-1 text-sm text-molecule-400">{priceText(plans.items.find(item => item.id === "enterprise")!.extra[locale])}</p>
+            </div>
+            <div>
+              <strong className="block text-3xl text-capsule-400">{num(pricing.teamList)}</strong>
+              <span className="text-sm">{plans.currency[locale]} {plans.perMonth[locale]}</span>
+            </div>
+            <ButtonLink variant="primary" href={href(locale, "account/buy") + "?plan=international"}>
+              {plans.items[0].cta[locale]}
+            </ButtonLink>
+          </div>
+
           {/* The estimator is a desktop tool; phones go straight to the order page */}
           <div className="hidden sm:block">
             <PriceEstimator locale={locale} />
@@ -732,7 +803,7 @@ export default async function HomePage() {
 
 
       {/* FAQ */}
-      <section className="border-t border-line bg-paper pb-4 pt-20 lg:pt-24">
+      <section className={`border-t border-line bg-paper pb-4 pt-20 lg:pt-24 ${homeStyle.surface}`}>
         <Container className="max-w-4xl">
           <SectionHead eyebrow={faq.eyebrow[locale]} title={faq.title} locale={locale} />
           <div className="mt-10 divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
@@ -750,7 +821,7 @@ export default async function HomePage() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="scroll-mt-20 bg-paper pb-20 pt-12 lg:pb-28">
+      <section id="contact" className={`scroll-mt-20 bg-paper pb-20 pt-12 lg:pb-28 ${homeStyle.surface}`}>
         <Container>
           <div className="relative isolate overflow-hidden rounded-3xl bg-vault-900 px-6 py-14 text-center sm:px-16">
             <MoleculePattern className="text-white/[0.05]" />
