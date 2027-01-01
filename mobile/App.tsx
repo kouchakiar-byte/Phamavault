@@ -16,12 +16,14 @@ import { runCalculator, type SaltLookup } from "../src/lib/calc/engine";
 import { calcFields } from "../src/lib/calc/fields";
 import { api } from "./src/api";
 import { t, type Locale } from "./src/copy";
-import { featuredByRole, navGroups, type Role } from "./src/nav";
+import { navGroups, type Role } from "./src/nav";
 import { DrugInteractions, SupplementInteractions } from "./src/pharmacy";
 import { DatabaseHome, DatabaseScreen, MagazineArticle, SubscriptionScreen } from "./src/phase2";
 import { syncContent, type ContentBundle } from "./src/content-sync";
 import { SessionProvider, useSession } from "./src/session";
-import { API_URL, colors } from "./src/theme";
+import { HomeScreen, type HomeAction } from "./src/home";
+import { API_URL, colors, palette } from "./src/theme";
+import { Image, useColorScheme } from "react-native";
 
 type Tab = "home" | "ai" | "tools" | "banks" | "news" | "profile";
 type Screen =
@@ -73,6 +75,16 @@ function Root() {
     void syncContent();
   }, []);
 
+  const previewScreen = preview?.get("screen");
+  if (previewScreen === "splash" || previewScreen === "icon") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#0B1F3A", alignItems: "center", justifyContent: "center" }}>
+        <Image source={previewScreen === "icon" ? require("./assets/icon.png") : require("./assets/splash-icon.png")} style={{ width: previewScreen === "icon" ? 220 : 180, height: previewScreen === "icon" ? 220 : 180, borderRadius: previewScreen === "icon" ? 48 : 0 }} />
+        {previewScreen === "splash" && <Text style={{ color: "#FFFFFF", marginTop: 16, fontSize: 22, fontWeight: "700" }}>PharmaVault</Text>}
+      </View>
+    );
+  }
+
   if (!session.ready) {
     return (
       <View style={styles.boot}>
@@ -81,7 +93,6 @@ function Root() {
     );
   }
 
-  const previewScreen = preview?.get("screen");
   const forceOnboarding = previewScreen === "onboarding" || previewScreen === "role";
   const skipOnboarding = Boolean(previewScreen && previewScreen !== "onboarding" && previewScreen !== "role");
   if ((!session.onboarded && !skipOnboarding) || forceOnboarding) {
@@ -158,6 +169,9 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
   const previewScreen = preview?.get("screen");
   const previewRole = preview?.get("role") as Role | null;
   const session = useSession();
+  const scheme = useColorScheme();
+  const dark = preview?.get("theme") === "dark" || (preview?.get("theme") !== "light" && scheme === "dark");
+  const tone = palette(dark);
   useEffect(() => {
     if (previewRole) session.setRole(previewRole);
     if (preview?.get("lang") === "en" || preview?.get("lang") === "fa") session.setLocale(preview.get("lang") as Locale);
@@ -183,10 +197,13 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
   ];
 
   return (
-    <SafeAreaView style={[styles.screen, rtl && styles.rtl]} edges={["top"]}>
-      <StatusBar style="dark" />
-      <View style={styles.topbar}>
-        <Text style={styles.topBrand}>PharmaVault</Text>
+    <SafeAreaView style={[styles.screen, rtl && styles.rtl, { backgroundColor: tone.paper }]} edges={["top"]}>
+      <StatusBar style="light" />
+      <View style={[styles.topbar, { backgroundColor: tone.bar }]}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Image source={require("./assets/icon.png")} style={{ width: 28, height: 28, borderRadius: 8 }} />
+          <Text style={styles.topBrand}>PharmaVault</Text>
+        </View>
         <Pressable onPress={() => setScreen({ name: "sections" })}>
           <Text style={styles.link}>{t("sections", locale)}</Text>
         </Pressable>
@@ -205,7 +222,23 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
         {screen.name === "history" && <AiHistory locale={locale} />}
         {screen.name === "interactions" && <DrugInteractions locale={locale} initial={preview?.get("q") || ""} />}
         {screen.name === "supplements" && <SupplementInteractions locale={locale} initial={preview?.get("q") || ""} />}
-        {screen.name === "tabs" && tab === "home" && <Home locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} onSections={() => setScreen({ name: "sections" })} onPharmacy={(name) => setScreen(name === "supplements" ? { name: "supplements" } : { name: "interactions" })} />}
+        {screen.name === "tabs" && tab === "home" && (
+          <HomeScreen
+            locale={locale}
+            dark={dark}
+            name={session.user?.name || (locale === "fa" ? "مهمان" : "Guest")}
+            role={(previewRole || session.role || "enthusiast") as Role}
+            subscribed={session.user?.subscription.status === "active"}
+            onGo={(action: HomeAction) => {
+              if (action.kind === "calc") setScreen({ name: "calc", key: action.key });
+              else if (action.kind === "bank") setScreen({ name: "database", bank: action.bank });
+              else if (action.kind === "ai") setTab("ai");
+              else if (action.kind === "supplements") setScreen({ name: "supplements" });
+              else if (action.kind === "article") setScreen({ name: "article", slug: action.slug });
+              else setScreen({ name: "subscribe" });
+            }}
+          />
+        )}
         {screen.name === "tabs" && tab === "ai" && <AiChat locale={locale} onHistory={() => setScreen({ name: "history" })} />}
         {screen.name === "tabs" && tab === "tools" && <ToolsList locale={locale} onCalc={(key) => setScreen({ name: "calc", key })} />}
         {screen.name === "tabs" && tab === "banks" && <DatabaseHome locale={locale} onOpen={(bank) => setScreen({ name: "database", bank })} />}
@@ -213,45 +246,18 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
         {screen.name === "tabs" && tab === "profile" && <Profile locale={locale} onAuth={(mode) => setScreen({ name: "auth", mode })} onSubscribe={() => setScreen({ name: "subscribe" })} />}
       </View>
       {screen.name === "tabs" && (
-        <View style={styles.tabs}>
+        <View style={[styles.tabs, { backgroundColor: tone.card, borderTopColor: tone.line }]}>
           {tabs.map((item) => (
             <Pressable key={item.id} onPress={() => setTab(item.id)} style={styles.tab}>
-              <Text style={[styles.tabText, tab === item.id && styles.tabOn]}>{item.label}</Text>
+              <View style={[styles.tabIcon, tab === item.id && { backgroundColor: dark ? "#0A3D3B" : "#EDFAF9" }]}>
+                <Text style={[styles.tabMark, { color: tab === item.id ? "#0A7A76" : tone.muted }]}>{item.id.slice(0, 1).toUpperCase()}</Text>
+              </View>
+              <Text style={[styles.tabText, { color: tone.muted }, tab === item.id && styles.tabOn]}>{item.label}</Text>
             </Pressable>
           ))}
         </View>
       )}
     </SafeAreaView>
-  );
-}
-
-function Home({ locale, onCalc, onSections, onPharmacy }: { locale: Locale; onCalc: (key: string) => void; onSections: () => void; onPharmacy: (name: "interactions" | "supplements") => void }) {
-  const session = useSession();
-  const role = (preview?.get("role") as Role) || session.role || "enthusiast";
-  const featured = featuredByRole[role];
-  return (
-    <ScrollView contentContainerStyle={styles.pad}>
-      <Text style={styles.h1}>{t("home", locale)}</Text>
-      <Text style={styles.lead}>{session.user ? session.user.name : t("guest", locale)} · {roleLabel(role, locale)}</Text>
-      <Text style={styles.h2}>{t("featured", locale)}</Text>
-      {featured.map((item) => (
-        <Pressable
-          key={item.calc ?? item.href}
-          style={styles.card}
-          onPress={() => {
-            if (item.calc) onCalc(item.calc);
-            else if (item.href === "pharmacy/interactions") onPharmacy("interactions");
-            else if (item.href === "pharmacy/supplements") onPharmacy("supplements");
-            else if (item.href) void Linking.openURL(`${API_URL}/${locale}/${item.href.replace(/^\//, "")}`);
-          }}
-        >
-          <Text style={styles.cardTitle}>{locale === "fa" ? item.fa : item.en}</Text>
-        </Pressable>
-      ))}
-      <Primary label={t("allTools", locale)} onPress={() => onCalc("osm")} />
-      <Ghost label={t("sections", locale)} onPress={onSections} />
-      <Text style={styles.muted}>{t("offline", locale)}</Text>
-    </ScrollView>
   );
 }
 
@@ -749,7 +755,9 @@ const styles = StyleSheet.create({
   topBrand: { color: colors.white, fontWeight: "700", fontSize: 18, fontFamily: font },
   link: { color: colors.capsule400, fontWeight: "700", fontFamily: font },
   tabs: { flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white, paddingBottom: 8 },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 10 },
+  tab: { flex: 1, alignItems: "center", paddingVertical: 8, minHeight: 56 },
+  tabIcon: { width: 28, height: 28, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 2 },
+  tabMark: { fontSize: 12, fontWeight: "700" },
   tabText: { color: colors.muted, fontSize: 11, fontFamily: font },
   tabOn: { color: colors.molecule500, fontWeight: "700" },
   field: { marginBottom: 10 },
