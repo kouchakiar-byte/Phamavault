@@ -239,6 +239,12 @@ export const navGroups: NavGroup[] = [
     title: bi("Education", "آموزش (Education)"),
     items: [
       {
+        key: "chemistry-lab",
+        href: "chemistry-lab",
+        label: bi("Medicinal Chemistry Lab", "آزمایشگاه شیمی دارویی"),
+        icon: FlaskConical,
+      },
+      {
         key: "handbooks",
         href: "handbooks",
         label: bi("Technical Handbooks", "هندبوک‌های تخصصی"),
