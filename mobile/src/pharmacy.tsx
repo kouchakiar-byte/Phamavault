@@ -39,13 +39,16 @@ export function DrugInteractions({ locale, initial = "" }: { locale: Locale; ini
 }
 
 function PairCard({ pair, locale }: { pair: PairResult; locale: Locale }) {
-  const rule = pair.rules[0];
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{pair.a[locale]} + {pair.b[locale]}</Text>
-      <Text style={styles.badge}>{severityFa[rule.severity] ?? rule.severity}</Text>
-      <Text style={styles.body}>{rule.effect[locale]}</Text>
-      <Text style={styles.body}>{rule.management[locale]}</Text>
+      {pair.rules.map((rule) => (
+        <View key={rule.id} style={styles.rule}>
+          <Text style={styles.badge}>{locale === "fa" ? severityFa[rule.severity] ?? rule.severity : rule.severity}</Text>
+          <Text style={styles.body}>{rule.effect[locale]}</Text>
+          <Text style={styles.body}>{rule.management[locale]}</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -97,6 +100,7 @@ const styles = StyleSheet.create({
   lead: { color: colors.ink, lineHeight: 24, marginBottom: 12, fontFamily: font },
   input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 10, color: colors.ink, marginBottom: 12, fontFamily: font },
   card: { backgroundColor: colors.white, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 8 },
+  rule: { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 8, marginTop: 8 },
   title: { color: colors.vault900, fontWeight: "700", fontFamily: font, marginBottom: 4 },
   badge: { color: colors.molecule500, fontWeight: "700", marginBottom: 6, fontFamily: font },
   body: { color: colors.ink, lineHeight: 22, marginBottom: 4, fontFamily: font },
