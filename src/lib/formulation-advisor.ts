@@ -11,6 +11,7 @@
  */
 
 import { adviseForm, componentsFromLabelForm, rankFormRoutes, suggestFormComponents } from "./formulation-forms.ts";
+import { reconcileDispensing, type Dispensing } from "./formulation-dispensing.ts";
 
 /** Immediate-release solid oral forms covered by the original advisor. */
 export type SolidOralForm = "ir" | "fc" | "chew" | "odt" | "cap";
@@ -229,7 +230,7 @@ export type Result = {
   score: number;
   capsule?: { size: string; volume: number; fill: number; alt?: string } | null;
   tooling?: Tooling | null;
-  batch: { rows: { id: string; name: string; key?: string; role: Role | "api"; kg: number }[]; total: number; apiFactor: number };
+  batch: Dispensing;
   process: Note[];
   specs: Note[];
   /** Dosage-form family; omitted on the original solid oral IR path. */
@@ -685,19 +686,12 @@ function adviseSolid(input: Input, catalogue: CatalogueItem[]): Result {
       row.level = flags.amine || flags.cationic ? "high" : row.level === "low" ? "medium" : row.level;
     }
   }
+  // The corrected API mass must reconcile to the nominal core mass without
+  // changing the functional disintegrant/binder or exceeding a q.s. range.
+  const batch = reconcileDispensing(input, rows, (core * input.units) / 1e6, feasible, (row) => row.role === "dil" && !!row.key && byKey.get(row.key)?.roles.dil !== undefined, adjustments, findings);
+  feasible = feasible && batch.reconciled;
   const penalty = risks.reduce((t, r) => t + (r.level === "high" ? 16 : r.level === "medium" ? 6 : 0), 0) + findings.filter((f) => f.level === "high").length * 6;
   const score = Math.max(0, Math.min(100, 100 - penalty - (feasible ? 0 : 25)));
-
-  // Dispensing formula: potency-corrected API, filler reduced to keep the batch weight.
-  const assay = input.assay && input.assay > 0 ? input.assay : 100;
-  const water = input.water && input.water > 0 && input.water < 100 ? input.water : 0;
-  const apiFactor = (100 / assay) * (100 / (100 - water)) * (1 + (input.overage ?? 0) / 100);
-  const batchRows = rows.map((r) => ({ id: r.id, name: r.name, key: r.key, role: r.role, kg: r.role === "api" ? r.kg * apiFactor : r.kg }));
-  const extraApi = batchRows[0].kg - rows[0].kg;
-  const qsRow = batchRows.find((b, i) => rows[i].qs && rows[i].role === "dil");
-  if (qsRow && extraApi > 0) qsRow.kg = Math.max(0, qsRow.kg - extraApi);
-  if (extraApi > 0.0005 && qsRow) adjustments.push({ code: "potency", values: { name: qsRow.name } });
-  const batchTotal = batchRows.reduce((t, b) => t + b.kg, 0);
 
   // Process parameters.
   const process: Note[] = [];
@@ -766,7 +760,7 @@ function adviseSolid(input: Input, catalogue: CatalogueItem[]): Result {
     score,
     capsule,
     tooling,
-    batch: { rows: batchRows, total: batchTotal, apiFactor: r2(apiFactor * 10000) / 10000 },
+    batch,
     process,
     specs,
     family: "solid",

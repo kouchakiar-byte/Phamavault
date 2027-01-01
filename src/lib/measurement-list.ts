@@ -13,3 +13,9 @@ export function parseMeasurementList(input: string | undefined): number[] {
     );
   });
 }
+
+/** Exactly one finite decimal measurement; malformed prefixes or multiple numbers are invalid. */
+export function parseMeasurementNumber(input: string | undefined): number {
+  const values = parseMeasurementList(input);
+  return values.length === 1 && Number.isFinite(values[0]) ? values[0] : NaN;
+}

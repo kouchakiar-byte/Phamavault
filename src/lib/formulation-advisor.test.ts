@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { advisorCatalogue } from "../content/formulation-advisor.ts";
+import * as dispensing from "./formulation-dispensing.ts";
 import { advise, noFlags, rankRoutes, suggestComponents, type DosageForm, type Flags, type Input } from "./formulation-advisor.ts";
 
 const flags = (patch: Partial<Flags> = {}): Flags => ({ ...noFlags, ...patch });
@@ -215,5 +216,117 @@ describe("oral liquids and semi-solids", () => {
     assert.equal(result.route, "fuse");
     assert.ok(result.rows.some((r) => r.key === "wsp" || r.role === "bas"));
     assert.ok(result.rows.some((r) => r.role === "aox"));
+  });
+});
+
+describe("potency-corrected dispensing mass balance", () => {
+  const kgFor = (result: ReturnType<typeof advise>, key: string) => result.batch.rows.find((row) => row.key === key)?.kg;
+  const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
+
+  it("flags a high-load formula when its only q.s. component became a disintegrant", () => {
+    const result = advise(solid("ir", { strength: 500, brandWeight: 600, assay: 95, route: "dc" }), advisorCatalogue);
+    near(result.sum, 100);
+    assert.equal(result.rows.find((row) => row.key === "mcc")?.role, "dis");
+    near(kgFor(result, "mcc")!, 6.1);
+    near(result.batch.total, 62.63157894736842);
+    assert.equal(result.batch.reconciled, false);
+    assert.equal(result.feasible, false);
+    assert.ok(result.findings.some((f) => f.code === "batchUnreconciled" && f.level === "high"));
+    assert.ok(!result.adjustments.some((f) => f.code === "potency"));
+  });
+
+  it("adds the signed API saving to eligible q.s. when assay is over 100%", () => {
+    const result = advise(solid("ir", { strength: 100, brandWeight: 300, assay: 101, route: "dc" }), advisorCatalogue);
+    near(result.batch.total, 30);
+    assert.equal(result.batch.reconciled, true);
+    assert.equal(result.feasible, true);
+    assert.ok(kgFor(result, "mcc")! > result.rows.find((r) => r.key === "mcc")!.kg);
+  });
+
+  it("keeps a normal lower assay correction balanced", () => {
+    const result = advise(solid("ir", { strength: 100, brandWeight: 300, assay: 95, route: "dc" }), advisorCatalogue);
+    near(result.batch.total, 30);
+    assert.equal(result.batch.reconciled, true);
+    assert.equal(result.feasible, true);
+    assert.ok(kgFor(result, "mcc")! < result.rows.find((r) => r.key === "mcc")!.kg);
+  });
+
+  it("cannot clamp a q.s. filler to zero or exceed its permitted upper range", () => {
+    const catalogue = [{ key: "d", name: "Diluent", label: "Diluent", roles: { dil: [10, 20, 15] as [number, number, number] } }];
+    for (const assay of [50, 101]) {
+      const result = advise(solid("ir", { strength: 80, brandWeight: 100, assay, components: [{ id: "d", key: "d", role: "dil" }] }), catalogue);
+      assert.equal(result.batch.reconciled, false);
+      assert.equal(result.feasible, false);
+      near(kgFor(result, "d")!, 2);
+      assert.ok(!result.adjustments.some((f) => f.code === "potency"));
+    }
+  });
+
+  it("uses another eligible q.s. filler when the first has no capacity", () => {
+    const catalogue = [
+      { key: "d1", name: "Diluent 1", label: "Diluent 1", roles: { dil: [20, 20, 20] as [number, number, number] } },
+      { key: "d2", name: "Diluent 2", label: "Diluent 2", roles: { dil: [10, 40, 20] as [number, number, number] } },
+    ];
+    const result = advise(solid("ir", { strength: 55, brandWeight: 100, assay: 90, components: [{ id: "d1", key: "d1", role: "dil" }, { id: "d2", key: "d2", role: "dil" }] }), catalogue);
+    near(result.batch.total, 10);
+    near(kgFor(result, "d1")!, 2);
+    near(kgFor(result, "d2")!, 2.5 - (5.5 / 0.90 - 5.5));
+    assert.equal(result.batch.reconciled, true);
+  });
+
+  it("reconciles the signed vehicle correction on the existing nominal liquid mass basis", () => {
+    const result = advise({ form: "oral_sol", strength: 100, flags: flags(), components: [{ id: "veh", key: "pw", role: "veh" }], units: 1000, fillMl: 100, assay: 101 }, advisorCatalogue);
+    near(result.batch.total, 100);
+    assert.equal(result.batch.reconciled, true);
+    assert.ok(kgFor(result, "pw")! > result.rows.find((r) => r.key === "pw")!.kg);
+  });
+
+  it("does not treat an unknown custom q.s. material as validated correction capacity", () => {
+    const result = advise(solid("ir", { strength: 100, brandWeight: 300, assay: 95, components: [{ id: "custom", custom: "Unknown ingredient", role: "dil" }] }), advisorCatalogue);
+    assert.equal(result.batch.reconciled, false);
+    assert.equal(result.feasible, false);
+    near(result.batch.rows.find((r) => r.id === "custom")!.kg, 20);
+  });
+
+  it("does not treat a custom liquid vehicle with unknown constraints as correction capacity", () => {
+    const result = advise({ form: "oral_sol", strength: 100, flags: flags(), components: [{ id: "custom", custom: "Unknown vehicle", role: "veh" }], units: 1000, fillMl: 100, assay: 101 }, advisorCatalogue);
+    assert.equal(result.batch.reconciled, false);
+    assert.equal(result.feasible, false);
+    near(result.batch.rows.find((r) => r.id === "custom")!.kg, 98);
+  });
+
+  it("blocks an already out-of-range q.s. diluent even if the API correction is zero", () => {
+    const catalogue = [{ key: "d", name: "Diluent", label: "Diluent", roles: { dil: [10, 20, 15] as [number, number, number] } }];
+    const result = advise(solid("ir", { strength: 100, brandWeight: 1000, assay: 100, components: [{ id: "d", key: "d", role: "dil" }] }), catalogue);
+    assert.equal(result.batch.reconciled, false);
+    assert.equal(result.feasible, false);
+    assert.ok(result.findings.some((f) => f.code === "batchQsOutOfRange"));
+  });
+
+  it("does not apply optional API defaults to an explicitly cleared or invalid UI correction field", () => {
+    const defaults = { assay: "100", water: "0", overage: "0" };
+    const input = solid("ir", { strength: 100, brandWeight: 300 });
+    assert.equal(advise(input, advisorCatalogue).batch.reconciled, true);
+    assert.equal(advise({ ...input, ...dispensing.readPotencyInputs(defaults) }, advisorCatalogue).batch.reconciled, true);
+    for (const field of ["assay", "water", "overage"] as const) {
+      for (const value of ["", " ", "95invalid", "Infinity"]) {
+        const correction = dispensing.readPotencyInputs({ ...defaults, [field]: value });
+        assert.ok(Number.isNaN(correction[field]));
+        const result = advise({ ...input, ...correction }, advisorCatalogue);
+        assert.equal(result.batch.reconciled, false);
+        assert.equal(result.batch.rows.length, 0);
+        assert.ok(result.findings.some((f) => f.code === "batchInvalidInputs"));
+      }
+    }
+  });
+
+  it("does not create a dispensing formula for invalid potency inputs", () => {
+    for (const extra of [{ assay: 0 }, { water: 100 }, { overage: -101 }]) {
+      const result = advise(solid("ir", { ...extra, strength: 100, brandWeight: 300 }), advisorCatalogue);
+      assert.equal(result.batch.reconciled, false);
+      assert.equal(result.feasible, false);
+      assert.equal(result.batch.rows.length, 0);
+      assert.ok(result.findings.some((f) => f.code === "batchInvalidInputs" && f.level === "high"));
+    }
   });
 });
