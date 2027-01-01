@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useMemo, useState } from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { beautyArticles } from "../../src/content/beauty-articles";
 import { calculations } from "../../src/content/calculations";
@@ -15,13 +16,13 @@ export type HomeAction =
   | { kind: "article"; slug: string }
   | { kind: "subscribe" };
 
-const actions: { id: string; mark: string; fa: string; en: string; go: HomeAction }[] = [
-  { id: "calc", mark: "Ca", fa: "ماشین‌حساب‌ها", en: "Calculators", go: { kind: "calc", key: "osm" } },
-  { id: "db", mark: "Db", fa: "بانک‌های دارو", en: "Drug databases", go: { kind: "bank", bank: "materials" } },
-  { id: "ai", mark: "AI", fa: "هوش مصنوعی فارماوالت", en: "PharmaVault AI", go: { kind: "ai" } },
-  { id: "sup", mark: "Sx", fa: "تداخل مکمل و دارو", en: "Supplement–drug", go: { kind: "supplements" } },
-  { id: "bd", mark: "BD", fa: "آمارنامه", en: "Amarnameh", go: { kind: "bank", bank: "amarnameh" } },
-  { id: "mag", mark: "Mg", fa: "مجله فارماوالت بیوتی", en: "PharmaVault Beauty", go: { kind: "article", slug: "melasma-tranexamic-acid" } },
+const actions: { id: string; icon: keyof typeof Ionicons.glyphMap; fa: string; en: string; go: HomeAction }[] = [
+  { id: "calc", icon: "calculator-outline", fa: "ماشین‌حساب‌ها", en: "Calculators", go: { kind: "calc", key: "osm" } },
+  { id: "db", icon: "flask-outline", fa: "بانک‌های دارو", en: "Drug databases", go: { kind: "bank", bank: "materials" } },
+  { id: "ai", icon: "sparkles-outline", fa: "هوش مصنوعی فارماوالت", en: "PharmaVault AI", go: { kind: "ai" } },
+  { id: "sup", icon: "leaf-outline", fa: "تداخل مکمل و دارو", en: "Supplement–drug", go: { kind: "supplements" } },
+  { id: "bd", icon: "bar-chart-outline", fa: "آمارنامه", en: "Amarnameh", go: { kind: "bank", bank: "amarnameh" } },
+  { id: "mag", icon: "newspaper-outline", fa: "مجله فارماوالت بیوتی", en: "PharmaVault Beauty", go: { kind: "article", slug: "melasma-tranexamic-acid" } },
 ];
 
 const roleLead: Record<Role, { fa: string; en: string }> = {
@@ -49,10 +50,10 @@ export function HomeScreen({
 }) {
   const c = palette(dark);
   const [q, setQ] = useState("");
-  const [recent, setRecent] = useState<string[]>([]);
+  const [recent, setRecent] = useState<{ label: string; go: HomeAction }[]>([]);
   useEffect(() => {
     void AsyncStorage.getItem("pv_recent").then((raw) => {
-      if (raw) setRecent(JSON.parse(raw) as string[]);
+      if (raw) setRecent(JSON.parse(raw) as { label: string; go: HomeAction }[]);
     });
   }, []);
 
@@ -85,7 +86,7 @@ export function HomeScreen({
   }, [q, locale]);
 
   const remember = (label: string, go: HomeAction) => {
-    const next = [label, ...recent.filter((item) => item !== label)].slice(0, 4);
+    const next = [{ label, go }, ...recent.filter((item) => item.label !== label)].slice(0, 4);
     setRecent(next);
     void AsyncStorage.setItem("pv_recent", JSON.stringify(next));
     onGo(go);
@@ -124,7 +125,7 @@ export function HomeScreen({
         {ordered.map((item) => (
           <Pressable key={item.id} onPress={() => remember(locale === "fa" ? item.fa : item.en, item.go)} style={[styles.tile, { backgroundColor: c.card, borderColor: c.line }]}>
             <View style={[styles.mark, { backgroundColor: c.molecule50 }]}>
-              <Text style={[styles.markText, { color: c.molecule700 }]}>{item.mark}</Text>
+              <Ionicons name={item.icon} size={20} color={c.molecule700} />
             </View>
             <Text style={[styles.tileText, { color: c.ink }]}>{locale === "fa" ? item.fa : item.en}</Text>
           </Pressable>
@@ -133,13 +134,16 @@ export function HomeScreen({
 
       <Text style={[styles.section, { color: c.ink }]}>{locale === "fa" ? "ادامه از آخرین ابزار" : "Continue where you left off"}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
-        {(recent.length ? recent : [locale === "fa" ? "اسمولاریته" : "Osmolarity", locale === "fa" ? "بانک مواد مؤثره" : "API database"]).map((label) => (
+        {(recent.length ? recent : [
+          { label: locale === "fa" ? "اسمولاریته" : "Osmolarity", go: { kind: "calc", key: "osm" } as HomeAction },
+          { label: locale === "fa" ? "بانک مواد مؤثره" : "API database", go: { kind: "bank", bank: "materials" } as HomeAction },
+        ]).map((item) => (
           <Pressable
-            key={label}
-            onPress={() => onGo(label.includes("اسمول") || label.includes("Osmolar") ? { kind: "calc", key: "osm" } : { kind: "bank", bank: "materials" })}
+            key={item.label}
+            onPress={() => onGo(item.go)}
             style={[styles.recent, { backgroundColor: c.card, borderColor: c.line }]}
           >
-            <Text style={[styles.recentText, { color: c.ink }]}>{label}</Text>
+            <Text style={[styles.recentText, { color: c.ink }]}>{item.label}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -150,7 +154,7 @@ export function HomeScreen({
           <Image source={images[article.image] ?? images[3]} style={styles.thumb} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.newsMeta, { color: c.capsule700 }]}>{article.category} · {article.dateFa}</Text>
-            <Text style={[styles.newsTitle, { color: c.ink }]}>{article.title}</Text>
+            <Text style={[styles.newsTitle, { color: c.ink }]} numberOfLines={3}>{article.title}</Text>
           </View>
         </Pressable>
       ))}
@@ -159,7 +163,7 @@ export function HomeScreen({
 }
 
 const styles = StyleSheet.create({
-  pad: { padding: 16, paddingBottom: 32 },
+  pad: { padding: 16, paddingBottom: 40 },
   headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
   logo: { width: 44, height: 44, borderRadius: 12 },
   hello: { fontSize: 22, fontWeight: "700", fontFamily: "Estedad" },
@@ -169,16 +173,16 @@ const styles = StyleSheet.create({
   search: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, fontFamily: "Estedad", marginBottom: 8 },
   hit: { borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 8, minHeight: 44 },
   hitText: { fontFamily: "Estedad", fontWeight: "600" },
-  section: { fontSize: 16, fontWeight: "700", marginTop: 16, marginBottom: 8, fontFamily: "Estedad" },
+  section: { fontSize: 16, fontWeight: "700", marginTop: 12, marginBottom: 8, fontFamily: "Estedad" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tile: { width: "48%", borderWidth: 1, borderRadius: 16, padding: 12, minHeight: 96, shadowColor: "#0B1F3A", shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  tile: { width: "48%", flexGrow: 1, borderWidth: 1, borderRadius: 16, padding: 10, minHeight: 88, shadowColor: "#0B1F3A", shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   mark: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center", marginBottom: 8 },
   markText: { fontWeight: "700", fontSize: 12 },
   tileText: { fontFamily: "Estedad", fontWeight: "700", lineHeight: 22 },
   recentRow: { gap: 8, paddingBottom: 4 },
   recent: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, justifyContent: "center" },
   recentText: { fontFamily: "Estedad", fontWeight: "600" },
-  news: { flexDirection: "row", gap: 12, borderWidth: 1, borderRadius: 16, padding: 10, marginBottom: 8, minHeight: 88 },
+  news: { flexDirection: "row", gap: 12, borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 8, minHeight: 96 },
   thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: "#12305A" },
   newsMeta: { fontSize: 12, fontFamily: "Estedad", marginBottom: 4 },
   newsTitle: { fontFamily: "Estedad", fontWeight: "700", lineHeight: 22 },

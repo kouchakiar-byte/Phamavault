@@ -23,6 +23,7 @@ import { syncContent, type ContentBundle } from "./src/content-sync";
 import { SessionProvider, useSession } from "./src/session";
 import { HomeScreen, type HomeAction } from "./src/home";
 import { API_URL, colors, palette } from "./src/theme";
+import { Ionicons } from "@expo/vector-icons";
 import { Image, useColorScheme } from "react-native";
 
 type Tab = "home" | "ai" | "tools" | "banks" | "news" | "profile";
@@ -187,13 +188,13 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
     previewScreen === "sections" ? { name: "sections" } : previewScreen === "calc" ? { name: "calc", key: preview?.get("key") || "osm" } : previewScreen === "interactions" ? { name: "interactions" } : previewScreen === "supplements" ? { name: "supplements" } : previewScreen === "database" ? { name: "database", bank: preview?.get("bank") || "materials" } : previewScreen === "subscribe" ? { name: "subscribe" } : previewScreen === "history" || previewScreen === "article" ? { name: previewScreen === "article" ? "article" : "history", slug: preview?.get("slug") || "melasma-tranexamic-acid" } as Screen : { name: "tabs" },
   );
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "home", label: t("home", locale) },
-    { id: "ai", label: t("ai", locale) },
-    { id: "tools", label: t("tools", locale) },
-    { id: "banks", label: t("banks", locale) },
-    { id: "news", label: t("news", locale) },
-    { id: "profile", label: t("profile", locale) },
+  const tabs: { id: Tab; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+    { id: "home", label: t("home", locale), icon: "home-outline" },
+    { id: "ai", label: "AI", icon: "sparkles-outline" },
+    { id: "tools", label: t("tools", locale), icon: "calculator-outline" },
+    { id: "banks", label: t("banks", locale), icon: "flask-outline" },
+    { id: "news", label: locale === "fa" ? "مجله" : "News", icon: "newspaper-outline" },
+    { id: "profile", label: t("profile", locale), icon: "person-outline" },
   ];
 
   return (
@@ -250,7 +251,7 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
           {tabs.map((item) => (
             <Pressable key={item.id} onPress={() => setTab(item.id)} style={styles.tab}>
               <View style={[styles.tabIcon, tab === item.id && { backgroundColor: dark ? "#0A3D3B" : "#EDFAF9" }]}>
-                <Text style={[styles.tabMark, { color: tab === item.id ? "#0A7A76" : tone.muted }]}>{item.id.slice(0, 1).toUpperCase()}</Text>
+                <Ionicons name={item.icon} size={18} color={tab === item.id ? "#0A7A76" : tone.muted} />
               </View>
               <Text style={[styles.tabText, { color: tone.muted }, tab === item.id && styles.tabOn]}>{item.label}</Text>
             </Pressable>
