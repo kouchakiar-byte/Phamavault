@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { advise, type CatalogueItem } from "../formulation-advisor.ts";
+import { advise, noFlags, type CatalogueItem } from "../formulation-advisor.ts";
+import { buildPlan } from "../formulation-plan.ts";
+import { presentRead } from "./formula.ts";
 import { readFormula, type FormulaDeps } from "./formula-engine.ts";
 import { formulaCsv, formulaHtml } from "./formula-report.ts";
 
@@ -214,4 +216,21 @@ describe("formula requests", () => {
       assert.equal(batch.targetMg, 600);
     }
   });
+});
+
+it("withholds AI dispensing CSV rows when the engine cannot reconcile mass", () => {
+  const initial = readFormula([{ role: "user", content: "Give a formula for an Ibuprofen tablet 400 mg with target weight 600 mg" }], deps);
+  assert.equal(initial.kind, "engine");
+  if (initial.kind !== "engine") return;
+  const input = { ...initial.input, form: "ir" as const, strength: 80, brandWeight: 100, assay: 50, units: 100000, flags: noFlags, components: [{ id: "d", key: "d", role: "dil" as const }] };
+  const result = advise(input, [{ key: "d", name: "Diluent", label: "Diluent", roles: { dil: [10, 20, 15] } }]);
+  assert.equal(result.batch.reconciled, false);
+  const presented = presentRead({ ...initial, input, result, plan: buildPlan(input, result) }, "en");
+  assert.equal(presented?.mode, "explain");
+  if (presented?.mode !== "explain" || !presented.card) return assert.fail("Missing formula card");
+  assert.ok(presented.card.rows.every((row) => row[4] === ""));
+  assert.match(presented.card.disclaimer, /not a usable weighing formula/);
+  assert.match(presented.prompt, /do not derive or supply corrected dispensing masses/);
+  assert.match(presented.card.csv, /ترازنشده/);
+  assert.doesNotMatch(presented.card.csv, /dispensing,/);
 });
