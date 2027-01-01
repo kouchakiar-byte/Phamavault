@@ -66,8 +66,10 @@ npx eas-cli build --platform android --profile preview
   3. Keep iOS as a home-screen web app (`pharmavault.ir`) until an eligible Apple account exists.
   4. Sideloading an IPA is not a public store path and is not recommended.
 
-The existing `android/` folder is the earlier WebView wrapper (`ir.pharmavault.app`). This Expo
-app uses `ir.pharmavault.mobile` so the two packages do not collide during preview.
+The existing `android/` folder is the earlier WebView wrapper. The Cafe Bazaar release of this
+Expo app uses the store package `ir.pharmavault.app`. The store build blocks
+`SYSTEM_ALERT_WINDOW`, biometric permissions, and legacy external-storage permissions. Voice
+questions still use `RECORD_AUDIO`. Attachments use the system document picker.
 
 ## Content sync and OTA
 
