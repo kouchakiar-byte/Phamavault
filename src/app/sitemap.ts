@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { issues } from "@/content/weekly";
 import { beautyArticles } from "@/content/beauty-articles";
 import { freeHandbooks } from "@/content/free-handbooks";
 import { sections } from "@/content/sections";
@@ -15,6 +16,7 @@ import { ingredientPages } from "@/lib/ingredient-pages";
 
 /** Publication day of a handbook page, or the content date of a database that has one. */
 function lastModifiedFor(path: string): string | undefined {
+  if (path === "weekly") return issues[0].date;
   const issue = freeHandbooks.find((h) => path === `free-handbooks/${h.slug}`);
   if (issue) return issue.published;
   if (path === "free-handbooks") return freeHandbooks.reduce((max, h) => (h.published > max ? h.published : max), freeHandbooks[0].published);
@@ -34,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // `fa`: Persian-only pages, listed once at their Persian address.
   const entries: { path: string; priority: number; changeFrequency: "weekly" | "monthly"; fa?: boolean }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
+    { path: "weekly", priority: 0.9, changeFrequency: "weekly", fa: true },
     { path: "beauty", priority: 0.8, changeFrequency: "weekly", fa: true },
     ...beautyArticles.map((article) => ({ path: `beauty/${article.slug}`, priority: 0.7, changeFrequency: "monthly" as const, fa: true })),
     ...["references", "references/general-chapters", "regulatory/bioequivalence", "regulatory/ctd", "regulatory/api", "regulatory/development", "regulatory/stability", "regulatory/impurities", "regulatory/methods", "regulatory/lifecycle", "qc/specifications-physicochemical", "qc/analytical-methods", "qc/impurities", "qc/stability", "qc/microbiology-sterile", "qc/lab-operations", "formulation/compatibility", "materials/salt-forms", "materials/solubility", "qa/forms", "tools", "ai", "free-handbooks", "pharmacy/interactions", ingredientPagesCopy.path, "pharmacy/leaflets", "pharmacy/pediatric-dose", "pharmacy/supplements", "coa-review", "coa-builder", "questions", "interview", "lab-brands", "bd"].map((path) => ({ path, priority: 0.9, changeFrequency: "weekly" as const })),

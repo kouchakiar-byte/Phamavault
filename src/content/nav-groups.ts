@@ -14,6 +14,7 @@ import {
   FlaskConical,
   FolderKanban,
   Layers,
+  Newspaper,
   Pill,
   ShieldCheck,
   Sparkles,
@@ -238,6 +239,12 @@ export const navGroups: NavGroup[] = [
     key: "education",
     title: bi("Education", "آموزش (Education)"),
     items: [
+      {
+        key: "weekly",
+        absoluteHref: "/fa/weekly",
+        label: bi("Weekly Research Bulletin (Persian)", "خبرنامه هفتگی پژوهش داروسازی"),
+        icon: Newspaper,
+      },
       {
         key: "chemistry-lab",
         href: "chemistry-lab",
