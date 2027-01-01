@@ -6630,8 +6630,8 @@
    "en": "Disintegration of Tablets and Capsules",
    "fa": "Disintegration قرص‌ها و کپسول‌ها",
    "s": {
-    "en": "Disintegration test; harmonised with USP <701>.",
-    "fa": "دستگاه و روش آزمون Disintegration را بیان می‌کند. با USP <701> هماهنگ است."
+    "en": "Ph. Eur. 13.1 (1 January 2027): select Test A (six tubes) at ≤ 18 mm longest axis, Test B (three tubes) above 18 mm, six units in two baskets or two runs. Qualified automatic detection allowed. Verify locally applicable edition.",
+    "fa": "در Ph. Eur. 13.1 بلندترین محور قرص یا کپسول اندازه‌گیری و ثبت شود: تا 18 mm (شامل 18)، Test A (شش لوله)؛ بیش از 18 mm، Test B (سه لوله)، مگر خلاف آن در مونوگراف تعیین شده باشد. Test B برای شش واحد با دو Basket موازی یا اجرای دو نوبت انجام شود. ابعاد ویژه هر دستگاه طبق فصل بررسی شود. تشخیص خودکار با دستگاه واجد صلاحیت مجاز است؛ مونوگراف و ویرایش قابل اعمال ملاک‌اند."
    }
   },
   {
@@ -6806,8 +6806,8 @@
    "en": "Particulate Contamination: Sub-Visible Particles",
    "fa": "آلودگی ذره‌ای: ذرات زیر حد دید",
    "s": {
-    "en": "Sub-visible particles; harmonised with USP <788>.",
-    "fa": "Light obscuration و Microscopic particle count را بیان می‌کند. با USP <788> هماهنگ است."
+    "en": "Ph. Eur. 13.1 (1 January 2027): sufficient sample volume by product and instrument, single units preferred, pooling only if needed, no fixed ten-unit rule. Existing acceptance limits unchanged.",
+    "fa": "در Ph. Eur. 13.1 حجم کافی را بر اساس خواص محصول و قابلیت دستگاه تعیین کنید. در صورت کفایت حجم، آزمون تک‌واحدی ترجیح دارد؛ در غیر این صورت فقط تعداد لازم از واحدها را پس از همگن‌سازی جداگانه تجمیع کنید. تجمیع اجباری 10 واحد برای ظروف کمتر از 25 mL حذف شده است. تعداد واحدها تابع برنامه نمونه‌برداری آماری معتبر است. پودرها با محیط بازسازی مناسب و عاری از ذره آماده شوند. حدود پذیرش محصول بدون تغییر است."
    }
   },
   {
