@@ -3,47 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 
-const groups = [
-  {
-    fa: "حلقهٔ آروماتیک", en: "Aromatic ring", formula: "C₆",
-    detail: {
-      fa: "شش کربن حلقه را می‌سازند. پیوندهای دوگانهٔ متناوب یکی از روش‌های نمایش آروماتیسیته‌اند.",
-      en: "Six carbon atoms form the ring. Alternating double bonds are one way to represent aromaticity.",
-    },
-  },
-  {
-    fa: "گروه کربوکسیل", en: "Carboxyl group", formula: "–COOH",
-    detail: {
-      fa: "کربن این گروه با پیوند دوگانه به یک اکسیژن و با پیوند یگانه به گروه هیدروکسیل متصل است.",
-      en: "The carboxyl carbon is double-bonded to one oxygen and single-bonded to a hydroxyl group.",
-    },
-  },
-  {
-    fa: "گروه استری", en: "Ester group", formula: "–O–C(=O)–CH₃",
-    detail: {
-      fa: "از حلقه به سمت بیرون حرکت کن. ابتدا یک اکسیژن و سپس کربن کربونیل را می‌بینی.",
-      en: "Follow the bond out of the ring. It reaches oxygen first, then the carbonyl carbon.",
-    },
-  },
-];
-
-// Heavy atoms only. Coordinates are illustrative, not a minimized conformer.
-const positions = [
-  ...Array.from({ length: 6 }, (_, i) => {
-    const angle = (i + 0.5) * Math.PI / 3;
-    return [1.4 * Math.cos(angle), 1.4 * Math.sin(angle), 0];
-  }),
-  [2.52, 1.45, 0], [2.56, 2.66, 0.15], [3.66, 0.78, -0.12],
-  [2.4, -1.39, 0], [2.47, -2.56, 0.67], [1.56, -2.97, 1.35], [3.78, -3.22, 0.53],
-];
-const bonds = [
-  [0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1],
-  [0, 6, 1], [6, 7, 2], [6, 8, 1], [5, 9, 1], [9, 10, 1], [10, 11, 2], [10, 12, 1],
-];
+import { lessons } from "./chemistry-models";
+type Model = (typeof lessons)[number];
+const colors = { C: "#32c8c6", O: "#ff665d", N: "#899cff" };
+const formula = (m: Model) => m.formula.replace(/\d/g, n => "₀₁₂₃₄₅₆₇₈₉"[Number(n)]);
 const initial = { pitch: 0.32, yaw: -0.31, zoom: 1 };
-const groupOf = (index: number) => index < 6 ? 0 : index < 9 ? 1 : 2;
-
-function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: number) {
+function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: number, model: Model, labels: boolean) {
   const ctx = canvas.getContext("2d");
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!ctx || !w || !h) return;
@@ -54,20 +19,19 @@ function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: 
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const scale = Math.min(w, h) * view.zoom / 8.4;
+  const scale = Math.min(w, h) * view.zoom / (2.35 * (model.radius + 0.45));
   const s = Math.sin(view.yaw), t = Math.cos(view.yaw);
   const u = Math.sin(view.pitch), v = Math.cos(view.pitch);
-  const atoms = positions.map(([x0, y0, z0]) => {
-    const x = x0 - 1.2, y = y0 + 0.25, z = z0 - 0.2;
+  const atoms = model.atoms.map(({ x, y, z }) => {
     const depth = z * t - x * s;
     const d = depth * v + y * u;
-    const k = scale * 22 / (22 - d);
+    const k = scale * 45 / (45 - d);
     return { x: w / 2 + (x * t + z * s) * k, y: h / 2 + (y * v - depth * u) * k, d, r: k * 0.395 };
   });
   const layers: { depth: number; group: number; paint: () => void }[] = [];
   atoms.forEach(({ x, y, d, r }, index) => {
-    layers.push({ depth: d + 0.34, group: groupOf(index), paint() {
-      const color = [7, 8, 9, 11].includes(index) ? "#ff665d" : "#32c8c6";
+    layers.push({ depth: d + 0.34, group: model.atoms[index].group, paint() {
+      const color = colors[model.atoms[index].element];
       const fill = ctx.createRadialGradient(x - r * 0.35, y - r * 0.42, 0, x, y, r);
       fill.addColorStop(0, "white");
       fill.addColorStop(0.2, color);
@@ -78,16 +42,23 @@ function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: 
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
+      if (labels) {
+        ctx.font = "bold " + Math.max(10, r * 0.88) + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#071d33";
+        ctx.fillText(model.atoms[index].element, x, y);
+      }
     } });
   });
-  for (const [from, to, order] of bonds) {
+  for (const [from, to, order] of model.bonds) {
     const a = atoms[from], b = atoms[to];
     const dx = b.x - a.x, dy = b.y - a.y;
     const length = Math.hypot(dx, dy) || 1;
     const offset = order === 2 ? scale * 0.115 / length : 0;
     // Split bonds so rotating past another atom preserves depth ordering.
     for (let i = 0; i < 8; i++) {
-      layers.push({ depth: a.d + (b.d - a.d) * (i + 0.5) / 8, group: groupOf(to), paint() {
+      layers.push({ depth: a.d + (b.d - a.d) * (i + 0.5) / 8, group: model.atoms[to].group, paint() {
         ctx.lineWidth = scale * (order === 2 ? 0.13 : 0.19);
         ctx.lineCap = "round";
         ctx.strokeStyle = "#d3eaf3";
@@ -109,10 +80,11 @@ function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: 
   ctx.globalAlpha = 1;
 }
 
-export function AspirinLab({ locale }: { locale: Locale }) {
+function Viewer({ locale, model, selected, clear }: {
+  locale: Locale; model: Model; selected: number; clear: () => void;
+}) {
   const fa = locale === "fa";
-  const [selected, select] = useState(-1);
-  const [answer, respond] = useState<number | null>(null);
+  const [labels, setLabels] = useState(true);
   const [spin, setSpin] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef({ ...initial });
@@ -121,7 +93,7 @@ export function AspirinLab({ locale }: { locale: Locale }) {
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const draw = () => renderModel(el, view.current, selected);
+    const draw = () => renderModel(el, view.current, selected, model, labels);
     const observer = new ResizeObserver(draw);
     observer.observe(el);
     draw();
@@ -139,40 +111,23 @@ export function AspirinLab({ locale }: { locale: Locale }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [selected, spin]);
+  }, [selected, spin, model, labels]);
 
   function change(patch: Partial<typeof initial>) {
     Object.assign(view.current, patch);
-    if (canvas.current) renderModel(canvas.current, view.current, selected);
+    if (canvas.current) renderModel(canvas.current, view.current, selected, model, labels);
   }
 
-  const control = "min-h-11 min-w-11 rounded-xl border border-white/25 px-3 hover:bg-white/15";
+  const control = "min-h-11 min-w-11 rounded-xl border border-white/25 aria-pressed:bg-teal-700 px-3 hover:bg-white/15";
   return (
-    <>
-      <div className="grid overflow-hidden rounded-3xl bg-[#071d33] text-white lg:grid-cols-[2fr_3fr]">
-        <div className="p-5 sm:p-8">
-          <h2 className="text-3xl font-bold text-[#f3ce81]">{fa ? "آسپرین" : "Aspirin"}</h2>
-          <p dir="ltr" className="mt-2 text-[#76dbd7] rtl:text-right">Acetylsalicylic acid · C₉H₈O₄</p>
-          <p aria-live="polite" className="my-5 min-h-24 leading-8">
-            {selected >= 0 ? groups[selected].detail[locale] : fa
-              ? "حلقهٔ شش‌کربنی را پیدا کن. برای دیدن هر گروه، نامش را انتخاب کن و برای بازگشت به مدل کامل دوباره روی همان نام بزن."
-              : "Find the six-carbon ring. Select a group to highlight it, then select it again to see the whole model."}
-          </p>
-          {groups.map((group, i) => (
-            <button key={group.formula} type="button" aria-pressed={selected === i}
-              className="mb-2 flex w-full items-center justify-between gap-2 rounded-xl border border-white/25 px-3 py-3 text-start hover:bg-white/10 aria-pressed:border-teal-300 aria-pressed:bg-teal-800"
-              onClick={() => select(selected === i ? -1 : i)}>
-              {group[locale]} <span dir="ltr" className="text-sm text-slate-200">{group.formula}</span>
-            </button>
-          ))}
-        </div>
-        <div className="row-start-1 flex flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse,#125465,#071d33_76%)] py-5 lg:row-start-auto">
-          <div className="flex gap-5 text-sm">
-            <span><b className="text-[#32c8c6]">●</b> {fa ? "کربن" : "Carbon"}</span>
-            <span><b className="text-[#ff665d]">●</b> {fa ? "اکسیژن" : "Oxygen"}</span>
-          </div>
+    <div className="flex min-w-0 flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse,#125465,#071d33_76%)] py-4">
+      <div className="flex gap-5 text-sm" dir="ltr">
+        {(["C", "O", "N"] as const).filter(key => model.atoms.some(a => a.element === key)).map(key =>
+          <span key={key}><b style={{color: colors[key]}}>● {key}</b> {fa ? {C:"کربن",O:"اکسیژن",N:"نیتروژن"}[key] : {C:"Carbon",O:"Oxygen",N:"Nitrogen"}[key]}</span>
+        )}
+      </div>
           <canvas ref={canvas} tabIndex={0} className="h-[clamp(16rem,75vw,24rem)] w-full touch-none cursor-grab active:cursor-grabbing"
-            aria-label={fa ? "مدل آسپرین، چرخش با کشیدن یا کلیدهای جهت‌نما" : "Aspirin model. Drag or use the arrow keys to rotate."}
+            aria-label={fa ? "مدل مولکولی، چرخش با کشیدن یا کلیدهای جهت‌نما" : "Molecular model. Drag or use the arrow keys to rotate."}
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               setSpin(false);
@@ -200,27 +155,125 @@ export function AspirinLab({ locale }: { locale: Locale }) {
           <div dir="ltr" className="flex flex-wrap justify-center gap-2 text-sm">
             <button className={control} aria-label={fa ? "کوچک‌نمایی" : "Zoom out"} onClick={() => change({ zoom: Math.max(0.55, view.current.zoom / 1.16) })}>−</button>
             <button className={control} aria-label={fa ? "بزرگ‌نمایی" : "Zoom in"} onClick={() => change({ zoom: Math.min(2.25, view.current.zoom * 1.16) })}>+</button>
-            <button className={control} aria-label={fa ? "نمای اولیه" : "Reset view"} onClick={() => { setSpin(false); select(-1); change(initial); }}>↺</button>
+            <button className={control} aria-label={fa ? "نمای اولیه" : "Reset view"} onClick={() => { setSpin(false); clear(); change(initial); }}>↺</button>
+            <button className={control} aria-pressed={labels} onClick={() => setLabels(!labels)}>{fa ? "نماد اتم‌ها" : "Labels"}</button>
             <button className={control} aria-pressed={spin} onClick={() => setSpin(!spin)}>
               {spin ? (fa ? "توقف چرخش" : "Pause") : (fa ? "چرخش خودکار" : "Auto-rotate")}
             </button>
           </div>
         </div>
+  );
+}
+
+const chip = "rounded-xl border border-white/25 px-3 py-2 hover:bg-white/10 aria-pressed:border-teal-300 aria-pressed:bg-teal-800";
+
+function Study({ model, locale, comparing }: { model: Model; locale: Locale; comparing: boolean }) {
+  const fa = locale === "fa";
+  const [selected, select] = useState(-1);
+  const [answer, respond] = useState<number | null>(null);
+  return (
+    <article className="min-w-0 overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="bg-[#071d33] text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-5">
+          <h2 className="text-2xl font-bold text-[#f3ce81]">{model.name[locale]}</h2>
+          <div dir="ltr" className="text-[#76dbd7]">{fa && model.name.en + " · "}{formula(model)}</div>
+        </div>
+        <div className={comparing ? "" : "lg:grid lg:grid-cols-[3fr_2fr] lg:items-center"}>
+          <Viewer model={model} selected={selected} clear={() => select(-1)} locale={locale} />
+          <div className="p-5">
+            <p className="mb-4 leading-8">{model.insight[locale]}</p>
+            <p className="mb-2 text-sm text-teal-200">
+              {fa ? "برای برجسته‌سازی، یک بخش را انتخاب کن" : "Select a part to highlight it"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button className={chip} aria-pressed={selected < 0} onClick={() => select(-1)}>{fa ? "همه" : "All"}</button>
+              {model.groups.map((g, i) => (
+                <button key={g.en} className={chip} aria-pressed={selected === i}
+                  onClick={() => select(selected === i ? -1 : i)}>{g[locale]}</button>
+              ))}
+            </div>
+            <a href={"https://webbook.nist.gov/cgi/cbook.cgi?ID=C" + model.cas.replaceAll("-", "")}
+              target="_blank" rel="noopener noreferrer" dir="ltr"
+              className="mt-5 inline-block text-sm text-teal-200 underline underline-offset-4">
+              NIST · CAS {model.cas}
+            </a>
+          </div>
+        </div>
       </div>
-      <section className="mt-5 rounded-2xl border border-line bg-white p-5">
-        <h2 className="font-bold text-molecule-700">{fa ? "خودت را بسنج" : "Check your understanding"}</h2>
-        <p className="my-3">{fa ? "کدام گروه از طریق اکسیژن به حلقه متصل است؟" : "Which group connects to the ring through oxygen?"}</p>
-        {[1, 2].map(i => (
-          <button key={i} aria-pressed={answer === i} onClick={() => { respond(i); select(i); }}
+      <section className="p-5">
+        <h3 className="font-bold text-molecule-700">{fa ? "خودت را بسنج" : "Check your understanding"}</h3>
+        <p className="my-3">{model.question[locale]}</p>
+        {model.groups.map((g, i) => (
+          <button key={g.en} aria-pressed={answer === i} onClick={() => { respond(i); select(i); }}
             className="me-2 mb-2 rounded-xl border border-line px-4 py-2 hover:bg-slate-100 aria-pressed:bg-teal-800 aria-pressed:text-white">
-            {groups[i][locale]}
+            {g[locale]}
           </button>
         ))}
         <p aria-live="polite">
-          {answer === 2 && (fa ? "درست است. اکسیژن بین حلقه و کربن کربونیل گروه استری قرار دارد." : "Correct. Oxygen sits between the ring and the ester carbonyl carbon.")}
-          {answer === 1 && (fa ? "دوباره امتحان کن. گروه کربوکسیل از طریق کربن به حلقه متصل است." : "Try again. The carboxyl group connects to the ring through carbon.")}
+          {answer !== null && (answer === model.answer
+            ? (fa ? "درست است. " : "Correct. ") + model.explanation[locale]
+            : fa ? "بخش انتخابی را روی مدل ببین و دوباره امتحان کن." : "Inspect the highlighted part and try again.")}
         </p>
       </section>
+    </article>
+  );
+}
+
+function normalize(value: string) {
+  return value.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/آ/g, "ا").replace(/[\s‌-]/g, "");
+}
+
+export function ChemistryLab({ locale }: { locale: Locale }) {
+  const fa = locale === "fa";
+  const [index, setIndex] = useState(0);
+  const [other, compare] = useState<number | null>(null);
+  const [query, search] = useState("");
+  const model = lessons[index];
+  const matches = lessons.flatMap((m, i) => {
+    const aliases = [m.name.fa, m.name.en, m.cas, m.formula, formula(m), ...m.groups.flatMap(g => [g.en, g.fa])];
+    if (i === 3) aliases.push("Acetaminophen", "پاراستامول");
+    if (i === 0) aliases.push("Acetylsalicylic acid", "استیل سالیسیلیک اسید");
+    if (i === 6) aliases.push("Niacinamide", "نیاسینامید");
+    return aliases.some(a => normalize(a).includes(normalize(query))) ? [i] : [];
+  });
+  const label = fa ? "جست‌وجوی نام، فرمول، گروه عاملی یا CAS" : "Search by name, formula, group or CAS";
+  return (
+    <>
+      <div className="mb-5 rounded-2xl border border-line bg-white p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <input type="search" value={query} onChange={e => search(e.target.value)} aria-label={label}
+            placeholder={label} className="min-w-0 grow basis-72 rounded-xl border border-line p-3" />
+          <button className="rounded-xl bg-teal-800 px-4 py-3 font-bold text-white hover:bg-teal-900"
+            aria-pressed={other !== null} onClick={() => compare(other === null ? model.pair : null)}>
+            {other !== null ? (fa ? "پایان مقایسه" : "End comparison") : fa ? "مقایسهٔ ساختارها" : "Compare structures"}
+          </button>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {matches.map(i => (
+            <button key={i} aria-pressed={index === i}
+              className="rounded-xl border border-line px-3 py-2 text-sm hover:bg-teal-50 aria-pressed:border-teal-700 aria-pressed:bg-teal-100 aria-pressed:font-bold aria-pressed:text-teal-900"
+              onClick={() => {
+                if (other === i) compare(index);
+                setIndex(i);
+                search("");
+              }}>{lessons[i].name[locale]}</button>
+          ))}
+          {!matches.length && <p role="status">{fa ? "موردی پیدا نشد. نام دیگری امتحان کن." : "No matches. Try another term."}</p>}
+        </div>
+        {other !== null && (
+          <label className="mt-4 flex flex-wrap items-center gap-3 font-bold">
+            {fa ? "مقایسهٔ " + model.name.fa + " با" : "Compare " + model.name.en + " with"}
+            <select value={other} onChange={e => compare(Number(e.target.value))}
+              className="max-w-full rounded-xl border border-line bg-white p-2">
+              {lessons.map((m,i) => i === index ? null : <option key={m.cas} value={i}>{m.name[locale]}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <div className={other === null ? "" : "grid items-start gap-4 md:grid-cols-2"}>
+        <Study key={model.cas} model={model} locale={locale} comparing={other !== null} />
+        {other !== null && <Study key={lessons[other].cas} model={lessons[other]} locale={locale} comparing />}
+      </div>
     </>
   );
 }
