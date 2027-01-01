@@ -29,7 +29,8 @@
       }
     },
     "android": {
-      "package": "ir.pharmavault.mobile",
+      "package": "ir.pharmavault.app",
+      "versionCode": 1,
       "permissions": [
         "RECORD_AUDIO"
       ],
