@@ -7,7 +7,7 @@ export const copy = {
   ai: { fa: "هوش مصنوعی", en: "AI" },
   tools: { fa: "ابزارها", en: "Tools" },
   banks: { fa: "بانک‌ها", en: "Databases" },
-  news: { fa: "اخبار و مجله", en: "News" },
+  news: { fa: "مجله", en: "News" },
   profile: { fa: "پروفایل", en: "Profile" },
   sections: { fa: "بخش‌ها", en: "Sections" },
   continue: { fa: "ادامه", en: "Continue" },
