@@ -258,12 +258,15 @@ export const adjustmentText: Record<string, Bi> = {
   raised: bi("{name} raised to {pct}% (within its range) to complete the formula.", "{name} برای تکمیل فرمول به {pct}% (داخل محدوده) افزایش یافت."),
   switched: bi("High drug load: {name} kept as {role} instead of filler, within that range.", "Drug load بالا: {name} به‌جای Filler در نقش {role} و داخل محدوده همان نقش حفظ شد."),
   noFiller: bi("High drug load: the formula needs no filler.", "Drug load بالا: فرمول به Filler نیاز ندارد."),
-  potency: bi("Dispensing formula: API corrected for assay, water and overage; {name} reduced by the same mass.", "Dispensing formula: مقدار API بر اساس Assay، Water content و Overage اصلاح و به همان مقدار از {name} کسر شد."),
+  potency: bi("Dispensing formula: {name} adjusted to {kg} kg to reconcile the corrected API mass within its range.", "در Dispensing formula، مقدار {name} برای تراز جرم API تصحیح‌شده، در محدوده مجاز خود به {kg} کیلوگرم تنظیم شد."),
   autoSuggested: bi("No components were entered: the advisor loaded a starting composition for this dosage form.", "جزئی وارد نشده بود؛ مشاور ترکیب شروع همین شکل دارویی را بارگذاری کرد."),
 };
 
 /** Checks and compatibility findings. */
 export const findingText: Record<string, Bi> = {
+  batchUnreconciled: bi("The proposed dispensing mass ({total} kg) cannot be reconciled to the nominal target ({target} kg) using eligible q.s. materials within their ranges. Do not use this as a weighing instruction; revise the formula and recalculate.", "جرم پیشنهادی توزین ({total} کیلوگرم) با مواد q.s. مجاز در محدوده خود به جرم هدف ({target} کیلوگرم) نمی‌رسد. این خروجی دستور توزین نیست؛ فرمول را اصلاح و دوباره محاسبه کنید."),
+  batchQsOutOfRange: bi("{name}: the nominal q.s. level of {pct}% is outside the declared range {min}–{max}%. Revise the formula before dispensing.", "{name}: مقدار اسمی q.s. برابر {pct}% خارج از محدوده اعلام‌شده {min}–{max}% است. پیش از توزین فرمول را اصلاح کنید."),
+  batchInvalidInputs: bi("Dispensing calculation unavailable: check the batch units, assay (positive), water/LOD (0 to below 100%) and nonnegative overage.", "محاسبه توزین ممکن نیست: تعداد واحدهای بچ، Assay مثبت، آب/LOD از 0 تا کمتر از 100 درصد و Overage غیرمنفی را بررسی کنید."),
   infeasible: bi("The drug and the minimum excipient levels need {sum}% of this weight: the unit weight must be at least {min} mg.", "ماده مؤثره و حداقل غلظت مواد جانبی {sum}% این وزن را لازم دارند؛ وزن هر واحد باید حداقل {min} میلی‌گرم باشد."),
   fillerMax: bi("{name} is at its maximum level; the unit weight is larger than the formula needs.", "{name} در حداکثر غلظت است؛ وزن واحد از نیاز فرمول بیشتر است."),
   residual: bi("{rest}% of the unit is unassigned and no selected excipient can take it within range; add a q.s. filler without a fixed range (e.g. lactose or DCP).", "{rest}% از وزن واحد به جزئی اختصاص نیافته و هیچ‌یک از اجزای انتخاب‌شده داخل محدوده خود آن را نمی‌پذیرد؛ یک Filler بدون محدوده ثابت (مانند Lactose یا DCP) افزوده شود."),
@@ -730,8 +733,11 @@ export const advisorCopy = {
   steps: bi("Manufacturing steps", "مراحل ساخت"),
   params: bi("Process parameters (starting values)", "پارامترهای فرایند (مقادیر شروع)"),
   ipc: bi("In-process controls", "In-process controls (IPC)"),
-  batchNote: bi("API factor {f} (assay, water and overage); filler reduced by the same mass.", "API factor برابر {f} (Assay، Water و Overage)؛ همین مقدار از Filler کسر شده است."),
-  batchNoteQs: bi("API factor {f} (assay, water and overage); the q.s. vehicle is reduced by the same mass.", "API factor برابر {f} (Assay، Water و Overage)؛ همین مقدار از Vehicle مربوط به q.s. کسر شده است."),
+  batchNote: bi("API factor {f} (assay, water and overage); nominal target {target} kg. Mathematical reconciliation is not formula validation or batch approval.", "API factor برابر {f} (Assay، Water و Overage)؛ جرم هدف اسمی {target} کیلوگرم. تراز ریاضی به معنی اعتبارسنجی فرمول یا تأیید بچ نیست."),
+  batchNoteQs: bi("Nominal fill mass only. For liquids, 1 g/mL is an approximation: verify density, actual final volume and the separate overfill/process-loss allowances before weighing.", "فقط جرم پرکنی اسمی محاسبه شده است. برای مایعات، چگالی 1 g/mL یک فرض تقریبی است؛ چگالی، حجم نهایی و مقادیر جداگانه Overfill/Process loss پیش از توزین تأیید شوند."),
+  batchBlocked: bi("Unreconciled dispensing quantities are not a usable weighing formula. Revise and recalculate before use.", "مقادیر توزینِ ترازنشده، فرمول قابل استفاده برای توزین نیستند. ابتدا اصلاح و دوباره محاسبه کنید."),
+  nominalMass: bi("Nominal kg/batch (before potency correction)", "کیلوگرم اسمی بچ (پیش از اصلاح Potency)"),
+  correctedMass: bi("Dispensing kg/batch (potency corrected)", "کیلوگرم توزین بچ (با اصلاح Potency)"),
   chosen: bi("selected", "انتخاب‌شده"),
   useRoute: bi("Use", "انتخاب"),
   pros: bi("Advantages", "مزایا"),

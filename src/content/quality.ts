@@ -194,8 +194,8 @@ export const qc = {
       test: bi("Disintegration", "زمان Disintegration"),
       chapter: "USP <701> · Ph. Eur. 2.9.1",
       criteria: bi(
-        "6 units disintegrate within the specified time; if 1 or 2 fail, test 12 more and at least 16 of 18 must pass. Ph. Eur. limits: uncoated tablets 15 min, film-coated tablets 30 min.",
-        `Disintegration هر 6 واحد در زمان تعیین‌شده کامل شود؛ اگر 1 یا 2 واحد مردود شد، 12 واحد دیگر آزمون و دست‌کم 16 از 18 واحد باید منطبق باشند. حدود ${ltr("Ph. Eur.")}: قرص بدون روکش 15 دقیقه، قرص با روکش فیلم 30 دقیقه.`,
+        "For Ph. Eur. Issue 13.1 (1 January 2027): select Test A (six tubes) for a longest axis ≤ 18 mm; Test B (three tubes) for > 18 mm unless otherwise specified, testing six units with two baskets or two runs. Qualified automatic detection is permitted. All six units must pass; if 1 or 2 fail, test 12 more and require at least 16 of 18. Typical Ph. Eur. monograph times: uncoated tablets 15 min, film-coated tablets 30 min. Apply the product monograph and locally applicable edition (including USP <701> where required).",
+        `در ${ltr("Ph. Eur. 13.1")} از 1 ژانویه 2027: برای بلندترین محور ${ltr("≤ 18 mm")} از Test A (شش لوله) و برای ${ltr("> 18 mm")} از Test B (سه لوله، آزمون شش واحد در دو Basket موازی یا دو نوبت) استفاده شود، مگر خلاف آن مشخص شده باشد. تشخیص خودکار با دستگاه واجد صلاحیت مجاز است. هر 6 واحد باید منطبق باشند؛ اگر 1 یا 2 مردود شد، 12 واحد دیگر آزمون و دست‌کم 16 از 18 واحد منطبق باشند. نمونه زمان مونوگراف‌های فارماکوپه اروپا: قرص بدون روکش 15 دقیقه و قرص با روکش فیلم 30 دقیقه. مونوگراف محصول و ویرایش قابل اعمال منطقه‌ای از جمله ${ltr("USP <701>")} ملاک است.`,
       ),
     },
     {
@@ -257,12 +257,17 @@ export const qc = {
       specified: "Pseudomonas aeruginosa, Staphylococcus aureus, Candida albicans",
     },
     {
-      route: bi("Inhalation", "استنشاقی"),
+      route: bi("Inhalation (non-sterile only)", "استنشاقی (فقط فرآورده‌های غیراستریل)"),
       tamc: "10²",
       tymc: "10¹",
       specified: "S. aureus, P. aeruginosa, bile-tolerant Gram-negative bacteria",
     },
   ],
+  microScope: bi(
+    "For non-sterile products only. In the United States, 21 CFR 200.51 requires all aqueous-based medicinal products for oral inhalation to be manufactured sterile; do not use this table for their release. Pressurised metered-dose inhalers and nasal sprays are not within that specific aqueous oral-inhalation rule unless they meet its scope; this does not automatically make them non-sterile. For Iran and other markets, verify the applicable local requirements, product monograph and approved specification.",
+    `این جدول صرفاً برای فرآورده‌های غیراستریل است. در آمریکا، ${ltr("21 CFR 200.51")} تولید استریل همه فرآورده‌های دارویی با پایه آبی برای استنشاق دهانی را الزامی می‌داند؛ این جدول برای آزادسازی آن‌ها کافی نیست. اسپری‌های بینی و pMDI خارج از دامنه خاص این مقرره‌اند مگر اینکه مشمول تعریف آن باشند؛ این امر غیراستریل بودن آن‌ها را ثابت نمی‌کند. برای ایران و سایر بازارها، الزامات منطقه‌ای، مونوگراف و مشخصات مصوب محصول را بررسی کنید.`,
+  ),
+  microScopeSource: "https://www.ecfr.gov/current/title-21/section-200.51",
   microNote: bi(
     "A limit of 10¹ CFU allows a maximum count of 20, 10² allows 200 and 10³ allows 2000. TAMC: total aerobic microbial count; TYMC: total combined yeasts and moulds count.",
     `حد ${ltr("10¹ CFU")} یعنی حداکثر شمارش 20، حد ${ltr("10²")} یعنی 200 و حد ${ltr("10³")} یعنی 2000. TAMC: شمارش کل میکروارگانیسم‌های هوازی؛ TYMC: شمارش کل مخمرها و کپک‌ها.`,

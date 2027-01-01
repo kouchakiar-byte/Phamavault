@@ -112,14 +112,14 @@ export const referenceSections: RefSection[] = [
     key: "ep",
     title: bi("European Pharmacopoeia", "فارماکوپه اروپا"),
     abbr: "Ph. Eur.",
-    chip: "Ph. Eur. 12.3 · 13.3",
+    chip: "Ph. Eur. 13.1 · 13.3",
     editions: [
-      { label: referenceLabels.inForce, value: bi("12th Edition, Issue 12.3 — in force since 1 July 2026 (as of 28 December 2026)", `ویرایش 12، شماره ${ltr("12.3")} — لازم‌الاجرا از 10 تیر 1405 (وضعیت تا ${ltr("28 December 2026")})`) },
+      { label: referenceLabels.inForce, value: bi("13th Edition, Issue 13.1 — in force since 1 January 2027 (as of 1 January 2027)", `ویرایش 13، شماره ${ltr("13.1")} — لازم‌الاجرا از 11 دی 1405 (وضعیت تا ${ltr("1 January 2027")})`) },
       {
         label: referenceLabels.latest,
         value: bi("Issue 13.3 — published 1 October 2026, effective 1 July 2027", `شماره ${ltr("13.3")} — منتشرشده در ${ltr("1 October 2026")}، لازم‌الاجرا از ${ltr("1 July 2027")}`),
       },
-      { label: referenceLabels.next, value: bi("Issue 13.1 — effective 1 January 2027; Issue 13.2 — effective 1 April 2027", `شماره ${ltr("13.1")} — اجرا از ${ltr("1 January 2027")}؛ شماره ${ltr("13.2")} — اجرا از ${ltr("1 April 2027")}`) },
+      { label: referenceLabels.next, value: bi("Issue 13.2 — effective 1 April 2027", `شماره ${ltr("13.2")} — اجرا از ${ltr("1 April 2027")}`) },
     ],
     text: bi(
       "Published by the EDQM (Council of Europe) as three issues a year on an online-only platform; from Issue 13.1 the gap between publication and implementation is nine months. The old pheur.edqm.eu site was retired in January 2026.",
@@ -127,6 +127,7 @@ export const referenceSections: RefSection[] = [
     ),
     links: [
       { label: "Ph. Eur. Online", url: "https://go.edqm.eu/PhEurOnline", note: bi("Official texts (subscription)", "متن رسمی (با اشتراک)") },
+      { label: "EDQM Issue 13.1", url: "https://www.edqm.eu/en/-/outcome-183-session-european-ph-commission", note: bi("Implementation and revised methods", "تاریخ اجرا و روش‌های بازنگری‌شده") },
       { label: "EDQM Issue 13.3", url: "https://www.edqm.eu/en/-/european-pharmacopoeia-issue-13.3-now-available", note: bi("Official publication and implementation dates", "تاریخ رسمی انتشار و اجرا") },
       { label: "EDQM", url: "https://www.edqm.eu/", note: bi("Reference standards, CEPs and news", "استانداردهای مرجع، CEP و اخبار") },
     ],

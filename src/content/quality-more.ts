@@ -270,8 +270,8 @@ export const qcMore = {
     ["Microscopic count", "≥ 25 µm", "300", "2"],
   ],
   partNote: bi(
-    "Light obscuration is the first method; the microscopic count is used when the product cannot be tested by it or fails it. Visible particles are covered by USP <790> (100% inspection plus an AQL check) and container closure integrity by USP <1207>.",
-    `روش اول Light obscuration است؛ اگر فرآورده با این روش قابل آزمون نباشد یا مردود شود، شمارش میکروسکوپی انجام می‌شود. ذرات مرئی در ${ltr("USP <790>")} (بازرسی 100% به‌علاوه کنترل AQL) و سلامت سیستم بسته‌بندی در ${ltr("USP <1207>")} پوشش داده می‌شوند.`,
+    "Light obscuration is preferred; use microscopic counting if Method 1 is unsuitable or exceeds its limits. In Ph. Eur. 13.1 (1 January 2027), choose sufficient sample volume according to the instrument and product; prefer single units where possible, pool only when needed. Method 1 uses four portions of approximately 5 mL, or appropriately justified smaller portions (often 1–5 mL for low-volume products); discard the first and average the remaining results. Method 2 uses sufficient volume, with a separate filter/environment suitability blank. Product limits above are unchanged; apply the relevant regional edition and approved specification. Visible particles are covered by USP <790> (100% inspection plus an AQL check) and container closure integrity by USP <1207>.",
+    `روش اول Light obscuration است؛ اگر مناسب نباشد یا حد آن احراز نشود از شمارش میکروسکوپی استفاده شود. از ${ltr("Ph. Eur. 13.1")} (1 ژانویه 2027)، حجم نمونه بر اساس قابلیت دستگاه و خواص فرآورده تعیین شود؛ در صورت امکان واحدها منفرد آزمون و فقط در صورت نیاز تجمیع شوند. در روش 1 چهار قسمت حدود 5 mL (یا حجم کمتر با توجیه، معمولاً 1 تا 5 mL برای فرآورده کم‌حجم) آزمون، نتیجه قسمت اول حذف و میانگین بقیه محاسبه شود. در روش 2 حجم کافی و Blank مستقل برای فیلتر و محیط لازم است. حدود محصول جدول تغییر نکرده‌اند؛ ویرایش منطقه‌ای و مشخصات مصوب ملاک‌اند. ذرات مرئی در ${ltr("USP <790>")} (بازرسی 100% به‌علاوه کنترل AQL) و سلامت سیستم بسته‌بندی در ${ltr("USP <1207>")} پوشش داده می‌شوند.`,
   ),
 
   // ---------- Mutagenic impurities ----------
