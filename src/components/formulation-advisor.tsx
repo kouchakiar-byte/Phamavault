@@ -72,6 +72,7 @@ import {
   type Route,
 } from "@/lib/formulation-advisor";
 import { buildPlan } from "@/lib/formulation-plan";
+import { readPotencyInputs } from "@/lib/formulation-dispensing";
 import type { ObResult } from "@/lib/orange-book";
 import { REFERENCE_EXAMPLES } from "@/data/reference-products";
 import type { LookupResult, ReferenceHit, ReferenceStrength } from "@/lib/reference-lookup";
@@ -195,9 +196,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     form,
     strength: s,
     saltFactor: numIn(saltFactor),
-    assay: numIn(assay),
-    water: numIn(water),
-    overage: numIn(overage),
+    ...readPotencyInputs({ assay, water, overage }),
     brandWeight: (numIn(brandWeight) ?? 0) > 0 ? numIn(brandWeight) : null,
     flags,
     components,
@@ -345,10 +344,13 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     if (!result) return;
     const sterileOut = isSterile(form);
     const fill = result.fillMl && result.fillMl > 0 ? result.fillMl : 0;
-    const lines = [["Component", "Function", sterileOut ? "mg/mL" : "% w/w", "mg/unit", "kg/batch"].join("\t")];
+    const lines = [[t.component[locale], t.role[locale], sterileOut ? "mg/mL" : "% w/w", "mg/unit", t.nominalMass[locale], t.correctedMass[locale]].join("\t")];
+    if (!isSolidOral(form) && !isSemiSolid(form)) lines.unshift(t.batchNoteQs[locale]);
+    if (!result.batch.reconciled) lines.unshift(t.batchBlocked[locale]);
     for (const r of result.rows) {
       const conc = sterileOut && fill > 0 ? r.mg / fill : r.pct;
-      lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(conc), num(r.mg), num(r.kg, 3)].join("\t"));
+      const dispensing = result.batch.reconciled ? result.batch.rows.find((row) => row.id === r.id)?.kg : undefined;
+      lines.push([r.role === "api" ? apiName : label(r.key, r.name), r.role === "api" ? "API" : roleLabels[r.role].en, num(conc), num(r.mg), num(r.kg, 3), dispensing == null ? "" : num(dispensing, 3)].join("\t"));
     }
     navigator.clipboard?.writeText(lines.join("\n")).then(() => {
       setCopied(true);
@@ -356,7 +358,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
     });
   }
 
-  const scoreColor = !result ? "" : result.score >= 80 ? "text-emerald-400" : result.score >= 60 ? "text-capsule-400" : "text-red-400";
+  const scoreColor = !result ? "" : !result.feasible ? "text-red-400" : result.score >= 80 ? "text-emerald-400" : result.score >= 60 ? "text-capsule-400" : "text-red-400";
 
   return (
     <div className="space-y-6" id="advisor">
@@ -966,7 +968,11 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
           {!result.feasible && (
             <p className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
               <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              {say(findingText, result.findings.find((f) => f.code === "infeasible")!, locale)}
+              <span>
+                {result.findings.filter((f) => ["infeasible", "batchUnreconciled", "batchInvalidInputs", "batchQsOutOfRange"].includes(f.code)).map((f, i) => (
+                  <span key={`${f.code}-${i}`} className="block">{say(findingText, f, locale)}</span>
+                ))}
+              </span>
             </p>
           )}
 
@@ -1070,7 +1076,7 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
 
           {tab === "batch" && (
             <div className="space-y-3">
-              <TableWrap>
+              {result.batch.reconciled && <TableWrap>
                 <table className="db bg-white">
                   <thead>
                     <tr>
@@ -1100,8 +1106,10 @@ export function FormulationAdvisor({ locale, incompatibilities, apis }: Props) {
                     </tr>
                   </tfoot>
                 </table>
-              </TableWrap>
-              <p className="text-sm text-muted">{isolate(fmt((isSolidOral(form) ? t.batchNote : t.batchNoteQs)[locale], { f: result.batch.apiFactor }), locale)}</p>
+              </TableWrap>}
+              {!result.batch.reconciled && <p className="rounded-xl bg-red-50 p-3 font-semibold text-red-800">{t.batchBlocked[locale]}</p>}
+              {Number.isFinite(result.batch.apiFactor) && <p className="text-sm text-muted">{isolate(fmt(t.batchNote[locale], { f: result.batch.apiFactor, target: num(result.batch.target, 6) }), locale)}</p>}
+              {!isSolidOral(form) && !isSemiSolid(form) && <p className="text-sm text-muted">{t.batchNoteQs[locale]}</p>}
             </div>
           )}
 

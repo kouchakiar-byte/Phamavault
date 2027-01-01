@@ -357,6 +357,13 @@ export function QcSections({ slug, locale }: { slug: QcSlug; locale: Locale }) {
     return (
       <>
         <SubTitle id="micro" text={qc.microTitle} locale={locale} />
+        <aside className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-vault-900">
+          <p>{qc.microScope[locale]}</p>
+          <p className="mt-2 flex flex-wrap gap-4">
+            <a className="text-molecule-700 underline" href="#sterility">{locale === "fa" ? "کنترل استریلیتی" : "Sterility controls"}</a>
+            <a className="text-molecule-700 underline" href={qc.microScopeSource} target="_blank" rel="noopener noreferrer">21 CFR 200.51</a>
+          </p>
+        </aside>
         <TableWrap>
           <table className="db">
             <thead>
@@ -421,6 +428,7 @@ export function QcSections({ slug, locale }: { slug: QcSlug; locale: Locale }) {
         <SubTitle id="particles" text={m.partTitle} locale={locale} />
         <DataTable cols={m.partCols} rows={m.part} locale={locale} mono={[1, 2, 3]} />
         <p className="mt-3 text-sm text-muted">{m.partNote[locale]}</p>
+        <p className="mt-2 text-sm"><a className="text-molecule-700 underline" href="https://www.edqm.eu/en/-/outcome-183-session-european-ph-commission" target="_blank" rel="noopener noreferrer">EDQM · Ph. Eur. 13.1</a></p>
 
         <SubTitle id="strains" text={qc.strainsTitle} locale={locale} lead={qc.strainsNote} />
         <TableWrap>

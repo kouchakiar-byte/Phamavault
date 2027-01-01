@@ -17,11 +17,6 @@ export default async function ChemistryLesson() {
     <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-10">
       <h1 className="mb-5 text-xl font-bold sm:text-3xl">{title[locale]}</h1>
       <ChemistryLab locale={locale} />
-      <p className="mt-5 text-sm leading-7 text-muted">
-        {locale === "fa"
-          ? "مدل آموزشی است. هیدروژن‌ها نمایش داده نشده‌اند و مختصات برای اندازه‌گیری طول و زاویهٔ پیوندها مناسب نیستند."
-          : "Schematic model. Hydrogens are omitted. Coordinates are not suitable for bond length or angle measurements."}
-      </p>
     </div>
   );
 }

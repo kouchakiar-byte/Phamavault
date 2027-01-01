@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 
 import { lessons } from "./chemistry-models";
+import { chemistryFormula as formula, matchingChemistryLessons } from "./chemistry-search";
 type Model = (typeof lessons)[number];
 const colors = { C: "#32c8c6", O: "#ff665d", N: "#899cff" };
-const formula = (m: Model) => m.formula.replace(/\d/g, n => "₀₁₂₃₄₅₆₇₈₉"[Number(n)]);
 const initial = { pitch: 0.32, yaw: -0.31, zoom: 1 };
 function renderModel(canvas: HTMLCanvasElement, view: typeof initial, selected: number, model: Model, labels: boolean) {
   const ctx = canvas.getContext("2d");
@@ -86,6 +86,8 @@ function Viewer({ locale, model, selected, clear }: {
   const fa = locale === "fa";
   const [labels, setLabels] = useState(true);
   const [spin, setSpin] = useState(false);
+  const [touchRotation, setTouchRotation] = useState(false);
+  const id = useId();
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef({ ...initial });
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -118,7 +120,13 @@ function Viewer({ locale, model, selected, clear }: {
     if (canvas.current) renderModel(canvas.current, view.current, selected, model, labels);
   }
 
-  const control = "min-h-11 min-w-11 rounded-xl border border-white/25 aria-pressed:bg-teal-700 px-3 hover:bg-white/15";
+  function stopDragging() {
+    const active = drag.current;
+    drag.current = null;
+    if (active && canvas.current?.hasPointerCapture(active.id)) canvas.current.releasePointerCapture(active.id);
+  }
+
+  const control = "min-h-11 min-w-11 rounded-xl border border-white/25 aria-pressed:bg-teal-700 px-3 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300";
   return (
     <div className="flex min-w-0 flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse,#125465,#071d33_76%)] py-4">
       <div className="flex gap-5 text-sm" dir="ltr">
@@ -126,10 +134,23 @@ function Viewer({ locale, model, selected, clear }: {
           <span key={key}><b style={{color: colors[key]}}>● {key}</b> {fa ? {C:"کربن",O:"اکسیژن",N:"نیتروژن"}[key] : {C:"Carbon",O:"Oxygen",N:"Nitrogen"}[key]}</span>
         )}
       </div>
-          <canvas ref={canvas} tabIndex={0} className="h-[clamp(16rem,75vw,24rem)] w-full touch-none cursor-grab active:cursor-grabbing"
-            aria-label={fa ? "مدل مولکولی، چرخش با کشیدن یا کلیدهای جهت‌نما" : "Molecular model. Drag or use the arrow keys to rotate."}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 px-4 text-sm">
+            <button type="button" className={control} aria-pressed={touchRotation} aria-controls={id}
+              onClick={() => { stopDragging(); setTouchRotation(!touchRotation); }}>
+              {fa ? "چرخش با لمس" : "Touch rotation"}
+            </button>
+            <p id={id + "-help"} className="text-center text-slate-200">
+              {touchRotation
+                ? (fa ? "با انگشت بچرخان؛ برای پیمایش صفحه، چرخش با لمس را خاموش کن." : "Drag with your finger. Turn off touch rotation to scroll the page.")
+                : (fa ? "پیمایش آزاد است؛ برای چرخش با انگشت، دکمه را فعال کن." : "Scroll freely. Enable touch rotation to drag with your finger.")}
+            </p>
+          </div>
+          <canvas id={id} ref={canvas} tabIndex={0} className="h-[clamp(16rem,75vw,24rem)] w-full cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-teal-300"
+            style={{ touchAction: touchRotation ? "none" : "auto" }}
+            aria-label={fa ? "مدل مولکولی، چرخش با ماوس یا کلیدهای جهت‌نما؛ لمس با دکمهٔ چرخش فعال می‌شود." : "Molecular model. Drag with a mouse or use arrow keys. Enable touch rotation to drag with a finger."}
+            aria-describedby={id + "-help " + id + "-caveat"}
             onPointerDown={(e) => {
-              if (!e.isPrimary) return;
+              if (!e.isPrimary || e.button !== 0 || (e.pointerType !== "mouse" && !touchRotation)) return;
               setSpin(false);
               e.currentTarget.setPointerCapture(e.pointerId);
               drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -141,7 +162,9 @@ function Viewer({ locale, model, selected, clear }: {
               d.x = e.clientX;
               d.y = e.clientY;
             }}
-            onLostPointerCapture={() => { drag.current = null; }}
+            onPointerUp={(e) => { if (drag.current?.id === e.pointerId) stopDragging(); }}
+            onPointerCancel={(e) => { if (drag.current?.id === e.pointerId) stopDragging(); }}
+            onLostPointerCapture={(e) => { if (drag.current?.id === e.pointerId) drag.current = null; }}
             onKeyDown={(e) => {
               if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
               e.preventDefault();
@@ -151,7 +174,11 @@ function Viewer({ locale, model, selected, clear }: {
                 pitch: view.current.pitch + (e.key === "ArrowUp" ? 0.15 : e.key === "ArrowDown" ? -0.15 : 0),
               });
             }} />
-          <p className="text-sm text-slate-200">{fa ? "برای چرخش، مدل را با انگشت یا ماوس بکش" : "Drag to rotate the model"}</p>
+          <p id={id + "-caveat"} className="max-w-prose px-4 text-center text-sm leading-relaxed text-slate-300">
+            {fa
+              ? "مدل شماتیک آموزشی است؛ هیدروژن‌ها نمایش داده نشده‌اند و مختصات برای اندازه‌گیری طول و زاویهٔ پیوندها مناسب نیستند."
+              : "Schematic educational model. Hydrogens are omitted; coordinates are not suitable for bond length or angle measurements."}
+          </p>
           <div dir="ltr" className="flex flex-wrap justify-center gap-2 text-sm">
             <button className={control} aria-label={fa ? "کوچک‌نمایی" : "Zoom out"} onClick={() => change({ zoom: Math.max(0.55, view.current.zoom / 1.16) })}>−</button>
             <button className={control} aria-label={fa ? "بزرگ‌نمایی" : "Zoom in"} onClick={() => change({ zoom: Math.min(2.25, view.current.zoom * 1.16) })}>+</button>
@@ -219,23 +246,13 @@ function Study({ model, locale, comparing }: { model: Model; locale: Locale; com
   );
 }
 
-function normalize(value: string) {
-  return value.toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/آ/g, "ا").replace(/[\s‌-]/g, "");
-}
-
 export function ChemistryLab({ locale }: { locale: Locale }) {
   const fa = locale === "fa";
   const [index, setIndex] = useState(0);
   const [other, compare] = useState<number | null>(null);
   const [query, search] = useState("");
   const model = lessons[index];
-  const matches = lessons.flatMap((m, i) => {
-    const aliases = [m.name.fa, m.name.en, m.cas, m.formula, formula(m), ...m.groups.flatMap(g => [g.en, g.fa])];
-    if (i === 3) aliases.push("Acetaminophen", "پاراستامول");
-    if (i === 0) aliases.push("Acetylsalicylic acid", "استیل سالیسیلیک اسید");
-    if (i === 6) aliases.push("Niacinamide", "نیاسینامید");
-    return aliases.some(a => normalize(a).includes(normalize(query))) ? [i] : [];
-  });
+  const matches = matchingChemistryLessons(query);
   const label = fa ? "جست‌وجوی نام، فرمول، گروه عاملی یا CAS" : "Search by name, formula, group or CAS";
   return (
     <>
