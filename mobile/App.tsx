@@ -227,7 +227,7 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
           <HomeScreen
             locale={locale}
             dark={dark}
-            name={session.user?.name || (locale === "fa" ? "مهمان" : "Guest")}
+            name={session.user?.name || (locale === "fa" ? "مهمان عزیز" : "dear guest")}
             role={(previewRole || session.role || "enthusiast") as Role}
             subscribed={session.user?.subscription.status === "active"}
             onGo={(action: HomeAction) => {
