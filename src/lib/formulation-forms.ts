@@ -19,6 +19,7 @@ import type {
   RouteScore,
   Row,
 } from "./formulation-advisor.ts";
+import { reconcileDispensing } from "./formulation-dispensing.ts";
 
 const apiMg = (input: Input) => input.strength * (input.saltFactor && input.saltFactor > 0 ? input.saltFactor : 1);
 const isSterile = (f: DosageForm) => f === "inj_sol" || f === "lyo" || f === "oph_sol";
@@ -245,8 +246,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
     components.push({ id: "bak", key: "bak", role: "pre" }, { id: "edta-oph", key: "edta", role: "che" });
   }
 
-  const sterile = isSterile(input.form);
-  const rows: Row[] = [{ id: "api", name: "", role: "api", pct: sterile ? r3(apiPct) : r2(apiPct), mg: r2(unitApi), kg: 0 }];
+  const rows: Row[] = [{ id: "api", name: "", role: "api", pct: apiPct, mg: unitApi, kg: 0 }];
   let assigned = apiPct;
   const vehicles: { c: Component; item?: CatalogueItem }[] = [];
 
@@ -266,7 +266,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
       name: item?.label ?? c.custom ?? "",
       key: item?.key,
       role: c.role,
-      pct: sterile ? r3(pct) : r2(pct),
+      pct,
       mg: 0,
       kg: 0,
       range: range ? [range[0], range[1]] : undefined,
@@ -290,10 +290,12 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
         name: item?.label ?? v.c.custom ?? "",
         key: item?.key,
         role: v.c.role,
-        pct: r2(share),
+        pct: share,
         mg: 0,
         kg: 0,
         qs: true,
+        range: item?.roles[v.c.role] ? [item.roles[v.c.role]![0], item.roles[v.c.role]![1]] : undefined,
+        manual: v.c.pct != null,
         removed: input.form === "lyo" && (v.c.key === "wfi" || v.c.role === "veh"),
       });
     }
@@ -303,8 +305,8 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
 
   const unitMassMg = isSemiSolid(input.form) ? packG * 1000 : fillMl * 1000;
   for (const r of rows) {
-    r.mg = r.role === "api" ? r2(unitApi) : sterile ? r3((r.pct * unitMassMg) / 100) : r2((r.pct * unitMassMg) / 100);
-    r.kg = isSemiSolid(input.form) ? r3((r.mg * input.units) / 1e6) : r3((r.mg * input.units) / 1e6);
+    r.mg = r.role === "api" ? unitApi : (r.pct * unitMassMg) / 100;
+    r.kg = (r.mg * input.units) / 1e6;
   }
 
   const keys = new Set(rows.map((r) => r.key).filter(Boolean) as string[]);
@@ -369,14 +371,11 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
     if (!roles.has("gel")) findings.push({ code: "needGel", level: "high" });
   }
 
-  const assay = input.assay && input.assay > 0 ? input.assay : 100;
-  const water = input.water && input.water > 0 && input.water < 100 ? input.water : 0;
-  const apiFactor = (100 / assay) * (100 / (100 - water)) * (1 + (input.overage ?? 0) / 100);
-  const batchRows = rows.map((r) => ({ id: r.id, name: r.name, key: r.key, role: r.role, kg: r.role === "api" ? r3(r.kg * apiFactor) : r.kg }));
-  const extraApi = batchRows[0].kg - rows[0].kg;
-  const qsRow = batchRows.find((b, i) => rows[i].qs);
-  if (qsRow && extraApi > 0) qsRow.kg = Math.max(0, r3(qsRow.kg - extraApi));
-  if (extraApi > 0.0005 && qsRow) adjustments.push({ code: "potency", values: { name: qsRow.name } });
+  // Preserve the existing nominal mass approximation (1 g/mL for liquids,
+  // before overfill and process-loss allowances); this does not validate volume.
+  const nominalFeasible = assigned <= 100.05;
+  const batch = reconcileDispensing(input, rows, (unitMassMg * input.units) / 1e6, nominalFeasible,
+    (row) => (row.role === "veh" || row.role === "bas") && !!row.key && byKey.get(row.key)?.roles[row.role] !== undefined, adjustments, findings);
 
   const process = processNotes(input, route, fillMl, packG);
   const specs = specNotes(input, route);
@@ -385,7 +384,7 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
   const container = containerNote(input.form, fillMl, packG, input.multiDose, input.vialMl);
   const risks = riskNotes(input, route, keys, roles);
   const penalty = risks.reduce((t, r) => t + (r.level === "high" ? 16 : r.level === "medium" ? 6 : 0), 0) + findings.filter((f) => f.level === "high").length * 6;
-  const score = Math.max(0, Math.min(100, 100 - penalty));
+  const score = Math.max(0, Math.min(100, 100 - penalty - (batch.reconciled ? 0 : 25)));
   const overfillMl = input.overfillMl && input.overfillMl > 0 ? input.overfillMl : 0;
   const processLossPct = input.processLossPct && input.processLossPct > 0 ? input.processLossPct : 0;
   const batchL = isSemiSolid(input.form) ? undefined : r3((((fillMl + overfillMl) * input.units) / 1000) * (1 + processLossPct / 100));
@@ -401,14 +400,14 @@ export function adviseForm(input: Input, catalogue: CatalogueItem[]): Result {
     apiPct: r2(apiPct),
     rows,
     sum: r2(rows.reduce((t, r) => t + r.pct, 0)),
-    feasible: rest >= -0.05 && assigned <= 100.05,
+    feasible: nominalFeasible && batch.reconciled,
     adjustments,
     findings: findings.sort((a, b) => rank(a.level) - rank(b.level)),
     risks,
     score,
     capsule: null,
     tooling: null,
-    batch: { rows: batchRows, total: r3(batchRows.reduce((t, b) => t + b.kg, 0)), apiFactor: r2(apiFactor * 10000) / 10000 },
+    batch,
     process,
     specs,
     family,

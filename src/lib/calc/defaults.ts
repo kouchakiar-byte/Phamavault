@@ -1,6 +1,7 @@
 import type { Values } from "./math";
+import { friabilityDefaults, friabilityExample } from "./friability";
 
-/** Worked-example defaults, matching the web calculator workspace. */
+/** Editable defaults; critical QC forms begin blank and never contain example measurements. */
 export const calcDefaults: Values = {
   "h-pair": "0", "h-lo": "4.3", "h-hi": "15.0", "h-req": "10.5", "h-mass": "5",
   "i-c": "1", "i-e": "0.23", "i-v": "30", "i-agent": "0", "i-ea": "1",
@@ -34,7 +35,7 @@ export const calcDefaults: Values = {
   "ud-x": "99.2 101.5 98.7 100.3 97.9 102.1 99.8 100.6 98.4 101.0",
   "wv-form": "tab",
   "wv-x": "252 249 255 247 251 250 253 248 246 254 251 249 252 250 256 247 250 253 249 251",
-  "fr-w1": "6.512", "fr-w2": "6.487", "fr-m": "250",
+  ...friabilityDefaults,
   "mo-m": "120", "mo-x0": "18", "mo-xt": "2",
   "ma-pde": "0.01", "ma-std": "10", "ma-sf": "1000", "ma-mbs": "100", "ma-mdd": "500",
   "ma-area": "200000", "ma-swab": "100", "ma-vext": "10", "ma-rec": "80", "ma-rinse": "20",
@@ -50,8 +51,7 @@ export const calcDefaults: Values = {
   "q3-el": "Pb", "q3-route": "oral", "q3-dose": "10", "q3-c": "0.12",
   "ni-sub": "0", "ni-ai": "96", "ni-mdd": "320", "ni-c": "0.05",
   "el-route": "par", "el-k": "5", "el-unit": "mg", "el-dose": "700", "el-mass": "70", "el-v": "10", "el-c": "50", "el-lam": "0.125",
-  "la-c": "5 0.5 0.05 0.005", "la-t": "671 1185 2120 3755", "la-ts": "2480",
-  "la-tp": "1220", "la-sp": "0.5", "la-d": "20", "la-lim": "0", "la-control": "pass",
+  "la-c": "", "la-t": "", "la-ts": "", "la-tp": "", "la-sp": "", "la-d": "", "la-lim": "", "la-control": "unknown",
   "ge-lam": "0.125", "ge-w": "0.125 0.25 0.125 0.125", "ge-p": "0.125 0.06 0.125 0.125", "ge-d": "40",
   "f0-t": "100 110 115 118 120 121 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 121.5 115 105 95",
   "f0-dt": "1", "f0-z": "10", "f0-ref": "121.1",
@@ -71,3 +71,12 @@ export const calcDefaults: Values = {
   "sl-id": "Tofacitinib Citrate", "sl-hw": "0", "sl-dir": "b2s", "sl-amt": "5", "sl-assay": "99.6", "sl-basis": "asis", "sl-lod": "0.3", "sl-ov": "0",
   "sl-cms": "504.5", "sl-cmb": "312.377", "sl-cn": "1",
 };
+
+/** Examples are independent immutable records. Never seed an editable form from them. */
+export const calcExamples: Readonly<Record<string, Readonly<Values> | undefined>> = Object.freeze({
+  lal: Object.freeze({
+    "la-c": "5 0.5 0.05 0.005", "la-t": "671 1185 2120 3755", "la-ts": "2480",
+    "la-tp": "1220", "la-sp": "0.5", "la-d": "20", "la-lim": "0", "la-control": "pass",
+  }),
+  fri: friabilityExample,
+});

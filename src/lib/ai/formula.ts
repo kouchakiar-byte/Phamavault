@@ -132,10 +132,10 @@ const TEMPLATE_NOTES: Record<string, { ipc: Bi[]; stability: Bi[] }> = {
 function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument {
   const { result } = formula;
   const rows = result.rows.map((row, index) => {
-    const kg = result.batch.rows[index]?.kg ?? row.kg;
+    const kg = result.batch.reconciled ? result.batch.rows[index]?.kg : undefined;
     const name = row.role === "api" ? formula.api : row.name;
     const role = row.role === "api" ? "API" : roleLabels[row.role as Role][locale];
-    return [name, role, fixed(row.pct, 2), fixed(row.mg, 2), fixed(kg, 3)];
+    return [name, role, fixed(row.pct, 2), fixed(row.mg, 2), kg == null ? "" : fixed(kg, 3)];
   });
   const inputs: { label: string; value: string }[] = [
     { label: "API", value: formula.api },
@@ -186,6 +186,7 @@ function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument
     });
   }
   const findings = result.findings.map((finding) => say(findingText, finding, locale)).filter(Boolean);
+  if (!result.batch.reconciled) findings.unshift(advisorCopy.batchBlocked[locale]);
   const chosen = result.routes.find((route) => route.route === result.route);
   const routeLines = [
     ...(chosen?.pros.map((note) => say(routeNotes, note, locale)) ?? []),
@@ -217,7 +218,7 @@ function engineDocument(formula: EngineFormula, locale: Locale): FormulaDocument
   return {
     title: locale === "fa" ? "فرمول شروع — PharmaVault" : "Starting formula — PharmaVault",
     sourceNote,
-    disclaimer: advisorCopy.disclaimer[locale],
+    disclaimer: result.batch.reconciled ? advisorCopy.disclaimer[locale] : advisorCopy.batchBlocked[locale] + " " + advisorCopy.disclaimer[locale],
     inputs,
     columns: columns(locale, true),
     rows,
@@ -321,13 +322,14 @@ function toCard(doc: FormulaDocument, source: "engine" | "template"): FormulaCar
   };
 }
 
-function withPersianFile(card: FormulaCard, persian: FormulaDocument): FormulaCard {
+function withPersianFile(card: FormulaCard, persian: FormulaDocument, dispensingAllowed = true): FormulaCard {
   const unit = persian.rows.map((row) => ["unit", ...row]);
-  const dispensing = persian.rows.map((row) => ["dispensing", row[0] ?? "", row[1] ?? "", row[2] ?? "", row[3] ?? "", row[4] ?? ""]);
+  const dispensing = dispensingAllowed ? persian.rows.map((row) => ["dispensing", row[0] ?? "", row[1] ?? "", row[2] ?? "", row[3] ?? "", row[4] ?? ""]) : [];
+  const warning = dispensingAllowed ? [] : [["warning", advisorCopy.batchBlocked.fa, "", "", "", ""]];
   return {
     ...card,
     html: formulaHtml(persian),
-    csv: formulaCsv(["section", ...persian.columns], [...unit, ...dispensing]),
+    csv: formulaCsv(["section", ...persian.columns], [...warning, ...unit, ...dispensing]),
   };
 }
 
@@ -335,6 +337,7 @@ export type PresentedFormula = { mode: "ask"; answer: string } | { mode: "explai
 
 const RULES = `Authoritative formulation block from PharmaVault. Explain it for a formulation scientist.
 Do not recalculate, round differently, add a component, or replace any figure in this block.
+If dispensing is marked unreconciled, do not derive or supply corrected dispensing masses or suggest weighing; explain the blocker and keep only the nominal starting quantities.
 This block is not a numbered knowledge-base passage. Do not cite it as [n].
 Call the source what the block calls it: the formulation engine, or a site template that is not engine output.
 Say that a generated formula is a development starting point and must be confirmed by laboratory trials, compatibility and stability studies, and the official monograph.
@@ -404,5 +407,5 @@ export function presentRead(read: FormulaRead, locale: Locale): PresentedFormula
   }
   const doc = engineDocument(read, locale);
   const file = engineDocument(read, "fa");
-  return { mode: "explain", prompt: explain(formulaPlain(doc)), card: withPersianFile(toCard(doc, "engine"), file) };
+  return { mode: "explain", prompt: explain(formulaPlain(doc)), card: withPersianFile(toCard(doc, "engine"), file, read.result.batch.reconciled) };
 }

@@ -132,6 +132,7 @@ export const planSteps: Record<string, { title: Bi; purpose: Bi; equipment: Bi }
 
 /** Step parameters. */
 export const planParams: Record<string, Bi> = {
+  pPotencyBlocked: bi("Do not use unreconciled dispensing quantities; revise the formula first.", "از مقادیر توزینِ ترازنشده استفاده نشود؛ ابتدا فرمول اصلاح گردد."),
   pPotency: bi("API quantity corrected by factor {f} (assay, water, overage).", "مقدار API با ضریب {f} اصلاح می‌شود (Assay، Water، Overage)."),
   pLowRh: bi("Dispense and process at controlled low humidity (about ≤ 40% RH, 20–25 °C).", "Dispensing و فرایند در رطوبت کنترل‌شده پایین (حدود ≤ 40% RH و 20 تا 25 °C)."),
   pSieve: bi("API and excipients through #30–#40 mesh (425–600 µm); lubricant through #60 (250 µm).", "API و مواد جانبی با مش 30 تا 40 (425 تا 600 µm)؛ Lubricant با مش 60 (250 µm)."),

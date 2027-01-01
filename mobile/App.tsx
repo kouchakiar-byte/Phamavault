@@ -11,7 +11,8 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { calculations, calculationGroups, calculationRefs } from "../src/content/calculations";
 import { beautyArticles } from "../src/content/beauty-articles";
 import { beautyStories } from "../src/content/beauty";
-import { calcDefaults } from "../src/lib/calc/defaults";
+import { calcDefaults, calcExamples } from "../src/lib/calc/defaults";
+import { friabilityEdits, friabilityNote } from "../src/lib/calc/friability";
 import { runCalculator, type SaltLookup } from "../src/lib/calc/engine";
 import { calcFields } from "../src/lib/calc/fields";
 import { api } from "./src/api";
@@ -211,7 +212,7 @@ function Shell({ locale, rtl }: { locale: Locale; rtl: boolean }) {
       </View>
       <View style={{ flex: 1 }}>
         {screen.name === "sections" && <Sections locale={locale} onBack={() => setScreen({ name: "tabs" })} onCalc={(key) => setScreen({ name: "calc", key })} />}
-        {screen.name === "calc" && <CalcScreen locale={locale} calcKey={screen.key} onBack={() => setScreen({ name: "tabs" })} />}
+        {screen.name === "calc" && <CalcScreen key={screen.key} locale={locale} calcKey={screen.key} onBack={() => setScreen({ name: "tabs" })} />}
         {screen.name === "auth" && (
           <ScrollView contentContainerStyle={styles.pad}>
             <AuthForm locale={locale} mode={screen.mode} onDone={() => setScreen({ name: "tabs" })} />
@@ -284,6 +285,7 @@ function ToolsList({ locale, onCalc }: { locale: Locale; onCalc: (key: string) =
 function CalcScreen({ locale, calcKey, onBack }: { locale: Locale; calcKey: string; onBack: () => void }) {
   const calc = calculations.find((item) => item.key === calcKey) ?? calculations[0];
   const [values, setValues] = useState(() => ({ ...calcDefaults }));
+  const [showExample, setShowExample] = useState(false);
   const [salts, setSalts] = useState<SaltLookup[] | undefined>();
   useEffect(() => {
     if (calc.key !== "salt") return;
@@ -292,26 +294,41 @@ function CalcScreen({ locale, calcKey, onBack }: { locale: Locale; calcKey: stri
       setSalts(rows);
     }).catch(() => undefined);
   }, [calc.key]);
-  const output = useMemo(() => runCalculator(calc.key, values, locale, { salts }), [calc.key, values, locale, salts]);
+  const example = calcExamples[calc.key];
+  // Read-only display data is separate from editable actual test state, including web preview.
+  const locked = showExample && !!example;
+  const displayed = locked ? example! : values;
+  const output = useMemo(() => runCalculator(calc.key, displayed, locale, { salts }), [calc.key, displayed, locale, salts]);
   const fields = calcFields[calc.key] ?? [];
-  const filled = preview?.get("screen") === "calc";
-  useEffect(() => {
-    if (filled) setValues({ ...calcDefaults });
-  }, [filled]);
+  const editValue = (id: string, value: string) => {
+    if (locked) return;
+    setValues(prev => ({ ...prev, ...(calc.key === "fri" ? friabilityEdits(id, value, prev[id]) : { [id]: value }) }));
+  };
   return (
     <ScrollView contentContainerStyle={styles.pad}>
       <Ghost label={locale === "fa" ? "بازگشت" : "Back"} onPress={onBack} />
       <Text style={styles.h1}>{calc.title[locale]}</Text>
+      {example && (
+        <View style={{ gap: 8 }}>
+          <Text style={styles.h2}>{locked ? (locale === "fa" ? "نمونه آموزشی قفل‌شده" : "Locked educational example") : (locale === "fa" ? "داده واقعی آزمون" : "Actual test data")}</Text>
+          <Text style={styles.warn}>{locked
+            ? (locale === "fa" ? "اعداد فرضی و فقط برای آموزش‌اند؛ قابل ویرایش یا انتقال به فرم واقعی نیستند." : "Illustrative values only; they cannot be edited or copied into actual test fields by the app.")
+            : (locale === "fa" ? "همه اندازه‌گیری‌ها و مشاهدات مستند را وارد کنید. این ابزار مجوز آزادسازی بچ نیست." : "Enter actual documented measurements and observations. This is not a batch release decision.")}</Text>
+          <Ghost label={locked ? (locale === "fa" ? "بازگشت به داده واقعی" : "Return to actual data") : (locale === "fa" ? "نمایش نمونه آموزشی قفل‌شده" : "View locked educational example")} onPress={() => setShowExample(!locked)} />
+        </View>
+      )}
       <Text style={styles.h2}>{t("inputs", locale)}</Text>
       {fields.map((field) => (
         <View key={field.id} style={styles.field}>
           <Text style={styles.label}>{field.label[locale]}</Text>
-          {field.kind === "choice" ? (
+          {locked ? (
+            <Text style={styles.input}>{field.kind === "choice" ? field.options?.find(option => option.value === displayed[field.id])?.label[locale] ?? "–" : displayed[field.id] || "–"}</Text>
+          ) : field.kind === "choice" ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {(field.options ?? []).map((option) => (
                 <Pressable
                   key={option.value}
-                  onPress={() => setValues((prev) => ({ ...prev, [field.id]: option.value }))}
+                  onPress={() => editValue(field.id, option.value)}
                   style={[styles.chip, values[field.id] === option.value && styles.chipOn]}
                 >
                   <Text style={[styles.chipText, values[field.id] === option.value && styles.chipTextOn]}>{option.label[locale]}</Text>
@@ -321,7 +338,7 @@ function CalcScreen({ locale, calcKey, onBack }: { locale: Locale; calcKey: stri
           ) : (
             <TextInput
               value={values[field.id] ?? ""}
-              onChangeText={(text) => setValues((prev) => ({ ...prev, [field.id]: text }))}
+              onChangeText={(text) => editValue(field.id, text)}
               style={styles.input}
               multiline={field.kind === "list"}
               textAlign={locale === "fa" ? "right" : "left"}
@@ -341,6 +358,10 @@ function CalcScreen({ locale, calcKey, onBack }: { locale: Locale; calcKey: stri
       </View>
       <Text style={styles.h2}>{t("formula", locale)}</Text>
       <Text style={styles.equation}>{calc.equation}</Text>
+      {calc.key === "fri" && <Text style={styles.muted}>{friabilityNote[locale]}</Text>}
+      {calc.key === "lal" && <Text style={styles.muted}>{locale === "fa"
+        ? "استانداردها، رقت، تکرارها، زمان واکنش نمونه و PPC، بازیافت اسپایک و کنترل منفی مستند را مطابق روش و مشخصات مصوب آزمایشگاه بررسی کنید. داده خلاصه جایگزین اعتبارسنجی روش یا تصمیم آزادسازی نیست."
+        : "Review documented standards, dilution, replicates, sample and PPC reaction times, spike recovery and negative control under the approved method and specification. Summary data are not method validation or a batch release decision."}</Text>}
       {(calculationRefs[calc.key] ?? []).map((ref) => (
         <Text key={ref} style={styles.muted}>{ref}</Text>
       ))}

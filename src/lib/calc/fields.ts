@@ -1,4 +1,5 @@
 import { bi, type Bi } from "./math";
+import { friabilityFields } from "./friability";
 import { q3cSolvents, q3dClass, q3dElements, solutes, vitaminForms } from "./engine";
 
 export type FieldKind = "number" | "text" | "list" | "choice";
@@ -128,11 +129,7 @@ export const calcFields: Record<string, CalcField[]> = {
     ]),
     l("wv-x", "Masses of 20 units (mg)", "وزن 20 واحد (میلی‌گرم)"),
   ],
-  fri: [
-    n("fr-m", "Mass of one tablet (mg)", "وزن یک قرص (میلی‌گرم)"),
-    n("fr-w1", "Mass before the test W₁ (g)", "وزن پیش از آزمون W₁ (گرم)"),
-    n("fr-w2", "Mass after 100 rotations W₂ (g)", "وزن پس از 100 دور W₂ (گرم)"),
-  ],
+  fri: friabilityFields,
   moist: [
     n("mo-m", "Current mass of the wet material (kg)", "وزن فعلی ماده مرطوب (کیلوگرم)"),
     n("mo-x0", "Current moisture, LOD wet basis (%)", "رطوبت فعلی، LOD بر پایه وزن مرطوب (%)"),

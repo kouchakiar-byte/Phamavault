@@ -35,7 +35,7 @@ export function buildPlan(input: Input & { soluble?: boolean }, result: Result):
   // 1. Dispensing and API pre-treatment.
   step(
     "sDispense",
-    [n("pPotency", { f: result.batch.apiFactor }), (sensitive || flags.hygroscopic) && n("pLowRh")],
+    [result.batch.reconciled ? n("pPotency", { f: result.batch.apiFactor }) : n("pPotencyBlocked"), (sensitive || flags.hygroscopic) && n("pLowRh")],
     [flags.poorlySoluble && n("tPsd"), flags.oxidizable && n("tOxDispense"), veryLow && n("tPotent")],
   );
   // 2. Sieving / deagglomeration.

@@ -2,6 +2,7 @@
 
 import { bi } from "@/i18n/bi";
 import { calculation } from "@/content/calculations";
+import { friabilityDefaults, friabilityEdits, friabilityExample, friabilityFields, friabilityNote, runFriability } from "@/lib/calc/friability";
 import { fixed, sig } from "../calc-format";
 import { Choice, DASH, ListInput, NumberInput, Panel, bad, listNote, ltr, mean, num, parseList, sd, type Ctx, type Values } from "./ui";
 
@@ -12,7 +13,7 @@ const valid = (xs: number[]) => xs.length > 0 && xs.every(Number.isFinite);
 export const manufacturingDefaults: Values = {
   "wv-form": "tab",
   "wv-x": "252 249 255 247 251 250 253 248 246 254 251 249 252 250 256 247 250 253 249 251",
-  "fr-w1": "6.512", "fr-w2": "6.487", "fr-m": "250",
+  ...friabilityDefaults,
   "mo-m": "120", "mo-x0": "18", "mo-xt": "2",
   "ma-pde": "0.01", "ma-std": "10", "ma-sf": "1000", "ma-mbs": "100", "ma-mdd": "500",
   "ma-area": "200000", "ma-swab": "100", "ma-vext": "10", "ma-rec": "80", "ma-rinse": "20",
@@ -89,36 +90,36 @@ export function Wv({ ctx }: { ctx: Ctx }) {
 // ---------- Friability ----------
 
 export function Fri({ ctx }: { ctx: Ctx }) {
-  const { v, locale } = ctx;
-  const w1 = num(v["fr-w1"]), w2 = num(v["fr-w2"]), m = num(v["fr-m"]);
-  const ok = w1 > 0 && w2 >= 0 && w2 <= w1;
-  const loss = ok ? ((w1 - w2) / w1) * 100 : NaN;
-  const sample = m > 0 ? (m <= 650 ? `${Math.round(6500 / m)} ${bi("tablets (≈ 6.5 g)", "قرص (حدود 6.5 گرم)")[locale]}` : bi("10 tablets", "10 قرص")[locale]) : DASH;
+  // Guest examples are isolated from the editable, blank actual form even after unlock.
+  const actual = ctx.demo ? { ...ctx, v: { ...ctx.v, ...friabilityExample } } : {
+    ...ctx,
+    set: (id: string, value: string) => Object.entries(friabilityEdits(id, value, ctx.v[id]))
+      .forEach(([field, next]) => ctx.set(field, next)),
+  };
+  const output = runFriability(actual.v, actual.locale);
   return (
     <Panel
-      ctx={ctx}
+      ctx={actual}
       title={calculation("fri").title}
       form={
-        <>
-          <NumberInput ctx={ctx} id="fr-m" label={bi("Mass of one tablet (mg)", "وزن یک قرص (میلی‌گرم)")} />
-          <NumberInput ctx={ctx} id="fr-w1" label={bi("Dedusted sample mass before the test W₁ (g)", "وزن نمونه غبارزدایی‌شده پیش از آزمون W₁ (گرم)")} />
-          <NumberInput ctx={ctx} id="fr-w2" label={bi("Dedusted sample mass after 100 rotations W₂ (g)", "وزن نمونه غبارزدایی‌شده پس از 100 دور W₂ (گرم)")} />
-        </>
+        <fieldset disabled={actual.demo} className="flex flex-col gap-3">
+          <p className="text-sm text-muted">{bi(
+            "Use repeat 2 and 3 only when the first test exceeds the approved target or is difficult to interpret. Document the appearance of each tested sample.",
+            "تکرار 2 و 3 فقط در صورت تجاوز آزمون نخست از حد هدف مصوب یا دشواری تفسیر آن انجام شود. ظاهر هر نمونه آزمون‌شده را مستند کنید.",
+          )[actual.locale]}</p>
+          {friabilityFields.map((field) => field.kind === "choice"
+            ? <Choice key={field.id} ctx={actual} id={field.id} label={field.label} options={field.options ?? []} />
+            : <NumberInput key={field.id} ctx={actual} id={field.id} label={field.label} />)}
+        </fieldset>
       }
-      results={[
-        { label: bi("Sample to test", "نمونه آزمون"), value: sample },
-        { label: bi("Mass loss", "کاهش وزن"), value: ok ? `${fixed(loss, 2)}%` : DASH },
-        {
-          label: bi("Conclusion (≤ 1.0%)", "نتیجه (≤ 1.0%)"),
-          value: ok ? (loss <= 1 ? bi("Acceptable", "قابل قبول") : bi("Above 1.0%: repeat twice and use the mean of three", "بیش از 1.0%: دو بار تکرار و میانگین سه آزمون"))[locale] : DASH,
-        },
-      ]}
-      message={ok ? "" : bad(ctx)}
-      note={bi(
-        "USP <1216> / Ph. Eur. 2.9.7: for tablets of 650 mg or less take whole tablets as near as possible to 6.5 g; above 650 mg take 10 tablets. Dedust, weigh, rotate 100 times (25 rpm, 4 min), dedust and weigh again. A maximum mean loss of not more than 1.0% is acceptable for most products; if the result is doubtful or above the target, repeat the test twice and use the mean of the three. No tablet may be cracked, cleaved or broken.",
-        `${ltr("USP <1216>")} و ${ltr("Ph. Eur. 2.9.7")}: برای قرص‌های 650 میلی‌گرم یا کمتر، قرص‌های کامل به وزن نزدیک 6.5 گرم و برای قرص‌های سنگین‌تر 10 قرص بردارید. غبارزدایی، توزین، 100 دور چرخش (25 دور در دقیقه، 4 دقیقه)، غبارزدایی و توزین دوباره. حداکثر میانگین کاهش وزن 1.0% برای بیشتر فرآورده‌ها قابل قبول است؛ اگر نتیجه مشکوک یا بیشتر از هدف باشد، آزمون دو بار دیگر تکرار و میانگین سه آزمون محاسبه می‌شود. هیچ قرصی نباید ترک‌خورده، لایه‌لایه یا شکسته باشد.`,
-      )}
-    />
+      results={output.results}
+      message={output.message}
+      note={friabilityNote}
+    >
+      <a href="https://digicollections.net/phint/en/d/Jb/10.4.5.html" target="_blank" rel="noopener noreferrer" className="text-sm text-molecule-700 underline">
+        International Pharmacopoeia: Tablet friability ↗
+      </a>
+    </Panel>
   );
 }
 

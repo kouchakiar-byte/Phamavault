@@ -5,7 +5,8 @@
 import { samplingPlan } from "../gmp-scientific";
 import { q3cSolvents, q3dClass, q3dElements } from "../ich-limits";
 import { evaluateKineticLal } from "../lal-scientific";
-import { parseMeasurementList } from "../measurement-list";
+import { parseMeasurementList, parseMeasurementNumber } from "../measurement-list";
+import { runFriability } from "./friability";
 import { assessResidualSolvents } from "../residual-solvents";
 import { weightOrFormula } from "../formula";
 import {
@@ -118,7 +119,7 @@ export function runCalculator(key: string, v: Values, locale: Locale, options: R
     case "coat": return runCoat(v, bad);
     case "sup": return runSup(v, locale, bad);
     case "wv": return runWv(v, locale);
-    case "fri": return runFri(v, locale, bad);
+    case "fri": return runFriability(v, locale);
     case "moist": return runMoist(v, bad);
     case "maco": return runMaco(v, locale, bad);
     case "yld": return runYld(v, locale, bad);
@@ -410,18 +411,6 @@ function runWv(v: Values, locale: Locale): CalcOutput {
     r(bi("Units outside 2× (none allowed)", "واحدهای خارج از حد دوبرابر (هیچ)"), out2),
     r(bi("Conclusion", "نتیجه"), verdict),
   ], msg);
-}
-
-function runFri(v: Values, locale: Locale, bad: string): CalcOutput {
-  const w1 = num(v["fr-w1"]), w2 = num(v["fr-w2"]), m = num(v["fr-m"]);
-  const ok = w1 > 0 && w2 >= 0 && w2 <= w1;
-  const loss = ok ? ((w1 - w2) / w1) * 100 : NaN;
-  const sample = m > 0 ? (m <= 650 ? `${Math.round(6500 / m)} ${pick(bi("tablets (≈ 6.5 g)", "قرص (حدود 6.5 گرم)"), locale)}` : pick(bi("10 tablets", "10 قرص"), locale)) : DASH;
-  return out([
-    r(bi("Sample to test", "نمونه آزمون"), sample),
-    r(bi("Mass loss", "کاهش وزن"), ok ? `${fixed(loss, 2)}%` : DASH),
-    r(bi("Conclusion (≤ 1.0%)", "نتیجه (≤ 1.0%)"), ok ? pick(loss <= 1 ? bi("Acceptable", "قابل قبول") : bi("Above 1.0%: repeat twice and use the mean of three", "بیش از 1.0%: دو بار تکرار و میانگین سه آزمون"), locale) : DASH),
-  ], ok ? "" : bad);
 }
 
 function runMoist(v: Values, bad: string): CalcOutput {
@@ -1181,11 +1170,11 @@ function runLal(v: Values, locale: Locale): CalcOutput {
   const evaluation = evaluateKineticLal({
     standardConcentrations: parseMeasurementList(v["la-c"]),
     standardTimes: parseMeasurementList(v["la-t"]),
-    sampleTime: num(v["la-ts"]),
-    spikedTime: num(v["la-tp"]),
-    spike: num(v["la-sp"]),
-    dilution: num(v["la-d"]),
-    limit: num(v["la-lim"]),
+    sampleTime: parseMeasurementNumber(v["la-ts"]),
+    spikedTime: parseMeasurementNumber(v["la-tp"]),
+    spike: parseMeasurementNumber(v["la-sp"]),
+    dilution: parseMeasurementNumber(v["la-d"]),
+    limit: parseMeasurementNumber(v["la-lim"]),
     negativeControl: v["la-control"],
   });
   const { slope, intercept, correlation, sample, product, recovery, recoveryLowerBound, mvd, status } = evaluation;
