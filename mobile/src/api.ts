@@ -40,11 +40,17 @@ export const api = {
     request<{ ok: true }>("/api/mobile/forgot", { method: "POST", body: JSON.stringify({ email, locale }) }),
   me: (token: string) => request<{ ok: true; user: MobileUser }>("/api/mobile/me", { token }),
   logout: (token: string) => request<{ ok: true }>("/api/mobile/logout", { method: "POST", token }),
-  chat: (token: string | null, locale: string, messages: { role: "user" | "assistant"; content: string }[]) =>
+  chat: (token: string | null, locale: string, messages: { role: "user" | "assistant"; content: string }[], attachments?: { name: string; mime: string; data: string }[]) =>
     request<{ ok: true; answer: string; language: string; remainingRequests?: number }>("/api/ai/chat", {
       method: "POST",
       token,
-      body: JSON.stringify({ locale, messages }),
+      body: JSON.stringify({ locale, messages, attachments }),
+    }),
+  saveConversation: (token: string, title: string, messages: { role: "user" | "assistant"; content: string }[]) =>
+    request<{ ok: true }>("/api/ai/conversations", {
+      method: "POST",
+      token,
+      body: JSON.stringify({ title, messages }),
     }),
   transcribe: (token: string | null, locale: string, audio: string) =>
     request<{ ok: true; text: string }>("/api/ai/transcribe", {

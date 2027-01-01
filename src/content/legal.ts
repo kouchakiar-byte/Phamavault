@@ -212,6 +212,55 @@ export const terms: LegalPage = {
   ],
 };
 
+export const privacyApp: LegalPage = {
+  title: bi("App privacy policy", "حریم خصوصی اپلیکیشن"),
+  lead: bi(
+    "What the PharmaVault app collects, and what stays on the device.",
+    "اپلیکیشن \u2066PharmaVault\u2069 چه اطلاعاتی جمع‌آوری می‌کند و چه چیزی روی دستگاه می‌ماند.",
+  ),
+  sections: [
+    {
+      title: bi("Account and subscription", "حساب و اشتراک"),
+      items: [
+        bi(
+          "Sign-in uses the same account as the website. The app stores the session token on the device.",
+          "ورود با همان حساب سایت انجام می‌شود. توکن نشست روی دستگاه ذخیره می‌شود.",
+        ),
+        bi(
+          "A subscription bought for the website account opens the same sections in the app.",
+          "اشتراک خریداری‌شده برای حساب سایت، همان بخش‌ها را در اپلیکیشن باز می‌کند.",
+        ),
+      ],
+    },
+    {
+      title: bi("On the device", "روی دستگاه"),
+      items: [
+        bi(
+          "Database results, magazine articles and recent searches can be cached for offline reading.",
+          "نتیجه بانک‌ها، مقاله‌های مجله و جستجوهای اخیر برای مطالعه آفلاین ذخیره می‌شوند.",
+        ),
+        bi(
+          "News alerts are off until you turn them on. The app then checks the site for new headlines. No advertising identifier is collected.",
+          "اعلان خبر تا وقتی آن را روشن نکنید خاموش است. پس از آن، اپلیکیشن عنوان‌های تازه را از سایت می‌خواند. شناسه تبلیغاتی جمع‌آوری نمی‌شود.",
+        ),
+        bi(
+          "The microphone is used only when you start a voice question for PharmaVault AI.",
+          "میکروفون فقط وقتی استفاده می‌شود که پرسش صوتی برای \u2066PharmaVault AI\u2069 را شروع کنید.",
+        ),
+      ],
+    },
+    {
+      title: bi("PharmaVault AI", "PharmaVault AI"),
+      paragraphs: [
+        bi(
+          "Questions, attachments and voice recordings are sent to the PharmaVault server to produce an answer. Do not send a patient's name or any detail that identifies a person.",
+          "پرسش، پیوست و ضبط صدا برای تهیه پاسخ به سرور \u2066PharmaVault\u2069 فرستاده می‌شود. نام بیمار یا داده‌ای که هویت یک شخص را مشخص می‌کند نفرستید.",
+        ),
+      ],
+    },
+  ],
+};
+
 export const privacy: LegalPage = {
   title: bi("Privacy policy", "حریم خصوصی"),
   lead: bi(

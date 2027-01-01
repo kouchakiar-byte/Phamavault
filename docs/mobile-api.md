@@ -40,6 +40,21 @@ sends it as `Authorization: Bearer <token>`.
 The website sign-in form still asks for the mobile number. The app accepts email or mobile so the
 same account can be opened from either identifier. Password reset remains email-only.
 
+## Phase 2 routes
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/mobile/v1/db` | optional Bearer | Database list, search, filters and detail. Paywall matches the website. |
+| GET | `/api/mobile/v1/article` | none | Full magazine article or news story. |
+| GET | `/api/mobile/v1/plans` | none | Published subscription plans and prices. |
+| GET | `/api/mobile/v1/alerts` | none | Latest headlines for opt-in polling. |
+| POST | `/api/mobile/checkout` | Bearer | Website payment flow for the direct build only. |
+| POST | `/api/mobile/billing/verify` | Bearer | Cafe Bazaar or Myket purchase verification. Returns 503 until store credentials are configured. |
+
+Cafe Bazaar requires in-app billing for digital subscriptions and forbids an outside purchase link. Myket requires its own in-app billing for digital goods, including subscriptions, and does not currently offer native recurring subscriptions. Store builds therefore do not open the website payment page.
+
+News alerts are opt-in. The app polls `/api/mobile/v1/alerts` because FCM is unreliable in Iran. Pushe or Najva can be added later when the owner provides provider keys.
+
 ## Keeping the app in sync
 
 Site merges that change nav, news, calculator definitions or pharmacy data change the content revision.

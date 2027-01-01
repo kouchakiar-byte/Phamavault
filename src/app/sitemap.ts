@@ -47,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...ingredientPages.map((p) => ({ path: `${ingredientPagesCopy.path}/${p.slug}`, priority: 0.8, changeFrequency: "monthly" as const })),
     ...questions.map((q) => ({ path: `questions/${q.slug}`, priority: 0.7, changeFrequency: "monthly" as const })),
     ...calculations.map((c) => ({ path: calculationPath(c.key), priority: 0.8, changeFrequency: "monthly" as const })),
-    ...["about", "contact", "terms", "privacy"].map((path) => ({ path, priority: 0.3, changeFrequency: "monthly" as const })),
+    ...["about", "contact", "terms", "privacy", "privacy-app"].map((path) => ({ path, priority: 0.3, changeFrequency: "monthly" as const })),
   ];
   const url = (locale: string, path: string) => `${siteConfig.url}/${locale}${path ? `/${path}` : ""}`;
   const seen = new Set<string>();
